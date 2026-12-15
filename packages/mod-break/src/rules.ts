@@ -11,6 +11,7 @@ export interface RuleStep {
 
 export interface Rule {
   readonly id: string;
+  readonly proposer: string;
   readonly kind: 'invariant' | 'no-crash';
   readonly statement: string;
   readonly file: string;
@@ -29,7 +30,7 @@ export interface ProposedIdea { readonly statement: string; readonly file: strin
 export interface ParsedAnswer {
   /** False when the answer does not follow the required format at all. */
   readonly valid: boolean;
-  readonly rules: readonly Rule[];
+  readonly rules: readonly Omit<Rule, 'id'>[];
   readonly ideas: readonly ProposedIdea[];
   readonly dropped: readonly string[];
   readonly reason: string;
@@ -89,7 +90,7 @@ function findQuote(source: string, line: number, quote: string): number {
   return matches[0]!;
 }
 
-function parseRule(fields: Fields, id: string, sources: ReadonlyMap<string, string>): Rule {
+function parseRule(fields: Fields, proposer: string, sources: ReadonlyMap<string, string>): Omit<Rule, 'id'> {
   onlyKeys(fields, RULE_KEYS);
   if (fields.kind !== 'invariant' && fields.kind !== 'no-crash') throw new Error('"kind" must be invariant or no-crash');
   const file = text(fields, 'file');
@@ -101,7 +102,7 @@ function parseRule(fields: Fields, id: string, sources: ReadonlyMap<string, stri
     throw new Error(`"steps" must have 1 to ${MAX_STEPS} entries`);
   }
   return {
-    id, kind: fields.kind, statement: text(fields, 'statement').replace(/\s+/g, ' ').trim(),
+    proposer, kind: fields.kind, statement: text(fields, 'statement').replace(/\s+/g, ' ').trim(),
     file, line: findQuote(source, fields.line as number, quote), quote: quote.trim(),
     modules: parseModules(fields.modules, new Set(sources.keys())),
     setup: text(fields, 'setup', ''), steps: fields.steps.map(parseStep),
@@ -109,12 +110,12 @@ function parseRule(fields: Fields, id: string, sources: ReadonlyMap<string, stri
   };
 }
 
-export function parseAnswer(answer: string, sources: ReadonlyMap<string, string>, maxRules: number): ParsedAnswer {
+export function parseAnswer(answer: string, proposer: string, sources: ReadonlyMap<string, string>, maxRules: number): ParsedAnswer {
   const value = parseJsonAnswer(answer);
   if (!isFields(value) || !Array.isArray(value.rules)) {
     return { valid: false, rules: [], ideas: [], dropped: [], reason: 'the answer is not the required JSON' };
   }
-  const rules: Rule[] = [];
+  const rules: Array<Omit<Rule, 'id'>> = [];
   const ideas: ProposedIdea[] = [];
   const dropped: string[] = [];
   for (const [index, entry] of value.rules.entries()) {
@@ -122,14 +123,18 @@ export function parseAnswer(answer: string, sources: ReadonlyMap<string, string>
     if (rules.length >= maxRules) { dropped.push(`rule ${index + 1}: over the limit of ${maxRules}`); continue; }
     try {
       if (!isFields(entry)) throw new Error('not an object');
-      rules.push(parseRule(entry, `R${rules.length + 1}`, sources));
+      rules.push(parseRule(entry, proposer, sources));
     } catch (error) { dropped.push(`rule ${index + 1}: ${error instanceof Error ? error.message : String(error)}`); }
   }
   const reason = typeof value.reason === 'string' ? value.reason : '';
   return { valid: value.rules.length === 0 || rules.length > 0, rules, ideas, dropped, reason };
 }
 
-export function isSameIdea(rule: Rule, idea: ProposedIdea): boolean {
-  const words = (statement: string) => statement.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  return words(rule.statement) === words(idea.statement) || (rule.file === idea.file && rule.line === idea.line);
+const words = (statement: string): string => statement.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+export const isSameStatement = (left: ProposedIdea, right: ProposedIdea): boolean => words(left.statement) === words(right.statement);
+
+/** Wider than `isSameStatement` on purpose: it decides who may not judge, not which rule is dropped. */
+export function isSameIdea(rule: ProposedIdea, idea: ProposedIdea): boolean {
+  return isSameStatement(rule, idea) || (rule.file === idea.file && rule.line === idea.line);
 }

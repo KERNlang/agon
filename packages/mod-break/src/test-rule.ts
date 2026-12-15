@@ -128,7 +128,7 @@ async function run(bench: TestBench, rule: Rule): Promise<ConfirmedFailure> {
 }
 
 export function reportRule(rule: Rule, outcome: Outcome, reason: string, facts: Partial<RuleReport> = {}): RuleReport {
-  return { id: rule.id, statement: rule.statement, kind: rule.kind, file: rule.file, line: rule.line, runs: 0, steps: 0, ...facts, outcome, reason };
+  return { id: rule.id, proposer: rule.proposer, statement: rule.statement, kind: rule.kind, file: rule.file, line: rule.line, runs: 0, steps: 0, ...facts, outcome, reason };
 }
 
 export async function testRule(bench: TestBench, rule: Rule): Promise<RuleReport | ConfirmedFailure> {

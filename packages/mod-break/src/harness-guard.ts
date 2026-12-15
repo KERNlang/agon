@@ -3,6 +3,8 @@ import dgram from 'node:dgram';
 import dns from 'node:dns';
 import { syncBuiltinESMExports } from 'node:module';
 import net from 'node:net';
+import path from 'node:path';
+import { promisify } from 'node:util';
 import workerThreads from 'node:worker_threads';
 
 const MAX_RECORDED = 20;
@@ -25,8 +27,26 @@ function replace(owner: object, name: string, description: string): void {
   Object.defineProperty(owner, name, { value: blocked, configurable: true, writable: true, enumerable: true });
 }
 
-for (const name of ['spawn', 'spawnSync', 'exec', 'execSync', 'execFile', 'execFileSync', 'fork']) {
-  replace(childProcess, name, `process: child_process.${name}`);
+const box = process.cwd();
+const sandboxHasGit = process.env.GIT_CONFIG_NOSYSTEM === '1';
+
+function isPlainGit([program, ...rest]: readonly unknown[]): boolean {
+  if (!sandboxHasGit || program !== 'git') return false;
+  const options = rest.find((value) => typeof value === 'object' && value !== null && !Array.isArray(value)) as childProcess.SpawnOptions | undefined;
+  return !options?.shell && `${path.resolve(String(options?.cwd ?? process.cwd()))}${path.sep}`.startsWith(box + path.sep);
+}
+
+for (const name of ['exec', 'execSync', 'fork']) replace(childProcess, name, `process: child_process.${name}`);
+for (const name of ['spawn', 'spawnSync', 'execFile', 'execFileSync'] as const) {
+  const original = childProcess[name] as (...args: unknown[]) => unknown;
+  const onlyGit = (call: (...args: unknown[]) => unknown) => function (this: unknown, ...args: unknown[]): unknown {
+    return isPlainGit(args) ? Reflect.apply(call, this, args) : refuse(`process: child_process.${name}`);
+  };
+  const guarded = onlyGit(original);
+  // Without this, promisify(execFile) would return only the output instead of { stdout, stderr }.
+  const promisified = (original as { [promisify.custom]?: typeof original })[promisify.custom];
+  if (promisified) Object.defineProperty(guarded, promisify.custom, { value: onlyGit(promisified) });
+  Object.defineProperty(childProcess, name, { value: guarded, configurable: true, writable: true, enumerable: true });
 }
 replace(workerThreads, 'Worker', 'process: new Worker');
 if ('execve' in process) replace(process, 'execve', 'process: process.execve');

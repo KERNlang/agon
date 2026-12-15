@@ -65,5 +65,8 @@ export async function replaySavedRun(
     }
     if (!isDeepStrictEqual(result.failure, saved.failure)) throw new Error('The replay took the saved steps but failed in another way.');
     return { steps: result.executed, failure: result.failure! };
-  } finally { rmSync(root, { recursive: true, force: true }); }
+  } finally {
+    available.sandbox.close();
+    rmSync(root, { recursive: true, force: true });
+  }
 }

@@ -14,9 +14,10 @@ import type { Rule } from './rules.js';
 
 export type Verdict = 'real-bug' | 'wrong-rule' | 'unclear';
 
-export interface Judgement { readonly engine: string; readonly verdict: Verdict; readonly reason: string; readonly cause: string; readonly fix: string }
+export interface Judgement { readonly engine: string; readonly verdict: Verdict; readonly reason: string; readonly assumes: string; readonly cause: string; readonly fix: string }
 
 const VERDICTS: readonly unknown[] = ['real-bug', 'wrong-rule', 'unclear'] satisfies Verdict[];
+const NO_ASSUMPTION = /^(none|nothing|n\/a|-)?\.?$/i;
 const CONTEXT_LINES = 150;
 const MAX_TEST_CHARS = 30_000;
 
@@ -24,7 +25,7 @@ const MAX_TEST_CHARS = 30_000;
 export function independentJudges(rule: Rule, proposal: Proposal, toolFree: readonly string[]): string[] {
   return toolFree.filter((engine) => {
     const ideas = proposal.ideas.get(engine);
-    return engine !== proposal.proposer && ideas !== null && !(ideas ?? []).some((idea) => isSameIdea(rule, idea));
+    return engine !== rule.proposer && ideas !== null && !(ideas ?? []).some((idea) => isSameIdea(rule, idea));
   });
 }
 
@@ -55,10 +56,11 @@ ${UNTRUSTED_NOTICE}
 - "wrong-rule": the behaviour is intended, documented, covered by an existing test or stated in the commit message, or the rule misuses the code, or the values cannot occur.
 - "unclear": you cannot tell from this information.
 Refusing to act because something changed in between is often deliberate. Do not answer "real-bug" only because the rule failed.
+"assumes" is required. Name there every claim about another program, service, library or platform that your verdict needs and that neither the failing steps nor the code and tests below demonstrate, for example that some program accepts a certain option. Use "" only if the verdict needs no such claim. Do not rely on your memory of how other software behaves without naming it here.
 
-Answer with one JSON object and nothing else: {"verdict":"real-bug" or "wrong-rule" or "unclear","reason":"one or two sentences","cause":"for a real bug: the likely cause, with file and line","fix":"for a real bug: the smallest fix you suggest"}
+Answer with one JSON object and nothing else: {"verdict":"real-bug" or "wrong-rule" or "unclear","reason":"one or two sentences","assumes":"claims that nothing here demonstrates, or an empty text","cause":"for a real bug: the likely cause, with file and line","fix":"for a real bug: the smallest fix you suggest"}
 
-${untrusted('rule', JSON.stringify(rule, null, 2))}
+${untrusted('rule', JSON.stringify({ ...rule, proposer: undefined }, null, 2))}
 
 ${untrusted('failing steps and values', JSON.stringify({ steps: failed.executed, failure: failed.failure }, null, 2))}
 
@@ -71,10 +73,10 @@ ${untrusted('existing tests', existingTests(tree, rule))}
 }
 
 function parseVerdict(answer: string): Omit<Judgement, 'engine'> | null {
-  const value = parseJsonAnswer(answer) as { verdict?: unknown; reason?: unknown; cause?: unknown; fix?: unknown } | null | undefined;
-  if (typeof value !== 'object' || value === null || !VERDICTS.includes(value.verdict) || typeof value.reason !== 'string') return null;
+  const value = parseJsonAnswer(answer) as { verdict?: unknown; reason?: unknown; assumes?: unknown; cause?: unknown; fix?: unknown } | null | undefined;
+  if (typeof value !== 'object' || value === null || !VERDICTS.includes(value.verdict) || typeof value.reason !== 'string' || typeof value.assumes !== 'string') return null;
   const optional = (text: unknown) => typeof text === 'string' ? text.slice(0, 1000) : '';
-  return { verdict: value.verdict as Verdict, reason: value.reason.slice(0, 1000), cause: optional(value.cause), fix: optional(value.fix) };
+  return { verdict: value.verdict as Verdict, reason: value.reason.slice(0, 1000), assumes: NO_ASSUMPTION.test(value.assumes.trim()) ? '' : value.assumes.trim().slice(0, 1000), cause: optional(value.cause), fix: optional(value.fix) };
 }
 
 export async function judgeFailure(

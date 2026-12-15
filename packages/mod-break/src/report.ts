@@ -7,6 +7,7 @@ export type Comparison = 'new in this change' | 'already there' | 'not comparabl
 
 export interface RuleReport {
   readonly id: string;
+  readonly proposer: string;
   readonly statement: string;
   readonly kind: Rule['kind'];
   readonly file: string;
@@ -30,7 +31,7 @@ export interface BreakReport {
   readonly exitCode: number;
   readonly headline: string;
   readonly target: { readonly label: string; readonly commit: string; readonly base: string | null } | null;
-  readonly proposer: string | null;
+  readonly proposers: readonly string[];
   readonly seed: number;
   readonly counts: Readonly<Record<Outcome, number>>;
   readonly rules: readonly RuleReport[];
@@ -48,7 +49,19 @@ export function exitCodeOf(status: RunStatus, rules: readonly Pick<RuleReport, '
   return rules.every((rule) => rule.outcome === 'HELD') ? 0 : 3;
 }
 
-export interface ReportFacts extends Pick<BreakReport, 'status' | 'target' | 'proposer' | 'seed' | 'rules' | 'isolation' | 'notes'> {
+function strength(rule: RuleReport): number {
+  if (rule.outcome === 'BUG') return 0;
+  if (rule.outcome === 'UNPROVEN') return rule.failure ? 1 : 3;
+  return rule.outcome === 'HELD' ? 2 : 4;
+}
+
+export function selectRules(rules: readonly RuleReport[], limit: number): { readonly kept: RuleReport[]; readonly notes: string[] } {
+  const sorted = [...rules].sort((left, right) => strength(left) - strength(right));
+  const kept = sorted.filter((rule, index) => index < limit || rule.outcome === 'BUG');
+  return { kept, notes: sorted.slice(kept.length).map((rule) => `not reported above: ${rule.outcome} ${rule.id} ${rule.statement} (${rule.reason})`) };
+}
+
+export interface ReportFacts extends Pick<BreakReport, 'status' | 'target' | 'proposers' | 'seed' | 'rules' | 'isolation' | 'notes'> {
   readonly reason?: string;
 }
 
@@ -75,7 +88,7 @@ function printable(text: string): string {
 }
 
 function ruleLines(rule: RuleReport): string[] {
-  const lines = [`${rule.outcome}  ${rule.id}  ${rule.statement}`, `  ${rule.file}:${rule.line}`, `  ${rule.reason}`];
+  const lines = [`${rule.outcome}  ${rule.id}  ${rule.statement}`, `  ${rule.file}:${rule.line}, proposed by ${rule.proposer}`, `  ${rule.reason}`];
   if (rule.failure) {
     lines.push(`  Failure "${rule.failure.code}" in step ${rule.failure.step}`,
       `    expected: ${rule.failure.expected}`, `    actual:   ${rule.failure.actual}`,
@@ -92,7 +105,7 @@ function ruleLines(rule: RuleReport): string[] {
 export function formatReport(report: BreakReport): string {
   const lines = [report.headline];
   if (report.target) lines.push(`Target: ${report.target.label} (${report.target.commit.slice(0, 12)})`, `Seed: ${report.seed}`);
-  if (report.proposer) lines.push(`Rules proposed by: ${report.proposer}`);
+  if (report.proposers.length > 0) lines.push(`Rules proposed by: ${report.proposers.join(', ')}`);
   for (const rule of report.rules) lines.push('', ...ruleLines(rule));
   if (report.isolation.length > 0) lines.push('', 'Isolation of the generated code:', ...report.isolation.map((entry) => `- ${entry}`));
   if (report.notes.length > 0) lines.push('', 'Notes:', ...report.notes.map((entry) => `- ${entry}`));

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import type { InvocationContext } from '@kernlang/agon-mod-api';
 import { detectSandbox } from '@kernlang/agon-support-worktree';
-import type { SandboxHost } from '@kernlang/agon-support-worktree';
+import type { OsSandbox, SandboxHost } from '@kernlang/agon-support-worktree';
 
 import { readSourceTree, withBundler } from './bundle.js';
 import type { SourceTree } from './bundle.js';
@@ -16,7 +16,7 @@ import { OutOfTime } from './execute.js';
 import { git } from './git.js';
 import { independentJudges, judgeFailure } from './judge.js';
 import { proposeRules, readModules } from './propose.js';
-import { createReport } from './report.js';
+import { createReport, selectRules } from './report.js';
 import type { BreakReport, ReportFacts, RuleReport } from './report.js';
 import { resolveTarget } from './target.js';
 import type { BreakTarget } from './target.js';
@@ -52,6 +52,8 @@ const MAX_ENGINE_SECONDS = 360;
 const MIN_ENGINE_SECONDS = 20;
 /** Kept free while rules are proposed, so that they can still be run and judged. */
 const TESTING_RESERVE_SECONDS = 120;
+/** Share of the time after the proposals that running the rules leaves for the judges. */
+const JUDGING_SHARE = 1 / 3;
 
 type Progress = { -readonly [Key in keyof ReportFacts]: ReportFacts[Key] };
 
@@ -72,7 +74,7 @@ function baseLoader(workspace: Workspace, target: BreakTarget, importable: reado
 
 async function runInWorkspace(
   options: BreakOptions, { engines, context }: BreakDependencies, target: BreakTarget, toolFree: readonly string[],
-  sandbox: Extract<Awaited<ReturnType<typeof detectSandbox>>, { ok: true }>['sandbox'], progress: Progress, workspace: Workspace, deadline: number,
+  sandbox: OsSandbox, progress: Progress, workspace: Workspace, deadline: number,
 ): Promise<void> {
   const { signal } = context;
   const modulePaths = Object.keys(target.modules);
@@ -86,14 +88,17 @@ async function runInWorkspace(
     const timeoutSeconds = Math.min(MAX_ENGINE_SECONDS, Math.floor((deadline - Date.now()) / 1000) - reserveSeconds);
     return timeoutSeconds < MIN_ENGINE_SECONDS ? null : { timeoutSeconds, maxTokens: options.engineTokens ?? DEFAULTS.engineTokens };
   };
-  const proposal = await proposeRules(engines, toolFree, target, sources, intent, options.rules ?? DEFAULTS.rules, context, engineLimits(TESTING_RESERVE_SECONDS));
-  const notes = [...proposal.notes];
+  const maxRules = options.rules ?? DEFAULTS.rules;
+  const proposal = await proposeRules(
+    engines, toolFree, target, sources, intent, maxRules, sandbox.gitProblem === null, context, engineLimits(TESTING_RESERVE_SECONDS)(),
+  );
+  const notes = [...progress.notes, ...proposal.notes];
   progress.notes = notes;
-  progress.proposer = proposal.proposer;
-  if (proposal.proposer === null) { progress.reason = 'no engine gave a usable answer'; return; }
+  progress.proposers = proposal.proposers;
+  if (proposal.proposers.length === 0) { progress.reason = 'no engine gave a usable answer'; return; }
   if (proposal.nothingSuitable !== null) {
     progress.status = 'nothing-to-test';
-    progress.reason = `${proposal.proposer} found nothing suitable: ${proposal.nothingSuitable}`;
+    progress.reason = `nothing suitable was found. ${proposal.nothingSuitable}`;
     return;
   }
 
@@ -101,7 +106,8 @@ async function runInWorkspace(
   const bench: TestBench = {
     runner: {
       sandbox, root: workspace.root, memoryMb: options.memoryMb ?? DEFAULTS.memoryMb,
-      processMs: (options.processSeconds ?? DEFAULTS.processSeconds) * 1000, deadline, signal,
+      processMs: (options.processSeconds ?? DEFAULTS.processSeconds) * 1000, signal,
+      deadline: deadline - (deadline - Date.now()) * JUDGING_SHARE,
     },
     tree, sources, renamedFrom, changedLines: target.modules, seed: progress.seed, runs: options.runs ?? DEFAULTS.runs,
     runDir: options.runDir, loadedTargets: new Map(),
@@ -116,22 +122,32 @@ async function runInWorkspace(
         ? 'the failure repeats, but there is no independent engine to judge it' : 'the failure repeats, but no judge gave a usable answer', facts);
     }
     const decided = { ...facts, judge };
-    if (judge.verdict === 'real-bug') return reportRule(rule, 'BUG', 'the failure repeated twice and an independent engine judged it real', decided);
+    if (judge.verdict === 'real-bug') {
+      return judge.assumes ? reportRule(rule, 'UNPROVEN', `the failure repeats, but it is only a bug if: ${judge.assumes}`, decided)
+        : reportRule(rule, 'BUG', 'the failure repeated twice and an independent engine judged it real', decided);
+    }
     if (judge.verdict === 'wrong-rule') return reportRule(rule, 'SKIPPED', 'the judge says the rule is wrong', decided);
     return reportRule(rule, 'UNPROVEN', 'the judge could not decide', decided);
   };
 
   const finished: RuleReport[] = [];
+  const failures: Array<{ readonly index: number; readonly rule: Rule; readonly failure: ConfirmedFailure }> = [];
   progress.rules = finished;
-  for (const rule of proposal.rules) {
+  for (const [index, rule] of proposal.rules.entries()) {
     try {
       const tested = await testRule(bench, rule);
-      finished.push('outcome' in tested ? tested : await decide(rule, tested));
+      if ('outcome' in tested) { finished.push(tested); continue; }
+      failures.push({ index, rule, failure: tested });
+      finished.push(reportRule(rule, 'UNPROVEN', 'the failure repeats, but no engine has judged it', tested.facts));
     } catch (error) {
       if (!(error instanceof OutOfTime)) throw error;
       finished.push(reportRule(rule, 'SKIPPED', `out of time: ${error.message}`));
     }
   }
+  await Promise.all(failures.map(async ({ index, rule, failure }) => { finished[index] = await decide(rule, failure); }));
+  const { kept, notes: leftOut } = selectRules(finished, maxRules);
+  progress.rules = kept;
+  notes.push(...leftOut);
   progress.status = 'completed';
 }
 
@@ -139,15 +155,18 @@ async function runInWorkspace(
 export async function runBreak(options: BreakOptions, dependencies: BreakDependencies): Promise<BreakReport> {
   const { context, engines } = dependencies;
   const progress: Progress = {
-    status: 'could-not-run', target: null, proposer: null, rules: [], isolation: [], notes: [], seed: options.seed ?? randomInt(2 ** 31 - 1),
+    status: 'could-not-run', target: null, proposers: [], rules: [], isolation: [], notes: [], seed: options.seed ?? randomInt(2 ** 31 - 1),
   };
   const deadline = Date.now() + (options.minutes ?? DEFAULTS.minutes) * 60_000;
   let workspace: Workspace | undefined;
+  let sandbox: OsSandbox | undefined;
   try {
     context.signal.throwIfAborted();
     const available = await detectSandbox(dependencies.sandboxHost);
     if (!available.ok) throw new Error(available.reason);
-    progress.isolation = available.sandbox.guarantees;
+    const started = sandbox = available.sandbox;
+    if (started.gitProblem !== null) progress.notes = [`Rules for code that calls git are skipped, because git cannot run in the sandbox: ${started.gitProblem}`];
+    progress.isolation = started.guarantees;
     const toolFree = await listToolFreeEngines(engines, context);
     if (toolFree.length === 0) throw new Error('No active engine runs without tools. Only an API engine without a program of its own may read untrusted code. Add one with agon engine add.');
     const target = resolveTarget(context.cwd, options.target ?? 'uncommitted', options.base, options.maxDiffChars);
@@ -157,12 +176,15 @@ export async function runBreak(options: BreakOptions, dependencies: BreakDepende
       progress.reason = target.files.length === 0 ? `${target.label} has no changes` : `${target.label} changes no JavaScript or TypeScript source`;
     } else {
       const opened = workspace = createWorkspace(target.repoRoot);
-      await withBundler(() => runInWorkspace(options, dependencies, target, toolFree, available.sandbox, progress, opened, deadline));
+      await withBundler(() => runInWorkspace(options, dependencies, target, toolFree, started, progress, opened, deadline));
     }
   } catch (error) {
     progress.status = context.signal.aborted ? 'cancelled' : 'could-not-run';
     progress.reason = error instanceof Error ? error.message : String(error);
-  } finally { workspace?.cleanup(); }
+  } finally {
+    sandbox?.close();
+    workspace?.cleanup();
+  }
   const report = createReport(progress);
   mkdirSync(options.runDir, { recursive: true });
   writeFileSync(join(options.runDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);

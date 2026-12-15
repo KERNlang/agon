@@ -5,15 +5,15 @@ import type { InvocationContext } from '@kernlang/agon-mod-api';
 
 import { ask, untrusted, UNTRUSTED_NOTICE } from './engines.js';
 import type { EngineLimits, EnginePort } from './engines.js';
-import { parseAnswer } from './rules.js';
-import type { ProposedIdea, Rule } from './rules.js';
+import { isSameStatement, parseAnswer } from './rules.js';
+import type { ParsedAnswer, ProposedIdea, Rule } from './rules.js';
 import type { BreakTarget } from './target.js';
 
 const WHOLE_FILE_CHARS = 40_000;
 const CONTEXT_LINES = 20;
 
 export interface Proposal {
-  readonly proposer: string | null;
+  readonly proposers: readonly string[];
   readonly rules: readonly Rule[];
   readonly nothingSuitable: string | null;
   /** Per engine. `null` means it answered something unreadable, so its ideas are unknown. */
@@ -31,12 +31,13 @@ function numbered(source: string, changed: readonly number[]): string {
   return lines.flatMap((text, index) => near(index + 1) ? [`${index + 1}\t${text}`] : near(index) ? ['...'] : []).join('\n');
 }
 
-function buildPrompt(target: BreakTarget, sources: ReadonlyMap<string, string>, intent: string, maxRules: number): string {
+function buildPrompt(target: BreakTarget, sources: ReadonlyMap<string, string>, intent: string, maxRules: number, git: boolean): string {
   return `You look for real bugs in a code change with property-based and stateful testing.
 ${UNTRUSTED_NOTICE}
 
 Propose at most ${maxRules} rules that must ALWAYS hold for the changed code below. A program runs each rule with random values and random step orders, and shrinks any failure.
 Choose rules that a real user of the code would agree with, that the changed lines could break, and that are not just a copy of the implementation. Prefer sequences of several calls and unusual but legal input: repeated ids, empty or long text, the same call twice, interleaved operations. Do not call documented or clearly intended behaviour a failure.
+Prefer rules whose failure shows the problem by itself, through what the code returns, throws or writes. Avoid rules that are only right if another program, service or platform behaves in a way that the rule does not observe.
 Decide quickly: one strong rule with short code is better than several elaborate ones.
 
 Answer with one JSON object and nothing else:
@@ -57,7 +58,9 @@ How the code parts run:
 - Report a broken rule only with fail("short-code", expected, actual). In an "invariant" rule any other exception means the rule itself is wrong. In a "no-crash" rule an exception from a step is the failure.
 - Available everywhere: fail, fc (fast-check), fs, os, path (Node modules), tmp (an empty folder, new for every example) and the names from "modules". No import statements and no other modules.
 - Module-level state survives between examples, so reset it in "setup".
-- There is no network, no new process, and no file access outside tmp and the home folder of the test. Code that needs those cannot be tested.
+- There is no network and no file access outside tmp and the home folder of the test. ${git
+    ? 'The only program that can start is git, called by name without a shell; repositories must be created inside tmp, and git hooks and aliases cannot start programs.'
+    : 'No new process can start.'} Code that needs more cannot be tested.
 - Do not use the clock, random numbers, or file times in compared values. A failure must repeat exactly.
 
 Changed modules you may import: ${JSON.stringify([...sources.keys()])}
@@ -70,30 +73,74 @@ ${[...sources].map(([path, source]) => untrusted(`${path} with line numbers`, nu
 `;
 }
 
+const USABLE_ANSWERS_WANTED = 2;
+
+interface Answered { readonly engine: string; readonly parsed: ParsedAnswer }
+
+async function collectAnswers(
+  engines: EnginePort, candidates: readonly string[], prompt: string, read: (engine: string, answer: string) => ParsedAnswer,
+  context: InvocationContext, limits: EngineLimits, notes: string[],
+): Promise<Answered[]> {
+  const stop = new AbortController();
+  const signal = AbortSignal.any([context.signal, stop.signal]);
+  const answered: Answered[] = [];
+  const waiting = new Set(candidates);
+  await new Promise<void>((resolve) => {
+    const finish = (): void => { clearTimeout(timer); context.signal.removeEventListener('abort', finish); resolve(); };
+    const timer = setTimeout(finish, limits.timeoutSeconds * 1000);
+    context.signal.addEventListener('abort', finish, { once: true });
+    for (const engine of candidates) {
+      void (async () => {
+        let note: string | null = null;
+        try {
+          const answer = await ask(engines, engine, prompt, { ...context, signal }, limits);
+          if (!waiting.has(engine)) return;
+          if (answer.trim()) answered.push({ engine, parsed: read(engine, answer) });
+          else note = `${engine} gave no answer`;
+        } catch (error) { note = `${engine} failed: ${error instanceof Error ? error.message : String(error)}`; }
+        if (!waiting.delete(engine)) return;
+        if (note !== null) notes.push(note);
+        if (waiting.size === 0 || answered.filter(({ parsed }) => parsed.valid).length >= USABLE_ANSWERS_WANTED) finish();
+      })();
+    }
+  });
+  const enough = answered.filter(({ parsed }) => parsed.valid).length >= USABLE_ANSWERS_WANTED;
+  for (const engine of waiting) notes.push(enough ? `${engine} was stopped: two usable answers had arrived` : `${engine} failed: no answer within ${limits.timeoutSeconds} s`);
+  waiting.clear();
+  stop.abort();
+  context.signal.throwIfAborted();
+  return answered;
+}
+
 export async function proposeRules(
   engines: EnginePort, candidates: readonly string[], target: BreakTarget, sources: ReadonlyMap<string, string>,
-  intent: string, maxRules: number, context: InvocationContext, limits: () => EngineLimits | null,
+  intent: string, maxRules: number, git: boolean, context: InvocationContext, limits: EngineLimits | null,
 ): Promise<Proposal> {
-  const prompt = buildPrompt(target, sources, intent, maxRules);
-  const ideas = new Map<string, readonly ProposedIdea[] | null>();
   const notes: string[] = [];
-  for (const engine of candidates) {
-    context.signal.throwIfAborted();
-    const allowed = limits();
-    if (!allowed) { notes.push(`${engine} was not asked: out of time`); continue; }
-    let answer = '';
-    try { answer = await ask(engines, engine, prompt, context, allowed); }
-    catch (error) { notes.push(`${engine} failed: ${error instanceof Error ? error.message : String(error)}`); context.signal.throwIfAborted(); continue; }
-    context.signal.throwIfAborted();
-    if (!answer.trim()) { notes.push(`${engine} gave no answer`); continue; }
-    const parsed = parseAnswer(answer, sources, maxRules);
+  if (!limits) return { proposers: [], rules: [], nothingSuitable: null, ideas: new Map(), notes: ['no engine was asked: out of time'] };
+  const answered = await collectAnswers(engines, candidates, buildPrompt(target, sources, intent, maxRules, git),
+    (engine, answer) => parseAnswer(answer, engine, sources, maxRules), context, limits, notes);
+  const ideas = new Map<string, readonly ProposedIdea[] | null>();
+  for (const { engine, parsed } of answered) {
     ideas.set(engine, parsed.valid || parsed.ideas.length > 0 ? parsed.ideas : null);
     notes.push(...parsed.dropped.map((reason) => `${engine}, dropped ${reason}`));
-    if (!parsed.valid) { notes.push(`${engine} gave an unusable answer${parsed.reason ? `: ${parsed.reason}` : ''}`); continue; }
-    return {
-      proposer: engine, rules: parsed.rules, ideas, notes,
-      nothingSuitable: parsed.rules.length === 0 ? parsed.reason || 'no reason given' : null,
-    };
+    if (!parsed.valid) notes.push(`${engine} gave an unusable answer${parsed.reason ? `: ${parsed.reason}` : ''}`);
   }
-  return { proposer: null, rules: [], nothingSuitable: null, ideas, notes };
+  const usable = answered.filter(({ parsed }) => parsed.valid);
+  const rules: Rule[] = [];
+  // Every engine's first rule runs before any second one, because engines put their best rule first and time can run out.
+  for (let index = 0; index < maxRules; index += 1) {
+    for (const { engine, parsed } of usable) {
+      const rule = parsed.rules[index];
+      if (!rule) continue;
+      const same = rules.find((other) => isSameStatement(rule, other));
+      if (same) notes.push(`${engine}, dropped a rule that says the same as ${same.id}`);
+      else rules.push({ ...rule, id: `R${rules.length + 1}` });
+    }
+  }
+  return {
+    proposers: usable.map(({ engine }) => engine), rules, ideas, notes,
+    nothingSuitable: usable.length > 0 && rules.length === 0
+      ? usable.map(({ engine, parsed }) => `${engine}: ${parsed.reason || 'no reason given'}`).join('; ') : null,
+  };
 }

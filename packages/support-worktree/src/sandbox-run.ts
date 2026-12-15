@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { spawnWithTimeout } from '@kernlang/agon-support-engine-runtime';
 
 import type { OsSandbox } from './os-sandbox.js';
+import { parseProcesses, PS_ARGUMENTS } from './sandbox-programs.js';
 
 export interface SandboxRunOptions {
   readonly script: string;
@@ -50,19 +51,20 @@ function linuxTreeRssMb(root: number): number {
   return kilobytes / 1024;
 }
 
-// The macOS sandbox forbids new processes, so the started process is the whole tree.
-function macosRssMb(pid: number): Promise<number> {
+function macosRssMb(pid: number, processName: string | null): Promise<number> {
   return new Promise((resolve) => {
-    execFile('/bin/ps', ['-o', 'rss=', '-p', String(pid)], (_error, stdout) => resolve(Number(stdout.trim() || 0) / 1024));
+    execFile('/bin/ps', PS_ARGUMENTS, { maxBuffer: 16 * 1024 * 1024 }, (_error, stdout) => resolve(parseProcesses(stdout)
+      .filter((process) => process.pid === pid || (processName !== null && process.name.startsWith(processName)))
+      .reduce((total, process) => total + process.rssMb, 0)));
   });
 }
 
-function watchMemory(pid: number, limitMb: number, kind: OsSandbox['kind']): { exceeded(): boolean; stop(): void } {
+function watchMemory(pid: number, limitMb: number, kind: OsSandbox['kind'], processName: string | null): { exceeded(): boolean; stop(): void } {
   let stopped = false;
   let exceeded = false;
   let timer: NodeJS.Timeout | undefined;
   const poll = async (): Promise<void> => {
-    const usedMb = kind === 'bwrap' ? linuxTreeRssMb(pid) : await macosRssMb(pid);
+    const usedMb = kind === 'bwrap' ? linuxTreeRssMb(pid) : await macosRssMb(pid, processName);
     if (stopped) return;
     if (usedMb > limitMb) {
       exceeded = true;
@@ -77,7 +79,7 @@ function watchMemory(pid: number, limitMb: number, kind: OsSandbox['kind']): { e
 
 export async function runSandboxed(sandbox: OsSandbox, options: SandboxRunOptions): Promise<SandboxRunResult> {
   for (const directory of ['home', 'tmp']) mkdirSync(join(options.boxDir, directory), { recursive: true });
-  const { command, args, cwd } = sandbox.command({
+  const { command, args, cwd, processName, end } = sandbox.start({
     script: options.script, boxDir: options.boxDir, args: options.args, heapMb: Math.max(64, Math.floor(options.memoryMb * 0.75)),
   });
   const maxOutputBytes = options.maxOutputBytes ?? MAX_OUTPUT_BYTES;
@@ -85,8 +87,8 @@ export async function runSandboxed(sandbox: OsSandbox, options: SandboxRunOption
   const result = await spawnWithTimeout({
     command, args, cwd, timeout: options.timeoutMs, signal: options.signal,
     maxOutputBytes, maxCapturedBytesPerStream: Math.min(MAX_CAPTURED_BYTES, maxOutputBytes),
-    onSpawn: (pid) => { watcher = watchMemory(pid, options.memoryMb, sandbox.kind); },
-  }).finally(() => watcher?.stop());
+    onSpawn: (pid) => { watcher = watchMemory(pid, options.memoryMb, sandbox.kind, processName); },
+  }).finally(() => { watcher?.stop(); end(); });
   const stopped = watcher?.exceeded() ? 'memory'
     : result.aborted ? 'aborted'
     : result.timedOut ? 'timeout'

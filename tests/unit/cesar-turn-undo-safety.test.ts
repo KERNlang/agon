@@ -246,6 +246,49 @@ describe('turn history', () => {
   });
 });
 
+describe('overlapping edits of one file', () => {
+  const startEdit = () => {
+    let settle!: (ok: boolean) => void;
+    const result = new Promise<boolean>((resolve) => { settle = resolve; });
+    const handler = { definition: { name: 'Write' }, execute: async () => ({ ok: await result, content: '' }) } as unknown as ToolHandler;
+    const done = withTurnUndo(handler).execute({ file_path: 'blob' }, toolContext());
+    return async (ok: boolean) => { settle(ok); await done; };
+  };
+
+  it.each([
+    ['both fail without a change', false, false, 'empty'],
+    ['the first succeeds', true, false, 'undone'],
+    ['the second succeeds', false, true, 'undone'],
+    ['the first fails after a change', 'partial', false, 'undone'],
+  ])('a binary file is listed as not undoable only if an edit took effect: %s', async (_name, first, second, status) => {
+    writeFileSync(join(cwd, 'blob'), Buffer.from([0, 1]));
+    markUserTurnBoundary();
+    const finishFirst = startEdit();
+    const finishSecond = startEdit();
+    if (first === 'partial') writeFileSync(join(cwd, 'blob'), 'partial');
+    await finishFirst(first === true);
+    await finishSecond(second);
+    const report = undoLastTurn(cwd);
+    expect(report.status).toBe(status);
+    expect(report.notUndoable).toHaveLength(status === 'empty' ? 0 : 1);
+  });
+
+  it('two failed no-op edits do not evict an older snapshot at the storage cap', async () => {
+    configSet('undoMaxTotalBytes', 1500);
+    invalidateConfigCache();
+    writeFileSync(join(cwd, 'old'), 'o'.repeat(1000));
+    writeFileSync(join(cwd, 'blob'), 'b'.repeat(1000));
+    markUserTurnBoundary();
+    await write('old', 'old-edited');
+    markUserTurnBoundary();
+    const finishFirst = startEdit();
+    const finishSecond = startEdit();
+    await finishFirst(false);
+    await finishSecond(false);
+    expect(undoLastTurn(cwd).restored).toEqual(['old']);
+  });
+});
+
 describe('failed edits', () => {
   it('a failed edit that left the file alone does not create an undoable turn', async () => {
     writeFileSync(join(cwd, 'a'), 'v0');

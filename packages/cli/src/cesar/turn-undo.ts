@@ -34,6 +34,7 @@ interface TrackedFile {
   pre: PreState;
   post?: DiskState;
   inflight: number;
+  edited: boolean;
   failedButChanged: boolean;
 }
 
@@ -241,7 +242,7 @@ function driftSince(post: DiskState, current: DiskState): string | null {
   return post.mode === current.mode && post.uid === current.uid && post.gid === current.gid ? null : 'permissions or owner changed since the turn';
 }
 
-interface PendingMutation { turn: UndoTurn; file: TrackedFile; first: boolean }
+interface PendingMutation { turn: UndoTurn; file: TrackedFile }
 
 function beginFileMutation(rawPath: string, cwd: string): PendingMutation | null {
   const turn = currentTurn(cwd);
@@ -252,11 +253,11 @@ function beginFileMutation(rawPath: string, cwd: string): PendingMutation | null
   if (existing) {
     existing.aliases.add(path);
     existing.inflight += 1;
-    return { turn, file: existing, first: false };
+    return { turn, file: existing };
   }
-  const file: TrackedFile = { path, realPath, aliases: new Set([path]), pre: capturePreState(path, realPath, turn), inflight: 1, failedButChanged: false };
+  const file: TrackedFile = { path, realPath, aliases: new Set([path]), pre: capturePreState(path, realPath, turn), inflight: 1, edited: false, failedButChanged: false };
   turn.files.set(realPath, file);
-  return { turn, file, first: true };
+  return { turn, file };
 }
 
 function forgetFile(turn: UndoTurn, file: TrackedFile): void {
@@ -266,19 +267,19 @@ function forgetFile(turn: UndoTurn, file: TrackedFile): void {
   releaseUnreferencedBlobs();
 }
 
-function finishFileMutation({ turn, file, first }: PendingMutation, ok: boolean): void {
+function finishFileMutation({ turn, file }: PendingMutation, ok: boolean): void {
   file.inflight -= 1;
+  if (ok) file.edited = true;
   if (file.pre.kind === 'unavailable') {
-    const unchanged = statSignature(file.realPath) === file.pre.signature;
-    if (!ok && !unchanged) file.failedButChanged = true;
-    if (first && !ok && unchanged && file.inflight === 0) forgetFile(turn, file);
+    if (!ok && statSignature(file.realPath) !== file.pre.signature) file.failedButChanged = true;
+    if (file.inflight === 0 && !file.edited && !file.failedButChanged) forgetFile(turn, file);
     return;
   }
   const state = readDiskState(file.realPath);
   if (!ok && (file.post ? driftSince(file.post, state) !== null : !matchesPre(file.pre, state))) file.failedButChanged = true;
   file.post = state;
-  if (file.inflight === 0 && matchesPre(file.pre, state)) {
-    forgetFile(turn, file);
+  if (matchesPre(file.pre, state)) {
+    if (file.inflight === 0) forgetFile(turn, file);
     return;
   }
   if (file.pre.kind === 'file' && file.pre.pendingBytes) {

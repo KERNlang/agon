@@ -1,14 +1,17 @@
-const SAFE_REDIRECT = /^&?(?:>>?\s*\/dev\/null|>&[12])(?=[\s;|&]|$)/;
+const SAFE_REDIRECT = /^&?(?:>>?[ \t]*\/dev\/null|>&[12])(?=[ \t\n;|&]|$)/;
+const UNKNOWN_WORDS = '\0';
+const EXPANSION = /[*?[]|^[^{]*\{.*(?:,|\.\.)/;
+const MAY_BECOME_OPTION = /^[-{*?[]/;
 const SED_PRINT_SCRIPT = /^(?:\d+|\$)?(?:,(?:\d+|\$))?p$/;
 
 const READ_ONLY_VERBS = new Map<string, RegExp | null>([
   ...['basename', 'cat', 'cd', 'cmp', 'cut', 'df', 'diff', 'dirname', 'du', 'echo', 'egrep', 'false', 'fgrep', 'grep', 'head', 'id', 'jq', 'ls', 'nl', 'printenv', 'printf', 'pwd', 'readlink', 'realpath', 'stat', 'tac', 'tail', 'tr', 'true', 'uname', 'wc', 'which', 'whoami'].map((verb): [string, null] => [verb, null]),
-  ['fd', /^(?:-[a-zA-Z]*[xX]|--exec)/],
-  ['file', /^(?:-[a-zA-Z]*C|--compile)/],
+  ['fd', /^(?:-(?!-)[^CEScdejot]*[xX]|--exec)/],
+  ['file', /^(?:-(?!-).*C|--co)/],
   ['find', /^-(?:delete|exec|execdir|ok|okdir|fprint|fprint0|fprintf|fls)$/],
   ['rg', /^--(?:pre|hostname-bin)/],
-  ['sort', /^(?:-[a-zA-Z]*o|--output|--compress)/],
-  ['tree', /^-o$/],
+  ['sort', /^(?:-[a-zA-Z]*o|--o|--co)/],
+  ['tree', /^-(?!-).*[oR]/],
 ]);
 
 const GIT_READ_ONLY = new Map<string, { deny?: RegExp; only?: RegExp }>([
@@ -21,12 +24,14 @@ const GIT_READ_ONLY = new Map<string, { deny?: RegExp; only?: RegExp }>([
 function splitSimpleCommands(command: string): string[][] | null {
   const commands: string[][] = [[]];
   let word = '';
+  let unquoted = '';
   let started = false;
   let wordQuoted = false;
   let quote: '"' | "'" | null = null;
   const endWord = () => {
-    if (started) commands[commands.length - 1].push(word);
+    if (started) commands[commands.length - 1].push(MAY_BECOME_OPTION.test(word) && EXPANSION.test(unquoted) ? UNKNOWN_WORDS : word);
     word = '';
+    unquoted = '';
     started = false;
     wordQuoted = false;
   };
@@ -41,6 +46,7 @@ function splitSimpleCommands(command: string): string[][] | null {
     if (ch === '\\') {
       i += 1;
       if (i >= command.length || command[i] === '\n') return null;
+      if (quote && !'$`"\\'.includes(command[i])) word += '\\';
       word += command[i];
       started = true;
       wordQuoted = true;
@@ -57,11 +63,16 @@ function splitSimpleCommands(command: string): string[][] | null {
       wordQuoted = true;
       continue;
     }
+    if (ch === '#' && !started) {
+      if (command.includes('\n', i)) return null;
+      break;
+    }
     if (ch === '>' || (ch === '&' && command[i + 1] === '>')) {
       const redirect = SAFE_REDIRECT.exec(command.slice(i));
       if (!redirect) return null;
       if (ch === '>' && !wordQuoted && /^\d+$/.test(word)) {
         word = '';
+        unquoted = '';
         started = false;
       }
       endWord();
@@ -77,11 +88,12 @@ function splitSimpleCommands(command: string): string[][] | null {
       commands.push([]);
       continue;
     }
-    if (/\s/.test(ch)) {
+    if (ch === ' ' || ch === '\t') {
       endWord();
       continue;
     }
     word += ch;
+    unquoted += ch;
     started = true;
   }
   if (quote) return null;
@@ -96,15 +108,18 @@ function isGitReadOnly(args: string[]): boolean {
 }
 
 function isReadOnlySimpleCommand([verb, ...args]: string[]): boolean {
+  const deny = READ_ONLY_VERBS.get(verb);
+  if (deny === null) return true;
+  if (args.includes(UNKNOWN_WORDS)) return false;
   if (verb === 'git') return isGitReadOnly(args);
   if (verb === 'sed') return args.length >= 2 && args[0] === '-n' && SED_PRINT_SCRIPT.test(args[1]) && !args.slice(2).some((arg) => arg.startsWith('-'));
-  if (!READ_ONLY_VERBS.has(verb)) return false;
-  const deny = READ_ONLY_VERBS.get(verb);
-  return !deny || !args.some((arg) => deny.test(arg));
+  return deny !== undefined && !args.some((arg) => deny.test(arg));
 }
 
 export function bashMayMutate(command: string): boolean {
-  const trimmed = command.trim();
+  let end = command.length;
+  while (end > 0 && ' \t\n'.includes(command[end - 1])) end -= 1;
+  const trimmed = command.slice(0, end).replace(/^[ \t\n]+/, '');
   if (!trimmed) return false;
   const commands = splitSimpleCommands(trimmed);
   return commands === null || !commands.every(isReadOnlySimpleCommand);

@@ -18,14 +18,19 @@ export async function listToolFreeEngines(engines: EnginePort, context: Invocati
   });
 }
 
+export interface EngineLimits { readonly timeoutSeconds: number; readonly maxTokens: number }
+
 export async function ask(
-  engines: EnginePort, engineId: string, prompt: string, context: InvocationContext, timeoutSeconds: number,
+  engines: EnginePort, engineId: string, prompt: string, context: InvocationContext, limits: EngineLimits,
 ): Promise<string> {
-  const response: Json = await engines.dispatch(engineId, prompt, context, { mode: 'exec', textOnly: true, timeoutSeconds });
+  const response: Json = await engines.dispatch(engineId, prompt, context, { mode: 'exec', textOnly: true, ...limits });
   if (typeof response === 'string') return response;
   if (typeof response !== 'object' || response === null || Array.isArray(response)) return '';
-  const { exitCode, stdout } = response as { readonly [key: string]: Json };
-  return (exitCode === undefined || exitCode === 0) && typeof stdout === 'string' ? stdout : '';
+  const { exitCode, stdout, engineFault, stderr } = response as { readonly [key: string]: Json };
+  if (engineFault === 'length') throw new Error(`the answer was cut off at ${limits.maxTokens} output tokens`);
+  if (engineFault === 'timeout') throw new Error(`no answer within ${limits.timeoutSeconds} s`);
+  if (exitCode !== undefined && exitCode !== 0) throw new Error(`exit ${String(exitCode)} ${String(stderr ?? '').slice(0, 300)}`.trim());
+  return typeof stdout === 'string' ? stdout : '';
 }
 
 /** The marker is random, so the quoted text cannot close its own block. */

@@ -6,7 +6,7 @@ import { isTestFile } from '@kernlang/agon-support-worktree';
 
 import type { SourceTree } from './bundle.js';
 import { ask, parseJsonAnswer, untrusted, UNTRUSTED_NOTICE } from './engines.js';
-import type { EnginePort } from './engines.js';
+import type { EngineLimits, EnginePort } from './engines.js';
 import type { Proposal } from './propose.js';
 import type { HarnessResult } from './protocol.js';
 import { isSameIdea } from './rules.js';
@@ -14,7 +14,7 @@ import type { Rule } from './rules.js';
 
 export type Verdict = 'real-bug' | 'wrong-rule' | 'unclear';
 
-export interface Judgement { readonly engine: string; readonly verdict: Verdict; readonly reason: string }
+export interface Judgement { readonly engine: string; readonly verdict: Verdict; readonly reason: string; readonly cause: string; readonly fix: string }
 
 const VERDICTS: readonly unknown[] = ['real-bug', 'wrong-rule', 'unclear'] satisfies Verdict[];
 const CONTEXT_LINES = 150;
@@ -56,7 +56,7 @@ ${UNTRUSTED_NOTICE}
 - "unclear": you cannot tell from this information.
 Refusing to act because something changed in between is often deliberate. Do not answer "real-bug" only because the rule failed.
 
-Answer with one JSON object and nothing else: {"verdict":"real-bug" or "wrong-rule" or "unclear","reason":"one or two sentences"}
+Answer with one JSON object and nothing else: {"verdict":"real-bug" or "wrong-rule" or "unclear","reason":"one or two sentences","cause":"for a real bug: the likely cause, with file and line","fix":"for a real bug: the smallest fix you suggest"}
 
 ${untrusted('rule', JSON.stringify(rule, null, 2))}
 
@@ -71,19 +71,25 @@ ${untrusted('existing tests', existingTests(tree, rule))}
 }
 
 function parseVerdict(answer: string): Omit<Judgement, 'engine'> | null {
-  const value = parseJsonAnswer(answer) as { verdict?: unknown; reason?: unknown } | null | undefined;
+  const value = parseJsonAnswer(answer) as { verdict?: unknown; reason?: unknown; cause?: unknown; fix?: unknown } | null | undefined;
   if (typeof value !== 'object' || value === null || !VERDICTS.includes(value.verdict) || typeof value.reason !== 'string') return null;
-  return { verdict: value.verdict as Verdict, reason: value.reason.slice(0, 1000) };
+  const optional = (text: unknown) => typeof text === 'string' ? text.slice(0, 1000) : '';
+  return { verdict: value.verdict as Verdict, reason: value.reason.slice(0, 1000), cause: optional(value.cause), fix: optional(value.fix) };
 }
 
 export async function judgeFailure(
   engines: EnginePort, judges: readonly string[], tree: SourceTree, rule: Rule, failed: HarnessResult, intent: string,
-  context: InvocationContext, timeoutSeconds: () => number,
+  context: InvocationContext, limits: () => EngineLimits | null, notes: string[],
 ): Promise<Judgement | null> {
   const prompt = buildPrompt(tree, rule, failed, intent);
   for (const engine of judges) {
+    const allowed = limits();
+    if (!allowed) { notes.push(`${engine} did not judge ${rule.id}: out of time`); continue; }
     let verdict: ReturnType<typeof parseVerdict> = null;
-    try { verdict = parseVerdict(await ask(engines, engine, prompt, context, timeoutSeconds())); } catch { /* the next judge is asked */ }
+    try {
+      verdict = parseVerdict(await ask(engines, engine, prompt, context, allowed));
+      if (!verdict) notes.push(`${engine} judged ${rule.id} in an unusable form`);
+    } catch (error) { notes.push(`${engine} could not judge ${rule.id}: ${error instanceof Error ? error.message : String(error)}`); }
     context.signal.throwIfAborted();
     if (verdict) return { engine, ...verdict };
   }

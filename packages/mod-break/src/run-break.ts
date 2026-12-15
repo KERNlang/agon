@@ -11,7 +11,7 @@ import type { SourceTree } from './bundle.js';
 import { createWorkspace } from './checkout.js';
 import type { Workspace } from './checkout.js';
 import { listToolFreeEngines } from './engines.js';
-import type { EnginePort } from './engines.js';
+import type { EngineLimits, EnginePort } from './engines.js';
 import { OutOfTime } from './execute.js';
 import { git } from './git.js';
 import { independentJudges, judgeFailure } from './judge.js';
@@ -34,6 +34,8 @@ export interface BreakOptions {
   readonly minutes?: number;
   readonly memoryMb?: number;
   readonly processSeconds?: number;
+  /** Output token limit per engine answer, including its thinking. */
+  readonly engineTokens?: number;
   readonly seed?: number;
   readonly maxDiffChars?: number;
 }
@@ -44,8 +46,12 @@ export interface BreakDependencies {
   readonly sandboxHost?: SandboxHost;
 }
 
-const DEFAULTS = { rules: 3, runs: 200, minutes: 15, memoryMb: 2048, processSeconds: 60 } as const;
+const DEFAULTS = { rules: 3, runs: 200, minutes: 10, memoryMb: 2048, processSeconds: 60, engineTokens: 48_000 } as const;
 const MAX_INTENT_CHARS = 4000;
+const MAX_ENGINE_SECONDS = 360;
+const MIN_ENGINE_SECONDS = 20;
+/** Kept free while rules are proposed, so that they can still be run and judged. */
+const TESTING_RESERVE_SECONDS = 120;
 
 type Progress = { -readonly [Key in keyof ReportFacts]: ReportFacts[Key] };
 
@@ -76,8 +82,13 @@ async function runInWorkspace(
   const sources = readModules(checkout, target);
   const intent = commitMessages(target);
 
-  const proposal = await proposeRules(engines, toolFree, target, sources, intent, options.rules ?? DEFAULTS.rules, context);
-  progress.notes = proposal.notes;
+  const engineLimits = (reserveSeconds: number) => (): EngineLimits | null => {
+    const timeoutSeconds = Math.min(MAX_ENGINE_SECONDS, Math.floor((deadline - Date.now()) / 1000) - reserveSeconds);
+    return timeoutSeconds < MIN_ENGINE_SECONDS ? null : { timeoutSeconds, maxTokens: options.engineTokens ?? DEFAULTS.engineTokens };
+  };
+  const proposal = await proposeRules(engines, toolFree, target, sources, intent, options.rules ?? DEFAULTS.rules, context, engineLimits(TESTING_RESERVE_SECONDS));
+  const notes = [...proposal.notes];
+  progress.notes = notes;
   progress.proposer = proposal.proposer;
   if (proposal.proposer === null) { progress.reason = 'no engine gave a usable answer'; return; }
   if (proposal.nothingSuitable !== null) {
@@ -99,8 +110,7 @@ async function runInWorkspace(
 
   const decide = async (rule: Rule, { failed, facts }: ConfirmedFailure): Promise<RuleReport> => {
     const judges = independentJudges(rule, proposal, toolFree);
-    const secondsLeft = () => Math.max(1, Math.min(300, Math.ceil((deadline - Date.now()) / 1000)));
-    const judge = await judgeFailure(engines, judges, tree, rule, failed, intent, context, secondsLeft);
+    const judge = await judgeFailure(engines, judges, tree, rule, failed, intent, context, engineLimits(0), notes);
     if (!judge) {
       return reportRule(rule, 'UNPROVEN', judges.length === 0
         ? 'the failure repeats, but there is no independent engine to judge it' : 'the failure repeats, but no judge gave a usable answer', facts);

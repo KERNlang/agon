@@ -98,7 +98,8 @@ class Execution {
     const example = new Example(this.rule);
     let failure: RuleFailure | null = null;
     try {
-      example.context.state = await this.rule.setup(example.context);
+      const state = await this.rule.setup(example.context);
+      if (state !== undefined) example.context.state = state;
       await fc.asyncModelRun(() => ({ model: example, real: example }), commands);
     } catch (error) {
       if (!example.failure && !example.crash) this.error = `setup or when threw ${describeError(error)}`;
@@ -134,7 +135,7 @@ class Example {
       this.failure ??= { code: failed.code, step: this.currentStep, expected: failed.expected, actual: failed.actual };
       throw failed;
     };
-    this.context = { state: undefined, fail, fc, fs, os, path, tmp: exampleDir };
+    this.context = { state: {}, fail, fc, fs, os, path, tmp: exampleDir };
   }
 
   async step(name: string, text: string, action: () => unknown): Promise<void> {

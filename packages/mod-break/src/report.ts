@@ -1,3 +1,4 @@
+import type { Judgement } from './judge.js';
 import type { RuleFailure } from './protocol.js';
 import type { Rule } from './rules.js';
 
@@ -17,7 +18,7 @@ export interface RuleReport {
   readonly failure?: RuleFailure;
   readonly executed?: readonly string[];
   readonly comparison?: Comparison;
-  readonly judge?: { readonly engine: string; readonly verdict: string; readonly reason: string };
+  readonly judge?: Judgement;
   readonly replay?: string;
 }
 
@@ -82,6 +83,8 @@ function ruleLines(rule: RuleReport): string[] {
   }
   if (rule.comparison) lines.push(`  Compared with the base commit: ${rule.comparison}`);
   if (rule.judge) lines.push(`  Judge ${rule.judge.engine}: ${rule.judge.verdict}. ${rule.judge.reason}`);
+  if (rule.outcome === 'BUG' && rule.judge?.cause) lines.push(`  Likely cause: ${rule.judge.cause}`);
+  if (rule.outcome === 'BUG' && rule.judge?.fix) lines.push(`  Suggested fix: ${rule.judge.fix}`);
   if (rule.replay) lines.push(`  Saved replay: ${rule.replay}`);
   return lines;
 }

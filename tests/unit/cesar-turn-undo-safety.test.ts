@@ -135,6 +135,21 @@ describe('shell command classification', () => {
   });
 
   it.each([
+    'sort {-o,out} in', 'sort {"-o",out} in', 'sort -{n..o} out in', 'find . {-delete,-name} x',
+    'sort *', 'sort ?oout in', 'sort -?out in', 'sort ""*', 'find . *', 'git diff *', 'sed -n 1p *',
+    "echo hi # '\nrm x #'", '"c\\at" a', 'cat\u00a0a', 'cat\va', '\u00a0cat a',
+  ])('shell expansion in %j hides a file change behind a read-only command', (command) => {
+    expect(bashMayMutate(command)).toBe(true);
+  });
+
+  it.each([
+    'tree -o out', 'tree -oout', 'tree -ao out', 'tree -H . -L 1 -R', 'sort --o out in', 'sort --ou=out in', 'file -0C -m a', 'file --comp -m a', 'fd -0x rm',
+  ])('bundled or shortened option in %j writes or runs something while looking read-only', (command) => {
+    expect(bashMayMutate(command)).toBe(true);
+  });
+
+  it.each([
+    'ls {a,b}', 'cat *.md', 'rg foo src/{a,b} src/*.ts', "find . -name '*.{ts,js}'", 'find . -name {}', 'sort \\{-o,out\\} in', 'git show HEAD@{1}', 'git log @{u}..HEAD', "jq '{a, b}' f", 'grep "a\\.b" f', "ls # isn't run", 'tree -a -L 2 --noreport',
     'ls -la', 'cat a b', 'git status', 'git log --oneline -5', 'git diff HEAD', 'git branch', 'git branch --show-current', 'rg "a|b" src', "grep 'x > y' f",
     'ls 2>/dev/null', 'cat a 2>&1 | head -5', 'find . -name "*.ts"', 'sed -n 1,20p f', 'cd src && ls', 'echo "a;b"', '',
   ])('proven read-only command %j raises no warning', (command) => {

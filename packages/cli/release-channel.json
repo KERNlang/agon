@@ -10,10 +10,10 @@
         "@kernlang/agon-mod-api"
       ],
       "sourceLocator": "@kernlang/agon-kernel@1.0.0",
-      "integrity": "sha512-3/RP/EtVBYgH6kZoYzQOEau3EjUkbuk+giDmi75Rhz54XvLgRYlkvyfmuT1Ar4ABkQM7bR1kEkTaX/QUKOeinA==",
-      "contentHash": "sha256:021dcbf2ef0f26657e371d89fc946a057a3a27bb1d4804354a5f55a99fd1bacb",
+      "integrity": "sha512-LptizhNXFvlfi2+NlTg4zFTmmSeyFfZgBaJ7CTUWhB+d6Hc4fcrlreubxP0br0T5yrEUrUpdw3DnWFSgKmTK0w==",
+      "contentHash": "sha256:a1cd78c1fd0c72276b51eb696bf52166809a287beabcf4dd9ffb52adced0b3a9",
       "manifestHash": "sha256:9ee85c1b0a5350661d5d135524b31ac05261d6108e6707a1745a1302aaaef56b",
-      "payloadHash": "sha256:ef26e42d9c4b4eda19689d208b8f888d17d623da4ca249d2be1c0c453f05bd94"
+      "payloadHash": "sha256:92baf7323a9f2c4610a05d0335416542be0afded9e5401509d43ee16c96f6075"
     },
     {
       "id": "@kernlang/agon-mod-api",
@@ -637,20 +637,22 @@
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
         "@kernlang/agon-support-verification",
-        "@kernlang/agon-support-worktree"
+        "@kernlang/agon-support-worktree",
+        "@kernlang/agon-support-panel"
       ],
       "modId": "agon.mutate",
       "manifestDependencies": [
         "agon.api",
         "agon.engine-runtime",
+        "agon.panel",
         "agon.verification",
         "agon.worktree"
       ],
       "sourceLocator": "@kernlang/agon-mod-mutate@1.0.0",
-      "integrity": "sha512-QkDyzjOpZa/1urs4xIdQPGOC6nZq+CU+vZxQ6b79eIbeONl3KkI1Z7LwHfh8OiwB4BjsuhmVQ4dJ1S6vTG5fgA==",
-      "contentHash": "sha256:3a786533ac702a177d473e85802e44fa43b5f9a9dbd03dc1484f293b297d80f3",
-      "manifestHash": "sha256:72b48f344d3f0dffa823039ec7f69713f1e71383a60fa76fc4cbc962a4403810",
-      "payloadHash": "sha256:1621834ecd7ea02aefdad77ac49b690520b7eadc14057545b830cf3711ae9168"
+      "integrity": "sha512-1tT+yoGBhpY5QcqacZt+tIobbp1YG4nNbW1d3jXdPChpIWVqOdrJrzYcRl3pY1JBaPukLC3dWkayU67qh0hbvQ==",
+      "contentHash": "sha256:8ca717a787fb9e5ffca39c5a92c5b7e7ad04440bfe625e1cfa8871a518157afc",
+      "manifestHash": "sha256:ac415b59c0062f2fb54755dc4b87c4f0d438698b1a40d6c4ba905996271d6976",
+      "payloadHash": "sha256:751a80f0689c2475f8d26431b046ecd39ac59f3ab8ad550574957241898060d0"
     },
     {
       "id": "@kernlang/agon-mod-naturalize",
@@ -938,8 +940,8 @@
     "README.md",
     "dist/agon-orchestration-3FHZ62KI.js",
     "dist/agon-orchestration-3FHZ62KI.js.map",
-    "dist/app-LJSBURTT.js",
-    "dist/app-LJSBURTT.js.map",
+    "dist/app-2TN4VBCI.js",
+    "dist/app-2TN4VBCI.js.map",
     "dist/attach-YN4DVXVC.js",
     "dist/attach-YN4DVXVC.js.map",
     "dist/browser-host.js",
@@ -970,10 +972,8 @@
     "dist/chunk-D5XB3WNT.js.map",
     "dist/chunk-DUVPUPUR.js",
     "dist/chunk-DUVPUPUR.js.map",
-    "dist/chunk-FBMYJT5I.js",
-    "dist/chunk-FBMYJT5I.js.map",
-    "dist/chunk-GGNX4QPB.js",
-    "dist/chunk-GGNX4QPB.js.map",
+    "dist/chunk-EVGQELNS.js",
+    "dist/chunk-EVGQELNS.js.map",
     "dist/chunk-HOTRTMHB.js",
     "dist/chunk-HOTRTMHB.js.map",
     "dist/chunk-HZQJ6MNN.js",
@@ -984,18 +984,18 @@
     "dist/chunk-IUXC7V6V.js.map",
     "dist/chunk-JMMX4OZC.js",
     "dist/chunk-JMMX4OZC.js.map",
-    "dist/chunk-L6T636GP.js",
-    "dist/chunk-L6T636GP.js.map",
     "dist/chunk-LRUN32H4.js",
     "dist/chunk-LRUN32H4.js.map",
+    "dist/chunk-M2V2RRO4.js",
+    "dist/chunk-M2V2RRO4.js.map",
     "dist/chunk-N3JQ7PAY.js",
     "dist/chunk-N3JQ7PAY.js.map",
     "dist/chunk-N4RTMLOH.js",
     "dist/chunk-N4RTMLOH.js.map",
-    "dist/chunk-N73XMRGP.js",
-    "dist/chunk-N73XMRGP.js.map",
     "dist/chunk-NCPONQMJ.js",
     "dist/chunk-NCPONQMJ.js.map",
+    "dist/chunk-NLUX5EJH.js",
+    "dist/chunk-NLUX5EJH.js.map",
     "dist/chunk-P5AQDCKT.js",
     "dist/chunk-P5AQDCKT.js.map",
     "dist/chunk-QBSUTLTV.js",
@@ -1010,6 +1010,8 @@
     "dist/chunk-SF52ZVBR.js.map",
     "dist/chunk-U2FTMNRP.js",
     "dist/chunk-U2FTMNRP.js.map",
+    "dist/chunk-U6WVFITN.js",
+    "dist/chunk-U6WVFITN.js.map",
     "dist/chunk-VYXEWMC4.js",
     "dist/chunk-VYXEWMC4.js.map",
     "dist/chunk-WAE5AURO.js",
@@ -1042,12 +1044,12 @@
     "dist/first-party-services-4NZDFFT2.js.map",
     "dist/first-party-services-S2OVRU5I.js",
     "dist/first-party-services-S2OVRU5I.js.map",
-    "dist/forge-CQODFU24.js",
-    "dist/forge-CQODFU24.js.map",
+    "dist/forge-I5XOWMOM.js",
+    "dist/forge-I5XOWMOM.js.map",
     "dist/index.js",
     "dist/index.js.map",
-    "dist/intent-skills-P75NGHXU.js",
-    "dist/intent-skills-P75NGHXU.js.map",
+    "dist/intent-skills-KRI3A4LN.js",
+    "dist/intent-skills-KRI3A4LN.js.map",
     "dist/lazy-commands-JWVHWCQL.js",
     "dist/lazy-commands-JWVHWCQL.js.map",
     "dist/login-E3RH5WDN.js",
@@ -1060,8 +1062,8 @@
     "dist/models-EEHA2DJP.js.map",
     "dist/onboarding-KIBTRLK7.js",
     "dist/onboarding-KIBTRLK7.js.map",
-    "dist/plan-mode-ER5UL323.js",
-    "dist/plan-mode-ER5UL323.js.map",
+    "dist/plan-mode-ADXKN46W.js",
+    "dist/plan-mode-ADXKN46W.js.map",
     "dist/provider-FVDF5Z3E.js",
     "dist/provider-FVDF5Z3E.js.map",
     "dist/release-channel.json",
@@ -1296,7 +1298,7 @@
           "@kernlang/agon-mod-api": "1.0.0",
           "semver": "^7.7.4"
         },
-        "integrity": "sha512-3/RP/EtVBYgH6kZoYzQOEau3EjUkbuk+giDmi75Rhz54XvLgRYlkvyfmuT1Ar4ABkQM7bR1kEkTaX/QUKOeinA==",
+        "integrity": "sha512-LptizhNXFvlfi2+NlTg4zFTmmSeyFfZgBaJ7CTUWhB+d6Hc4fcrlreubxP0br0T5yrEUrUpdw3DnWFSgKmTK0w==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-kernel/-/agon-kernel-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-agent": {
@@ -1547,12 +1549,13 @@
           "@kernlang/agon-mod-api": "1.0.0",
           "@kernlang/agon-support-engine-runtime": "1.0.0",
           "@kernlang/agon-support-verification": "1.0.0",
-          "@kernlang/agon-support-worktree": "1.0.0"
+          "@kernlang/agon-support-worktree": "1.0.0",
+          "@kernlang/agon-support-panel": "1.0.0"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-QkDyzjOpZa/1urs4xIdQPGOC6nZq+CU+vZxQ6b79eIbeONl3KkI1Z7LwHfh8OiwB4BjsuhmVQ4dJ1S6vTG5fgA==",
+        "integrity": "sha512-1tT+yoGBhpY5QcqacZt+tIobbp1YG4nNbW1d3jXdPChpIWVqOdrJrzYcRl3pY1JBaPukLC3dWkayU67qh0hbvQ==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-mutate/-/agon-mod-mutate-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-naturalize": {

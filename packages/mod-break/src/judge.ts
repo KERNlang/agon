@@ -1,0 +1,91 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import type { InvocationContext } from '@kernlang/agon-mod-api';
+import { isTestFile } from '@kernlang/agon-support-worktree';
+
+import type { SourceTree } from './bundle.js';
+import { ask, parseJsonAnswer, untrusted, UNTRUSTED_NOTICE } from './engines.js';
+import type { EnginePort } from './engines.js';
+import type { Proposal } from './propose.js';
+import type { HarnessResult } from './protocol.js';
+import { isSameIdea } from './rules.js';
+import type { Rule } from './rules.js';
+
+export type Verdict = 'real-bug' | 'wrong-rule' | 'unclear';
+
+export interface Judgement { readonly engine: string; readonly verdict: Verdict; readonly reason: string }
+
+const VERDICTS: readonly unknown[] = ['real-bug', 'wrong-rule', 'unclear'] satisfies Verdict[];
+const CONTEXT_LINES = 150;
+const MAX_TEST_CHARS = 30_000;
+
+/** Engines that proposed neither this rule nor an equivalent one, and whose earlier answers could be read. */
+export function independentJudges(rule: Rule, proposal: Proposal, toolFree: readonly string[]): string[] {
+  return toolFree.filter((engine) => {
+    const ideas = proposal.ideas.get(engine);
+    return engine !== proposal.proposer && ideas !== null && !(ideas ?? []).some((idea) => isSameIdea(rule, idea));
+  });
+}
+
+function existingTests(tree: SourceTree, rule: Rule): string {
+  const names = rule.modules.map((module) => module.path.slice(module.path.lastIndexOf('/') + 1).replace(/\.\w+$/, ''));
+  let text = '';
+  for (const file of [...tree.files].filter((path) => isTestFile(path) && /\.[cm]?[jt]sx?$/.test(path))) {
+    let source: string;
+    try { source = readFileSync(join(tree.root, file), 'utf8'); } catch { continue; }
+    if (!names.some((name) => source.includes(`/${name}`))) continue;
+    text += `// ${file}\n${source}\n`;
+    if (text.length > MAX_TEST_CHARS) return `${text.slice(0, MAX_TEST_CHARS)}\n[more tests exist and are not shown]`;
+  }
+  return text || '(no existing test imports these modules)';
+}
+
+function surroundingCode(tree: SourceTree, rule: Rule): string {
+  return readFileSync(join(tree.root, rule.file), 'utf8').split('\n')
+    .map((text, index) => `${index + 1}\t${text}`)
+    .slice(Math.max(0, rule.line - 1 - CONTEXT_LINES), rule.line + CONTEXT_LINES).join('\n');
+}
+
+function buildPrompt(tree: SourceTree, rule: Rule, failed: HarnessResult, intent: string): string {
+  return `Another engine proposed a rule for a code change. A program broke the rule and the failure repeats. Decide whether that shows a real bug.
+${UNTRUSTED_NOTICE}
+
+- "real-bug": the code does something its users would call wrong, with steps that can really happen.
+- "wrong-rule": the behaviour is intended, documented, covered by an existing test or stated in the commit message, or the rule misuses the code, or the values cannot occur.
+- "unclear": you cannot tell from this information.
+Refusing to act because something changed in between is often deliberate. Do not answer "real-bug" only because the rule failed.
+
+Answer with one JSON object and nothing else: {"verdict":"real-bug" or "wrong-rule" or "unclear","reason":"one or two sentences"}
+
+${untrusted('rule', JSON.stringify(rule, null, 2))}
+
+${untrusted('failing steps and values', JSON.stringify({ steps: failed.executed, failure: failed.failure }, null, 2))}
+
+${untrusted('commit messages of the change', intent)}
+
+${untrusted(`${rule.file} with line numbers`, surroundingCode(tree, rule))}
+
+${untrusted('existing tests', existingTests(tree, rule))}
+`;
+}
+
+function parseVerdict(answer: string): Omit<Judgement, 'engine'> | null {
+  const value = parseJsonAnswer(answer) as { verdict?: unknown; reason?: unknown } | null | undefined;
+  if (typeof value !== 'object' || value === null || !VERDICTS.includes(value.verdict) || typeof value.reason !== 'string') return null;
+  return { verdict: value.verdict as Verdict, reason: value.reason.slice(0, 1000) };
+}
+
+export async function judgeFailure(
+  engines: EnginePort, judges: readonly string[], tree: SourceTree, rule: Rule, failed: HarnessResult, intent: string,
+  context: InvocationContext, timeoutSeconds: () => number,
+): Promise<Judgement | null> {
+  const prompt = buildPrompt(tree, rule, failed, intent);
+  for (const engine of judges) {
+    let verdict: ReturnType<typeof parseVerdict> = null;
+    try { verdict = parseVerdict(await ask(engines, engine, prompt, context, timeoutSeconds())); } catch { /* the next judge is asked */ }
+    context.signal.throwIfAborted();
+    if (verdict) return { engine, ...verdict };
+  }
+  return null;
+}

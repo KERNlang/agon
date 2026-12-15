@@ -53,6 +53,9 @@
       "path": "packages/mcp"
     },
     {
+      "path": "./packages/mod-break"
+    },
+    {
       "path": "packages/mod-ask"
     },
     {

@@ -22,6 +22,7 @@
     "packages/support-worktree",
     "packages/support-agent-runtime",
     "packages/support-judge",
+    "./packages/mod-break",
     "packages/mod-ask",
     "packages/mod-plan",
     "packages/mod-think",

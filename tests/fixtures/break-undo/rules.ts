@@ -7,7 +7,7 @@ export function undoRule(quote: string, changes: Record<string, unknown> = {}): 
   return {
     kind: 'invariant', statement: 'undo restores the text from before the last change',
     file: EDITOR, line: 13, quote, modules: [{ as: 'editor', path: EDITOR }],
-    setup: 'return { editor: new editor.Editor(), past: [] as string[] };',
+    setup: 'state.editor = new editor.Editor(); state.past = [];',
     steps: [
       { name: 'insert', values: 'fc.string({ maxLength: 4 })', run: 'state.past.push(state.editor.text); state.editor.insert(value);' },
       { name: 'clear', run: 'if (state.editor.text) state.past.push(state.editor.text); state.editor.clear();' },

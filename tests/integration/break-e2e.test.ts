@@ -21,7 +21,7 @@ describe('agon break on the undo fixture', () => {
     writeFileSync(join(fixture.repo, 'untracked.ts'), 'export const untracked = 1;\n');
     utimesSync(join(fixture.repo, 'package.json'), 1, 1);
     const before = repositoryState(fixture);
-    const cannotFail = undoRule(BUG_LINE, { statement: 'the editor exists', steps: [{ name: 'clear', run: 'state.editor.clear();' }] });
+    const cannotFail = undoRule(BUG_LINE, { statement: 'the editor exists', setup: 'return { editor: new editor.Editor() };', steps: [{ name: 'clear', run: 'state.editor.clear();' }] });
     const engines = scriptEngines({ maker: { rules: [undoRule(BUG_LINE), cannotFail] }, judge: {} });
 
     const report = await runFixture(fixture, engines);

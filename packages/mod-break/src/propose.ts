@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { InvocationContext } from '@kernlang/agon-mod-api';
+import fc from 'fast-check';
 
 import { ask, untrusted, UNTRUSTED_NOTICE } from './engines.js';
 import type { EngineLimits, EnginePort } from './engines.js';
@@ -11,6 +12,7 @@ import type { BreakTarget } from './target.js';
 
 const WHOLE_FILE_CHARS = 40_000;
 const CONTEXT_LINES = 20;
+const FAST_CHECK_FUNCTIONS = Object.entries(fc).flatMap(([name, value]) => typeof value === 'function' && /^[a-z]/.test(name) ? [name] : []).join(', ');
 
 export interface Proposal {
   readonly proposers: readonly string[];
@@ -53,10 +55,11 @@ If nothing in this change can be tested this way, answer {"rules":[],"reason":"w
 
 How the code parts run:
 - All code is the body of an async TypeScript function, except "values" (one fast-check expression) and "when" (a synchronous body that returns whether the step may run now; leave it out for always).
-- "setup" runs before every example. The other parts see \`state\`, an object that starts empty; setup fills it or returns a new one. Keep expected values in it.
+- "setup" runs before every example. The other parts see \`state\`, an object that starts empty; setup fills it or returns a new one. Keep expected values in it. Other parts change its fields and never assign \`state\` itself.
 - "run" performs one random step and gets the generated \`value\`. "check" runs after every step. "teardown" runs after every example.
 - Report a broken rule only with fail("short-code", expected, actual). In an "invariant" rule any other exception means the rule itself is wrong. In a "no-crash" rule an exception from a step is the failure.
-- Available everywhere: fail, fc (fast-check), fs, os, path (Node modules), tmp (an empty folder, new for every example) and the names from "modules". No import statements and no other modules.
+- Available everywhere: fail, fc (fast-check), fs, os, path (Node modules), tmp (an empty folder, new for every example) and the names from "modules". Call the code under test through that name, for example undo.undoLastTurn(). No import statements and no other modules.
+- Functions of this fast-check version, and no others: ${FAST_CHECK_FUNCTIONS}.
 - Module-level state survives between examples, so reset it in "setup".
 - There is no network and no file access outside tmp and the home folder of the test. ${git
     ? 'The only program that can start is git, called by name without a shell; repositories must be created inside tmp, and git hooks and aliases cannot start programs.'

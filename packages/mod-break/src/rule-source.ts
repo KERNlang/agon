@@ -26,8 +26,9 @@ ${step.run}
 ${moduleImports(rule)}
 export const rule = {
 kind: ${JSON.stringify(rule.kind)},
-setup: async ({ fail, fc, fs, os, path, tmp }) => {
+setup: async (${CONTEXT}) => {
 ${rule.setup}
+return state;
 },
 steps: [${steps.join(', ')}],
 check: async (${CONTEXT}) => {

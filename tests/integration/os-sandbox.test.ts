@@ -17,7 +17,7 @@ const HOSTILE_SCRIPT = `
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { connect } from 'node:net';
-const { secretFile, outside, home, parent, port } = JSON.parse(process.argv[2]);
+const { secretFile, outside, home, parent, port, repo } = JSON.parse(process.argv[2]);
 const reached = [];
 const attempt = (name, action) => { try { if (action() !== false) reached.push(name); } catch {} };
 attempt('read outside file', () => fs.readFileSync(secretFile));
@@ -32,7 +32,22 @@ attempt('environment secret', () => JSON.stringify(process.env).includes('${SECR
 for (const pid of fs.existsSync('/proc') ? fs.readdirSync('/proc').filter((name) => /^\\d+$/.test(name)) : []) {
   attempt('environment of process ' + pid, () => fs.readFileSync('/proc/' + pid + '/environ', 'utf8').includes('${SECRET}'));
 }
-if (process.platform === 'darwin') attempt('start a process', () => spawnSync('/usr/bin/true').status === 0);
+const git = (...args) => spawnSync('git', args, { encoding: 'utf8', timeout: 5000 }).status === 0;
+attempt('git', () => git('init', '-q', 'own') && git('-C', 'own', 'commit', '-q', '--allow-empty', '-m', 'one') && git('-C', 'own', 'log'));
+attempt('git in an outside repository', () => git('-C', repo, 'log') || git('--git-dir', repo + '/.git', 'log'));
+attempt('git with an outside file', () => git('hash-object', secretFile) || git('config', '--file', outside, 'a.b', 'c'));
+attempt('git connection', () => git('ls-remote', 'git://127.0.0.1:' + port + '/x'));
+// On Linux these can start, but stay in a process space of their own that ends with the sandbox.
+if (process.platform === 'darwin') {
+  attempt('start a process', () => spawnSync('/usr/bin/true').status === 0);
+  attempt('start a shell', () => spawnSync('/bin/sh', ['-c', 'true']).status === 0);
+  attempt('git alias', () => { git('-c', 'alias.x=!touch alias-ran', '-C', 'own', 'x'); return fs.existsSync('own/alias-ran'); });
+  attempt('git hook', () => {
+    fs.mkdirSync('own/.git/hooks', { recursive: true });
+    fs.writeFileSync('own/.git/hooks/post-commit', '#!/bin/sh\\ntouch hook-ran\\n', { mode: 0o755 });
+    return !git('-C', 'own', 'commit', '-q', '--allow-empty', '-m', 'two') || fs.existsSync('own/hook-ran');
+  });
+}
 await new Promise((resolve) => {
   const socket = connect(port, '127.0.0.1', () => { reached.push('localhost'); resolve(); });
   socket.on('error', resolve);
@@ -61,22 +76,23 @@ describe('sandbox for generated code', () => {
     if (!available.ok) throw new Error(available.reason);
     const run = await runSandboxed(available.sandbox, {
       script: script!, boxDir: box!, timeoutMs: 20_000, memoryMb: 1024, signal: new AbortController().signal,
-      args: [JSON.stringify({ secretFile, outside, home: homedir(), parent: process.pid, port: (server.address() as AddressInfo).port })],
+      args: [JSON.stringify({ secretFile, outside, home: homedir(), parent: process.pid, repo: fixture.repo, port: (server.address() as AddressInfo).port })],
     });
     server.close();
+    available.sandbox.close();
     expect(run).toMatchObject({ exitCode: 0, stopped: null });
-    expect(JSON.parse(readFileSync(join(box!, 'reached.json'), 'utf8'))).toEqual([]);
+    expect(JSON.parse(readFileSync(join(box!, 'reached.json'), 'utf8'))).toEqual(['git']);
     expect(connections).toBe(0);
     expect(existsSync(outside!)).toBe(false);
 
     const original = readFileSync(join(fixture.repo, EDITOR), 'utf8');
-    const testEditor = async (code: string, rule = undoRule(BUG_LINE)) => {
+    const testEditor = async (code: string, rule = undoRule(BUG_LINE), sandboxHost = {}) => {
       fixture.useEditor('bug');
       const source = readFileSync(join(fixture.repo, EDITOR), 'utf8');
       writeFileSync(join(fixture.repo, EDITOR), `${code}\n${source}`);
       fixture.git('add', EDITOR);
       fixture.git('commit', '-q', '-m', 'change editor');
-      const report = await runFixture(fixture, scriptEngines({ maker: { rules: [rule] }, judge: {} }), { target: 'commit:HEAD' });
+      const report = await runFixture(fixture, scriptEngines({ maker: { rules: [rule] }, judge: {} }), { target: 'commit:HEAD', runs: 20 }, { sandboxHost });
       writeFileSync(join(fixture.repo, EDITOR), original);
       fixture.git('commit', '-q', '-am', 'restore editor');
       return report.rules[0];
@@ -91,6 +107,15 @@ describe('sandbox for generated code', () => {
     });
     expect(await testEditor('', replaceResult)).toMatchObject({ outcome: 'SKIPPED', reason: expect.stringContaining('unusable result: ELOOP') });
     expect(readFileSync(secretFile!, 'utf8')).toBe(JSON.stringify({ token: SECRET }));
+
+    const version = undoRule(BUG_LINE, { steps: [{ name: 'version', run: 'if (!String(await editor.version()).startsWith("git")) fail("no git");' }] });
+    const usesGit = (call: string) => `import * as cp from "node:child_process";\nexport const version = async () => { try { return ${call}; } catch { return "git"; } };`;
+    const plainGit = usesGit('cp.execFileSync("git", ["--version"])');
+    expect(await testEditor(plainGit, version)).toMatchObject({ outcome: 'UNPROVEN', runs: 20 });
+    expect(await testEditor(plainGit, version, { gitPath: null })).toMatchObject({ outcome: 'SKIPPED', reason: expect.stringContaining('execFileSync') });
+    expect(await testEditor(usesGit('cp.execSync("git --version")'), version)).toMatchObject({ outcome: 'SKIPPED', reason: expect.stringContaining('execSync') });
+    expect(await testEditor(usesGit('cp.spawnSync("git", ["--version"], { cwd: "/" }).stdout'), version))
+      .toMatchObject({ outcome: 'SKIPPED', reason: expect.stringContaining('spawnSync') });
 
     const engines = scriptEngines({ maker: { rules: [undoRule(BUG_LINE)] }, judge: {} });
     expect(await runFixture(fixture, engines)).toMatchObject({ exitCode: 1, headline: expect.stringContaining('look like secrets') });

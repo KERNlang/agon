@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { selectRules } from '../../packages/mod-break/src/report.js';
+import type { RuleReport } from '../../packages/mod-break/src/report.js';
 import { BUG_LINE, undoRule } from '../fixtures/break-undo/rules.js';
 import { createBreakFixture, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture, ScriptedEngine } from '../helpers/break-fixture.js';
@@ -14,10 +16,10 @@ describe('who and what may call a failure a BUG', () => {
 
   it('AC-8 flaky, blocked or self-judged failure reported as BUG', async () => {
     const rule = undoRule(BUG_LINE);
-    const flaky = undoRule(BUG_LINE, { steps: [{ name: 'clock', run: 'fail("clock", 0, Date.now() + process.hrtime()[1]);' }] });
+    const flaky = undoRule(BUG_LINE, { statement: 'clock', steps: [{ name: 'clock', run: 'fail("clock", 0, Date.now() + process.hrtime()[1]);' }] });
     const hiddenCall = 'try { await fetch("http://127.0.0.1:18080"); } catch {}';
-    const blockedRed = undoRule(BUG_LINE, { steps: [{ name: 'call', run: `${hiddenCall} fail("offline");` }] });
-    const blockedGreen = undoRule(BUG_LINE, { steps: [{ name: 'call', run: hiddenCall }] });
+    const blockedRed = undoRule(BUG_LINE, { statement: 'offline', steps: [{ name: 'call', run: `${hiddenCall} fail("offline");` }] });
+    const blockedGreen = undoRule(BUG_LINE, { statement: 'online', steps: [{ name: 'call', run: hiddenCall }] });
     const run = async (engines: Record<string, ScriptedEngine>) => {
       const scripted = scriptEngines(engines);
       const report = await runFixture(fixture, scripted);
@@ -40,11 +42,51 @@ describe('who and what may call a failure a BUG', () => {
 
     const sameIdea = { statement: 'Undo restores the text, from before the last change!', file: 'elsewhere.ts', line: 1 };
     const shared = await run({ first: { rules: [sameIdea] }, maker: { rules: [rule] } });
-    expect(shared.report).toMatchObject({ proposer: 'maker', rules: [{ outcome: 'UNPROVEN' }] });
+    expect(shared.report).toMatchObject({ proposers: ['maker'], rules: [{ proposer: 'maker', outcome: 'UNPROVEN' }] });
     expect(shared.judges).toEqual([]);
 
     const refused = await run({ maker: { rules: [rule] }, judge: { verdict: 'wrong-rule' } });
     expect(refused.report).toMatchObject({ exitCode: 3, rules: [{ outcome: 'SKIPPED', judge: { engine: 'judge', verdict: 'wrong-rule' } }] });
     expect(refused.judges).toEqual(['judge']);
+
+    const unobserved = await run({ maker: { rules: [rule] }, judge: { assumes: 'the program accepts --ext' } });
+    expect(unobserved.report).toMatchObject({
+      exitCode: 3, rules: [{ outcome: 'UNPROVEN', reason: 'the failure repeats, but it is only a bug if: the program accepts --ext' }],
+    });
+    const silent = await run({ maker: { rules: [rule] }, judge: { assumes: null } });
+    expect(silent.report).toMatchObject({ exitCode: 3, rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no judge gave a usable answer') }] });
+  }, 120_000);
+
+  it('AC-13 good rule lost to a slow engine or left out silently', async () => {
+    const held = undoRule(BUG_LINE, { statement: 'the text is a string', steps: [{ name: 'insert', values: 'fc.string()', run: 'state.editor.insert(value); if (typeof state.editor.text !== "string") fail("type");' }] });
+    const broken = undoRule(BUG_LINE, { statement: 'a broken rule', setup: 'throw new Error("x");' });
+    const repeated = undoRule(BUG_LINE, { statement: 'A broken rule.', setup: 'throw new Error("x");' });
+    const bug = undoRule(BUG_LINE);
+    const engines = scriptEngines({ slow: { hangs: true }, first: { rules: [held, broken] }, second: { rules: [repeated, bug], delayMs: 200 }, judge: { answer: 'not JSON' } });
+
+    const report = await runFixture(fixture, engines, { rules: 2 });
+
+    expect(engines.calls.filter((call) => call.kind === 'propose').map((call) => call.engine)).toEqual(['slow', 'first', 'second', 'judge']);
+    expect(engines.cancelled).toEqual(['slow']);
+    expect(report.proposers).toEqual(['first', 'second']);
+    expect(report.rules.map((rule) => [rule.proposer, rule.outcome])).toEqual([['second', 'BUG'], ['first', 'UNPROVEN']]);
+    expect(report.notes).toEqual(expect.arrayContaining([
+      'slow was stopped: two usable answers had arrived', expect.stringMatching(/^judge gave an unusable answer/),
+      'first, dropped a rule that says the same as R2',
+      expect.stringMatching(/^not reported above: SKIPPED R2 A broken rule\. .*threw/),
+    ]));
+    expect(report.rules[0]?.judge?.engine).toBe('slow');
+
+    const failure = { code: 'c', step: 's', expected: '1', actual: '2' };
+    const results = [['SKIPPED'], ['HELD'], ['UNPROVEN'], ['UNPROVEN', failure], ['BUG', failure], ['BUG', failure]]
+      .map(([outcome, found], index) => ({ ...report.rules[0]!, id: `R${index}`, outcome, failure: found }) as RuleReport);
+    const order = (limit: number) => selectRules(results, limit).kept.map((rule) => rule.id).join(' ');
+    expect([order(6), order(1)]).toEqual(['R4 R5 R3 R1 R2 R0', 'R4 R5']);
+    expect(selectRules(results, 1).notes).toHaveLength(4);
+
+    const nothing = { answer: JSON.stringify({ rules: [], reason: 'only text changed' }) };
+    expect(await runFixture(fixture, scriptEngines({ first: nothing, second: { rules: [bug] }, slow: { hangs: true } })))
+      .toMatchObject({ exitCode: 10, rules: [{ outcome: 'BUG' }] });
+    expect(await runFixture(fixture, scriptEngines({ first: nothing, second: nothing }))).toMatchObject({ exitCode: 0, status: 'nothing-to-test' });
   }, 120_000);
 });

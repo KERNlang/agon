@@ -14,12 +14,18 @@ async function until(condition: () => boolean): Promise<void> {
 
 const STUBBORN_SCRIPT = `
 import { spawn } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
+const [marker, ending] = process.argv.slice(2);
 for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(signal, () => {});
-const code = "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000)";
-try { spawn(process.execPath, ['-e', code, process.argv[2]], { detached: true, stdio: 'ignore' }).on('error', () => {}).unref(); } catch {}
-writeFileSync('started', '');
-setInterval(() => {}, 1000);
+const code = \`
+  process.on('SIGTERM', () => {});
+  const { spawn } = require('node:child_process');
+  const git = spawn('git', ['hash-object', '--stdin', '--path', process.argv[1]], { detached: true, stdio: ['pipe', 'ignore', 'ignore'] });
+  git.on('spawn', () => require('node:fs').writeFileSync('git-started', ''));
+  setInterval(() => {}, 1000);
+\`;
+spawn(process.execPath, ['-e', code, marker], { detached: true, stdio: 'ignore' }).unref();
+setInterval(() => { if (ending === 'end' && existsSync('git-started')) process.exit(0); }, 10);
 `;
 
 describe('what an agon break run leaves behind', () => {
@@ -66,17 +72,24 @@ describe('what an agon break run leaves behind', () => {
     await interruptWhen(() => processesMentioning(fixture.tmp).some((line) => line.includes('"runs":200')));
     await interruptWhen(() => runFolder() !== undefined);
 
-    const box = join(fixture.root, 'box');
     const script = join(fixture.root, 'stubborn.mjs');
-    mkdirSync(box);
     writeFileSync(script, STUBBORN_SCRIPT);
     const available = await detectSandbox();
     if (!available.ok) throw new Error(available.reason);
-    const run = await runSandboxed(available.sandbox, {
-      script, boxDir: box, args: [fixture.root], timeoutMs: 2000, memoryMb: 1024, signal: new AbortController().signal,
-    });
-    expect(run.stopped).toBe('timeout');
-    expect(existsSync(join(box, 'started'))).toBe(true);
+    expect(available.sandbox.gitProblem).toBeNull();
+    for (const [ending, stopped] of [['end', null], ['timeout', 'timeout'], ['abort', 'aborted']] as const) {
+      const box = join(fixture.root, `box-${ending}`);
+      mkdirSync(box);
+      const abort = new AbortController();
+      const running = runSandboxed(available.sandbox, {
+        script, boxDir: box, args: [fixture.root, ending], timeoutMs: ending === 'timeout' ? 3000 : 30_000, memoryMb: 1024, signal: abort.signal,
+      });
+      await until(() => existsSync(join(box, 'git-started')));
+      if (ending === 'abort') abort.abort();
+      expect((await running).stopped).toBe(stopped);
+      await expect.poll(() => processesMentioning(fixture.root), { timeout: 5000 }).toEqual([]);
+    }
+    available.sandbox.close();
     await expectNothingLeft();
   }, 120_000);
 });

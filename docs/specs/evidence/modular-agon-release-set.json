@@ -243,7 +243,7 @@
         "range": "^19.2.0"
       }
     ],
-    "packedBytes": 1570491,
+    "packedBytes": 1570486,
     "unpackedBytes": 7282931,
     "fileCount": 144,
     "files": [
@@ -824,10 +824,10 @@
         "size": 127333
       }
     ],
-    "payloadHash": "sha256:e42419f50e785ee396dffd1caa10c8990ff597a05d61f312ee98c83d5df59250",
-    "integrity": "sha512-J58Dj8QIYw64D5bTGirartsl68TBqNTOqapLEEPTYjZ4NCvG94MoBsvhE91F5ALBX20fi3saajK0/6V6gpNoyg==",
-    "shasum": "c5fe52cf1b56b9f212229fc57155147fc1da8918",
-    "tarballHash": "sha256:dc9fa92493e2f74eae267494d456bd3e164238c4524ebece06cc9c7325966e4f",
+    "payloadHash": "sha256:3215be010cd40b226d764f6062d814faf7a2f3a428a23d579c9da5fd163f3c50",
+    "integrity": "sha512-GTRVRY9MCSuF8EwEtYs/neY3iOtTsaBQCrvyaBocgiDy9nvrPhgi9H1Ju2ajplCHA2wemq81zcwUo7c8KJoS5w==",
+    "shasum": "96ad721b1752e6259aea9b0711b8f1e8bc95f752",
+    "tarballHash": "sha256:49c46dbe9fcc8a6666b010b87cc30ce1c2d1d3a3cf177420fb7b59c75b03aebc",
     "packageJsonHash": "sha256:bad1a80d2913b8d7e6d96279ea638c0c390ecb235dcf12dc9e1693ca6f9339b1"
   },
   "packages": [
@@ -1850,9 +1850,9 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=1.0.0 <2"
       },
-      "packedBytes": 55448,
-      "unpackedBytes": 204202,
-      "fileCount": 33,
+      "packedBytes": 63087,
+      "unpackedBytes": 228472,
+      "fileCount": 36,
       "files": [
         {
           "path": "dist/dependency-overlay.d.ts",
@@ -1884,11 +1884,11 @@
         },
         {
           "path": "dist/index.d.ts",
-          "size": 997
+          "size": 1064
         },
         {
           "path": "dist/index.js",
-          "size": 149837
+          "size": 170185
         },
         {
           "path": "dist/mutant-compile-check.d.ts",
@@ -1916,11 +1916,15 @@
         },
         {
           "path": "dist/mutation-runner.d.ts",
-          "size": 2379
+          "size": 2501
         },
         {
           "path": "dist/mutation-sandbox.d.ts",
           "size": 7478
+        },
+        {
+          "path": "dist/os-sandbox.d.ts",
+          "size": 1681
         },
         {
           "path": "dist/package-metadata.d.ts",
@@ -1959,6 +1963,14 @@
           "size": 1256
         },
         {
+          "path": "dist/sandbox-programs.d.ts",
+          "size": 1384
+        },
+        {
+          "path": "dist/sandbox-run.d.ts",
+          "size": 668
+        },
+        {
           "path": "dist/shell-quote.d.ts",
           "size": 59
         },
@@ -1987,10 +1999,10 @@
           "size": 814
         }
       ],
-      "payloadHash": "sha256:abce6764673bafdc518f97f33e55ad160732ad951fadbe8442c8c2326fa16467",
-      "integrity": "sha512-mDo+6RNt9jsNxskRQ6tEVuJANoOEtY4lyXAbMyE1jj7632JgyYKjk9KBm5mGjRTBCI7BKYSm3AXQgCohUlKfUA==",
-      "shasum": "7ec5271425495e372fd37954414fd6250cd12374",
-      "tarballHash": "sha256:fc2f4bbad6e73cfd19357a5135c1eeef1b7a08a91f235276bdba0facbba688aa",
+      "payloadHash": "sha256:e21f0f939708df91a08cb0281148c876ab013c416510dcf8f56784f2e893fb56",
+      "integrity": "sha512-Fr9we9aCx2PQXGzu1uvCKe4/74p3Uofmbsy+SRXk8fOG6VGbi9J5bKCHvmiGZ3qfr9pyh8CbAt/UHvJ94RhbQQ==",
+      "shasum": "f228a06312d517883a34a59c9fde772dda84154d",
+      "tarballHash": "sha256:0cc809c45ca7256dd45a4db868686f91502eca35fc860eea2fa5124c09340cce",
       "packageJsonHash": "sha256:aadf423ed0b93fd854f3c33c6018b948455a2c863cf6f703844df2b518df9386",
       "manifestHash": "sha256:aadf423ed0b93fd854f3c33c6018b948455a2c863cf6f703844df2b518df9386"
     },

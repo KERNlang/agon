@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:ee40014f-eefe-5042-aa2d-0d677a0d0f59",
+  "serialNumber": "urn:uuid:91b5f7d1-0a58-51b3-acbf-ed66d780fa73",
   "version": 1,
   "metadata": {
     "component": {
@@ -38,7 +38,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "2315d805310265da92aaec64bafe1e05820df5932b6c67a58f706c543be0a68c"
+          "content": "dc9fa92493e2f74eae267494d456bd3e164238c4524ebece06cc9c7325966e4f"
         }
       ],
       "licenses": [
@@ -51,7 +51,7 @@
       "properties": [
         {
           "name": "npm:integrity",
-          "value": "sha512-emAhTpie/aVJew/rQgpKkQ6mO3qI6cHL3UNR64DnG8fnR0cfSj7inMCD6VmUlrfMi6FILosFXkPXFnLoG03Fxw=="
+          "value": "sha512-J58Dj8QIYw64D5bTGirartsl68TBqNTOqapLEEPTYjZ4NCvG94MoBsvhE91F5ALBX20fi3saajK0/6V6gpNoyg=="
         },
         {
           "name": "agon:class",

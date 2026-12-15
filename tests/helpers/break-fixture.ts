@@ -1,0 +1,114 @@
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+import type { InvocationContext, Json } from '../../packages/mod-api/src/index.js';
+import { runBreak } from '../../packages/mod-break/src/index.js';
+import type { BreakDependencies, BreakOptions, BreakReport, EnginePort } from '../../packages/mod-break/src/index.js';
+import { EDITOR } from '../fixtures/break-undo/rules.js';
+
+const FIXTURE = resolve(import.meta.dirname, '../fixtures/break-undo');
+
+export interface BreakFixture {
+  readonly root: string;
+  readonly repo: string;
+  /** The only temporary folder the run can use, so anything left behind is visible here. */
+  readonly tmp: string;
+  readonly runDir: string;
+  git(...args: string[]): string;
+  useEditor(version: 'bug' | 'correct'): void;
+  commit(message: string): string;
+  cleanup(): void;
+}
+
+export function createBreakFixture(): BreakFixture {
+  const previousTmp = process.env.TMPDIR;
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'break-test-')));
+  const [repo, tmp] = [join(root, 'repo'), join(root, 'tmp')];
+  mkdirSync(tmp);
+  process.env.TMPDIR = tmp;
+  cpSync(join(FIXTURE, 'repo'), repo, { recursive: true });
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const commit = (message: string) => {
+    git('add', '-A');
+    git('commit', '-q', '-m', message);
+    return git('rev-parse', 'HEAD').trim();
+  };
+  writeFileSync(join(repo, '.gitignore'), 'node_modules/\ndist/\n');
+  git('init', '-q', '-b', 'main');
+  for (const [key, value] of [['user.name', 'fixture'], ['user.email', 'fixture@example.invalid'], ['commit.gpgsign', 'false']]) git('config', key!, value!);
+  commit('base');
+  const history = join(repo, 'packages/history');
+  mkdirSync(join(history, 'dist'));
+  cpSync(join(FIXTURE, 'history-old-build.js'), join(history, 'dist/index.js'));
+  mkdirSync(join(repo, 'node_modules/@fixture'), { recursive: true });
+  symlinkSync(history, join(repo, 'node_modules/@fixture/history'));
+  return {
+    root, repo, tmp, runDir: join(root, 'run'), git, commit,
+    useEditor: (version) => cpSync(join(FIXTURE, `editor-${version}.ts`), join(repo, EDITOR)),
+    cleanup: () => {
+      if (previousTmp === undefined) delete process.env.TMPDIR;
+      else process.env.TMPDIR = previousTmp;
+      rmSync(root, { recursive: true, force: true });
+    },
+  };
+}
+
+export interface ScriptedEngine {
+  readonly binary?: string;
+  readonly rules?: readonly unknown[];
+  readonly answer?: string;
+  readonly verdict?: string;
+}
+
+export interface ScriptedEngines { readonly port: EnginePort; readonly calls: Array<{ engine: string; kind: 'propose' | 'judge' }> }
+
+export function scriptEngines(engines: Record<string, ScriptedEngine>): ScriptedEngines {
+  const calls: ScriptedEngines['calls'] = [];
+  return {
+    calls,
+    port: {
+      listActive: () => Object.keys(engines),
+      describe: (ids) => ids.map((id) => ({ id, backend: engines[id]!.binary ? 'cli' : 'api', ...engines[id]!.binary ? { binary: engines[id]!.binary } : {} })),
+      dispatch: (id, prompt): Json => {
+        const kind = prompt.startsWith('Another engine proposed a rule') ? 'judge' : 'propose';
+        calls.push({ engine: id, kind });
+        const { answer, rules = [], verdict = 'real-bug' } = engines[id]!;
+        const stdout = kind === 'judge' ? JSON.stringify({ verdict, reason: 'scripted' }) : answer ?? JSON.stringify({ rules });
+        return { exitCode: 0, stdout };
+      },
+    },
+  };
+}
+
+export function contextFor(cwd: string, signal: AbortSignal = new AbortController().signal): InvocationContext {
+  return { cwd, signal } as InvocationContext;
+}
+
+export function runFixture(
+  fixture: BreakFixture, engines: ScriptedEngines, options: Partial<BreakOptions> = {}, dependencies: Partial<BreakDependencies> = {},
+): Promise<BreakReport> {
+  return runBreak({ runDir: fixture.runDir, seed: 42, ...options }, { engines: engines.port, context: contextFor(fixture.repo), ...dependencies });
+}
+
+/** Everything a run must leave alone: index bytes, HEAD, refs, worktree entries and every working file. */
+export function repositoryState(fixture: BreakFixture): Record<string, string> {
+  const state: Record<string, string> = {
+    index: createHash('sha256').update(readFileSync(join(fixture.repo, '.git/index'))).digest('hex'),
+    head: readFileSync(join(fixture.repo, '.git/HEAD'), 'utf8'),
+    refs: fixture.git('for-each-ref'), worktrees: fixture.git('worktree', 'list', '--porcelain'),
+    worktreeEntries: existsSync(join(fixture.repo, '.git/worktrees')) ? readdirSync(join(fixture.repo, '.git/worktrees')).join() : '',
+  };
+  for (const entry of readdirSync(fixture.repo, { recursive: true, withFileTypes: true })) {
+    const path = join(entry.parentPath, entry.name);
+    if (entry.isFile() && !path.includes('/.git/')) state[path] = readFileSync(path, 'utf8');
+  }
+  return state;
+}
+
+export function processesMentioning(text: string): string[] {
+  return execFileSync('ps', ['-axww', '-o', 'pid=,args='], { encoding: 'utf8' }).split('\n')
+    .filter((line) => line.includes(text) && !line.includes('ps -axww'));
+}

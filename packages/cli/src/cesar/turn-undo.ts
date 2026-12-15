@@ -8,7 +8,7 @@ import type { ToolContext, ToolHandler, ToolResult } from '@kernlang/agon-core';
 import { bashMayMutate } from './bash-read-only.js';
 import { isBashToolName, isWriteToolName } from './brain-helpers.js';
 import { mutatedPathFromToolArgs } from './mutate-reflex.js';
-import { assertStillValidated, restoreBytes } from './turn-undo-restore.js';
+import { assertStillValidated, restoreBytes, statSignature } from './turn-undo-restore.js';
 import type { Identity } from './turn-undo-restore.js';
 
 const DEFAULT_MAX_TURNS = 20;
@@ -34,6 +34,7 @@ interface TrackedFile {
   pre: PreState;
   post?: DiskState;
   inflight: number;
+  edited: boolean;
   failedButChanged: boolean;
 }
 
@@ -174,6 +175,8 @@ function isEmptyTurn(turn: UndoTurn): boolean {
   return turn.files.size === 0 && turn.bash.size === 0 && turn.observedWrites.size === 0 && turn.otherActivity.size === 0;
 }
 
+const trimHistory = (maxTurns: number): void => { while (session.turns.length > maxTurns) dropOldestTurn(); };
+
 function currentTurn(cwd: string): UndoTurn | null {
   if (!session.tracking) return null;
   const { maxTurns } = undoLimits(cwd);
@@ -182,14 +185,11 @@ function currentTurn(cwd: string): UndoTurn | null {
   if (top && !session.boundaryPending) return top;
   if (top && isEmptyTurn(top)) session.turns.pop();
   session.boundaryPending = false;
+  // The new turn may still end up empty, so it only counts toward the cap at the next turn or undo.
+  trimHistory(maxTurns);
   const turn: UndoTurn = { cwd: resolve(cwd), lastChangeAt: Date.now(), files: new Map(), bash: new Set(), observedWrites: new Set(), otherActivity: new Set(), toolEvents: new Map() };
   session.turns.push(turn);
-  while (session.turns.length > maxTurns) dropOldestTurn();
   return turn;
-}
-
-function statSignature(path: string): string {
-  try { const stat = statSync(path); return `${stat.size}:${stat.mtimeMs}`; } catch { return 'absent'; }
 }
 
 function capturePreState(path: string, realPath: string, turn: UndoTurn): PreState {
@@ -238,7 +238,7 @@ function driftSince(post: DiskState, current: DiskState): string | null {
   return post.mode === current.mode && post.uid === current.uid && post.gid === current.gid ? null : 'permissions or owner changed since the turn';
 }
 
-interface PendingMutation { turn: UndoTurn; file: TrackedFile; first: boolean }
+interface PendingMutation { turn: UndoTurn; file: TrackedFile }
 
 function beginFileMutation(rawPath: string, cwd: string): PendingMutation | null {
   const turn = currentTurn(cwd);
@@ -249,11 +249,11 @@ function beginFileMutation(rawPath: string, cwd: string): PendingMutation | null
   if (existing) {
     existing.aliases.add(path);
     existing.inflight += 1;
-    return { turn, file: existing, first: false };
+    return { turn, file: existing };
   }
-  const file: TrackedFile = { path, realPath, aliases: new Set([path]), pre: capturePreState(path, realPath, turn), inflight: 1, failedButChanged: false };
+  const file: TrackedFile = { path, realPath, aliases: new Set([path]), pre: capturePreState(path, realPath, turn), inflight: 1, edited: false, failedButChanged: false };
   turn.files.set(realPath, file);
-  return { turn, file, first: true };
+  return { turn, file };
 }
 
 function forgetFile(turn: UndoTurn, file: TrackedFile): void {
@@ -263,19 +263,21 @@ function forgetFile(turn: UndoTurn, file: TrackedFile): void {
   releaseUnreferencedBlobs();
 }
 
-function finishFileMutation({ turn, file, first }: PendingMutation, ok: boolean): void {
+function finishFileMutation({ turn, file }: PendingMutation, ok: boolean): void {
   file.inflight -= 1;
+  if (ok) file.edited = true;
   if (file.pre.kind === 'unavailable') {
-    const unchanged = statSignature(file.realPath) === file.pre.signature;
-    if (!ok && !unchanged) file.failedButChanged = true;
-    if (first && !ok && unchanged && file.inflight === 0) forgetFile(turn, file);
+    const signature = statSignature(file.realPath);
+    if (!ok && signature !== file.pre.signature) file.failedButChanged = true;
+    file.pre.signature = signature;
+    if (file.inflight === 0 && !file.edited && !file.failedButChanged) forgetFile(turn, file);
     return;
   }
   const state = readDiskState(file.realPath);
   if (!ok && (file.post ? driftSince(file.post, state) !== null : !matchesPre(file.pre, state))) file.failedButChanged = true;
   file.post = state;
-  if (file.inflight === 0 && matchesPre(file.pre, state)) {
-    forgetFile(turn, file);
+  if (matchesPre(file.pre, state)) {
+    if (file.inflight === 0) forgetFile(turn, file);
     return;
   }
   if (file.pre.kind === 'file' && file.pre.pendingBytes) {
@@ -332,17 +334,18 @@ export function noteTurnToolEvent(tool: string, status: string | undefined, inpu
   if (!session.tracking) return;
   const isBash = isBashToolName(tool);
   if (!isBash && !isWriteToolName(tool)) return;
-  const turn = currentTurn(cwd);
-  if (!turn) return;
+  const openTurn = session.boundaryPending ? undefined : session.turns[session.turns.length - 1];
   if (status === 'rejected') {
-    if (toolCallId) retractToolEvent(turn, toolCallId);
+    if (toolCallId && openTurn) retractToolEvent(openTurn, toolCallId);
     return;
   }
-  if (status === 'error' || status === 'failed' || (toolCallId && turn.toolEvents.has(toolCallId))) return;
+  if (status === 'error' || status === 'failed' || (toolCallId && openTurn?.toolEvents.has(toolCallId))) return;
   if (isBash) {
     noteBash(typeof args?.command === 'string' ? args.command : input ?? '', cwd, toolCallId);
     return;
   }
+  const turn = currentTurn(cwd);
+  if (!turn) return;
   const path = mutatedPathFromToolArgs(tool, args);
   recordToolEvent(turn, toolCallId, turn.observedWrites, path ? resolve(cwd, path) : `(${tool})`);
 }
@@ -439,7 +442,10 @@ export function forgetRevertedFiles(cwd: string, paths: readonly string[]): void
 export const undoGeneration = (): number => session.generation;
 
 function dropEmptyTopTurns(): void {
-  while (session.turns.length > 0 && isEmptyTurn(session.turns[session.turns.length - 1])) session.turns.pop();
+  while (session.turns.length > 0 && isEmptyTurn(session.turns[session.turns.length - 1])) {
+    session.turns.pop();
+    session.boundaryPending = true;
+  }
 }
 
 export function latestUndoTurnChangeAt(): number | null {
@@ -453,6 +459,8 @@ export function undoLastTurn(cwd: string): TurnUndoReport {
   const turn = session.turns[session.turns.length - 1];
   if (!turn) return report;
   if (turn.cwd !== resolve(cwd)) return { ...report, status: 'other-workspace', cwd: turn.cwd };
+  trimHistory(undoLimits(cwd).maxTurns || Infinity);
+  report.droppedTurns = session.droppedTurns;
   report.status = 'undone';
   const cache = getProjectFileStateCache(turn.cwd);
   const reverted: string[] = [];

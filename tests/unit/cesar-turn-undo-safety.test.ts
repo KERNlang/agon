@@ -15,7 +15,7 @@ vi.mock('@kernlang/agon-core', async original => ({
 
 import { bashMayMutate } from '../../packages/cli/src/cesar/bash-read-only.js';
 import { createCesarToolRegistry } from '../../packages/cli/src/cesar/tools.js';
-import { closeUndoSession, markUserTurnBoundary, noteTurnToolEvent, undoLastTurn, withTurnUndo } from '../../packages/cli/src/cesar/turn-undo.js';
+import { closeUndoSession, latestUndoTurnChangeAt, markUserTurnBoundary, noteTurnToolEvent, undoLastTurn, withTurnUndo } from '../../packages/cli/src/cesar/turn-undo.js';
 import { dispatchIntent } from '../../packages/cli/src/signals/dispatch/intent-router.js';
 import { detectIntent } from '../../packages/cli/src/signals/intent.js';
 import { disposeProcessSurfaceAuthority, initializeProcessSurfaceAuthority } from '../../packages/cli/src/surface-authority-runtime.js';
@@ -135,10 +135,32 @@ describe('shell command classification', () => {
   });
 
   it.each([
+    'sort {-o,out} in', 'sort {"-o",out} in', 'sort -{n..o} out in', 'find . {-delete,-name} x',
+    'sort *', 'sort ?oout in', 'sort -?out in', 'sort ""*', 'find . *', 'git diff *', 'sed -n 1p *',
+    "echo hi # '\nrm x #'", '"c\\at" a', 'cat\u00a0a', 'cat\va', '\u00a0cat a',
+  ])('shell expansion in %j hides a file change behind a read-only command', (command) => {
+    expect(bashMayMutate(command)).toBe(true);
+  });
+
+  it.each([
+    'tree -o out', 'tree -oout', 'tree -ao out', 'tree -H . -L 1 -R', 'sort --o out in', 'sort --ou=out in', 'file -0C -m a', 'file --comp -m a', 'fd -0x rm',
+  ])('bundled or shortened option in %j writes or runs something while looking read-only', (command) => {
+    expect(bashMayMutate(command)).toBe(true);
+  });
+
+  it.each([
+    'ls {a,b}', 'cat *.md', 'rg foo src/{a,b} src/*.ts', "find . -name '*.{ts,js}'", 'find . -name {}', 'sort \\{-o,out\\} in', 'git show HEAD@{1}', 'git log @{u}..HEAD', "jq '{a, b}' f", 'grep "a\\.b" f', "ls # isn't run", 'tree -a -L 2 --noreport',
+    'fd -ejsx', 'fd -Htx', 'fd -e tsx',
     'ls -la', 'cat a b', 'git status', 'git log --oneline -5', 'git diff HEAD', 'git branch', 'git branch --show-current', 'rg "a|b" src', "grep 'x > y' f",
     'ls 2>/dev/null', 'cat a 2>&1 | head -5', 'find . -name "*.ts"', 'sed -n 1,20p f', 'cd src && ls', 'echo "a;b"', '',
   ])('proven read-only command %j raises no warning', (command) => {
     expect(bashMayMutate(command)).toBe(false);
+  });
+
+  it.each([['braces', `sort -${'{'.repeat(60_000)}`], ['spaces', `ls a${' '.repeat(60_000)}b`]])('a command with many %s does not freeze the session while it is classified', (_name, command) => {
+    const started = performance.now();
+    bashMayMutate(command);
+    expect(performance.now() - started).toBeLessThan(500);
   });
 
   it('a long shell command is not retained in full in the undo report', async () => {
@@ -188,6 +210,114 @@ describe('tool event lifecycle', () => {
     noteTurnToolEvent('Bash', 'running', undefined, { command: 'rm x' }, cwd, 'id1');
     noteTurnToolEvent('Bash', 'rejected', undefined, undefined, cwd, 'id1');
     expect(undoLastTurn(cwd).status).toBe('empty');
+  });
+});
+
+describe('turn history', () => {
+  const fillHistory = async () => {
+    configSet('undoMaxTurns', 2);
+    invalidateConfigCache();
+    for (const file of ['a', 'b']) {
+      markUserTurnBoundary();
+      await write(file, 'v1');
+    }
+  };
+  const failEdit = (file: string) => withTurnUndo(failingHandler(() => {})).execute({ file_path: file }, toolContext());
+
+  it.each<[string, () => unknown]>([
+    ['rejected', () => noteTurnToolEvent('Edit', 'rejected', undefined, { file_path: 'x' }, cwd, 'id')],
+    ['failed', () => noteTurnToolEvent('Edit', 'error', undefined, { file_path: 'x' }, cwd, 'id')],
+    ['started, then rejected', () => ['running', 'rejected'].forEach((status) => noteTurnToolEvent('Edit', status, undefined, { file_path: 'x' }, cwd, 'id'))],
+    ['attempted and failed without a change', () => failEdit('x')],
+  ])('an edit that was %s evicts no undoable turn and does not merge the next write into the previous turn', async (_name, event) => {
+    await fillHistory();
+    markUserTurnBoundary();
+    await event();
+    latestUndoTurnChangeAt();
+    expect(undoLastTurn(cwd)).toMatchObject({ removed: ['b'], remainingTurns: 1, droppedTurns: 0 });
+    await write('b', 'v1');
+    markUserTurnBoundary();
+    await event();
+    latestUndoTurnChangeAt();
+    await write('c', 'v1');
+    expect(undoLastTurn(cwd).removed).toEqual(['c']);
+    expect(undoLastTurn(cwd).removed).toEqual(['b']);
+  });
+
+  it('/undo refused in another workspace drops no turns', async () => {
+    await fillHistory();
+    markUserTurnBoundary();
+    await write('c', 'v1');
+    const elsewhere = join(cwd, 'elsewhere');
+    mkdirSync(elsewhere);
+    expect(undoLastTurn(elsewhere)).toMatchObject({ status: 'other-workspace', droppedTurns: 0 });
+    configSet('undoMaxTurns', 3);
+    invalidateConfigCache();
+    expect(['c', 'b', 'a'].map(() => undoLastTurn(cwd).removed)).toEqual([['c'], ['b'], ['a']]);
+  });
+
+  it('a rejection in a new turn does not erase the warning an earlier turn holds under the same tool-call id', () => {
+    markUserTurnBoundary();
+    noteTurnToolEvent('Edit', 'running', undefined, { file_path: 'a' }, cwd, 'reused');
+    markUserTurnBoundary();
+    noteTurnToolEvent('Edit', 'rejected', undefined, undefined, cwd, 'reused');
+    expect(undoLastTurn(cwd).untrackedWrites).toEqual(['a']);
+  });
+});
+
+describe('overlapping edits of one file', () => {
+  const startEdit = () => {
+    let settle!: (ok: boolean) => void;
+    const result = new Promise<boolean>((resolve) => { settle = resolve; });
+    const handler = { definition: { name: 'Write' }, execute: async () => ({ ok: await result, content: '' }) } as unknown as ToolHandler;
+    const done = withTurnUndo(handler).execute({ file_path: 'blob' }, toolContext());
+    return async (ok: boolean) => { settle(ok); await done; };
+  };
+
+  it.each([
+    ['both fail without a change', false, false, 'empty'],
+    ['the first succeeds', true, false, 'undone'],
+    ['the second succeeds', false, true, 'undone'],
+    ['the first fails after a change', 'partial', false, 'undone'],
+  ])('a binary file is listed as not undoable only if an edit took effect: %s', async (_name, first, second, status) => {
+    writeFileSync(join(cwd, 'blob'), Buffer.from([0, 1]));
+    markUserTurnBoundary();
+    const finishFirst = startEdit();
+    const finishSecond = startEdit();
+    if (first === 'partial') writeFileSync(join(cwd, 'blob'), 'partial');
+    await finishFirst(first === true);
+    await finishSecond(second);
+    const report = undoLastTurn(cwd);
+    expect(report.status).toBe(status);
+    expect(report.notUndoable).toHaveLength(status === 'empty' ? 0 : 1);
+  });
+
+  it('a failed no-op after a successful binary write is not reported as a failed edit that changed the file', async () => {
+    writeFileSync(join(cwd, 'blob'), Buffer.from([0, 1]));
+    markUserTurnBoundary();
+    const finishFirst = startEdit();
+    const finishSecond = startEdit();
+    writeFileSync(join(cwd, 'blob'), 'written');
+    await finishFirst(true);
+    await finishSecond(false);
+    const report = undoLastTurn(cwd);
+    expect(report.notUndoable).toHaveLength(1);
+    expect(report.failedButChanged).toEqual([]);
+  });
+
+  it('two failed no-op edits do not evict an older snapshot at the storage cap', async () => {
+    configSet('undoMaxTotalBytes', 1500);
+    invalidateConfigCache();
+    writeFileSync(join(cwd, 'old'), 'o'.repeat(1000));
+    writeFileSync(join(cwd, 'blob'), 'b'.repeat(1000));
+    markUserTurnBoundary();
+    await write('old', 'old-edited');
+    markUserTurnBoundary();
+    const finishFirst = startEdit();
+    const finishSecond = startEdit();
+    await finishFirst(false);
+    await finishSecond(false);
+    expect(undoLastTurn(cwd).restored).toEqual(['old']);
   });
 });
 

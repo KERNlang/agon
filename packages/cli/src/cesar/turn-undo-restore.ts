@@ -1,9 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { closeSync, fchmodSync, fchownSync, fstatSync, fsyncSync, lstatSync, openSync, realpathSync, renameSync, rmSync, writeSync } from 'node:fs';
+import { closeSync, fchmodSync, fchownSync, fstatSync, fsyncSync, lstatSync, openSync, realpathSync, renameSync, rmSync, statSync, writeSync } from 'node:fs';
 import type { Stats } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
 export type Identity = Pick<Stats, 'dev' | 'ino' | 'size' | 'mtimeMs' | 'mode'>;
+
+export function statSignature(path: string): string {
+  try { const stat = statSync(path); return `${stat.size}:${stat.mtimeMs}`; } catch { return 'absent'; }
+}
 
 export function assertStillValidated(realPath: string, validated: Identity): void {
   const now = lstatSync(realPath);

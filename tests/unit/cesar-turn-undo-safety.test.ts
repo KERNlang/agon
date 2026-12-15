@@ -150,10 +150,17 @@ describe('shell command classification', () => {
 
   it.each([
     'ls {a,b}', 'cat *.md', 'rg foo src/{a,b} src/*.ts', "find . -name '*.{ts,js}'", 'find . -name {}', 'sort \\{-o,out\\} in', 'git show HEAD@{1}', 'git log @{u}..HEAD', "jq '{a, b}' f", 'grep "a\\.b" f', "ls # isn't run", 'tree -a -L 2 --noreport',
+    'fd -ejsx', 'fd -Htx', 'fd -e tsx',
     'ls -la', 'cat a b', 'git status', 'git log --oneline -5', 'git diff HEAD', 'git branch', 'git branch --show-current', 'rg "a|b" src', "grep 'x > y' f",
     'ls 2>/dev/null', 'cat a 2>&1 | head -5', 'find . -name "*.ts"', 'sed -n 1,20p f', 'cd src && ls', 'echo "a;b"', '',
   ])('proven read-only command %j raises no warning', (command) => {
     expect(bashMayMutate(command)).toBe(false);
+  });
+
+  it.each([['braces', `sort -${'{'.repeat(60_000)}`], ['spaces', `ls a${' '.repeat(60_000)}b`]])('a command with many %s does not freeze the session while it is classified', (_name, command) => {
+    const started = performance.now();
+    bashMayMutate(command);
+    expect(performance.now() - started).toBeLessThan(500);
   });
 
   it('a long shell command is not retained in full in the undo report', async () => {
@@ -237,6 +244,18 @@ describe('turn history', () => {
     expect(undoLastTurn(cwd).removed).toEqual(['b']);
   });
 
+  it('/undo refused in another workspace drops no turns', async () => {
+    await fillHistory();
+    markUserTurnBoundary();
+    await write('c', 'v1');
+    const elsewhere = join(cwd, 'elsewhere');
+    mkdirSync(elsewhere);
+    expect(undoLastTurn(elsewhere)).toMatchObject({ status: 'other-workspace', droppedTurns: 0 });
+    configSet('undoMaxTurns', 3);
+    invalidateConfigCache();
+    expect(['c', 'b', 'a'].map(() => undoLastTurn(cwd).removed)).toEqual([['c'], ['b'], ['a']]);
+  });
+
   it('a rejection in a new turn does not erase the warning an earlier turn holds under the same tool-call id', () => {
     markUserTurnBoundary();
     noteTurnToolEvent('Edit', 'running', undefined, { file_path: 'a' }, cwd, 'reused');
@@ -271,6 +290,19 @@ describe('overlapping edits of one file', () => {
     const report = undoLastTurn(cwd);
     expect(report.status).toBe(status);
     expect(report.notUndoable).toHaveLength(status === 'empty' ? 0 : 1);
+  });
+
+  it('a failed no-op after a successful binary write is not reported as a failed edit that changed the file', async () => {
+    writeFileSync(join(cwd, 'blob'), Buffer.from([0, 1]));
+    markUserTurnBoundary();
+    const finishFirst = startEdit();
+    const finishSecond = startEdit();
+    writeFileSync(join(cwd, 'blob'), 'written');
+    await finishFirst(true);
+    await finishSecond(false);
+    const report = undoLastTurn(cwd);
+    expect(report.notUndoable).toHaveLength(1);
+    expect(report.failedButChanged).toEqual([]);
   });
 
   it('two failed no-op edits do not evict an older snapshot at the storage cap', async () => {

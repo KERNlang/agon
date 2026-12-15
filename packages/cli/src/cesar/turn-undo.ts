@@ -8,7 +8,7 @@ import type { ToolContext, ToolHandler, ToolResult } from '@kernlang/agon-core';
 import { bashMayMutate } from './bash-read-only.js';
 import { isBashToolName, isWriteToolName } from './brain-helpers.js';
 import { mutatedPathFromToolArgs } from './mutate-reflex.js';
-import { assertStillValidated, restoreBytes } from './turn-undo-restore.js';
+import { assertStillValidated, restoreBytes, statSignature } from './turn-undo-restore.js';
 import type { Identity } from './turn-undo-restore.js';
 
 const DEFAULT_MAX_TURNS = 20;
@@ -192,10 +192,6 @@ function currentTurn(cwd: string): UndoTurn | null {
   return turn;
 }
 
-function statSignature(path: string): string {
-  try { const stat = statSync(path); return `${stat.size}:${stat.mtimeMs}`; } catch { return 'absent'; }
-}
-
 function capturePreState(path: string, realPath: string, turn: UndoTurn): PreState {
   const unavailable = (reason: string): PreState => ({ kind: 'unavailable', reason, signature: statSignature(realPath) });
   try {
@@ -271,7 +267,9 @@ function finishFileMutation({ turn, file }: PendingMutation, ok: boolean): void 
   file.inflight -= 1;
   if (ok) file.edited = true;
   if (file.pre.kind === 'unavailable') {
-    if (!ok && statSignature(file.realPath) !== file.pre.signature) file.failedButChanged = true;
+    const signature = statSignature(file.realPath);
+    if (!ok && signature !== file.pre.signature) file.failedButChanged = true;
+    file.pre.signature = signature;
     if (file.inflight === 0 && !file.edited && !file.failedButChanged) forgetFile(turn, file);
     return;
   }
@@ -457,11 +455,12 @@ export function latestUndoTurnChangeAt(): number | null {
 
 export function undoLastTurn(cwd: string): TurnUndoReport {
   dropEmptyTopTurns();
-  trimHistory(undoLimits(cwd).maxTurns || Infinity);
   const report: TurnUndoReport = { status: 'empty', cwd, restored: [], removed: [], refused: [], notUndoable: [], bashCommands: [], untrackedWrites: [], otherActivity: [], failedButChanged: [], remainingTurns: 0, droppedTurns: session.droppedTurns };
   const turn = session.turns[session.turns.length - 1];
   if (!turn) return report;
   if (turn.cwd !== resolve(cwd)) return { ...report, status: 'other-workspace', cwd: turn.cwd };
+  trimHistory(undoLimits(cwd).maxTurns || Infinity);
+  report.droppedTurns = session.droppedTurns;
   report.status = 'undone';
   const cache = getProjectFileStateCache(turn.cwd);
   const reverted: string[] = [];

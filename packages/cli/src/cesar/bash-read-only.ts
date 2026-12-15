@@ -1,12 +1,12 @@
 const SAFE_REDIRECT = /^&?(?:>>?[ \t]*\/dev\/null|>&[12])(?=[ \t\n;|&]|$)/;
 const UNKNOWN_WORDS = '\0';
-const EXPANSION = /[*?[]|\{.*,|\{[^}]*\.\./;
+const EXPANSION = /[*?[]|^[^{]*\{.*(?:,|\.\.)/;
 const MAY_BECOME_OPTION = /^[-{*?[]/;
 const SED_PRINT_SCRIPT = /^(?:\d+|\$)?(?:,(?:\d+|\$))?p$/;
 
 const READ_ONLY_VERBS = new Map<string, RegExp | null>([
   ...['basename', 'cat', 'cd', 'cmp', 'cut', 'df', 'diff', 'dirname', 'du', 'echo', 'egrep', 'false', 'fgrep', 'grep', 'head', 'id', 'jq', 'ls', 'nl', 'printenv', 'printf', 'pwd', 'readlink', 'realpath', 'stat', 'tac', 'tail', 'tr', 'true', 'uname', 'wc', 'which', 'whoami'].map((verb): [string, null] => [verb, null]),
-  ['fd', /^(?:-(?!-).*[xX]|--exec)/],
+  ['fd', /^(?:-(?!-)[^CEScdejot]*[xX]|--exec)/],
   ['file', /^(?:-(?!-).*C|--co)/],
   ['find', /^-(?:delete|exec|execdir|ok|okdir|fprint|fprint0|fprintf|fls)$/],
   ['rg', /^--(?:pre|hostname-bin)/],
@@ -117,7 +117,9 @@ function isReadOnlySimpleCommand([verb, ...args]: string[]): boolean {
 }
 
 export function bashMayMutate(command: string): boolean {
-  const trimmed = command.replace(/^[ \t\n]+|[ \t\n]+$/g, '');
+  let end = command.length;
+  while (end > 0 && ' \t\n'.includes(command[end - 1])) end -= 1;
+  const trimmed = command.slice(0, end).replace(/^[ \t\n]+/, '');
   if (!trimmed) return false;
   const commands = splitSimpleCommands(trimmed);
   return commands === null || !commands.every(isReadOnlySimpleCommand);

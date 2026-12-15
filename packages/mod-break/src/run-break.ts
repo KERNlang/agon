@@ -116,7 +116,7 @@ async function runInWorkspace(
 
   const decide = async (rule: Rule, { failed, facts }: ConfirmedFailure): Promise<RuleReport> => {
     const judges = independentJudges(rule, proposal, toolFree);
-    const judge = await judgeFailure(engines, judges, tree, rule, failed, intent, context, engineLimits(0), notes);
+    const judge = await judgeFailure(engines, judges, tree, rule, failed, intent, context, engineLimits(0)(), notes);
     if (!judge) {
       return reportRule(rule, 'UNPROVEN', judges.length === 0
         ? 'the failure repeats, but there is no independent engine to judge it' : 'the failure repeats, but no judge gave a usable answer', facts);

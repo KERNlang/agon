@@ -63,8 +63,9 @@ export interface ScriptedEngine {
   readonly verdict?: string;
   /** `null` leaves the field out of the judge's answer. */
   readonly assumes?: string | null;
-  /** Never answers a proposal request, and only ends when it is cancelled. */
+  /** Never answers a proposal request (or a judge request, below), and only ends when it is cancelled. */
   readonly hangs?: boolean;
+  readonly hangsAsJudge?: boolean;
   readonly delayMs?: number;
 }
 
@@ -85,8 +86,8 @@ export function scriptEngines(engines: Record<string, ScriptedEngine>): Scripted
       dispatch: async (id, prompt, context): Promise<Json> => {
         const kind = prompt.startsWith('Another engine proposed a rule') ? 'judge' : 'propose';
         calls.push({ engine: id, kind });
-        const { answer, rules = [], verdict = 'real-bug', assumes = '', hangs, delayMs = 0 } = engines[id]!;
-        if (hangs && kind === 'propose') {
+        const { answer, rules = [], verdict = 'real-bug', assumes = '', hangs, hangsAsJudge, delayMs = 0 } = engines[id]!;
+        if (kind === 'propose' ? hangs : hangsAsJudge) {
           await new Promise<void>((resolve) => { context.signal.addEventListener('abort', () => resolve(), { once: true }); });
           cancelled.push(id);
           throw new Error('cancelled');

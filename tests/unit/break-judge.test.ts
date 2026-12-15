@@ -80,6 +80,10 @@ describe('who and what may call a failure a BUG', () => {
     ]));
     expect(report.rules[0]?.judge?.engine).toBe('slow');
 
+    const stuck = scriptEngines({ maker: { rules: [bug] }, stuck: { hangsAsJudge: true }, judge: {} });
+    expect(await runFixture(fixture, stuck)).toMatchObject({ rules: [{ outcome: 'BUG', judge: { engine: 'judge' } }] });
+    expect(stuck.cancelled).toEqual(['stuck']);
+
     const failure = { code: 'c', step: 's', expected: '1', actual: '2' };
     const results = [['SKIPPED'], ['HELD'], ['UNPROVEN'], ['UNPROVEN', failure], ['LIKELY', failure], ['BUG', failure], ['BUG', failure]]
       .map(([outcome, found], index) => ({ ...report.rules[0]!, id: `R${index}`, outcome, failure: found }) as RuleReport);

@@ -79,21 +79,28 @@ function parseVerdict(answer: string): Omit<Judgement, 'engine'> | null {
   return { verdict: value.verdict as Verdict, reason: value.reason.slice(0, 1000), assumes: NO_ASSUMPTION.test(value.assumes.trim()) ? '' : value.assumes.trim().slice(0, 1000), cause: optional(value.cause), fix: optional(value.fix) };
 }
 
+/** Asks every judge at once, so that one that hangs cannot use up the time of the others. The first usable verdict counts. */
 export async function judgeFailure(
   engines: EnginePort, judges: readonly string[], tree: SourceTree, rule: Rule, failed: HarnessResult, intent: string,
-  context: InvocationContext, limits: () => EngineLimits | null, notes: string[],
+  context: InvocationContext, limits: EngineLimits | null, notes: string[],
 ): Promise<Judgement | null> {
+  if (judges.length === 0) return null;
+  if (!limits) { notes.push(`no engine was asked to judge ${rule.id}: out of time`); return null; }
   const prompt = buildPrompt(tree, rule, failed, intent);
-  for (const engine of judges) {
-    const allowed = limits();
-    if (!allowed) { notes.push(`${engine} did not judge ${rule.id}: out of time`); continue; }
-    let verdict: ReturnType<typeof parseVerdict> = null;
+  const stop = new AbortController();
+  const signal = AbortSignal.any([context.signal, stop.signal]);
+  const verdicts = judges.map(async (engine): Promise<Judgement> => {
     try {
-      verdict = parseVerdict(await ask(engines, engine, prompt, context, allowed));
-      if (!verdict) notes.push(`${engine} judged ${rule.id} in an unusable form`);
-    } catch (error) { notes.push(`${engine} could not judge ${rule.id}: ${error instanceof Error ? error.message : String(error)}`); }
-    context.signal.throwIfAborted();
-    if (verdict) return { engine, ...verdict };
-  }
-  return null;
+      const verdict = parseVerdict(await ask(engines, engine, prompt, { ...context, signal }, limits));
+      if (verdict) return { engine, ...verdict };
+      throw new Error('the answer has an unusable form');
+    } catch (error) {
+      if (!signal.aborted) notes.push(`${engine} could not judge ${rule.id}: ${error instanceof Error ? error.message : String(error)}`);
+      throw error;
+    }
+  });
+  const first = await Promise.any(verdicts).catch(() => null);
+  stop.abort();
+  context.signal.throwIfAborted();
+  return first;
 }

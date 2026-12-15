@@ -2,7 +2,7 @@ import type { Judgement } from './judge.js';
 import type { RuleFailure } from './protocol.js';
 import type { Rule } from './rules.js';
 
-export type Outcome = 'BUG' | 'HELD' | 'UNPROVEN' | 'SKIPPED';
+export type Outcome = 'BUG' | 'LIKELY' | 'HELD' | 'UNPROVEN' | 'SKIPPED';
 export type Comparison = 'new in this change' | 'already there' | 'not comparable';
 
 export interface RuleReport {
@@ -39,7 +39,7 @@ export interface BreakReport {
   readonly notes: readonly string[];
 }
 
-const OUTCOMES: readonly Outcome[] = ['BUG', 'HELD', 'UNPROVEN', 'SKIPPED'];
+const OUTCOMES: readonly Outcome[] = ['BUG', 'LIKELY', 'HELD', 'UNPROVEN', 'SKIPPED'];
 const INDEPENDENCE_NOTE = 'Two engine ids of the same model family count as independent, because the host does not expose the family.';
 
 export function exitCodeOf(status: RunStatus, rules: readonly Pick<RuleReport, 'outcome'>[]): number {
@@ -49,15 +49,18 @@ export function exitCodeOf(status: RunStatus, rules: readonly Pick<RuleReport, '
   return rules.every((rule) => rule.outcome === 'HELD') ? 0 : 3;
 }
 
+const isFinding = (rule: RuleReport): boolean => rule.outcome === 'BUG' || rule.outcome === 'LIKELY';
+
 function strength(rule: RuleReport): number {
   if (rule.outcome === 'BUG') return 0;
-  if (rule.outcome === 'UNPROVEN') return rule.failure ? 1 : 3;
-  return rule.outcome === 'HELD' ? 2 : 4;
+  if (rule.outcome === 'LIKELY') return 1;
+  if (rule.outcome === 'UNPROVEN') return rule.failure ? 2 : 4;
+  return rule.outcome === 'HELD' ? 3 : 5;
 }
 
 export function selectRules(rules: readonly RuleReport[], limit: number): { readonly kept: RuleReport[]; readonly notes: string[] } {
   const sorted = [...rules].sort((left, right) => strength(left) - strength(right));
-  const kept = sorted.filter((rule, index) => index < limit || rule.outcome === 'BUG');
+  const kept = sorted.filter((rule, index) => index < limit || isFinding(rule));
   return { kept, notes: sorted.slice(kept.length).map((rule) => `not reported above: ${rule.outcome} ${rule.id} ${rule.statement} (${rule.reason})`) };
 }
 
@@ -96,8 +99,8 @@ function ruleLines(rule: RuleReport): string[] {
   }
   if (rule.comparison) lines.push(`  Compared with the base commit: ${rule.comparison}`);
   if (rule.judge) lines.push(`  Judge ${rule.judge.engine}: ${rule.judge.verdict}. ${rule.judge.reason}`);
-  if (rule.outcome === 'BUG' && rule.judge?.cause) lines.push(`  Likely cause: ${rule.judge.cause}`);
-  if (rule.outcome === 'BUG' && rule.judge?.fix) lines.push(`  Suggested fix: ${rule.judge.fix}`);
+  if (isFinding(rule) && rule.judge?.cause) lines.push(`  Likely cause: ${rule.judge.cause}`);
+  if (isFinding(rule) && rule.judge?.fix) lines.push(`  Suggested fix: ${rule.judge.fix}`);
   if (rule.replay) lines.push(`  Saved replay: ${rule.replay}`);
   return lines;
 }

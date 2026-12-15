@@ -92,7 +92,7 @@ export function scriptEngines(engines: Record<string, ScriptedEngine>): Scripted
           throw new Error('cancelled');
         }
         if (delayMs > 0) await new Promise((resolve) => { setTimeout(resolve, delayMs); });
-        const stdout = kind === 'judge' ? JSON.stringify({ verdict, reason: 'scripted', ...assumes === null ? {} : { assumes } }) : answer ?? JSON.stringify({ rules });
+        const stdout = kind === 'judge' ? JSON.stringify({ verdict, reason: 'scripted', cause: 'scripted cause', fix: 'scripted fix', ...assumes === null ? {} : { assumes } }) : answer ?? JSON.stringify({ rules });
         return { exitCode: 0, stdout };
       },
     },

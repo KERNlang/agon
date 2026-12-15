@@ -123,7 +123,7 @@ async function runInWorkspace(
     }
     const decided = { ...facts, judge };
     if (judge.verdict === 'real-bug') {
-      return judge.assumes ? reportRule(rule, 'UNPROVEN', `the failure repeats, but it is only a bug if: ${judge.assumes}`, decided)
+      return judge.assumes ? reportRule(rule, 'LIKELY', `check this first: ${judge.assumes}`, decided)
         : reportRule(rule, 'BUG', 'the failure repeated twice and an independent engine judged it real', decided);
     }
     if (judge.verdict === 'wrong-rule') return reportRule(rule, 'SKIPPED', 'the judge says the rule is wrong', decided);

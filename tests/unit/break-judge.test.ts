@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { selectRules } from '../../packages/mod-break/src/report.js';
+import { formatReport, selectRules } from '../../packages/mod-break/src/report.js';
 import type { RuleReport } from '../../packages/mod-break/src/report.js';
 import { BUG_LINE, undoRule } from '../fixtures/break-undo/rules.js';
 import { createBreakFixture, runFixture, scriptEngines } from '../helpers/break-fixture.js';
@@ -34,7 +34,7 @@ describe('who and what may call a failure a BUG', () => {
     ]);
     expect(unusable.judges).toEqual([]);
     expect(unusable.report.exitCode).toBe(3);
-    expect(unusable.report.headline).toMatch(/^0 BUG, 0 HELD, 0 UNPROVEN, 3 SKIPPED \(R1 flaky/);
+    expect(unusable.report.headline).toMatch(/^0 BUG, 0 LIKELY, 0 HELD, 0 UNPROVEN, 3 SKIPPED \(R1 flaky/);
 
     const alone = await run({ maker: { rules: [rule] } });
     expect(alone.report).toMatchObject({ exitCode: 3, rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no independent engine') }] });
@@ -51,8 +51,11 @@ describe('who and what may call a failure a BUG', () => {
 
     const unobserved = await run({ maker: { rules: [rule] }, judge: { assumes: 'the program accepts --ext' } });
     expect(unobserved.report).toMatchObject({
-      exitCode: 3, rules: [{ outcome: 'UNPROVEN', reason: 'the failure repeats, but it is only a bug if: the program accepts --ext' }],
+      exitCode: 3, counts: { BUG: 0, LIKELY: 1 }, rules: [{ outcome: 'LIKELY', reason: 'check this first: the program accepts --ext' }],
     });
+    expect(formatReport(unobserved.report)).toMatch(/Likely cause: scripted cause\n  Suggested fix: scripted fix/);
+    const undecided = await run({ maker: { rules: [rule] }, judge: { verdict: 'unclear', assumes: 'the program accepts --ext' } });
+    expect(undecided.report).toMatchObject({ exitCode: 3, rules: [{ outcome: 'UNPROVEN' }] });
     const silent = await run({ maker: { rules: [rule] }, judge: { assumes: null } });
     expect(silent.report).toMatchObject({ exitCode: 3, rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no judge gave a usable answer') }] });
   }, 120_000);
@@ -78,10 +81,10 @@ describe('who and what may call a failure a BUG', () => {
     expect(report.rules[0]?.judge?.engine).toBe('slow');
 
     const failure = { code: 'c', step: 's', expected: '1', actual: '2' };
-    const results = [['SKIPPED'], ['HELD'], ['UNPROVEN'], ['UNPROVEN', failure], ['BUG', failure], ['BUG', failure]]
+    const results = [['SKIPPED'], ['HELD'], ['UNPROVEN'], ['UNPROVEN', failure], ['LIKELY', failure], ['BUG', failure], ['BUG', failure]]
       .map(([outcome, found], index) => ({ ...report.rules[0]!, id: `R${index}`, outcome, failure: found }) as RuleReport);
     const order = (limit: number) => selectRules(results, limit).kept.map((rule) => rule.id).join(' ');
-    expect([order(6), order(1)]).toEqual(['R4 R5 R3 R1 R2 R0', 'R4 R5']);
+    expect([order(7), order(1)]).toEqual(['R5 R6 R4 R3 R1 R2 R0', 'R5 R6 R4']);
     expect(selectRules(results, 1).notes).toHaveLength(4);
 
     const nothing = { answer: JSON.stringify({ rules: [], reason: 'only text changed' }) };

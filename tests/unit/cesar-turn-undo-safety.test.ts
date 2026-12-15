@@ -15,7 +15,7 @@ vi.mock('@kernlang/agon-core', async original => ({
 
 import { bashMayMutate } from '../../packages/cli/src/cesar/bash-read-only.js';
 import { createCesarToolRegistry } from '../../packages/cli/src/cesar/tools.js';
-import { closeUndoSession, markUserTurnBoundary, noteTurnToolEvent, undoLastTurn, withTurnUndo } from '../../packages/cli/src/cesar/turn-undo.js';
+import { closeUndoSession, latestUndoTurnChangeAt, markUserTurnBoundary, noteTurnToolEvent, undoLastTurn, withTurnUndo } from '../../packages/cli/src/cesar/turn-undo.js';
 import { dispatchIntent } from '../../packages/cli/src/signals/dispatch/intent-router.js';
 import { detectIntent } from '../../packages/cli/src/signals/intent.js';
 import { disposeProcessSurfaceAuthority, initializeProcessSurfaceAuthority } from '../../packages/cli/src/surface-authority-runtime.js';
@@ -203,6 +203,46 @@ describe('tool event lifecycle', () => {
     noteTurnToolEvent('Bash', 'running', undefined, { command: 'rm x' }, cwd, 'id1');
     noteTurnToolEvent('Bash', 'rejected', undefined, undefined, cwd, 'id1');
     expect(undoLastTurn(cwd).status).toBe('empty');
+  });
+});
+
+describe('turn history', () => {
+  const fillHistory = async () => {
+    configSet('undoMaxTurns', 2);
+    invalidateConfigCache();
+    for (const file of ['a', 'b']) {
+      markUserTurnBoundary();
+      await write(file, 'v1');
+    }
+  };
+  const failEdit = (file: string) => withTurnUndo(failingHandler(() => {})).execute({ file_path: file }, toolContext());
+
+  it.each<[string, () => unknown]>([
+    ['rejected', () => noteTurnToolEvent('Edit', 'rejected', undefined, { file_path: 'x' }, cwd, 'id')],
+    ['failed', () => noteTurnToolEvent('Edit', 'error', undefined, { file_path: 'x' }, cwd, 'id')],
+    ['started, then rejected', () => ['running', 'rejected'].forEach((status) => noteTurnToolEvent('Edit', status, undefined, { file_path: 'x' }, cwd, 'id'))],
+    ['attempted and failed without a change', () => failEdit('x')],
+  ])('an edit that was %s evicts no undoable turn and does not merge the next write into the previous turn', async (_name, event) => {
+    await fillHistory();
+    markUserTurnBoundary();
+    await event();
+    latestUndoTurnChangeAt();
+    expect(undoLastTurn(cwd)).toMatchObject({ removed: ['b'], remainingTurns: 1, droppedTurns: 0 });
+    await write('b', 'v1');
+    markUserTurnBoundary();
+    await event();
+    latestUndoTurnChangeAt();
+    await write('c', 'v1');
+    expect(undoLastTurn(cwd).removed).toEqual(['c']);
+    expect(undoLastTurn(cwd).removed).toEqual(['b']);
+  });
+
+  it('a rejection in a new turn does not erase the warning an earlier turn holds under the same tool-call id', () => {
+    markUserTurnBoundary();
+    noteTurnToolEvent('Edit', 'running', undefined, { file_path: 'a' }, cwd, 'reused');
+    markUserTurnBoundary();
+    noteTurnToolEvent('Edit', 'rejected', undefined, undefined, cwd, 'reused');
+    expect(undoLastTurn(cwd).untrackedWrites).toEqual(['a']);
   });
 });
 

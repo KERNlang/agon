@@ -174,6 +174,8 @@ function isEmptyTurn(turn: UndoTurn): boolean {
   return turn.files.size === 0 && turn.bash.size === 0 && turn.observedWrites.size === 0 && turn.otherActivity.size === 0;
 }
 
+const trimHistory = (maxTurns: number): void => { while (session.turns.length > maxTurns) dropOldestTurn(); };
+
 function currentTurn(cwd: string): UndoTurn | null {
   if (!session.tracking) return null;
   const { maxTurns } = undoLimits(cwd);
@@ -182,9 +184,10 @@ function currentTurn(cwd: string): UndoTurn | null {
   if (top && !session.boundaryPending) return top;
   if (top && isEmptyTurn(top)) session.turns.pop();
   session.boundaryPending = false;
+  // The new turn may still end up empty, so it only counts toward the cap at the next turn or undo.
+  trimHistory(maxTurns);
   const turn: UndoTurn = { cwd: resolve(cwd), lastChangeAt: Date.now(), files: new Map(), bash: new Set(), observedWrites: new Set(), otherActivity: new Set(), toolEvents: new Map() };
   session.turns.push(turn);
-  while (session.turns.length > maxTurns) dropOldestTurn();
   return turn;
 }
 
@@ -332,17 +335,18 @@ export function noteTurnToolEvent(tool: string, status: string | undefined, inpu
   if (!session.tracking) return;
   const isBash = isBashToolName(tool);
   if (!isBash && !isWriteToolName(tool)) return;
-  const turn = currentTurn(cwd);
-  if (!turn) return;
+  const openTurn = session.boundaryPending ? undefined : session.turns[session.turns.length - 1];
   if (status === 'rejected') {
-    if (toolCallId) retractToolEvent(turn, toolCallId);
+    if (toolCallId && openTurn) retractToolEvent(openTurn, toolCallId);
     return;
   }
-  if (status === 'error' || status === 'failed' || (toolCallId && turn.toolEvents.has(toolCallId))) return;
+  if (status === 'error' || status === 'failed' || (toolCallId && openTurn?.toolEvents.has(toolCallId))) return;
   if (isBash) {
     noteBash(typeof args?.command === 'string' ? args.command : input ?? '', cwd, toolCallId);
     return;
   }
+  const turn = currentTurn(cwd);
+  if (!turn) return;
   const path = mutatedPathFromToolArgs(tool, args);
   recordToolEvent(turn, toolCallId, turn.observedWrites, path ? resolve(cwd, path) : `(${tool})`);
 }
@@ -439,7 +443,10 @@ export function forgetRevertedFiles(cwd: string, paths: readonly string[]): void
 export const undoGeneration = (): number => session.generation;
 
 function dropEmptyTopTurns(): void {
-  while (session.turns.length > 0 && isEmptyTurn(session.turns[session.turns.length - 1])) session.turns.pop();
+  while (session.turns.length > 0 && isEmptyTurn(session.turns[session.turns.length - 1])) {
+    session.turns.pop();
+    session.boundaryPending = true;
+  }
 }
 
 export function latestUndoTurnChangeAt(): number | null {
@@ -449,6 +456,7 @@ export function latestUndoTurnChangeAt(): number | null {
 
 export function undoLastTurn(cwd: string): TurnUndoReport {
   dropEmptyTopTurns();
+  trimHistory(undoLimits(cwd).maxTurns || Infinity);
   const report: TurnUndoReport = { status: 'empty', cwd, restored: [], removed: [], refused: [], notUndoable: [], bashCommands: [], untrackedWrites: [], otherActivity: [], failedButChanged: [], remainingTurns: 0, droppedTurns: session.droppedTurns };
   const turn = session.turns[session.turns.length - 1];
   if (!turn) return report;

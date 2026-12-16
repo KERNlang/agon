@@ -107,9 +107,9 @@ export function buildSemanticMutantPrompt(targets: SemanticTarget[], perEngine: 
 }
 
 /**
- * Pull the JSON array out of an engine response — fenced (```json … ```) or bare, tolerating preamble/postamble prose. A bracketed list inside the prose cannot hijack the extraction: an object-shaped candidate wins. Returns [] when nothing parses. Pure.
+ * Pull the JSON array out of an engine response — fenced (```json … ```) or bare, tolerating preamble/postamble prose. A bracketed list inside the prose cannot hijack the extraction: an object-shaped candidate wins. Returns null when nothing parses; an empty array counts only on a line of its own, since prose can quote `[]`. Pure.
  */
-export function extractJsonArray(raw: string): unknown[] {
+export function findJsonArray(raw: string): unknown[] | null {
   const text = String(raw ?? '');
   const candidates: string[] = [];
   const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/);
@@ -150,7 +150,13 @@ export function extractJsonArray(raw: string): unknown[] {
   }
   const objectShaped = parsed.find((a) => a.length > 0 && a.every((e) => !!e && typeof e === 'object' && !Array.isArray(e)));
   if (objectShaped) return objectShaped;
-  return parsed.length > 0 ? parsed[0] : [];
+  const first = parsed[0];
+  if (!first || (first.length === 0 && !/^\s*\[\s*\]\s*$/m.test(text))) return null;
+  return first;
+}
+
+export function extractJsonArray(raw: string): unknown[] {
+  return findJsonArray(raw) ?? [];
 }
 
 /**

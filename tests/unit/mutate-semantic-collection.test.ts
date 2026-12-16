@@ -164,9 +164,17 @@ describe('legacy semantic collection contract', () => {
     expect(console.warn).toHaveBeenCalledTimes(2);
   });
 
-  it('reports malformed successful responses separately from failed seats', async () => {
+  it.each(['[]', 'Nothing realistic here.\n```json\n[]\n```'])('does not report an engine that proposes nothing as malformed: %j', async text => {
     const f = fixture();
-    f.dispatch.mockResolvedValue(result('no proposals here'));
+    f.dispatch.mockResolvedValue(result(text));
+    const out = await collectSemanticMutants(f.opts);
+    expect(out).toMatchObject({ mutants: [], dropped: [], panelHealth: { responded: 1 } });
+    expect(f.events.at(-1)).toEqual({ type: 'mutate:semantic-parsed', data: { engineId: 'fixture-good', accepted: 0, dropped: 0 } });
+  });
+
+  it.each(['no proposals here', 'I cannot judge `const xs = [];` alone'])('reports malformed successful responses separately from failed seats: %j', async text => {
+    const f = fixture();
+    f.dispatch.mockResolvedValue(result(text));
     const out = await collectSemanticMutants(f.opts);
     expect(out).toMatchObject({ calls: 1, mutants: [], panelHealth: { responded: 1 },
       dropped: [{ engine: 'fixture-good', reason: 'no JSON array found in the response' }] });

@@ -4,7 +4,7 @@ import type { Mutant } from '@kernlang/agon-support-worktree';
 import { isMutationTestFile } from '@kernlang/agon-support-worktree';
 import { preflightHealthFilter, dispatchSeatWithRetry, buildPanelHealth } from '@kernlang/agon-support-panel';
 import type { PanelEngineRegistry, PanelHealthRuntime } from '@kernlang/agon-support-panel';
-import { buildSemanticMutantPrompt, extractJsonArray, validateSemanticMutants, stripControlChars } from './semantic-policy.js';
+import { buildSemanticMutantPrompt, findJsonArray, validateSemanticMutants, stripControlChars } from './semantic-policy.js';
 import type { SemanticTarget, SemanticMutantsResult, DroppedSemanticEntry } from './semantic-policy.js';
 
 /** Collect semantic proposals through the caller's panel configuration. */
@@ -103,8 +103,8 @@ export async function collectSemanticMutants(opts: {targets:SemanticTarget[], so
       dropped.push({ engine: seat.engineId, entry: '', reason: 'empty response — the seat answered with no text' });
       continue;
     }
-    const entries = extractJsonArray(seat.text);
-    if (entries.length === 0) {
+    const entries = findJsonArray(seat.text);
+    if (!entries) {
       dropped.push({ engine: seat.engineId, entry: stripControlChars(seat.text).slice(0, 200), reason: 'no JSON array found in the response' });
       continue;
     }

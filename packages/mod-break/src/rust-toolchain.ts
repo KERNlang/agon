@@ -4,6 +4,7 @@ import { homedir, tmpdir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
 
 import type { SourceTree } from './bundle.js';
+import { readContainedText } from './contained-read.js';
 
 /** What the compiler needs to make a program. */
 export interface RustLinker { readonly starts: readonly string[]; readonly read: readonly string[]; readonly env: Readonly<Record<string, string>> }
@@ -31,7 +32,7 @@ function wantedChannel(tree: SourceTree, folder: string): string | null {
   for (let current = folder; ; current = dirname(current)) {
     for (const name of ['rust-toolchain', 'rust-toolchain.toml']) {
       const path = current === '.' ? name : `${current}/${name}`;
-      const text = tree.files.has(path) ? readText(join(tree.root, path)) : null;
+      const text = tree.files.has(path) ? readContainedText(tree.root, path) : null;
       if (text === null) continue;
       const channel = /^\s*channel\s*=\s*["']([^"']+)["']/m.exec(text)?.[1] ?? (/[[=]/.test(text) ? null : text.trim());
       if (channel === null && !/^\s*path\s*=/m.test(text)) continue;

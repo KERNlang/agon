@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 
+import { readContainedText } from './contained-read.js';
 import { call, csharpCondition, csharpText, csharpType, csharpValue, method, namespaceOf, recordsOf, usingLines, withState } from './csharp-rule.js';
 import type { InputSpec } from './inputs.js';
 import type { TestFile } from './language.js';
@@ -24,7 +25,7 @@ function projectsBelow(folder: string, depth = 0): string[] {
 
 /** The test project that uses the project of the tested file, or else the only one. */
 function testProject(repoRoot: string, folder: string): { readonly path: string; readonly framework: (typeof FRAMEWORKS)[number] } {
-  const projects = projectsBelow(repoRoot).map((path) => ({ path, text: readFileSync(path, 'utf8') }));
+  const projects = projectsBelow(repoRoot).map((path) => ({ path, text: readContainedText(repoRoot, relative(repoRoot, path)) ?? '' }));
   const tested = projects.filter(({ path }) => folder === dirname(path) || folder.startsWith(`${dirname(path)}/`)).sort((left, right) => right.path.length - left.path.length)[0];
   const candidates = projects.flatMap(({ path, text }) => {
     const framework = FRAMEWORKS.find(({ packages }) => packages.test(text));
@@ -39,7 +40,7 @@ function testProject(repoRoot: string, folder: string): { readonly path: string;
 export function csharpTestFile(rule: Rule, saved: SavedReplay, repoRoot: string, folder: string, suffix: string): TestFile {
   const { path, framework } = testProject(repoRoot, folder);
   const id = suffix.replace(/\W/g, '_');
-  const source = readFileSync(join(repoRoot, rule.file), 'utf8');
+  const source = readContainedText(repoRoot, rule.file) ?? '';
   const calls = saved.calls ?? [];
   const used = [...new Set(calls.map(({ step }) => step))].sort((left, right) => left - right);
   const inputOf = (step: number): InputSpec => rule.steps[step]!.input ?? { type: 'none' };

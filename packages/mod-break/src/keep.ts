@@ -30,6 +30,8 @@ export async function keepAsTest({ directory, runId, rule, outcome }: SavedFailu
   const saved = readReplay(directory);
   const file = language.testFile(rule, saved, repoRoot, folder, `break-${runId.split('-').slice(2).join('-') || runId.slice('break-'.length)}-${rule.id.toLowerCase()}`);
   const path = join(folder, file.name);
+  const target = realpathSync(dirname(path));
+  if (target !== dirname(path) || (target !== repoRoot && !target.startsWith(repoRoot + sep))) throw new Error(`The test would be written outside this repository: ${path}`);
   if (existsSync(path)) throw new Error(`${relative(repoRoot, path)} exists already`);
   if (language.tryTestFile) {
     const { failure, output } = await onCurrentCode(repoRoot, rule.modules.map((module) => module.path), saved.memoryMb, { signal }, (tree, runner) => language.tryTestFile!(tree, rule, relative(repoRoot, path), file.source, runner))

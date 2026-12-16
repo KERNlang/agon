@@ -7,6 +7,7 @@ import type { SandboxRunResult } from '@kernlang/agon-support-worktree';
 
 import type { BuildCopy } from './build-copy.js';
 import type { SourceTree } from './bundle.js';
+import { readContainedText } from './contained-read.js';
 import { COMPILER, COMPILER_FILE, escaped, FRIEND, FRIEND_FILE, KEY, KEY_FILE, leftOut, PROPS, PROPS_FILE, RULE_PROGRAM, TARGETS, TARGETS_FILE } from './csharp-project.js';
 import type { Dotnet, DotnetSdk, Platform } from './csharp-toolchain.js';
 import { nextBoxName, OutOfTime, STOP_REASONS } from './execute.js';
@@ -78,7 +79,7 @@ export async function sdkFor(dotnet: Dotnet, tree: SourceTree, copy: BuildCopy, 
   for (let current = folder; ; current = dirname(current)) {
     const path = current === '.' ? 'global.json' : `${current}/global.json`;
     if (tree.files.has(path)) {
-      const wanted = /"version"\s*:\s*"([\w.-]+)"/.exec(readFileSync(join(copy.folder, path), 'utf8'))?.[1];
+      const wanted = /"version"\s*:\s*"([\w.-]+)"/.exec(readContainedText(copy.folder, path) ?? '')?.[1];
       return `${path} asks for .NET SDK ${wanted ?? 'of another version'}, and only ${dotnet.sdks.map((entry) => entry.version).join(', ')} is installed`;
     }
     if (current === '.') return `the .NET SDK does not start: ${asked.reason}`;

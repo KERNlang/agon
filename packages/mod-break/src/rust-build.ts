@@ -1,4 +1,4 @@
-import { closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, existsSync, fstatSync, mkdirSync, openSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
@@ -8,6 +8,7 @@ import type { SandboxRunResult } from '@kernlang/agon-support-worktree';
 import { applyFiles } from './build-copy.js';
 import type { BuildCopy } from './build-copy.js';
 import type { SourceTree } from './bundle.js';
+import { readContained } from './contained-read.js';
 import { nextBoxName, OutOfTime, STOP_REASONS } from './execute.js';
 import type { Runner } from './execute.js';
 import type { RustToolchain } from './rust-toolchain.js';
@@ -114,9 +115,10 @@ export async function readPackage(toolchain: RustToolchain, tree: SourceTree, co
   if (!located.ok) return located.reason;
   const lock = join(dirname(located.output.trim()), 'Cargo.lock');
   const lockPath = relative(copy.folder, lock);
-  const own = join(tree.repoRoot, lockPath);
+  if (lockPath.startsWith('..')) return 'its workspace is outside of the repository';
   if (!tree.files.has(lockPath)) {
-    if (!existsSync(lock) && existsSync(own) && lstatSync(own).isFile()) writeFileSync(lock, readFileSync(own));
+    const own = existsSync(lock) ? null : readContained(tree.repoRoot, lockPath);
+    if (own) writeFileSync(lock, own);
     const locked = await cargo(...existsSync(lock) ? ['update', '--workspace', '--offline'] : ['generate-lockfile', '--offline']);
     if (!existsSync(lock) && !locked.ok) return locked.reason;
   }

@@ -28,7 +28,7 @@ function repo(files: Record<string, string>): string {
   dirs.push(dir);
   for (const [name, content] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, name)), { recursive: true });
-    writeFileSync(join(dir, name), content, { mode: 0o755 });
+    writeFileSync(join(dir, name), content, { mode: name.endsWith('gradlew') ? 0o755 : 0o644 });
   }
   return dir;
 }
@@ -379,6 +379,11 @@ describe('AC-5/AC-11 compile-only check per profile', () => {
     expect(compileCheckFor('java', repo({ 'build.gradle': '' }))).toBe('gradle testClasses');
     expect(compileCheckFor('java', repo({}))).toBeUndefined();
     expect(compileCheckFor('cs', repo({}))).toBe('dotnet build');
+  });
+
+  it('keeps the compile check of a module outside the repository from using wrappers above it', () => {
+    const root = repo({ gradlew: '', 'module/build.gradle': '', 'repo/README': '' });
+    expect(compileCheckFor('java', join(root, 'module'), join(root, 'repo'))).toBe('gradle testClasses');
   });
 
   it('AC-11 python checks the mutated file with py_compile', () => {

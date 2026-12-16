@@ -20,7 +20,7 @@ export interface LanguageProfile {
   readonly buildDirs: readonly string[];
   readonly markers: readonly string[];
   readonly compiled?: boolean;
-  readonly compileCheck?: (has: (file: string) => boolean, nearest: (file: string) => string | undefined) => string | undefined;
+  readonly compileCheck?: (has: (file: string) => boolean, nearest?: (file: string) => string | undefined) => string | undefined;
 }
 
 const q = (open: string, escape: boolean, multiline: boolean, close: string = open): QuoteSpec => ({ open, close, escape, multiline });
@@ -28,7 +28,7 @@ const C_BLOCK = { open: '/*', close: '*/', nested: false } as const;
 const NESTED_BLOCK = { open: '/*', close: '*/', nested: true } as const;
 const C_STRINGS = [q('"', true, false), q("'", true, false)];
 const JVM_MARKERS = ['pom.xml', 'build.gradle', 'build.gradle.kts'];
-const jvmCheck: LanguageProfile['compileCheck'] = (has, nearest) => {
+const jvmCheck: LanguageProfile['compileCheck'] = (has, nearest = file => (has(file) ? `./${file}` : undefined)) => {
   if (has('pom.xml')) return 'mvn -q test-compile';
   if (has('build.gradle') || has('build.gradle.kts')) return `${nearest('gradlew') ?? 'gradle'} testClasses`;
   return undefined;
@@ -205,7 +205,8 @@ export function discoverLanguageGate(repoRoot: string): string {
  */
 export function compileCheckFor(profileId: string, moduleRoot: string, repoRoot: string = moduleRoot): string | undefined {
   const has = (file: string): boolean => existsSync(join(moduleRoot, file));
-  const depth = relative(repoRoot, moduleRoot).split(sep).filter(Boolean).length;
+  const steps = relative(repoRoot, moduleRoot).split(sep).filter(Boolean);
+  const depth = steps[0] === '..' ? 0 : steps.length;
   const nearest = (file: string): string | undefined => {
     for (let up = 0; up <= depth; up += 1) {
       const path = `${up === 0 ? './' : '../'.repeat(up)}${file}`;

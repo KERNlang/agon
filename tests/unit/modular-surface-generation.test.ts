@@ -64,10 +64,10 @@ describe('generated surface generation', () => {
 
   it('builds one immutable owner-tagged generation for all five surfaces', () => {
     const subject = generation('generated:test');
-    expect(subject.catalog()).toHaveLength(453);
+    expect(subject.catalog()).toHaveLength(455);
     expect(Object.fromEntries(['cli', 'tui', 'mcp', 'cesar', 'docs'].map((surface) => [surface, subject.project(surface as Surface).entries.length]))).toEqual({
-      cli: 80,
-      tui: 237,
+      cli: 81,
+      tui: 238,
       mcp: 33,
       cesar: 100,
       docs: 3,

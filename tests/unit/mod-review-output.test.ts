@@ -223,7 +223,7 @@ describe('mod-review phase B review fixes', () => {
     const value = 'abcdef' + '1234567890';
     const secrets = [`API_KEY=${value}`, `TOKEN: "${value}"`, `X_TOKEN=${value}`, `export PASSWORD=${value}`,
       `TOKEN=" ${value}"`, `API_KEY: '\t ${value}'`, `PASSWORD="\n  ${value}"`,
-      `const TOKEN = '${value} ()';`, `const TOKEN = "${value}" ();`, `const TOKEN = ${value} (old);`, `const TOKEN = ${value}\n();`,
+      `const TOKEN = '${value} ();';`, `const TOKEN = "${value}" ();`, `const TOKEN = ${value} (old);`, `const TOKEN = ${value}\n();`,
       `TOKEN = ${value} ();`, `note: const TOKEN = ${value} ();`];
     const ordinary = ['const TOKEN = getAccessToken();', 'TOKEN authenticationIsRequired', 'const SESSION_TOKEN = readSessionTokenFromVault(request);',
       'const TOKEN = getAccessToken ();', 'a();\n  export const TOKEN = vault.getAccessToken\t( )\nb();', 'const PASSWORD = "";\nconst authenticationName = 1;'];

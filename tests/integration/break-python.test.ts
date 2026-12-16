@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -85,10 +85,25 @@ describe('agon break on Python code', () => {
       symlinkSync('/usr/bin/git', join(process.env.PATH, 'git'));
       expect(await runFixture(fixture, engines)).toMatchObject({ exitCode: 1, headline: expect.stringContaining('no usable Python 3 was found on the PATH') });
     } finally { process.env.PATH = previousPath; }
-    writeFileSync(join(fixture.repo, 'shop/_orders.py'), 'import not_installed_anywhere\n');
+    appendFileSync(join(fixture.repo, 'shop/_orders.py'), 'import not_installed_anywhere\n');
     const report = await runFixture(fixture, engines);
     expect(report).toMatchObject({ exitCode: 1, status: 'could-not-run', headline: expect.stringContaining('the module not_installed_anywhere is missing in') });
     expect(engines.calls).toEqual([]);
+
+    const python = findPython(fixture.repo, []);
+    if (typeof python === 'string') throw new Error(python);
+    const venv = join(fixture.repo, '.venv');
+    const packages = join(venv, `lib/python${python.version}/site-packages`);
+    for (const folder of [packages, join(venv, 'bin')]) mkdirSync(folder, { recursive: true });
+    writeFileSync(join(fixture.repo, '.gitignore'), '.venv\n');
+    writeFileSync(join(venv, 'pyvenv.cfg'), '');
+    writeFileSync(join(packages, 'not_installed_anywhere.py'), '');
+    symlinkSync(python.executable, join(venv, 'bin/python'));
+    expect((await runFixture(fixture, engines)).rules).toMatchObject([{ outcome: 'HELD' }]);
+
+    rmSync(join(venv, 'bin/python'));
+    writeFileSync(join(venv, 'bin/python'), '#!/bin/sh\n', { mode: 0o755 });
+    expect(await runFixture(fixture, engines)).toMatchObject({ exitCode: 1, status: 'could-not-run' });
   }, 120_000);
 
   it('Python process, folder or worktree left behind after a time limit or Ctrl+C during a rule', async () => {

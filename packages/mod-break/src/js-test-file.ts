@@ -5,8 +5,8 @@ import { runSandboxed } from '@kernlang/agon-support-worktree';
 
 import { bundle, withBundler } from './bundle.js';
 import type { SourceTree } from './bundle.js';
-import { nextBoxName, processLimits, STOP_REASONS, writeBundle } from './execute.js';
-import type { Runner } from './execute.js';
+import { nextBoxName, processLimits, STOP_REASONS, testRunOf, writeBundle } from './execute.js';
+import type { Runner, TestRun } from './execute.js';
 import type { TestFile } from './language.js';
 import type { SavedReplay } from './replay.js';
 import { MODULE_PREFIX, ruleObject } from './rule-source.js';
@@ -93,7 +93,7 @@ export function testFile(rule: Rule, saved: SavedReplay, repoRoot: string, folde
 }
 
 /** The sandbox has no other test runner, so the test of Node stands in for it. */
-export async function tryTestFile(tree: SourceTree, _rule: Rule, path: string, source: string, runner: Runner): Promise<string> {
+export async function tryTestFile(tree: SourceTree, _rule: Rule, path: string, source: string, runner: Runner): Promise<TestRun> {
   writeFileSync(join(tree.root, path), TEST_IMPORT.node + source.replace(TEST_IMPORT.vitest, '').replace(TEST_IMPORT.node, ''), { flag: 'wx' });
   const withTest = { ...tree, files: new Set([...tree.files, path]), importable: new Set([path]) };
   const built = await withBundler(() => bundle(withTest, `import ${JSON.stringify(MODULE_PREFIX + path)};\n`, null));
@@ -102,5 +102,5 @@ export async function tryTestFile(tree: SourceTree, _rule: Rule, path: string, s
   mkdirSync(boxDir, { mode: 0o700 });
   const run = await runSandboxed(runner.sandbox, { script: writeBundle(runner, built.code), boxDir, timeoutMs: processLimits(runner).timeoutMs, memoryMb: runner.memoryMb, signal: runner.signal });
   if (run.stopped) throw new Error(STOP_REASONS[run.stopped]);
-  return `${run.stdout}\n${run.stderr}`;
+  return testRunOf(run, { stdout: /^\s*(?:not ok |✖ )/m });
 }

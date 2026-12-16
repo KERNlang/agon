@@ -2,7 +2,7 @@ import type { OsSandbox } from '@kernlang/agon-support-worktree';
 
 import type { SourceTree } from './bundle.js';
 import type { DriverRule } from './driver-run.js';
-import type { RunOutcome, Runner } from './execute.js';
+import type { RunOutcome, Runner, TestRun } from './execute.js';
 import type { HarnessParameters } from './protocol.js';
 import type { PlantedBug } from './prove.js';
 import type { SavedReplay } from './replay.js';
@@ -58,6 +58,6 @@ export interface LanguageSupport {
   plantBugs(rule: Rule, source: string, changedLines: readonly number[], limit: number): PlantedBug[];
   /** A test for the project's own test runner that repeats exactly the saved steps. */
   testFile(rule: Rule, saved: SavedReplay, repoRoot: string, folder: string, suffix: string): TestFile;
-  /** Runs such a test once in the sandbox and returns what it printed. `path` is the place of the file in the tree, where it does not exist yet. */
-  tryTestFile?(tree: SourceTree, rule: Rule, path: string, source: string, runner: Runner): Promise<string>;
+  /** Runs such a test once in the sandbox and reports its failure. `path` is the place of the file in the tree, where it does not exist yet. */
+  tryTestFile?(tree: SourceTree, rule: Rule, path: string, source: string, runner: Runner): Promise<TestRun>;
 }

@@ -55,10 +55,14 @@ describe('agon break on Python code', () => {
       executed: ['hold({order: "b", amount: 1})', 'hold({order: "b", amount: 1})'],
     });
 
-    const kept = await keepAsTest({ directory: bug!.replay!, runId: 'break-x', rule: savedRule(), outcome: 'BUG' }, fixture.repo, new AbortController().signal);
+    const keep = () => keepAsTest({ directory: bug!.replay!, runId: 'break-x', rule: savedRule(), outcome: 'BUG' }, fixture.repo, new AbortController().signal);
+    const kept = await keep();
     expect(await runUnittest(kept.path)).toMatch(/pieces: expected 20, got 19/);
     fixture.useEditor('correct');
     expect(await runUnittest(kept.path)).toMatch(/^OK$/m);
+    rmSync(join(fixture.repo, kept.path));
+    appendFileSync(join(fixture.repo, STOCK), '\nimport sys\nprint("pieces: expected", file=sys.stderr)\nStock.hold = None\n');
+    await expect(keep()).rejects.toThrow('does not show the saved failure');
 
     rmSync(fixture.repo, { recursive: true });
     await expect(replaySavedRun(bug!.replay!, { signal: new AbortController().signal })).resolves.toEqual({ steps: bug!.executed, failure: bug!.failure });

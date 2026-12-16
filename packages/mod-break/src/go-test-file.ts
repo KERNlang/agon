@@ -5,8 +5,8 @@ import { runProgramSandboxed } from '@kernlang/agon-support-worktree';
 
 import type { SourceTree } from './bundle.js';
 import { outsideTexts } from './code-text.js';
-import { nextBoxName, processLimits, STOP_REASONS } from './execute.js';
-import type { Runner } from './execute.js';
+import { nextBoxName, processLimits, STOP_REASONS, testRunOf } from './execute.js';
+import type { Runner, TestRun } from './execute.js';
 import { goCondition, goType, goValue, withState } from './go-rule.js';
 import { buildTestBinary, findGo, writeProgram } from './go-toolchain.js';
 import type { InputSpec } from './inputs.js';
@@ -82,7 +82,7 @@ ${usesFail ? `fail_${id} = fail\n` : ''}${[...parts, 'setup()', 'defer teardown(
   return { name: `${basename(rule.file, '.go')}_${id}_test.go`, source: `package ${packageName}\n\nimport (\n${lines.join('\n')}\n)\n\n${code}`, missing: [] };
 }
 
-export async function tryGoTestFile(tree: SourceTree, _rule: Rule, path: string, source: string, runner: Runner): Promise<string> {
+export async function tryGoTestFile(tree: SourceTree, _rule: Rule, path: string, source: string, runner: Runner): Promise<TestRun> {
   const toolchain = findGo(tree.repoRoot);
   if (typeof toolchain === 'string') throw new Error(toolchain);
   const built = await buildTestBinary(toolchain, tree, runner, dirname(path), { [basename(path)]: source });
@@ -93,5 +93,5 @@ export async function tryGoTestFile(tree: SourceTree, _rule: Rule, path: string,
     timeoutMs: processLimits(runner).timeoutMs, memoryMb: runner.memoryMb, signal: runner.signal,
   });
   if (run.stopped) throw new Error(STOP_REASONS[run.stopped]);
-  return `${run.stdout}\n${run.stderr}`;
+  return testRunOf(run, { stdout: /^--- FAIL: TestKept_/m, stderr: /^(?:panic|fatal error): /m });
 }

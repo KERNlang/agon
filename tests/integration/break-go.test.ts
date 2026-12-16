@@ -58,6 +58,8 @@ describe('agon break on Go code', () => {
     expect(await runGoTest(...kept)).toMatch(/pieces: expected and actual: \[\]interface \{\}\{20, 19\}/);
     fixture.useEditor('correct');
     expect(await runGoTest(...kept)).toBe('PASS');
+    writeFileSync(join(fixture.repo, STOCK), `${readFileSync(join(fixture.repo, STOCK), 'utf8')}\nfunc init() { println("pieces: expected"); panic("other") }\n`);
+    await expect(keep(bug!.id, 'break-z')).rejects.toThrow('does not show the saved failure');
 
     rmSync(fixture.repo, { recursive: true });
     await expect(replaySavedRun(bug!.replay!, { signal: new AbortController().signal })).resolves.toEqual({ steps: bug!.executed, failure: bug!.failure });

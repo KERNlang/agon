@@ -7,7 +7,7 @@ import type { SourceTree } from './bundle.js';
 import { callersIn } from './callers.js';
 import type { ImportSyntax } from './callers.js';
 import { runDriver } from './driver-run.js';
-import { nextBoxName, processLimits, STOP_REASONS } from './execute.js';
+import { nextBoxName, processLimits, STOP_REASONS, testRunOf } from './execute.js';
 import { INPUT_INSTRUCTIONS } from './inputs.js';
 import type { BuildResult, Examined, LanguageSupport, Program } from './language.js';
 import { readSourceFiles, writeSourceFiles } from './program-files.js';
@@ -198,6 +198,6 @@ export const PYTHON_SUPPORT: LanguageSupport = {
       env: { PYTHONPATH: runtime.sitePackages.join(':'), PYTHONHASHSEED: '0', PYTHONUTF8: '1' },
     }, { timeoutMs: processLimits(runner).timeoutMs, memoryMb: runner.memoryMb, signal: runner.signal });
     if (run.stopped) throw new Error(STOP_REASONS[run.stopped]);
-    return `${run.stdout}\n${run.stderr}`;
+    return testRunOf(run, { stderr: /^(?:FAIL|ERROR): test_rule /m });
   },
 };

@@ -174,7 +174,11 @@ describe('the agon break command', () => {
       expect(await agonBreak({ replay: bug })).toMatchObject({ exitCode: 10 });
       expect(readFileSync(join(fixture.repo, kept.path), 'utf8')).toContain('undo restores the text');
       rmSync(join(fixture.repo, kept.path));
-      expect(await agonBreak({ keep: bug })).toMatchObject({ exitCode: 1, stderr: expect.stringContaining('does not show the saved failure') });
+      const correct = readFileSync(join(fixture.repo, EDITOR), 'utf8');
+      for (const change of ['', "console.log('undo-text: expected');", "console.log('undo-text: expected'); Editor.prototype.undo = () => { throw new Error('other'); };"]) {
+        writeFileSync(join(fixture.repo, EDITOR), `${correct}${change}\n`);
+        expect(await agonBreak({ keep: bug }), change).toMatchObject({ exitCode: 1, stderr: expect.stringContaining('does not show the saved failure') });
+      }
       expect(existsSync(join(fixture.repo, kept.path))).toBe(false);
       fixture.git('checkout', '--', EDITOR);
       for (const saved of [bug, bug.replace('R1', 'R2')]) expect(await agonBreak({ replay: saved, current: true }), saved).toMatchObject({ exitCode: 3 });

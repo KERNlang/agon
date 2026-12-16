@@ -396,7 +396,9 @@ export const createMod: AgonModFactory = (services) =>
                 } finally {
                   if (!resumed) {
                     closed.abort();
-                    review.catch(() => {});
+                    review.catch(error => {
+                      if (error !== closed.signal.reason) services.logger?.warn(`review stopped: ${error instanceof Error ? error.message : String(error)}`);
+                    });
                   }
                   shown();
                 }

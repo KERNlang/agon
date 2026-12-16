@@ -21,9 +21,9 @@ const LINE_TOLERANCE = 3;
 const squeezed = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
 /** Checks a claimed place against the checked-out files, so that an invented one does not count. */
-export function checkReach(tree: SourceTree, claim: unknown): Reach | string {
-  if (typeof claim !== 'object' || claim === null) return 'the judge names no way in which this input gets there';
-  const { kind, file, line, quote, how } = claim as Readonly<Record<string, unknown>>;
+export function checkReach(tree: SourceTree, claim: Readonly<Record<string, unknown>>): Reach | string {
+  const { reachKind: kind, reachFile: file, reachLine: line, reachQuote: quote, reachHow: how } = claim;
+  if (kind === null) return 'the judge names no way in which this input gets there';
   const known = KINDS.find((candidate) => candidate === kind);
   if (!known || typeof file !== 'string' || typeof line !== 'number' || typeof quote !== 'string' || typeof how !== 'string') return 'the judge names the way in which this input gets there incompletely';
   const place = `${file}:${line}`;

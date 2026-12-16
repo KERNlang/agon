@@ -64,7 +64,7 @@ export interface ScriptedEngine {
   /** `null` leaves the field out of the judge's answer. */
   readonly assumes?: string | null;
   readonly missingSteps?: readonly string[] | null;
-  readonly reach?: Record<string, unknown> | null;
+  readonly reach?: Record<string, unknown>;
   /** Never answers a proposal request (or a judge request, below), and only ends when it is cancelled. */
   readonly hangs?: boolean;
   readonly hangsAsJudge?: boolean;
@@ -73,7 +73,7 @@ export interface ScriptedEngine {
   readonly delayMs?: number;
 }
 
-export const REAL_REACH = { kind: 'documented', file: EDITOR, line: 5, quote: 'export class Editor', how: 'scripted' };
+export const REAL_REACH = { reachKind: 'documented', reachFile: EDITOR, reachLine: 5, reachQuote: 'export class Editor', reachHow: 'scripted' };
 
 export interface ScriptedEngines {
   readonly port: EnginePort;
@@ -100,7 +100,7 @@ export function scriptEngines(engines: Record<string, ScriptedEngine>): Scripted
           throw new Error('cancelled');
         }
         if (delayMs > 0) await new Promise((resolve) => { setTimeout(resolve, delayMs); });
-        const stdout = kind === 'judge' ? JSON.stringify({ verdict, reason: 'scripted', cause: 'scripted cause', fix: 'scripted fix', reach, ...assumes === null ? {} : { assumes }, ...missingSteps === null ? {} : { missingSteps } }) : answer ?? JSON.stringify({ rules });
+        const stdout = kind === 'judge' ? JSON.stringify({ verdict, reason: 'scripted', cause: 'scripted cause', fix: 'scripted fix', ...reach, ...assumes === null ? {} : { assumes }, ...missingSteps === null ? {} : { missingSteps } }) : answer ?? JSON.stringify({ rules });
         return { exitCode: 0, stdout };
       },
     },

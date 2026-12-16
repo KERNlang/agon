@@ -21,7 +21,9 @@ export interface RuleReport {
   readonly executed?: readonly string[];
   readonly neverRan?: readonly string[];
   readonly comparison?: Comparison;
+  /** The verdict that decided, which is the more careful one of two. */
   readonly judge?: Judgement;
+  readonly otherJudge?: Judgement;
   readonly replay?: string;
 }
 
@@ -103,6 +105,7 @@ function ruleLines(rule: RuleReport): string[] {
   if (rule.neverRan?.length) lines.push(`  Steps of the rule that never ran: ${rule.neverRan.join(', ')}`);
   if (rule.comparison) lines.push(`  Compared with the base commit: ${rule.comparison}`);
   if (rule.judge) lines.push(`  Judge ${rule.judge.engine}: ${rule.judge.verdict}. ${rule.judge.reason}`);
+  if (rule.otherJudge) lines.push(`  Judge ${rule.otherJudge.engine}: ${rule.otherJudge.verdict}. ${rule.otherJudge.reason}`);
   if (rule.judge?.reach) lines.push(`  How it happens: ${rule.judge.reach.how} (${rule.judge.reach.kind}, ${rule.judge.reach.file}:${rule.judge.reach.line})`);
   if (isFinding(rule) && rule.judge?.cause) lines.push(`  Likely cause: ${rule.judge.cause}`);
   if (isFinding(rule) && rule.judge?.fix) lines.push(`  Suggested fix: ${rule.judge.fix}`);

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { formatReport, selectRules } from '../../packages/mod-break/src/report.js';
+import type { BreakOptions } from '../../packages/mod-break/src/index.js';
 import type { RuleReport } from '../../packages/mod-break/src/report.js';
 import { BUG_LINE, undoRule } from '../fixtures/break-undo/rules.js';
 import { createBreakFixture, REAL_REACH, runFixture, scriptEngines } from '../helpers/break-fixture.js';
@@ -20,9 +21,9 @@ describe('who and what may call a failure a BUG', () => {
     const hiddenCall = 'try { await fetch("http://127.0.0.1:18080"); } catch {}';
     const blockedRed = undoRule(BUG_LINE, { statement: 'offline', steps: [{ name: 'call', run: `${hiddenCall} fail("offline");` }] });
     const blockedGreen = undoRule(BUG_LINE, { statement: 'online', steps: [{ name: 'call', run: hiddenCall }] });
-    const run = async (engines: Record<string, ScriptedEngine>) => {
+    const run = async (engines: Record<string, ScriptedEngine>, options: Partial<BreakOptions> = {}) => {
       const scripted = scriptEngines(engines);
-      const report = await runFixture(fixture, scripted);
+      const report = await runFixture(fixture, scripted, options);
       const judged = scripted.calls.filter((call) => call.kind === 'judge');
       return { report, judges: judged.map((call) => call.engine), prompts: judged.map((call) => call.prompt) };
     };
@@ -51,14 +52,19 @@ describe('who and what may call a failure a BUG', () => {
     expect(refused.judges).toEqual(['judge']);
 
     for (const [reach, problem] of [
-      [null, 'the judge names no way'],
-      [{ ...REAL_REACH, file: 'packages/editor/src/menu.ts' }, 'menu.ts:5, but that file does not exist'],
-      [{ ...REAL_REACH, quote: 'editor.insert(process.argv[2])' }, 'that line does not say what the judge quotes'],
-      [{ ...REAL_REACH, line: 400 }, 'that line does not say what the judge quotes'],
+      [{ reachKind: null }, 'the judge names no way'],
+      [{ ...REAL_REACH, reachFile: 'packages/editor/src/menu.ts' }, 'menu.ts:5, but that file does not exist'],
+      [{ ...REAL_REACH, reachQuote: 'editor.insert(process.argv[2])' }, 'that line does not say what the judge quotes'],
+      [{ ...REAL_REACH, reachLine: 400 }, 'that line does not say what the judge quotes'],
     ] as const) {
       const unreached = await run({ maker: { rules: [rule] }, judge: { reach } });
       expect(unreached.report).toMatchObject({ exitCode: 3, counts: { BUG: 0, LIKELY: 0, THEORETICAL: 1 }, rules: [{ outcome: 'THEORETICAL', reason: expect.stringContaining(problem) }] });
       expect(unreached.report.headline).toContain(problem);
+    }
+
+    for (const [second, outcome] of [[{ reach: { reachKind: null } }, 'THEORETICAL'], [{ assumes: 'x' }, 'LIKELY'], [{ verdict: 'wrong-rule' }, 'UNPROVEN'], [{ hangsAsJudge: true }, 'BUG']] as const) {
+      const disputed = await run({ maker: { rules: [rule] }, judge: {}, other: { ...second, delayMs: 100 } }, { minutes: 'hangsAsJudge' in second ? 0.75 : 10 });
+      expect(disputed.report.rules.map((result) => result.outcome)).toEqual([outcome]);
     }
 
     const unobserved = await run({ maker: { rules: [rule] }, judge: { assumes: 'the program accepts --ext' } });
@@ -104,7 +110,7 @@ describe('who and what may call a failure a BUG', () => {
     expect(report.rules[0]?.judge?.engine).toBe('slow');
 
     const stuck = scriptEngines({ maker: { rules: [bug] }, stuck: { hangsAsJudge: true }, judge: {} });
-    expect(await runFixture(fixture, stuck)).toMatchObject({ rules: [{ outcome: 'BUG', judge: { engine: 'judge' } }] });
+    expect(await runFixture(fixture, stuck, { minutes: 0.75 })).toMatchObject({ rules: [{ outcome: 'BUG', judge: { engine: 'judge' } }] });
     expect(stuck.cancelled).toEqual(['stuck']);
 
     const failure = { code: 'c', step: 's', expected: '1', actual: '2' };

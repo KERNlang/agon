@@ -82,17 +82,17 @@ Answer three questions in this order.
 - "unclear": neither.
 That a rule is written down nowhere does not make it wrong. Bugs are often found exactly there, so judge the outcome itself. Equally, do not answer "real-bug" only because the rule failed: refusing to act because something changed in between is often deliberate.
 
-3. "reach": how does this input or this order of calls get to the code when real people use the program? Rules are tried with random values, and many failures need a value that nothing ever passes in. Find the one line where the failing input comes in or passes through on its way:
+3. How does this input or this order of calls get to the code when real people use the program? Rules are tried with random values, and many failures need a value that nothing ever passes in. Find the one line where the failing input comes in or passes through on its way. "reachKind" says what it is:
 - "user-input": a line that takes this from a user, for example an argument, an option or typed text
 - "file-content": a line that reads it from a file, a process or a service whose content the program does not control
 - "caller": a line of other code that calls this with such a value or in such an order
 - "documented": a line that offers the code to other programs and allows such input
-Give "file", "line", "quote" (the exact text of that line) and "how" (one sentence that follows the input from there to the failure). A program checks the quote. Check on the way whether something rejects, cleans or never produces the value. Answer null if you find no such line, or if the value is only possible in theory. A type that permits a value is not enough. null is a normal answer and does not change the verdict.
+Give "reachFile", "reachLine", "reachQuote" (the exact text of that line) and "reachHow" (one sentence that follows the input from there to the failure). A program checks the quote. Check on the way whether something rejects, cleans or never produces the value. Set "reachKind" to null if you find no such line, or if the value is only possible in theory. A type that permits a value is not enough. That is a normal answer and does not change the verdict.
 
 "missingSteps" is required: the names from "neverRan" whose effect the failing expectation needs, or [].
 "assumes" is required. Name there every claim about another program, service, library or platform that your verdict needs and that neither the failing steps nor the code and tests below demonstrate, for example that some program accepts a certain option. Use "" only if the verdict needs no such claim. Do not rely on your memory of how other software behaves without naming it here.
 
-Answer with one JSON object and nothing else: {"verdict":"real-bug" or "wrong-rule" or "unclear","reason":"one or two sentences","reach":{"kind":"caller","file":"path","line":12,"quote":"exact text","how":"one sentence"} or null,"assumes":"claims that nothing here demonstrates, or an empty text","missingSteps":[],"cause":"for a real bug: the likely cause, with file and line","fix":"for a real bug: the smallest fix you suggest"}
+Answer with one JSON object and nothing else: {"verdict":"real-bug" or "wrong-rule" or "unclear","reason":"one or two sentences","reachKind":"caller" or another kind or null,"reachFile":"path","reachLine":12,"reachQuote":"exact text","reachHow":"one sentence","assumes":"claims that nothing here demonstrates, or an empty text","missingSteps":[],"cause":"for a real bug: the likely cause, with file and line","fix":"for a real bug: the smallest fix you suggest"}
 
 ${untrusted('rule', JSON.stringify({ ...rule, proposer: undefined }, null, 2))}
 
@@ -109,38 +109,50 @@ ${untrusted('existing tests', existingTests(tree, rule))}
 }
 
 function parseVerdict(tree: SourceTree, answer: string, neverRan: readonly string[]): Omit<Judgement, 'engine'> | null {
-  const value = parseJsonAnswer(answer) as { verdict?: unknown; reason?: unknown; assumes?: unknown; missingSteps?: unknown; reach?: unknown; cause?: unknown; fix?: unknown } | null | undefined;
+  const value = parseJsonAnswer(answer) as Record<string, unknown> & { verdict?: unknown; reason?: unknown; assumes?: unknown; missingSteps?: unknown; reachKind?: unknown; cause?: unknown; fix?: unknown } | null | undefined;
   if (typeof value !== 'object' || value === null || !VERDICTS.includes(value.verdict) || typeof value.reason !== 'string' || typeof value.assumes !== 'string') return null;
-  if (!Array.isArray(value.missingSteps) || value.reach === undefined) return null;
-  const reach = checkReach(tree, value.reach);
+  if (!Array.isArray(value.missingSteps) || value.reachKind === undefined) return null;
+  const reach = checkReach(tree, value);
   const missingSteps = neverRan.filter((name) => (value.missingSteps as unknown[]).includes(name));
   const optional = (text: unknown) => typeof text === 'string' ? text.slice(0, 1000) : '';
   return { verdict: value.verdict as Verdict, reason: value.reason.slice(0, 1000), assumes: NO_ASSUMPTION.test(value.assumes.trim()) ? '' : value.assumes.trim().slice(0, 1000), missingSteps, ...typeof reach === 'string' ? { reach: null, reachProblem: reach } : { reach, reachProblem: '' }, cause: optional(value.cause), fix: optional(value.fix) };
 }
 
-/** Asks every judge at once, so that one that hangs cannot use up the time of the others. The first usable verdict counts. */
+const VERDICTS_WANTED = 2;
+
+/** A verdict that already keeps the failure from being reported as a bug, without calling the rule wrong. */
+const isSettled = (judgement: Judgement): boolean => judgement.verdict === 'unclear' || (judgement.verdict === 'real-bug' && (!judgement.reach || judgement.missingSteps.length > 0));
+
+/** Asks every judge at once, so that one that hangs cannot use up the time of the others. After the first usable verdict the second one gets `secondVerdictMs`. */
 export async function judgeFailure(
   engines: EnginePort, judges: readonly string[], tree: SourceTree, rule: Rule, failed: HarnessResult, intent: string,
-  context: InvocationContext, limits: EngineLimits | null, notes: string[],
-): Promise<Judgement | null> {
-  if (judges.length === 0) return null;
-  if (!limits) { notes.push(`no engine was asked to judge ${rule.id}: out of time`); return null; }
+  context: InvocationContext, limits: EngineLimits | null, secondVerdictMs: number, notes: string[],
+): Promise<readonly Judgement[]> {
+  if (judges.length === 0) return [];
+  if (!limits) { notes.push(`no engine was asked to judge ${rule.id}: out of time`); return []; }
   const prompt = buildPrompt(tree, rule, failed, intent);
   const neverRan = stepsThatNeverRan(rule, failed.executed);
   const stop = new AbortController();
   const signal = AbortSignal.any([context.signal, stop.signal]);
-  const verdicts = judges.map(async (engine): Promise<Judgement> => {
-    try {
-      const verdict = parseVerdict(tree, await ask(engines, engine, prompt, { ...context, signal }, limits), neverRan);
-      if (verdict) return { engine, ...verdict };
-      throw new Error('the answer has an unusable form');
-    } catch (error) {
-      if (!signal.aborted) notes.push(`${engine} could not judge ${rule.id}: ${error instanceof Error ? error.message : String(error)}`);
-      throw error;
-    }
+  const judgements: Judgement[] = [];
+  let patience: NodeJS.Timeout | undefined;
+  await new Promise<void>((resolve) => {
+    signal.addEventListener('abort', () => resolve(), { once: true });
+    void Promise.all(judges.map(async (engine) => {
+      try {
+        const verdict = parseVerdict(tree, await ask(engines, engine, prompt, { ...context, signal }, limits), neverRan);
+        if (!verdict) throw new Error('the answer has an unusable form');
+        if (signal.aborted) return;
+        const judgement = { engine, ...verdict };
+        judgements.push(judgement);
+        if (judgements.length >= VERDICTS_WANTED || isSettled(judgement)) stop.abort();
+        else patience = setTimeout(() => stop.abort(), secondVerdictMs);
+      } catch (error) {
+        if (!signal.aborted) notes.push(`${engine} could not judge ${rule.id}: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    })).then(() => resolve());
   });
-  const first = await Promise.any(verdicts).catch(() => null);
-  stop.abort();
+  clearTimeout(patience);
   context.signal.throwIfAborted();
-  return first;
+  return judgements;
 }

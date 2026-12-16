@@ -11,6 +11,7 @@ import type { SourceTree } from './bundle.js';
 import { callersOf } from './callers.js';
 import { createWorkspace } from './checkout.js';
 import type { Workspace } from './checkout.js';
+import { decideOutcome } from './decide.js';
 import { listSafeEngines, trackDispatches } from './engines.js';
 import type { EngineLimits, EnginePort } from './engines.js';
 import { OutOfTime } from './execute.js';
@@ -59,6 +60,8 @@ const TESTING_SHARE = 1 / 4;
 const CLEANUP_MS = 10_000;
 /** Share of the time after the proposals that running the rules leaves for the judges. */
 const JUDGING_SHARE = 1 / 3;
+/** Share of the run that a second judge may take longer than the first. */
+const SECOND_VERDICT_SHARE = 1 / 4;
 
 type Progress = { -readonly [Key in keyof ReportFacts]: ReportFacts[Key] };
 
@@ -82,6 +85,7 @@ async function runInWorkspace(
   sandbox: OsSandbox, progress: Progress, workspace: Workspace, deadline: number,
 ): Promise<void> {
   const { signal } = context;
+  const totalMs = (options.minutes ?? DEFAULTS.minutes) * 60_000;
   const modulePaths = Object.keys(target.modules);
   const checkout = await workspace.checkout('target', target.commit, target.uncommitted);
   signal.throwIfAborted();
@@ -95,7 +99,7 @@ async function runInWorkspace(
   };
   const maxRules = options.rules ?? DEFAULTS.rules;
   const proposal = await proposeRules(
-    engines, safe, target, sources, intent, maxRules, sandbox.gitProblem === null, callersOf(tree, modulePaths, sources.values()), progress.seed, context, engineLimits(Math.ceil((options.minutes ?? DEFAULTS.minutes) * 60 * TESTING_SHARE))(),
+    engines, safe, target, sources, intent, maxRules, sandbox.gitProblem === null, callersOf(tree, modulePaths, sources.values()), progress.seed, context, engineLimits(Math.ceil(totalMs * TESTING_SHARE / 1000))(),
   );
   const save = (name: string, value: unknown): void => writeFileSync(join(options.runDir, name), `${JSON.stringify(value, null, 2)}\n`);
   save('answers.json', Object.fromEntries(proposal.answers));
@@ -123,24 +127,7 @@ async function runInWorkspace(
 
   const decide = async (rule: Rule, { failed, facts }: ConfirmedFailure): Promise<RuleReport> => {
     const judges = independentJudges(rule, proposal, safe);
-    const judge = await judgeFailure(engines, judges, tree, rule, failed, intent, context, engineLimits(0)(), notes);
-    if (!judge) {
-      return reportRule(rule, 'UNPROVEN', judges.length === 0
-        ? 'the failure repeats, but there is no independent engine to judge it' : 'the failure repeats, but no judge gave a usable answer', facts);
-    }
-    const decided = { ...facts, judge };
-    if (judge.verdict === 'real-bug' && judge.missingSteps.length > 0) {
-      return reportRule(rule, 'UNPROVEN', `the failure depends on a step that never ran: ${judge.missingSteps.join(', ')}`, decided);
-    }
-    if (judge.verdict === 'real-bug' && !judge.reach) {
-      return reportRule(rule, 'THEORETICAL', `the code misbehaves, but nothing shows that this can happen: ${judge.reachProblem}`, decided);
-    }
-    if (judge.verdict === 'real-bug') {
-      return judge.assumes ? reportRule(rule, 'LIKELY', `check this first: ${judge.assumes}`, decided)
-        : reportRule(rule, 'BUG', 'the failure repeated twice and an independent engine judged it real', decided);
-    }
-    if (judge.verdict === 'wrong-rule') return reportRule(rule, 'SKIPPED', 'the judge says the rule is wrong', decided);
-    return reportRule(rule, 'UNPROVEN', 'the judge could not decide', decided);
+    return decideOutcome(rule, facts, judges.length, await judgeFailure(engines, judges, tree, rule, failed, intent, context, engineLimits(0)(), totalMs * SECOND_VERDICT_SHARE, notes));
   };
 
   const finished: RuleReport[] = [];

@@ -2,6 +2,8 @@ import { dirname, join, relative } from 'node:path';
 
 import { programGuarantees } from '@kernlang/agon-support-worktree';
 
+import { applyFiles, copyFor, filesOf, textOf } from './build-copy.js';
+import type { BuildCopy } from './build-copy.js';
 import type { SourceTree } from './bundle.js';
 import { callersIn } from './callers.js';
 import type { ImportSyntax } from './callers.js';
@@ -11,8 +13,8 @@ import { writeProgram } from './go-toolchain.js';
 import { INPUT_INSTRUCTIONS } from './inputs.js';
 import type { BuildResult, Examined, LanguageSupport } from './language.js';
 import { plantBugs } from './prove.js';
-import { applyFiles, copyFor, filesOf, packageFolder, PROGRAM_NAME, readPackage, readProgram, runCargo, textOf } from './rust-build.js';
-import type { CargoTarget, RustCopy, RustPackage } from './rust-build.js';
+import { packageFolder, PROGRAM_NAME, readPackage, readProgram, runCargo } from './rust-build.js';
+import type { CargoTarget, RustPackage } from './rust-build.js';
 import { rustDriver } from './rust-driver.js';
 import { rustRuleFile, rustText, suggestedImports } from './rust-rule.js';
 import type { RustRule } from './rust-rule.js';
@@ -53,7 +55,7 @@ const EMPTY_RULE: RustRule = { setup: '', check: '', teardown: '', steps: [] };
 /** One way to build a file: its library or one of its programs, with or without all features. */
 interface Variant { readonly target: CargoTarget; readonly allFeatures: boolean }
 
-interface Place { readonly toolchain: RustToolchain; readonly copy: RustCopy; readonly pack: RustPackage; readonly variants: readonly Variant[] }
+interface Place { readonly toolchain: RustToolchain; readonly copy: BuildCopy; readonly pack: RustPackage; readonly variants: readonly Variant[] }
 
 const places = new WeakMap<SourceTree, Map<string, Place>>();
 
@@ -61,7 +63,7 @@ const programOf = (target: CargoTarget): string => isLibrary(target) ? PROGRAM_N
 const isLibrary = ({ kind }: CargoTarget): boolean => kind.some((entry) => ['lib', 'rlib', 'dylib'].includes(entry));
 
 /** The library and programs that could contain the file, the likeliest first. A text says why there are none. */
-function targetsOf(copy: RustCopy, { manifest }: RustPackage, path: string): CargoTarget[] | string {
+function targetsOf(copy: BuildCopy, { manifest }: RustPackage, path: string): CargoTarget[] | string {
   const sourceOf = (target: CargoTarget): string => relative(copy.folder, target.src_path);
   const rooted = manifest.targets.filter((target) => isLibrary(target) || target.kind.includes('bin'));
   const own = rooted.filter((target) => sourceOf(target) === path);
@@ -82,7 +84,7 @@ async function placeOf(tree: SourceTree, path: string, runner: Runner): Promise<
   if (folder === null) return 'no Cargo.toml was found above it';
   const toolchain = findRust(tree, folder);
   if (typeof toolchain === 'string') return toolchain;
-  const copy = copyFor(runner);
+  const copy = copyFor(runner, 'rust');
   const pack = await readPackage(toolchain, tree, copy, runner, folder);
   if (typeof pack === 'string') return pack;
   const targets = targetsOf(copy, pack, path);

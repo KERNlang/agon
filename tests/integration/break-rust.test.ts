@@ -5,13 +5,14 @@ import { dirname, join, resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { applyFiles, copyFor } from '../../packages/mod-break/src/build-copy.js';
 import { readSourceTree } from '../../packages/mod-break/src/bundle.js';
 import { replaySavedRun } from '../../packages/mod-break/src/index.js';
 import type { TestFile } from '../../packages/mod-break/src/language.js';
 import { supportById } from '../../packages/mod-break/src/languages.js';
 import { readReplay } from '../../packages/mod-break/src/replay.js';
 import type { Rule } from '../../packages/mod-break/src/rules.js';
-import { applyFiles, copyFor, readProgram, runCargo } from '../../packages/mod-break/src/rust-build.js';
+import { readProgram, runCargo } from '../../packages/mod-break/src/rust-build.js';
 import { findRust } from '../../packages/mod-break/src/rust-toolchain.js';
 import { detectSandbox, runProgramSandboxed } from '../../packages/support-worktree/src/index.js';
 import { brokenInStdRule, brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hangRule, hostileRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-rust/rules.js';
@@ -47,7 +48,7 @@ describe('agon break on Rust code', () => {
     mkdirSync(boxDir, { recursive: true });
     const signal = new AbortController().signal;
     const runner = { sandbox: available.sandbox, root, memoryMb: 1024, processMs: 60_000, deadline: Date.now() + 60_000, signal };
-    const copy = copyFor(runner);
+    const copy = copyFor(runner, 'rust');
     const tested = `${readFileSync(join(fixture.repo, STOCK), 'utf8')}\n#[cfg(test)]\n#[path = ${JSON.stringify(name)}]\nmod kept;\n`;
     applyFiles(copy, tree, new Map([[STOCK, tested], [join(dirname(STOCK), name), source]]));
     const built = await runCargo(toolchain, copy, fixture.repo, runner, 'shop', ['test', '--lib', '--no-run', '--message-format', 'json-render-diagnostics']);

@@ -33,7 +33,7 @@ export interface ModelRetryPlan {
   failure: ModelCallFailure;
 }
 
-const NON_OUTPUT_STREAM_PARTS = new Set(['start', 'start-step', 'error', 'raw', 'text-start', 'text-end', 'reasoning-start', 'reasoning-end', 'tool-input-start']);
+const NON_OUTPUT_STREAM_PARTS = new Set(['start', 'start-step', 'error', 'raw', 'text-start', 'text-end', 'reasoning-start', 'reasoning-end', 'tool-input-start', 'tool-input-end']);
 const STATUS_TICK_MS = 5_000;
 
 export function isModelOutputPart(partType: unknown): boolean {
@@ -73,14 +73,16 @@ export function parseRetryAfterMs(headers: unknown, nowMs: number = Date.now()):
 
 function underlyingError(err: unknown): Record<string, unknown> {
   let current = err;
+  let transient: Record<string, unknown> | undefined;
   for (let depth = 0; depth < 4 && current && typeof current === 'object'; depth++) {
     const record = current as Record<string, unknown>;
-    if (record.statusCode !== undefined || record.isRetryable === true) break;
+    if (record.statusCode !== undefined) return record;
+    if (record.isRetryable === true) transient ??= record;
     const next = record.lastError ?? record.cause;
     if (next === undefined) break;
     current = next;
   }
-  return current && typeof current === 'object' ? current as Record<string, unknown> : {};
+  return transient ?? (current && typeof current === 'object' ? current as Record<string, unknown> : {});
 }
 
 /**

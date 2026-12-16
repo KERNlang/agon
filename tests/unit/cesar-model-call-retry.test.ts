@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describeModelCallFailure, isModelOutputPart } from '../../packages/core/src/api/model-call-retry.js';
 import { createResumeSession } from '../../packages/core/src/persistent-session.js';
 import { cleanupTestAgonHome, setupTestAgonHome } from '../helpers/agon-home.js';
 
@@ -152,6 +153,16 @@ describe('Cesar model-call retry against a real HTTP stub', () => {
     expect(toolCalls).toBe(0);
     expect(ofType(chunks, 'text').map((c) => c.content).join('')).toBe('recovered');
     expect(ofType(chunks, 'error')).toHaveLength(0);
+  });
+
+  it('lets a transient-looking wrapper hide the status or the Retry-After of the provider', () => {
+    const wrap = (cause: Record<string, unknown>) => Object.assign(new Error('wrapper'), { isRetryable: true, cause });
+    expect(describeModelCallFailure(wrap({ statusCode: 400 }), false)).toMatchObject({ retryable: false, statusCode: 400 });
+    expect(describeModelCallFailure(wrap({ statusCode: 429, responseHeaders: { 'retry-after': '7' } }), false)).toMatchObject({ retryable: true, statusCode: 429, retryAfterMs: 7_000 });
+  });
+
+  it('counts the end of a tool input as output although the tool call itself is what gets shown and run', () => {
+    expect(['tool-input-end', 'tool-call', 'tool-input-delta'].map(isModelOutputPart)).toEqual([false, true, true]);
   });
 
   it('surfaces a stream that dies after text as an error instead of a silently truncated answer', async () => {

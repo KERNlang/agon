@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { findPython } from '../../packages/mod-break/src/python-runtime.js';
+import { isLikelySecret } from '../../packages/mod-break/src/secrets.js';
 import { detectSandbox, runProgramSandboxed, runSandboxed } from '../../packages/support-worktree/src/index.js';
 import { nodeLibraries } from '../../packages/support-worktree/src/sandbox-probe.js';
 import { BUG_LINE as PYTHON_BUG, stockRule } from '../fixtures/break-python/rules.js';
@@ -150,12 +151,14 @@ describe('sandbox for generated code', () => {
     expect(await testEditor(plainGit, version)).toMatchObject({ outcome: 'UNPROVEN', runs: 20 });
     expect(await testEditor(plainGit, version, { gitPath: null })).toMatchObject({ outcome: 'SKIPPED', reason: expect.stringContaining('execFileSync') });
     expect(await testEditor(usesGit('cp.execSync("git --version")'), version)).toMatchObject({ outcome: 'SKIPPED', reason: expect.stringContaining('execSync') });
-    expect(await testEditor(usesGit('cp.spawnSync("git", ["--version"], { cwd: "/" }).stdout'), version))
+    expect(await testEditor(usesGit('cp.spawnSync("git", ["--version"], { cwd: new URL("file:///") }).stdout'), version))
       .toMatchObject({ outcome: 'SKIPPED', reason: expect.stringContaining('spawnSync') });
 
     const engines = scriptEngines({ maker: { rules: [undoRule(BUG_LINE)] }, judge: {} });
     expect(await runFixture(fixture, engines)).toMatchObject({ exitCode: 1, headline: expect.stringContaining('look like secrets') });
     expect(engines.calls).toEqual([]);
+    expect(['credentials', 'config/aws_credentials', 'db-secrets', 'secrets.yml', 'secrets.ts', 'src/credentials.service.ts', 'secretary'].filter(isLikelySecret))
+      .toEqual(['credentials', 'config/aws_credentials', 'db-secrets', 'secrets.yml']);
   }, 120_000);
 
   it('AC-5 generated Python reaches secrets, processes or network', async () => {

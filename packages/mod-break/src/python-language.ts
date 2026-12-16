@@ -18,7 +18,7 @@ import type { PythonRuleFile } from './python-driver.js';
 import { findPython, restorePython } from './python-runtime.js';
 import type { PythonRuntime } from './python-runtime.js';
 import { pythonTestFile } from './python-test-file.js';
-import type { Rule, RuleModule } from './rules.js';
+import type { RuleModule } from './rules.js';
 
 const SOURCES_FILE = 'sources.json';
 const RUNTIME_FILE = 'runtime.json';

@@ -25,13 +25,14 @@ function cliVersion(binaryPath: string, args: string[], timeoutMs: number): Prom
 }
 
 /**
- * The model identity an engine runs under on the backend a dispatch uses: the resolveModel result for a CLI engine with a model block, `cli:<version>` for one without (versionCmd output, fetched once per process with a 5 s timeout), `api:<model>` for the API backend, null when it cannot be resolved. Never rejects.
+ * The model identity an engine runs under on the backend a dispatch uses: the resolveModel result for a CLI engine with a model block, `cli:<version>` for one without, or with no model set and no configKey that could set one (versionCmd output, fetched once per process with a 5 s timeout), `api:<model>` for the API backend, null when it cannot be resolved. Never rejects.
  */
 export async function resolveEngineIdentity(def: EngineDefinition, cwd: string | undefined, execution: { backend: ExecutionBackend; binaryPath: string | null; apiConfig?: ApiConfig }, opts?: { versionTimeoutMs?: number }): Promise<string | null> {
   try {
     if (execution.backend === 'api') return execution.apiConfig?.model ? `api:${execution.apiConfig.model}` : null;
     if (execution.backend !== 'cli') return null;
-    if (def.model) return resolveModel(def, cwd);
+    const model = resolveModel(def, cwd);
+    if (model || def.model?.configKey) return model;
     if (!execution.binaryPath || !def.versionCmd?.length) return null;
     const version = await cliVersion(execution.binaryPath, def.versionCmd, opts?.versionTimeoutMs ?? VERSION_TIMEOUT_MS);
     return version ? `cli:${version}` : null;

@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { chmodSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 
@@ -10,6 +10,8 @@ import { isBashToolName, isWriteToolName } from './brain-helpers.js';
 import { mutatedPathFromToolArgs } from './mutate-reflex.js';
 import { assertStillValidated, restoreBytes, statSignature } from './turn-undo-restore.js';
 import type { Identity } from './turn-undo-restore.js';
+import { driftSince, matchesPre, readDiskState, sha256 } from './turn-undo-state.js';
+import type { DiskState, PreState } from './turn-undo-state.js';
 
 const DEFAULT_MAX_TURNS = 20;
 const DEFAULT_MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -20,13 +22,6 @@ const RETAINED_COMMAND_CHARS = 200;
 const FILE_MUTATION_TOOLS = new Set(['Edit', 'MultiEdit', 'Write']);
 const JOBS_THAT_DO_NOT_EDIT = new Set(['brainstorm', 'team-brainstorm', 'tribunal', 'team-tribunal', 'review', 'council', 'campfire', 'think', 'synthesis', 'speculate', 'research', 'nero', 'mutate', 'chrome']);
 
-type PreState =
-  | { kind: 'absent' }
-  | { kind: 'file'; hash: string; mode: number; uid: number; gid: number; pendingBytes?: Buffer }
-  | { kind: 'unavailable'; reason: string; signature: string };
-
-type DiskState = { kind: 'absent' } | { kind: 'file'; hash: string; size: number; mode: number; uid: number; gid: number } | { kind: 'other' };
-
 interface TrackedFile {
   path: string;
   realPath: string;
@@ -36,6 +31,8 @@ interface TrackedFile {
   inflight: number;
   edited: boolean;
   failedButChanged: boolean;
+  changedByOthers: boolean;
+  overlapped: boolean;
 }
 
 interface ToolEventRecord { target: Set<string>; key: string }
@@ -94,8 +91,6 @@ function undoLimits(cwd: string) {
     maxAgeHours: positiveLimit(config.undoMaxAgeHours, DEFAULT_MAX_AGE_HOURS),
   };
 }
-
-const sha256 = (bytes: Buffer): string => createHash('sha256').update(bytes).digest('hex');
 
 export function closeUndoSession(): void {
   const dir = session.dir;
@@ -216,29 +211,19 @@ function capturePreState(path: string, realPath: string, turn: UndoTurn): PreSta
   }
 }
 
-function readDiskState(realPath: string, expectedSize?: number): DiskState {
-  try {
-    const stat = lstatSync(realPath);
-    if (!stat.isFile()) return { kind: 'other' };
-    const hash = expectedSize !== undefined && expectedSize !== stat.size ? '' : sha256(readFileSync(realPath));
-    return { kind: 'file', hash, size: stat.size, mode: stat.mode & 0o7777, uid: stat.uid, gid: stat.gid };
-  } catch (error: any) {
-    return error?.code === 'ENOENT' || error?.code === 'ENOTDIR' ? { kind: 'absent' } : { kind: 'other' };
-  }
-}
-
-function matchesPre(pre: PreState, state: DiskState): boolean {
-  if (pre.kind === 'absent') return state.kind === 'absent';
-  return pre.kind === 'file' && state.kind === 'file' && state.hash === pre.hash && state.mode === pre.mode && state.uid === pre.uid && state.gid === pre.gid;
-}
-
-function driftSince(post: DiskState, current: DiskState): string | null {
-  if (current.kind === 'absent') return post.kind === 'absent' ? null : 'deleted since the turn';
-  if (post.kind !== 'file' || current.kind !== 'file' || post.size !== current.size || post.hash !== current.hash) return 'changed since the turn';
-  return post.mode === current.mode && post.uid === current.uid && post.gid === current.gid ? null : 'permissions or owner changed since the turn';
-}
-
 interface PendingMutation { turn: UndoTurn; file: TrackedFile }
+
+function noteOutsideChange(file: TrackedFile): void {
+  if (file.pre.kind === 'unavailable') {
+    file.pre.signature = statSignature(file.realPath);
+    return;
+  }
+  if (!file.post) return;
+  const state = readDiskState(file.realPath);
+  if (driftSince(file.post, state) === null) return;
+  if (!matchesPre(file.pre, state)) file.changedByOthers = true;
+  file.post = state;
+}
 
 function beginFileMutation(rawPath: string, cwd: string): PendingMutation | null {
   const turn = currentTurn(cwd);
@@ -248,10 +233,12 @@ function beginFileMutation(rawPath: string, cwd: string): PendingMutation | null
   const existing = turn.files.get(realPath);
   if (existing) {
     existing.aliases.add(path);
+    if (existing.inflight > 0) existing.overlapped = true;
+    else noteOutsideChange(existing);
     existing.inflight += 1;
     return { turn, file: existing };
   }
-  const file: TrackedFile = { path, realPath, aliases: new Set([path]), pre: capturePreState(path, realPath, turn), inflight: 1, edited: false, failedButChanged: false };
+  const file: TrackedFile = { path, realPath, aliases: new Set([path]), pre: capturePreState(path, realPath, turn), inflight: 1, edited: false, failedButChanged: false, changedByOthers: false, overlapped: false };
   turn.files.set(realPath, file);
   return { turn, file };
 }
@@ -274,7 +261,7 @@ function finishFileMutation({ turn, file }: PendingMutation, ok: boolean): void 
     return;
   }
   const state = readDiskState(file.realPath);
-  if (!ok && (file.post ? driftSince(file.post, state) !== null : !matchesPre(file.pre, state))) file.failedButChanged = true;
+  if (!ok && !file.overlapped && (file.post ? driftSince(file.post, state) !== null : !matchesPre(file.pre, state))) file.failedButChanged = true;
   file.post = state;
   if (matchesPre(file.pre, state)) {
     if (file.inflight === 0) forgetFile(turn, file);
@@ -386,6 +373,8 @@ function restoreFile(file: TrackedFile, cwd: string): { outcome: 'restored' | 'r
   const pre = file.pre;
   if (pre.kind === 'unavailable') return { refused: pre.reason };
   if (resolveRulePath(file.path, cwd) !== file.realPath) return { refused: 'path now resolves somewhere else (symlink changed)' };
+  if (file.changedByOthers) return { refused: 'you or another program changed it between two edits of the turn, and undo would lose that change' };
+  if (file.overlapped) return { refused: 'several edits of this file ran at the same time, so undo cannot tell which changes are its own' };
   if (!file.post) return { refused: 'no verified state was recorded after the edit' };
   let validated: Identity | null = null;
   try { validated = lstatSync(file.realPath); } catch { /* absent: readDiskState reports it */ }

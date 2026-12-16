@@ -41,6 +41,7 @@ function declarationPlace(code: string, end: number): Place | undefined {
   let depth = 0;
   let angles = 0;
   let onlyBrackets = false;
+  let afterComma = false;
   const readsAsType = (from: number): boolean => {
     const text = code.slice(from, segmentEnd).trim();
     return angles === 0 && !EXPRESSION_WORD.test(text) && (place === 'parameter' || /^(?:::|\[\[)?\s*\w/.test(text));
@@ -49,7 +50,7 @@ function declarationPlace(code: string, end: number): Place | undefined {
     const ch = code[i];
     if (ch === ')' || ch === ']') { depth += 1; continue; }
     if (depth > 0) { if (ch === '(' || ch === '[') depth -= 1; continue; }
-    if (ch === '{' || ch === '}') return onlyBrackets || readsAsType(i + 1) ? place : undefined;
+    if (ch === '{' || ch === '}') return !afterComma && (onlyBrackets || readsAsType(i + 1)) ? place : undefined;
     if (ch === '(') {
       if (place === 'parameter' || (!onlyBrackets && !readsAsType(i + 1))) return undefined;
       const head = code.slice(0, i).trimEnd();
@@ -62,6 +63,7 @@ function declarationPlace(code: string, end: number): Place | undefined {
       i = head.length - name.length;
       angles = 0;
       onlyBrackets = false;
+      afterComma = false;
       continue;
     }
     if (onlyBrackets) continue;
@@ -71,6 +73,7 @@ function declarationPlace(code: string, end: number): Place | undefined {
     if (ch === ';' || (ch === ',' && place === 'statement')) {
       if (!readsAsType(i + 1)) return undefined;
       onlyBrackets = true;
+      afterComma = ch === ',';
       continue;
     }
     if (ch === ':') {
@@ -84,7 +87,7 @@ function declarationPlace(code: string, end: number): Place | undefined {
     }
     if (!/[\w\s\0*&~]/.test(ch)) return undefined;
   }
-  return onlyBrackets || readsAsType(0) ? place : undefined;
+  return !afterComma && (onlyBrackets || readsAsType(0)) ? place : undefined;
 }
 
 /**

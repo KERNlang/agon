@@ -34,6 +34,7 @@ const CODE: LexState = { kind: 'code' };
 const RUST_CHAR = /^'(?:\\(?:u\{[0-9a-fA-F]{1,6}\}|x[0-9a-fA-F]{2}|.)|[^\\'\n])'/;
 const RUST_RAW = /^b?r(#*)"/;
 const CPP_RAW = /^(?:u8|[uUL])?R"([^\s()\\]{0,16})\(/;
+const IDENTIFIER_END = /\p{ID_Continue}$/u;
 const CFG_TEST = /^#\[\s*cfg\s*\(\s*test\s*\)\s*\]/;
 
 function lexLine(text: string, syntax: LexerSyntax, start: LexState): { spans: Array<[number, number]>; end: LexState } {
@@ -90,7 +91,7 @@ function lexLine(text: string, syntax: LexerSyntax, start: LexState): { spans: A
         continue;
       }
     }
-    if (syntax.cppRawStrings && 'uULR'.includes(text[i]) && !/\w/.test(text[i - 1] ?? '')) {
+    if (syntax.cppRawStrings && 'uULR'.includes(text[i]) && !IDENTIFIER_END.test(text.slice(Math.max(0, i - 2), i))) {
       const raw = CPP_RAW.exec(text.slice(i));
       if (raw) {
         closeCode(i);

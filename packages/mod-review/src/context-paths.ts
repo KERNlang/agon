@@ -8,6 +8,8 @@ export interface ExtraContext {
   readonly text: string;
   readonly files: readonly string[];
   readonly skipped: readonly { readonly path: string; readonly reason: string }[];
+  /** Names the files once, however many trees or batches share them. Call it only when engines are about to be asked. */
+  readonly announce: () => Promise<void>;
 }
 
 const DEFAULT_CONTEXT_MAX_CHARS = 40_000;
@@ -15,7 +17,7 @@ const BINARY_PROBE_BYTES = 8_000;
 const MAX_BYTES_PER_CHAR = 4;
 const LARGEST_NAMED = 5;
 
-export type ReviewNotify = (message: string) => void;
+export type ReviewNotify = (message: string) => void | Promise<void>;
 export const stderrNotify: ReviewNotify = message => { process.stderr.write(message); };
 
 export function positiveOption(raw: Json | undefined, configured: unknown, fallback: number, flag: string): number | { error: string } {
@@ -131,11 +133,13 @@ export function loadExtraContext(input: Record<string, Json>, context: Invocatio
   }
 
   const list = files.map(file => file.path);
-  notify(`agon review --context: sending ${list.length} file(s) to every reviewer:\n${list.map(path => `  ${path}\n`).join('')}`);
-  if (skipped.length) notify(`agon review --context: skipped ${skipped.length} file(s):\n${skipped.map(item => `  ${item.path} (${item.reason})\n`).join('')}`);
+  const sending = `agon review --context: sending ${list.length} file(s) to every reviewer:\n${list.map(path => `  ${path}\n`).join('')}`;
+  const leftOut = skipped.length ? `agon review --context: skipped ${skipped.length} file(s):\n${skipped.map(item => `  ${item.path} (${item.reason})\n`).join('')}` : '';
+  let announced: Promise<void> | undefined;
   return {
     files: list,
     skipped,
+    announce: () => announced ??= Promise.resolve(notify(sending + leftOut)),
     text: files.map(file => `### ${JSON.stringify(file.path)}\n${fenced(redactSecretsPreservingLines(file.content ?? ''))}`).join('\n\n'),
   };
 }

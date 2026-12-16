@@ -111,6 +111,11 @@ describe('agon break on the undo fixture', () => {
     expect(broken).toMatchObject({ outcome: 'SKIPPED', reason: expect.stringMatching(/^the rule is wrong: .*EACCES/) });
     expect(once).toMatchObject({ outcome: 'UNPROVEN', failure: { code: 'once' } });
     expect(report.exitCode).toBe(3);
+
+    const source = readFileSync(join(fixture.repo, EDITOR), 'utf8');
+    writeFileSync(join(fixture.repo, EDITOR), source.replace('    if (this.text !==', '    if (this.text === "never") process.kill(1, 0);\n    if (this.text !==  '));
+    const blockedWhenPlanted = await runFixture(fixture, scriptEngines({ maker: { rules: [undoRule("if (this.text !==   '') this.history.push(this.text);")] } }));
+    expect(blockedWhenPlanted.rules[0]).toMatchObject({ outcome: 'HELD' });
   }, 120_000);
 
   it('AC-11 old build or wrong commit tested', async () => {

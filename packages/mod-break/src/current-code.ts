@@ -7,6 +7,7 @@ import type { SandboxHost } from '@kernlang/agon-support-worktree';
 
 import { readSourceTree } from './bundle.js';
 import { createWorkspace } from './checkout.js';
+import type { Workspace } from './checkout.js';
 import type { RunOutcome } from './execute.js';
 import { git, resolveCommit } from './git.js';
 import { supportOf, withBuildTools } from './languages.js';
@@ -41,14 +42,15 @@ export async function runOnCurrentCode(
   const available = await detectSandbox(options.sandboxHost);
   if (!available.ok) throw new Error(available.reason);
   const { sandbox } = available;
-  const workspace = createWorkspace(repoRoot);
+  let workspace: Workspace | undefined;
   try {
+    const opened = workspace = createWorkspace(repoRoot);
     return await withBuildTools(async () => {
       const head = resolveCommit(repoRoot, 'HEAD');
-      const checkout = await workspace.checkout('current', head, true);
+      const checkout = await opened.checkout('current', head, true);
       const untracked = git(repoRoot, ['ls-files', '-z', '--others', '--exclude-standard', '--full-name']).split('\0').filter((path) => path && !isLikelySecret(path));
       const language = supportOf(rule.file);
-      const runner = { sandbox, root: workspace.root, memoryMb: saved.memoryMb, processMs: PROCESS_MS, deadline: Date.now() + 3 * PROCESS_MS, signal: options.signal };
+      const runner = { sandbox, root: opened.root, memoryMb: saved.memoryMb, processMs: PROCESS_MS, deadline: Date.now() + 3 * PROCESS_MS, signal: options.signal };
       const built = await language.build(readSourceTree(repoRoot, checkout, head, untracked, modules), rule, runner);
       if (!built.ok) throw new Error(`The rule no longer loads: ${built.reason}`);
       const execute = language.prepare(runner, built.program, rule);
@@ -58,13 +60,14 @@ export async function runOnCurrentCode(
           ? { state: 'still-fails', text: `Today's code still fails: ${describe(same)}` }
           : { state: 'fails-differently', text: `Today's code fails in another way: ${describe(same)}` };
       }
+      const tookAllSteps = same.status === 'passed' && same.steps === saved.steps.length;
       const random = usable(await execute({ seed: saved.seed, runs: DEFAULT_LIMITS.runs }));
-      if (random.status === 'failed') return { state: 'fails-differently', text: `The saved steps pass now, but other steps break the same rule: ${describe(random)}` };
-      if (same.steps === 0 || random.status !== 'passed') return { state: 'unknown', text: 'The saved steps can no longer run in this order, so this does not show whether the bug is fixed' };
+      if (random.status === 'failed') return { state: 'fails-differently', text: `${tookAllSteps ? 'The saved steps pass now' : 'The saved steps can no longer run in this order'}, but other steps break the same rule: ${describe(random)}` };
+      if (!tookAllSteps || random.status !== 'passed') return { state: 'unknown', text: 'The saved steps can no longer run in this order, so this does not show whether the bug is fixed' };
       return { state: 'passes', text: `The saved steps pass now, and so do ${random.runs} random runs. This is not proof of no bugs` };
     });
   } finally {
     sandbox.close();
-    workspace.cleanup();
+    workspace?.cleanup();
   }
 }

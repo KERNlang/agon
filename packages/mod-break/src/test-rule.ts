@@ -64,29 +64,37 @@ const replayOf = (failed: HarnessResult, seed: number) => ({ seed, runs: 1, path
 const isSameFailure = (left: HarnessResult, right: HarnessResult): boolean =>
   right.status === 'failed' && isDeepStrictEqual(left.failure, right.failure) && isDeepStrictEqual(left.executed, right.executed);
 
+const resultOf = (run: RunOutcome): HarnessResult | null => run.kind === 'result' && run.result.blocked.length === 0 ? run.result : null;
+
+/** A pass says something about a failure only when the code took all of its steps. */
+function passesAllSteps(run: RunOutcome, failed: HarnessResult): boolean {
+  const result = resultOf(run);
+  return result?.status === 'passed' && result.steps === failed.executed.length;
+}
+
 async function prove(bench: TestBench, rule: Rule, execute: Execute, green: HarnessResult): Promise<string> {
   const language = supportOf(rule.file);
   const planted = language.plantBugs(rule, bench.sources.get(rule.file)!, bench.changedLines[rule.file] ?? [], MAX_PLANTED_BUGS);
   let tried = 0;
+  let slow = 0;
   for (const bug of planted) {
     const built = await language.build(bench.tree, rule, bench.runner, new Map([[rule.file, bug.source]]));
     if (!built.ok) continue;
     const executePlanted = language.prepare(bench.runner, built.program, rule);
     const run = await executePlanted({ seed: bench.seed, runs: bench.runs });
+    if (run.kind === 'no-result' && run.outOfTime) { slow += 1; continue; }
     tried += 1;
-    if (run.kind === 'no-result' && run.outOfTime) continue;
-    const caught = run.kind === 'no-result' ? null : usable(run);
+    const caught = resultOf(run);
     if (caught?.status !== 'failed') continue;
     const replay = replayOf(caught, bench.seed);
-    const repeated = usable(await executePlanted(replay));
-    const unplanted = usable(await execute(replay));
-    if (isSameFailure(caught, repeated) && unplanted.status === 'passed' && unplanted.steps > 0) {
+    const repeated = resultOf(await executePlanted(replay));
+    if (repeated && isSameFailure(caught, repeated) && passesAllSteps(await execute(replay), caught)) {
       return `no failure in ${green.runs} runs and ${green.steps} steps, and the rule caught a planted bug (${bug.description}). This is not proof of no bugs`;
     }
   }
-  throw new Finished('UNPROVEN', tried === 0
-    ? 'no bug could be planted in the changed lines of this function, so nothing shows that the rule can fail'
-    : `the rule caught none of ${tried} planted bugs`, { runs: green.runs, steps: green.steps });
+  const facts = { runs: green.runs, steps: green.steps, ...Date.now() >= bench.runner.deadline ? { outOfTime: true as const } : {} };
+  if (tried + slow === 0) throw new Finished('UNPROVEN', 'no bug could be planted in the changed lines of this function, so nothing shows that the rule can fail', facts);
+  throw new Finished('UNPROVEN', `the rule caught none of ${tried} planted bugs${slow > 0 ? `, and ${slow} more did not finish in time` : ''}`, facts);
 }
 
 async function compareWithBase(bench: TestBench, rule: Rule, failed: HarnessResult): Promise<Comparison> {
@@ -98,9 +106,9 @@ async function compareWithBase(bench: TestBench, rule: Rule, failed: HarnessResu
   const built = await language.build(base, { ...rule, modules }, bench.runner);
   if (!built.ok) return 'not comparable';
   const run = await language.prepare(bench.runner, built.program, rule)(replayOf(failed, bench.seed));
-  if (run.kind === 'no-result' || run.result.blocked.length > 0) return 'not comparable';
-  if (run.result.status === 'passed' && run.result.steps > 0) return 'new in this change';
-  return isSameFailure(failed, run.result) ? 'already there' : 'not comparable';
+  if (passesAllSteps(run, failed)) return 'new in this change';
+  const result = resultOf(run);
+  return result && isSameFailure(failed, result) ? 'already there' : 'not comparable';
 }
 
 export interface ConfirmedFailure { readonly failed: HarnessResult; readonly facts: Partial<RuleReport> }
@@ -128,9 +136,12 @@ async function run(bench: TestBench, rule: Rule): Promise<ConfirmedFailure> {
     const replayed = usable(await execute(replayOf(result, bench.seed)));
     if (!isSameFailure(result, replayed)) throw skipped('flaky: the failure did not repeat exactly', failure);
   }
-  const comparison = await compareWithBase(bench, rule, result);
   const replay = join(bench.runDir, rule.id);
   saveReplay(replay, language.id, built.program, { ...rule, ...built.imports ? { imports: built.imports } : {} }, bench.seed, result, bench.runner.memoryMb);
+  const comparison = await compareWithBase(bench, rule, result).catch((error: unknown): Comparison => {
+    if (bench.runner.signal.aborted) throw error;
+    return 'not comparable';
+  });
   return { failed: result, facts: { ...failure, comparison, replay } };
 }
 

@@ -63,6 +63,7 @@ export interface ScriptedEngine {
   readonly verdict?: string;
   /** `null` leaves the field out of the judge's answer. */
   readonly assumes?: string | null;
+  readonly missingSteps?: readonly string[] | null;
   /** Never answers a proposal request (or a judge request, below), and only ends when it is cancelled. */
   readonly hangs?: boolean;
   readonly hangsAsJudge?: boolean;
@@ -71,7 +72,7 @@ export interface ScriptedEngine {
 
 export interface ScriptedEngines {
   readonly port: EnginePort;
-  readonly calls: Array<{ engine: string; kind: 'propose' | 'judge' }>;
+  readonly calls: Array<{ engine: string; kind: 'propose' | 'judge'; prompt: string }>;
   readonly cancelled: string[];
 }
 
@@ -85,15 +86,15 @@ export function scriptEngines(engines: Record<string, ScriptedEngine>): Scripted
       describe: (ids) => ids.map((id) => ({ id, backend: engines[id]!.binary ? 'cli' : 'api', ...engines[id]!.binary ? { binary: engines[id]!.binary } : {} })),
       dispatch: async (id, prompt, context): Promise<Json> => {
         const kind = prompt.startsWith('Another engine proposed a rule') ? 'judge' : 'propose';
-        calls.push({ engine: id, kind });
-        const { answer, rules = [], verdict = 'real-bug', assumes = '', hangs, hangsAsJudge, delayMs = 0 } = engines[id]!;
+        calls.push({ engine: id, kind, prompt });
+        const { answer, rules = [], verdict = 'real-bug', assumes = '', missingSteps = [], hangs, hangsAsJudge, delayMs = 0 } = engines[id]!;
         if (kind === 'propose' ? hangs : hangsAsJudge) {
           await new Promise<void>((resolve) => { context.signal.addEventListener('abort', () => resolve(), { once: true }); });
           cancelled.push(id);
           throw new Error('cancelled');
         }
         if (delayMs > 0) await new Promise((resolve) => { setTimeout(resolve, delayMs); });
-        const stdout = kind === 'judge' ? JSON.stringify({ verdict, reason: 'scripted', cause: 'scripted cause', fix: 'scripted fix', ...assumes === null ? {} : { assumes } }) : answer ?? JSON.stringify({ rules });
+        const stdout = kind === 'judge' ? JSON.stringify({ verdict, reason: 'scripted', cause: 'scripted cause', fix: 'scripted fix', ...assumes === null ? {} : { assumes }, ...missingSteps === null ? {} : { missingSteps } }) : answer ?? JSON.stringify({ rules });
         return { exitCode: 0, stdout };
       },
     },

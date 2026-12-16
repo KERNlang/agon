@@ -9,12 +9,12 @@ import { ask, parseJsonAnswer, untrusted, UNTRUSTED_NOTICE } from './engines.js'
 import type { EngineLimits, EnginePort } from './engines.js';
 import type { Proposal } from './propose.js';
 import type { HarnessResult } from './protocol.js';
-import { isSameIdea } from './rules.js';
+import { isSameIdea, stepsThatNeverRan } from './rules.js';
 import type { Rule } from './rules.js';
 
 export type Verdict = 'real-bug' | 'wrong-rule' | 'unclear';
 
-export interface Judgement { readonly engine: string; readonly verdict: Verdict; readonly reason: string; readonly assumes: string; readonly cause: string; readonly fix: string }
+export interface Judgement { readonly engine: string; readonly verdict: Verdict; readonly reason: string; readonly assumes: string; readonly missingSteps: readonly string[]; readonly cause: string; readonly fix: string }
 
 const VERDICTS: readonly unknown[] = ['real-bug', 'wrong-rule', 'unclear'] satisfies Verdict[];
 const NO_ASSUMPTION = /^(none|nothing|n\/a|-)?\.?$/i;
@@ -55,14 +55,16 @@ ${UNTRUSTED_NOTICE}
 - "real-bug": the code does something its users would call wrong, with steps that can really happen.
 - "wrong-rule": the behaviour is intended, documented, covered by an existing test or stated in the commit message, or the rule misuses the code, or the values cannot occur.
 - "unclear": you cannot tell from this information.
+The failing run below is the shortest one that was found. Go through it in order: "setup" ran once, then only the steps under "ran", each followed by "check". Work out what the code should have returned for exactly these steps, and compare that with what the rule expects. The steps under "neverRan" had no effect at all. If the rule expects something that only such a step would have done, the rule is wrong, however plausible its statement is.
+"missingSteps" is required: the names from "neverRan" whose effect the failing expectation needs, or [].
 Refusing to act because something changed in between is often deliberate. Do not answer "real-bug" only because the rule failed.
 "assumes" is required. Name there every claim about another program, service, library or platform that your verdict needs and that neither the failing steps nor the code and tests below demonstrate, for example that some program accepts a certain option. Use "" only if the verdict needs no such claim. Do not rely on your memory of how other software behaves without naming it here.
 
-Answer with one JSON object and nothing else: {"verdict":"real-bug" or "wrong-rule" or "unclear","reason":"one or two sentences","assumes":"claims that nothing here demonstrates, or an empty text","cause":"for a real bug: the likely cause, with file and line","fix":"for a real bug: the smallest fix you suggest"}
+Answer with one JSON object and nothing else: {"verdict":"real-bug" or "wrong-rule" or "unclear","reason":"one or two sentences","assumes":"claims that nothing here demonstrates, or an empty text","missingSteps":[],"cause":"for a real bug: the likely cause, with file and line","fix":"for a real bug: the smallest fix you suggest"}
 
 ${untrusted('rule', JSON.stringify({ ...rule, proposer: undefined }, null, 2))}
 
-${untrusted('failing steps and values', JSON.stringify({ steps: failed.executed, failure: failed.failure }, null, 2))}
+${untrusted('failing steps and values', JSON.stringify({ ran: failed.executed, neverRan: stepsThatNeverRan(rule, failed.executed), failure: failed.failure }, null, 2))}
 
 ${untrusted('commit messages of the change', intent)}
 
@@ -72,11 +74,13 @@ ${untrusted('existing tests', existingTests(tree, rule))}
 `;
 }
 
-function parseVerdict(answer: string): Omit<Judgement, 'engine'> | null {
-  const value = parseJsonAnswer(answer) as { verdict?: unknown; reason?: unknown; assumes?: unknown; cause?: unknown; fix?: unknown } | null | undefined;
+function parseVerdict(answer: string, neverRan: readonly string[]): Omit<Judgement, 'engine'> | null {
+  const value = parseJsonAnswer(answer) as { verdict?: unknown; reason?: unknown; assumes?: unknown; missingSteps?: unknown; cause?: unknown; fix?: unknown } | null | undefined;
   if (typeof value !== 'object' || value === null || !VERDICTS.includes(value.verdict) || typeof value.reason !== 'string' || typeof value.assumes !== 'string') return null;
+  if (!Array.isArray(value.missingSteps)) return null;
+  const missingSteps = neverRan.filter((name) => (value.missingSteps as unknown[]).includes(name));
   const optional = (text: unknown) => typeof text === 'string' ? text.slice(0, 1000) : '';
-  return { verdict: value.verdict as Verdict, reason: value.reason.slice(0, 1000), assumes: NO_ASSUMPTION.test(value.assumes.trim()) ? '' : value.assumes.trim().slice(0, 1000), cause: optional(value.cause), fix: optional(value.fix) };
+  return { verdict: value.verdict as Verdict, reason: value.reason.slice(0, 1000), assumes: NO_ASSUMPTION.test(value.assumes.trim()) ? '' : value.assumes.trim().slice(0, 1000), missingSteps, cause: optional(value.cause), fix: optional(value.fix) };
 }
 
 /** Asks every judge at once, so that one that hangs cannot use up the time of the others. The first usable verdict counts. */
@@ -87,11 +91,12 @@ export async function judgeFailure(
   if (judges.length === 0) return null;
   if (!limits) { notes.push(`no engine was asked to judge ${rule.id}: out of time`); return null; }
   const prompt = buildPrompt(tree, rule, failed, intent);
+  const neverRan = stepsThatNeverRan(rule, failed.executed);
   const stop = new AbortController();
   const signal = AbortSignal.any([context.signal, stop.signal]);
   const verdicts = judges.map(async (engine): Promise<Judgement> => {
     try {
-      const verdict = parseVerdict(await ask(engines, engine, prompt, { ...context, signal }, limits));
+      const verdict = parseVerdict(await ask(engines, engine, prompt, { ...context, signal }, limits), neverRan);
       if (verdict) return { engine, ...verdict };
       throw new Error('the answer has an unusable form');
     } catch (error) {

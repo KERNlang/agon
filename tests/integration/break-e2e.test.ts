@@ -52,18 +52,28 @@ describe('agon break on the undo fixture', () => {
     fixture.useEditor('correct');
     fixture.commit('rewrite clear');
     const neverRuns = undoRule(CORRECT_LINE, { statement: 'a', steps: [{ name: 'clear', when: 'return false;', run: 'state.editor.clear();' }] });
+    const silentCondition = undoRule(CORRECT_LINE, { statement: 'c', steps: [
+      { name: 'clear', when: 'state.past.some((text) => { return text; });', run: 'state.editor.clear();' },
+      { name: 'undo', when: 'return state.past.length > 0;', run: 'state.editor.undo();' },
+    ] });
+    const bareConditions = undoRule(CORRECT_LINE, { statement: 'd', steps: undoRule(CORRECT_LINE).steps!.map((step, index) => ({ ...step, when: ['', undefined, 'state.past.length > 0;'][index] })) });
     const tooSlow = undoRule(CORRECT_LINE, {
       statement: 'b', steps: [{ name: 'wait', run: 'await new Promise((resolve) => setTimeout(resolve, 50)); state.editor.clear();' }],
     });
-    const engines = scriptEngines({ maker: { rules: [undoRule(CORRECT_LINE), neverRuns, tooSlow] } });
+    const engines = scriptEngines({ maker: { rules: [undoRule(CORRECT_LINE), neverRuns, tooSlow] }, second: { rules: [silentCondition, bareConditions] } });
 
-    const report = await runFixture(fixture, engines, { target: 'commit:HEAD', processSeconds: 4 });
+    const report = await runFixture(fixture, engines, { target: 'commit:HEAD', processSeconds: 4, rules: 5 });
 
-    const [held, stepless, slow] = report.rules;
+    const [held, stepless, slow, silent, bare] = [undoRule(CORRECT_LINE), neverRuns, tooSlow, silentCondition, bareConditions].map(({ statement }) => report.rules.find((rule) => rule.statement === statement)!);
+    expect(bare).toMatchObject({ outcome: 'HELD' });
+    expect(silent).toMatchObject({ outcome: 'UNPROVEN', steps: 0, reason: 'no step could run in 200 runs: the condition of "clear" returned nothing; the condition of "undo" was never true' });
     expect(held).toMatchObject({ outcome: 'HELD', runs: 200 });
     expect(held!.steps).toBeGreaterThan(200);
     expect(held!.reason).toContain(`200 runs and ${held!.steps} steps`);
-    expect(stepless).toMatchObject({ outcome: 'UNPROVEN', steps: 0, reason: expect.stringContaining('no step was executed') });
+    expect(stepless).toMatchObject({ outcome: 'UNPROVEN', steps: 0, reason: 'no step could run in 200 runs: the condition of "clear" was never true' });
+    const saved = JSON.parse(readFileSync(join(fixture.runDir, 'rules.json'), 'utf8')) as Array<{ statement: string; outcome: string }>;
+    expect(saved).toHaveLength(5);
+    expect(saved.find((rule) => rule.statement === 'a')).toMatchObject({ outcome: 'UNPROVEN', steps: neverRuns.steps });
     expect(slow).toMatchObject({ outcome: 'SKIPPED', reason: expect.stringContaining('out of time') });
     expect(report.exitCode).toBe(3);
   }, 120_000);

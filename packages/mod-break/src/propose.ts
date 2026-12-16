@@ -21,6 +21,8 @@ export interface Proposal {
   /** Per engine. `null` means it answered something unreadable, so its ideas are unknown. */
   readonly ideas: ReadonlyMap<string, readonly ProposedIdea[] | null>;
   readonly notes: readonly string[];
+  /** Per engine, word for word. */
+  readonly answers: ReadonlyMap<string, string>;
 }
 
 export function readModules(checkout: string, target: BreakTarget): Map<string, string> {
@@ -33,11 +35,18 @@ function numbered(source: string, changed: readonly number[]): string {
   return lines.flatMap((text, index) => near(index + 1) ? [`${index + 1}\t${text}`] : near(index) ? ['...'] : []).join('\n');
 }
 
-function buildPrompt(target: BreakTarget, sources: ReadonlyMap<string, string>, intent: string, maxRules: number, git: boolean): string {
+function buildPrompt(target: BreakTarget, sources: ReadonlyMap<string, string>, intent: string, maxRules: number, git: boolean, callers: string): string {
   return `You look for real bugs in a code change with property-based and stateful testing.
 ${UNTRUSTED_NOTICE}
 
 Propose at most ${maxRules} rules that must ALWAYS hold for the changed code below. A program runs each rule with random values and random step orders, and shrinks any failure.
+The author already checked what the commit message says, and tests usually cover it. The bugs that are left are in what the message does NOT mention. So before you choose, compare the old and the new behaviour of every changed function and look for:
+- effects beyond the stated goal: what else does this change do, for callers and inputs that the message does not name?
+- both directions: what the change should now catch, and what is similar but must stay as it was
+- paths that refuse, fail or return early: is everything still as it was before the call?
+- boundary values: exactly at, just below and just above each limit, empty, one, many, and unusual characters in names and paths
+- whether what the code returns or tells its user is true and works when it is used in the next call
+At most one rule may check what the commit message states. Each other rule must cover a different one of these points. Take expected values from what a user needs, not from what the new code does: a comment or message in the diff that describes the new behaviour does not prove that it is right.
 Choose rules that a real user of the code would agree with, that the changed lines could break, and that are not just a copy of the implementation. Prefer sequences of several calls and unusual but legal input: repeated ids, empty or long text, the same call twice, interleaved operations. Do not call documented or clearly intended behaviour a failure.
 Prefer rules whose failure shows the problem by itself, through what the code returns, throws or writes. Avoid rules that are only right if another program, service or platform behaves in a way that the rule does not observe.
 Decide quickly: one strong rule with short code is better than several elaborate ones.
@@ -72,13 +81,15 @@ ${untrusted('commit messages', intent)}
 
 ${untrusted('diff', target.diff)}
 
+${untrusted('how other code uses the changed modules, with line numbers', callers)}
+
 ${[...sources].map(([path, source]) => untrusted(`${path} with line numbers`, numbered(source, target.modules[path] ?? []))).join('\n\n')}
 `;
 }
 
 const USABLE_ANSWERS_WANTED = 2;
 
-interface Answered { readonly engine: string; readonly parsed: ParsedAnswer }
+interface Answered { readonly engine: string; readonly answer: string; readonly parsed: ParsedAnswer }
 
 async function collectAnswers(
   engines: EnginePort, candidates: readonly string[], prompt: string, read: (engine: string, answer: string) => ParsedAnswer,
@@ -98,7 +109,7 @@ async function collectAnswers(
         try {
           const answer = await ask(engines, engine, prompt, { ...context, signal }, limits);
           if (!waiting.has(engine)) return;
-          if (answer.trim()) answered.push({ engine, parsed: read(engine, answer) });
+          if (answer.trim()) answered.push({ engine, answer, parsed: read(engine, answer) });
           else note = `${engine} gave no answer`;
         } catch (error) { note = `${engine} failed: ${error instanceof Error ? error.message : String(error)}`; }
         if (!waiting.delete(engine)) return;
@@ -117,11 +128,11 @@ async function collectAnswers(
 
 export async function proposeRules(
   engines: EnginePort, candidates: readonly string[], target: BreakTarget, sources: ReadonlyMap<string, string>,
-  intent: string, maxRules: number, git: boolean, context: InvocationContext, limits: EngineLimits | null,
+  intent: string, maxRules: number, git: boolean, callers: string, context: InvocationContext, limits: EngineLimits | null,
 ): Promise<Proposal> {
   const notes: string[] = [];
-  if (!limits) return { proposers: [], rules: [], nothingSuitable: null, ideas: new Map(), notes: ['no engine was asked: out of time'] };
-  const answered = await collectAnswers(engines, candidates, buildPrompt(target, sources, intent, maxRules, git),
+  if (!limits) return { proposers: [], rules: [], nothingSuitable: null, ideas: new Map(), answers: new Map(), notes: ['no engine was asked: out of time'] };
+  const answered = await collectAnswers(engines, candidates, buildPrompt(target, sources, intent, maxRules, git, callers),
     (engine, answer) => parseAnswer(answer, engine, sources, maxRules), context, limits, notes);
   const ideas = new Map<string, readonly ProposedIdea[] | null>();
   for (const { engine, parsed } of answered) {
@@ -142,6 +153,7 @@ export async function proposeRules(
     }
   }
   return {
+    answers: new Map(answered.map(({ engine, answer }) => [engine, answer])),
     proposers: usable.map(({ engine }) => engine), rules, ideas, notes,
     nothingSuitable: usable.length > 0 && rules.length === 0
       ? usable.map(({ engine, parsed }) => `${engine}: ${parsed.reason || 'no reason given'}`).join('; ') : null,

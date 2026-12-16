@@ -1,6 +1,6 @@
 export const EDITOR = 'packages/editor/src/index.ts';
 
-export interface FixtureRule { [key: string]: unknown; file: string; line: number; quote: string }
+export interface FixtureRule { [key: string]: unknown; file: string; line: number; quote: string; steps?: ReadonlyArray<Record<string, unknown>> }
 
 /** True for the base version and the correct twin, false for the planted bug. */
 export function undoRule(quote: string, changes: Record<string, unknown> = {}): FixtureRule {

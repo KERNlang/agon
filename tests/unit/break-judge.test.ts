@@ -23,7 +23,8 @@ describe('who and what may call a failure a BUG', () => {
     const run = async (engines: Record<string, ScriptedEngine>) => {
       const scripted = scriptEngines(engines);
       const report = await runFixture(fixture, scripted);
-      return { report, judges: scripted.calls.filter((call) => call.kind === 'judge').map((call) => call.engine) };
+      const judged = scripted.calls.filter((call) => call.kind === 'judge');
+      return { report, judges: judged.map((call) => call.engine), prompts: judged.map((call) => call.prompt) };
     };
 
     const unusable = await run({ maker: { rules: [flaky, blockedRed, blockedGreen] }, judge: {} });
@@ -56,6 +57,17 @@ describe('who and what may call a failure a BUG', () => {
     expect(formatReport(unobserved.report)).toMatch(/Likely cause: scripted cause\n  Suggested fix: scripted fix/);
     const undecided = await run({ maker: { rules: [rule] }, judge: { verdict: 'unclear', assumes: 'the program accepts --ext' } });
     expect(undecided.report).toMatchObject({ exitCode: 3, rules: [{ outcome: 'UNPROVEN' }] });
+    expect(undecided.prompts[0]).toContain('"neverRan": []');
+
+    const needsRedo = undoRule(BUG_LINE, { steps: [...rule.steps as object[], { name: 'redo', when: 'return false;', run: 'state.editor.undo();' }] });
+    const dependent = await run({ maker: { rules: [needsRedo] }, judge: { missingSteps: ['redo'] } });
+    expect(dependent.prompts[0]).toMatch(/"neverRan": \[\s*"redo"\s*\]/);
+    expect(dependent.report).toMatchObject({ exitCode: 3, rules: [{ outcome: 'UNPROVEN', reason: 'the failure depends on a step that never ran: redo' }] });
+    expect(formatReport(dependent.report)).toContain('Steps of the rule that never ran: redo');
+    const unchecked = await run({ maker: { rules: [needsRedo] }, judge: { missingSteps: null } });
+    expect(unchecked.report).toMatchObject({ rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no judge gave a usable answer') }] });
+    const unrelated = await run({ maker: { rules: [needsRedo] }, judge: { missingSteps: ['undo'] } });
+    expect(unrelated.report).toMatchObject({ exitCode: 10, rules: [{ outcome: 'BUG' }] });
     const silent = await run({ maker: { rules: [rule] }, judge: { assumes: null } });
     expect(silent.report).toMatchObject({ exitCode: 3, rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no judge gave a usable answer') }] });
   }, 120_000);
@@ -85,11 +97,11 @@ describe('who and what may call a failure a BUG', () => {
     expect(stuck.cancelled).toEqual(['stuck']);
 
     const failure = { code: 'c', step: 's', expected: '1', actual: '2' };
-    const results = [['SKIPPED'], ['HELD'], ['UNPROVEN'], ['UNPROVEN', failure], ['LIKELY', failure], ['BUG', failure], ['BUG', failure]]
-      .map(([outcome, found], index) => ({ ...report.rules[0]!, id: `R${index}`, outcome, failure: found }) as RuleReport);
+    const results = [['SKIPPED'], ['HELD'], ['UNPROVEN'], ['UNPROVEN', failure], ['LIKELY', failure], ['BUG', failure], ['BUG', failure], ['UNPROVEN', undefined, 0]]
+      .map(([outcome, found, steps = 9], index) => ({ ...report.rules[0]!, id: `R${index}`, outcome, failure: found, steps }) as RuleReport);
     const order = (limit: number) => selectRules(results, limit).kept.map((rule) => rule.id).join(' ');
-    expect([order(7), order(1)]).toEqual(['R5 R6 R4 R3 R1 R2 R0', 'R5 R6 R4']);
-    expect(selectRules(results, 1).notes).toHaveLength(4);
+    expect([order(8), order(1)]).toEqual(['R5 R6 R4 R3 R1 R2 R0 R7', 'R5 R6 R4']);
+    expect(selectRules(results, 1).notes).toHaveLength(5);
 
     const nothing = { answer: JSON.stringify({ rules: [], reason: 'only text changed' }) };
     expect(await runFixture(fixture, scriptEngines({ first: nothing, second: { rules: [bug] }, slow: { hangs: true } })))

@@ -8,6 +8,7 @@ import type { OsSandbox, SandboxHost } from '@kernlang/agon-support-worktree';
 
 import { readSourceTree, withBundler } from './bundle.js';
 import type { SourceTree } from './bundle.js';
+import { callersOf } from './callers.js';
 import { createWorkspace } from './checkout.js';
 import type { Workspace } from './checkout.js';
 import { listToolFreeEngines } from './engines.js';
@@ -27,7 +28,7 @@ import type { Rule } from './rules.js';
 export interface BreakOptions {
   readonly target?: string;
   readonly base?: string;
-  /** Receives report.json and one folder per failure for replays. */
+  /** Receives report.json, the engine answers, the code of every rule, and one folder per failure for replays. */
   readonly runDir: string;
   readonly rules?: number;
   readonly runs?: number;
@@ -90,8 +91,10 @@ async function runInWorkspace(
   };
   const maxRules = options.rules ?? DEFAULTS.rules;
   const proposal = await proposeRules(
-    engines, toolFree, target, sources, intent, maxRules, sandbox.gitProblem === null, context, engineLimits(TESTING_RESERVE_SECONDS)(),
+    engines, toolFree, target, sources, intent, maxRules, sandbox.gitProblem === null, callersOf(tree, modulePaths, sources.values()), context, engineLimits(TESTING_RESERVE_SECONDS)(),
   );
+  const save = (name: string, value: unknown): void => writeFileSync(join(options.runDir, name), `${JSON.stringify(value, null, 2)}\n`);
+  save('answers.json', Object.fromEntries(proposal.answers));
   const notes = [...progress.notes, ...proposal.notes];
   progress.notes = notes;
   progress.proposers = proposal.proposers;
@@ -122,6 +125,9 @@ async function runInWorkspace(
         ? 'the failure repeats, but there is no independent engine to judge it' : 'the failure repeats, but no judge gave a usable answer', facts);
     }
     const decided = { ...facts, judge };
+    if (judge.verdict === 'real-bug' && judge.missingSteps.length > 0) {
+      return reportRule(rule, 'UNPROVEN', `the failure depends on a step that never ran: ${judge.missingSteps.join(', ')}`, decided);
+    }
     if (judge.verdict === 'real-bug') {
       return judge.assumes ? reportRule(rule, 'LIKELY', `check this first: ${judge.assumes}`, decided)
         : reportRule(rule, 'BUG', 'the failure repeated twice and an independent engine judged it real', decided);
@@ -145,6 +151,7 @@ async function runInWorkspace(
     }
   }
   await Promise.all(failures.map(async ({ index, rule, failure }) => { finished[index] = await decide(rule, failure); }));
+  save('rules.json', proposal.rules.map((rule, index) => ({ ...finished[index]!, ...rule, executedSteps: finished[index]!.steps })));
   const { kept, notes: leftOut } = selectRules(finished, maxRules);
   progress.rules = kept;
   notes.push(...leftOut);
@@ -157,6 +164,7 @@ export async function runBreak(options: BreakOptions, dependencies: BreakDepende
   const progress: Progress = {
     status: 'could-not-run', target: null, proposers: [], rules: [], isolation: [], notes: [], seed: options.seed ?? randomInt(2 ** 31 - 1),
   };
+  mkdirSync(options.runDir, { recursive: true });
   const deadline = Date.now() + (options.minutes ?? DEFAULTS.minutes) * 60_000;
   let workspace: Workspace | undefined;
   let sandbox: OsSandbox | undefined;
@@ -186,7 +194,6 @@ export async function runBreak(options: BreakOptions, dependencies: BreakDepende
     workspace?.cleanup();
   }
   const report = createReport(progress);
-  mkdirSync(options.runDir, { recursive: true });
   writeFileSync(join(options.runDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
   return report;
 }

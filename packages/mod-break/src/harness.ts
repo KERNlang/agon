@@ -27,7 +27,7 @@ export interface ExecutableRule {
   readonly steps: ReadonlyArray<{
     readonly name: string;
     readonly values: () => Arbitrary<unknown>;
-    readonly when: (context: RuleContext) => boolean;
+    readonly when: (context: RuleContext) => unknown;
     readonly run: (context: RuleContext, value: unknown) => unknown;
   }>;
   readonly check: (context: RuleContext) => unknown;
@@ -157,11 +157,15 @@ function copyOf(value: unknown): unknown {
   try { return structuredClone(value); } catch { return value; }
 }
 
-function commandArbitrary(step: ExecutableRule['steps'][number]): Arbitrary<AsyncCommand<Example, Example>> {
+function commandArbitrary(step: ExecutableRule['steps'][number], silent: Set<string>): Arbitrary<AsyncCommand<Example, Example>> {
   return step.values().map((value) => {
     const text = `${step.name}(${value === undefined ? '' : normalise(fc.stringify(value))})`;
     return {
-      check: (example: Readonly<Example>) => Boolean(step.when(example.context)),
+      check: (example: Readonly<Example>) => {
+        const allowed = step.when(example.context);
+        if (allowed !== undefined) silent.delete(step.name);
+        return Boolean(allowed);
+      },
       run: (_model: Example, example: Example) => example.step(step.name, text, () => step.run(example.context, copyOf(value))),
       toString: () => text,
     };
@@ -181,11 +185,12 @@ export async function runHarness(rule: ExecutableRule): Promise<void> {
   writeResult({ status: 'started' });
 
   const execution = new Execution(rule, parameters.path !== undefined);
+  const silent = new Set(rule.steps.map((step) => step.name));
   let details;
   try {
     details = await fc.check(
       fc.asyncProperty(
-        fc.commands(rule.steps.map(commandArbitrary), {
+        fc.commands(rule.steps.map((step) => commandArbitrary(step, silent)), {
           maxCommands: MAX_STEPS_PER_RUN, ...parameters.replayPath ? { replayPath: parameters.replayPath } : {},
         }),
         (commands) => execution.runExample(commands),
@@ -209,6 +214,10 @@ export async function runHarness(rule: ExecutableRule): Promise<void> {
       ...common, status: 'failed', failure: execution.failure, executed: execution.executed,
       path: details?.counterexamplePath ?? '', replayPath: replayPathOf(details?.counterexample?.[0]),
     });
-  } else writeResult({ ...common, status: details?.interrupted || details?.failed ? 'interrupted' : 'passed' });
+  } else {
+    const message = execution.steps > 0 ? '' : rule.steps
+      .map(({ name }) => `the condition of "${name}" ${silent.has(name) ? 'returned nothing' : 'was never true'}`).join('; ');
+    writeResult({ ...common, status: details?.interrupted || details?.failed ? 'interrupted' : 'passed', message });
+  }
   exit(0);
 }

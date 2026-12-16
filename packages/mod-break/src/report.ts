@@ -18,6 +18,7 @@ export interface RuleReport {
   readonly steps: number;
   readonly failure?: RuleFailure;
   readonly executed?: readonly string[];
+  readonly neverRan?: readonly string[];
   readonly comparison?: Comparison;
   readonly judge?: Judgement;
   readonly replay?: string;
@@ -54,7 +55,7 @@ const isFinding = (rule: RuleReport): boolean => rule.outcome === 'BUG' || rule.
 function strength(rule: RuleReport): number {
   if (rule.outcome === 'BUG') return 0;
   if (rule.outcome === 'LIKELY') return 1;
-  if (rule.outcome === 'UNPROVEN') return rule.failure ? 2 : 4;
+  if (rule.outcome === 'UNPROVEN') return rule.failure ? 2 : rule.steps > 0 ? 4 : 5;
   return rule.outcome === 'HELD' ? 3 : 5;
 }
 
@@ -97,6 +98,7 @@ function ruleLines(rule: RuleReport): string[] {
       `    expected: ${rule.failure.expected}`, `    actual:   ${rule.failure.actual}`,
       '  Steps:', ...(rule.executed ?? []).map((step, index) => `    ${index + 1}. ${step}`));
   }
+  if (rule.neverRan?.length) lines.push(`  Steps of the rule that never ran: ${rule.neverRan.join(', ')}`);
   if (rule.comparison) lines.push(`  Compared with the base commit: ${rule.comparison}`);
   if (rule.judge) lines.push(`  Judge ${rule.judge.engine}: ${rule.judge.verdict}. ${rule.judge.reason}`);
   if (isFinding(rule) && rule.judge?.cause) lines.push(`  Likely cause: ${rule.judge.cause}`);

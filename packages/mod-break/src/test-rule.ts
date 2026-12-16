@@ -11,6 +11,7 @@ import { plantBugs } from './prove.js';
 import { saveReplay } from './replay.js';
 import type { Comparison, Outcome, RuleReport } from './report.js';
 import { RULE_ENTRY, ruleSource, targetEntry } from './rule-source.js';
+import { stepsThatNeverRan } from './rules.js';
 import type { Rule } from './rules.js';
 
 const MAX_PLANTED_BUGS = 12;
@@ -113,10 +114,10 @@ async function run(bench: TestBench, rule: Rule): Promise<ConfirmedFailure> {
   if (result.status === 'error') throw skipped(`the rule is wrong: ${result.message}`, counts);
   if (result.status === 'interrupted') throw skipped(`out of time after ${result.runs} runs`, counts);
   if (result.status === 'passed') {
-    if (result.steps === 0) throw new Finished('UNPROVEN', `no step was executed in ${result.runs} runs`, counts);
+    if (result.steps === 0) throw new Finished('UNPROVEN', `no step could run in ${result.runs} runs: ${result.message}`, counts);
     throw new Finished('HELD', await prove(bench, rule, script, result), counts);
   }
-  const failure = { ...counts, failure: result.failure!, executed: result.executed };
+  const failure = { ...counts, failure: result.failure!, executed: result.executed, neverRan: stepsThatNeverRan(rule, result.executed) };
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const replayed = usable(await execute(bench.runner, script, replayOf(result, bench.seed)));
     if (!isSameFailure(result, replayed)) throw skipped('flaky: the failure did not repeat exactly', failure);

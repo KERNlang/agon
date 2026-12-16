@@ -58,12 +58,19 @@ function text(fields: Fields, key: string, fallback?: string): string {
   return value;
 }
 
+/** Engines also write a bare expression, whose value a function body would drop. */
+function condition(code: string): string {
+  const bare = code.trim().replace(/;+$/, '');
+  if (!bare) return 'return true;';
+  return /\breturn\b/.test(bare) ? code : `return (${bare}\n);`;
+}
+
 function parseStep(value: unknown): RuleStep {
   if (!isFields(value)) throw new Error('a step is not an object');
   onlyKeys(value, STEP_KEYS);
   return {
     name: text(value, 'name').replace(/[^\w .-]/g, ' ').slice(0, 60), values: text(value, 'values', 'fc.constant(undefined)'),
-    when: text(value, 'when', 'return true;'), run: text(value, 'run'),
+    when: condition(text(value, 'when', '')), run: text(value, 'run'),
   };
 }
 
@@ -128,6 +135,12 @@ export function parseAnswer(answer: string, proposer: string, sources: ReadonlyM
   }
   const reason = typeof value.reason === 'string' ? value.reason : '';
   return { valid: value.rules.length === 0 || rules.length > 0, rules, ideas, dropped, reason };
+}
+
+/** `executed` holds entries such as `insert("a")`. Step names cannot contain a parenthesis. */
+export function stepsThatNeverRan(rule: Pick<Rule, 'steps'>, executed: readonly string[]): string[] {
+  const ran = new Set(executed.map((step) => step.slice(0, step.indexOf('('))));
+  return rule.steps.map((step) => step.name).filter((name) => !ran.has(name));
 }
 
 const words = (statement: string): string => statement.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();

@@ -127,6 +127,21 @@ describe('the agon break command', () => {
     expect(state.get('key')).toEqual({ marker: mine, notTested: [] });
   });
 
+  it('bug in the first of several steps is never compared with the old code, never proven and never seen as fixed', async () => {
+    const atOnce = (quote: string) => undoRule(quote, {
+      setup: 'state.editor = new editor.Editor();',
+      steps: [{ name: 'clear', run: "state.editor.insert('ab'); const before = state.editor.text; state.editor.clear(); state.editor.undo(); if (state.editor.text !== before) fail('undo-text', before, state.editor.text);" }],
+    });
+    fixture.useEditor('bug');
+    const found = report(await agonBreak({ json: true, seed: 7 }, { maker: { rules: [atOnce(BUG_LINE)] }, judge: {} }));
+    expect(found.rules).toMatchObject([{ outcome: 'BUG', comparison: 'new in this change', executed: ['clear()'] }]);
+
+    fixture.useEditor('correct');
+    expect(await agonBreak({ replay: `${found.runDir.split('/').at(-1)}/R1`, current: true })).toMatchObject({ exitCode: 0, stdout: expect.stringContaining('The saved steps pass now') });
+    const fixed = report(await agonBreak({ json: true, seed: 7 }, { maker: { rules: [atOnce(CORRECT_LINE)] } }));
+    expect(fixed.rules).toMatchObject([{ outcome: 'HELD' }]);
+  }, 120_000);
+
   it('kept test or fix check that says nothing about the bug', async () => {
     writeFileSync(join(fixture.repo, EDITOR), `${readFileSync(join(fixture.repo, EDITOR), 'utf8')}Object.assign(Editor.prototype, { locked: true });\n`);
     fixture.commit('lock undo');

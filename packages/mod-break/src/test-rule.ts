@@ -6,6 +6,7 @@ import type { SourceTree } from './bundle.js';
 import type { RunOutcome, Runner } from './execute.js';
 import { supportOf } from './languages.js';
 import type { Execute } from './language.js';
+import { passesSteps } from './protocol.js';
 import type { HarnessResult } from './protocol.js';
 import { saveReplay } from './replay.js';
 import type { Comparison, Outcome, RuleReport } from './report.js';
@@ -69,7 +70,7 @@ const resultOf = (run: RunOutcome): HarnessResult | null => run.kind === 'result
 /** A pass says something about a failure only when the code took the same steps. */
 function passesSameSteps(run: RunOutcome, failed: HarnessResult): boolean {
   const result = resultOf(run);
-  return result?.status === 'passed' && isDeepStrictEqual(result.executed, failed.executed);
+  return result !== null && passesSteps(result, failed.executed);
 }
 
 async function prove(bench: TestBench, rule: Rule, execute: Execute, green: HarnessResult): Promise<string> {

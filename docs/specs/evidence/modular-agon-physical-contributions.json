@@ -59,7 +59,7 @@
       "category": "physicalCliCommands",
       "package": "@kernlang/agon-mod-break",
       "ownerClass": "user-toggleable-mod-package",
-      "description": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+      "description": "Find bugs in changed TypeScript, JavaScript, Python, Go or Rust code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
       "source": "packages/mod-break/src/implementation.ts"
     },
     {
@@ -71,7 +71,7 @@
       "category": "physicalTuiCommands",
       "package": "@kernlang/agon-mod-break",
       "ownerClass": "user-toggleable-mod-package",
-      "description": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+      "description": "Find bugs in changed TypeScript, JavaScript, Python, Go or Rust code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
       "source": "packages/mod-break/src/implementation.ts"
     }
   ]

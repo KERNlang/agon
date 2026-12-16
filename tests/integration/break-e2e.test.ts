@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -42,6 +43,21 @@ describe('agon break on the undo fixture', () => {
     const saved = join(bug!.replay!, 'replay.json');
     writeFileSync(saved, readFileSync(saved, 'utf8').replace('"clear()"', '"clear( )"'));
     await expect(replaySavedRun(bug!.replay!, { signal })).rejects.toThrow(/does not match the saved run/);
+
+    writeFileSync(saved, readFileSync(saved, 'utf8').replace('"clear( )"', '"clear()"'));
+    const script = join(bug!.replay!, 'bundle.mjs');
+    const program = readFileSync(script, 'utf8');
+    const saveProgram = (source: string, extra: Record<string, string> = {}) => {
+      writeFileSync(script, source);
+      const replay = JSON.parse(readFileSync(saved, 'utf8')) as object;
+      writeFileSync(saved, JSON.stringify({ ...replay, program: { 'bundle.mjs': createHash('sha256').update(source).digest('hex'), ...extra } }));
+    };
+    const hidden = program.replace('undo() {', 'undo() { try { process.kill(1, 0); } catch {}');
+    expect(hidden).not.toBe(program);
+    saveProgram(hidden);
+    await expect(replaySavedRun(bug!.replay!, { signal })).rejects.toThrow(/blocked by the sandbox/i);
+    saveProgram(program, { '../outside': createHash('sha256').digest('hex') });
+    await expect(replaySavedRun(bug!.replay!, { signal })).rejects.toThrow(/unsafe name/);
 
     writeFileSync(join(fixture.repo, 'generated.ts'), `// ${'x'.repeat(600 * 1024)}\n`);
     const refused = await runFixture(fixture, engines);

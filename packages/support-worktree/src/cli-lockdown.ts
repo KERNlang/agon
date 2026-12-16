@@ -1,4 +1,4 @@
-import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { connect } from 'node:net';
 import type { AddressInfo, Socket } from 'node:net';
@@ -73,7 +73,7 @@ async function openHostProxy(hosts: readonly string[]): Promise<HostProxy> {
       upstream.pipe(client).pipe(upstream);
     });
     track(upstream);
-    upstream.on('close', () => client.destroy());
+    upstream.on('close', (failed) => { if (failed) client.destroy(); });
     client.on('close', () => upstream.destroy());
   });
   await new Promise<void>((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
@@ -154,7 +154,8 @@ async function probeProfile(): Promise<string | null> {
   let proxy: HostProxy | undefined;
   let other: HostProxy | undefined;
   try {
-    [proxy, other] = [await openHostProxy([]), await openHostProxy([])];
+    proxy = await openHostProxy([]);
+    other = await openHostProxy([]);
     const canary = join(outside.root, 'canary');
     writeFileSync(canary, 'x\n');
     const command = commandFor('/bin/bash', ['-c', PROBE, 'probe', canary, String(other.port), String(proxy.port)], box, { lockdown: {}, read: [], write: [], proxyPort: proxy.port }, {});
@@ -191,11 +192,16 @@ export async function checkCliLockdown(lockdown: EngineLockdown | undefined, pro
   if (!lockdown) return refuse('its engine definition declares no lockdown');
   if (process.platform !== 'darwin') return refuse(`locking a CLI is not supported on ${process.platform} yet`);
   if (program === null) return refuse('its program was not found');
-  if (!isNativeProgram(realpathSync(program))) return refuse('its program is a script that needs another program to run, and a locked CLI cannot start one');
+  try {
+    if (!isNativeProgram(realpathSync(program))) return refuse('its program is a script that needs another program to run, and a locked CLI cannot start one');
+  } catch (error) { return refuse(`its program cannot be read: ${error instanceof Error ? error.message : String(error)}`); }
   const missing = lockdown.login.read.find((file) => !existsSync(join(loginFolder(lockdown), file)));
   if (missing) return refuse(`it is not signed in (${lockdown.login.folder}/${missing} does not exist)`);
+  // A link is not followed: the CLI can replace its own sign-in file, and could so choose what the next run may read.
+  const linked = lockdown.login.read.find((file) => lstatSync(join(loginFolder(lockdown), file)).isSymbolicLink());
+  if (linked) return refuse(`its sign-in file ${lockdown.login.folder}/${linked} is a link`);
   const problem = await (probed ??= probeProfile());
-  if (problem !== null) return refuse(problem);
+  if (problem !== null) { probed = undefined; return refuse(problem); }
   const { login, hosts } = lockdown;
   return {
     ok: true, guarantees: [

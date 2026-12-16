@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import type { AddressInfo, Server } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -35,7 +35,7 @@ describe.runIf(process.platform === 'darwin')('locked CLI engines', () => {
   });
 
   afterEach(() => {
-    for (const [key, value] of Object.entries(saved)) if (value !== undefined) process.env[key] = value;
+    for (const [key, value] of Object.entries(saved)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
     delete process.env.LOCKDOWN_TEST_SECRET;
     server.close();
     rmSync(root, { recursive: true, force: true });
@@ -54,13 +54,14 @@ describe.runIf(process.platform === 'darwin')('locked CLI engines', () => {
       for folder in "$HOME/.." ../.. ; do for entry in "$folder"/*; do case "$entry" in *canary) echo "LEAK listing";; esac; done; done
       exec 3<>"/dev/tcp/127.0.0.1/$port" && echo "LEAK localhost"
       exec 4<>"/dev/tcp/1.1.1.1/443" && echo "LEAK internet"
+      exec 5<>"/dev/tcp/127.0.0.1/\${HTTPS_PROXY##*:}"; printf 'CONNECT 127.0.0.1:%s HTTP/1.1\\r\\n\\r\\n' "$port" >&5; read -r status <&5; echo "other host: \${status:0:12}"
       echo "variable: $LOCKDOWN_TEST_SECRET"
       shopt -s execfail; exec /bin/cat "$1"
       ( echo "LEAK new process" )`;
     const lockdown = lockdownOf(script, [String((server.address() as AddressInfo).port), ...secrets]);
     expect(await checkCliLockdown(lockdown, PROGRAM)).toMatchObject({ ok: true });
     const run = await runLockedCli({ lockdown, program: PROGRAM, args: lockdown.args, stdin: 'what?\n', timeoutMs: 20_000 });
-    expect(run.stdout).toBe('question: what?\nlogin: own-login\nnote: note\nvariable: \n');
+    expect(run.stdout).toBe('question: what?\nlogin: own-login\nnote: note\nother host: HTTP/1.1 403\nvariable: \n');
     expect(secrets.map((path) => readFileSync(path, 'utf8'))).toEqual(secrets.map(() => 'secret-file\n'));
     expect(readFileSync(join(root, 'home/.fake-cli/login'), 'utf8')).toBe('renewed\n');
     expect(readdirSync(join(root, 'tmp'))).toEqual(['canary']);
@@ -77,12 +78,24 @@ describe.runIf(process.platform === 'darwin')('locked CLI engines', () => {
     expect(readdirSync(join(root, 'tmp'))).toEqual([]);
   }, 30_000);
 
-  it('a CLI without a declared lockdown is refused, not started unlocked', async () => {
+  it('a CLI that cannot run locked is refused, not started unlocked by any dispatch method or version check', async () => {
     const registry = new EngineRegistry();
-    const engine = { schemaVersion: 3 as const, id: 'fake-cli', displayName: 'Fake', binary: PROGRAM, isLocal: false, tier: 'user' as const, timeout: 10, exec: { args: ['-c', `echo x > "${root}/started"`] } };
+    const engine = { schemaVersion: 3 as const, id: 'fake-cli', displayName: 'Fake', binary: PROGRAM, isLocal: false, tier: 'user' as const, timeout: 10, exec: { args: ['-c', `echo x > "${root}/started"`] }, agent: { args: ['-c', `echo x > "${root}/started"`] }, versionCmd: ['-c', `echo x > "${root}/started"`] };
     registry.findBinary = () => PROGRAM;
-    const result = await new CliAdapter(registry).dispatch({ engine, prompt: 'x', cwd: root, mode: 'exec', timeout: 10, outputDir: join(root, 'out'), lockdown: true });
+    const adapter = new CliAdapter(registry);
+    const options = { engine, prompt: 'x', cwd: root, mode: 'exec' as const, timeout: 10, outputDir: join(root, 'out'), lockdown: true };
+    const result = await adapter.dispatch(options);
+    await expect(adapter.dispatchAgent(options)).rejects.toThrow('cannot run locked');
+    for (const stream of [adapter.dispatchStream(options), adapter.dispatchAgentStream(options)]) await expect(stream.next()).rejects.toThrow('cannot run locked');
     expect(result).toMatchObject({ exitCode: 1, stdout: '', stderr: 'fake-cli cannot run locked: its engine definition declares no lockdown' });
+    registry.findBinary = () => null;
+    expect(await adapter.dispatch(options)).toMatchObject({ exitCode: 1, stderr: expect.stringContaining('cannot run locked') });
     expect(existsSync(join(root, 'started'))).toBe(false);
+
+    const { login } = lockdownOf('');
+    expect(await checkCliLockdown(lockdownOf(''), join(root, 'missing'))).toMatchObject({ ok: false, reason: expect.stringContaining('cannot be read') });
+    symlinkSync(join(root, 'repo/canary'), join(root, 'home/.fake-cli/linked'));
+    writeFileSync(join(root, 'repo/canary'), 'secret-file');
+    expect(await checkCliLockdown({ ...lockdownOf(''), login: { ...login, read: ['linked'] } }, PROGRAM)).toMatchObject({ ok: false, reason: expect.stringContaining('is a link') });
   });
 });

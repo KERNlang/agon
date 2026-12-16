@@ -953,10 +953,10 @@
         "agon.worktree"
       ],
       "sourceLocator": "@kernlang/agon-mod-break@1.0.0",
-      "integrity": "sha512-RC0YpR6+Z9bNoh5ervO1SF5R19Hwiv06IaTFCn4Qi6r2oc+dNyQumNfSptpPwLNwFGKoU1ThtLpaIxTLq0cDNg==",
-      "contentHash": "sha256:27875a08f98be601f3764f37fa31fa3fe5f8f6fc2bd561ddb0f67cb58c5ee57c",
+      "integrity": "sha512-T79BgC+2yk28qrxvIad9kZKt8lLfyGApvgQRsJecJpahzHJFQ11KJwRW5sy5lGXb2bYvPT+g0ZdwEEToOTQi8w==",
+      "contentHash": "sha256:2cbbf2f1330361fd77ea67a6d6015edc31940a0ae034249aa1b7b35c0eb1ea66",
       "manifestHash": "sha256:8073eaadc7fe09457fe8e72214076f50667c0ff431fbcaa01a756066d5e5d5bd",
-      "payloadHash": "sha256:5a06642ea1dc7f8a974b947cfdbd533a85b64c131620afabd5925bf6c494fe76"
+      "payloadHash": "sha256:4e281392f4c43557ae8f11f7af279fe583cc1be51dd93e25f27e8554adc69992"
     }
   ],
   "launcherFiles": [
@@ -1398,7 +1398,7 @@
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-RC0YpR6+Z9bNoh5ervO1SF5R19Hwiv06IaTFCn4Qi6r2oc+dNyQumNfSptpPwLNwFGKoU1ThtLpaIxTLq0cDNg==",
+        "integrity": "sha512-T79BgC+2yk28qrxvIad9kZKt8lLfyGApvgQRsJecJpahzHJFQ11KJwRW5sy5lGXb2bYvPT+g0ZdwEEToOTQi8w==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-break/-/agon-mod-break-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-browser": {

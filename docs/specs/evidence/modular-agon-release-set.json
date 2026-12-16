@@ -247,7 +247,7 @@
         "range": "^19.2.0"
       }
     ],
-    "packedBytes": 1573719,
+    "packedBytes": 1573727,
     "unpackedBytes": 7303758,
     "fileCount": 144,
     "files": [
@@ -828,10 +828,10 @@
         "size": 131239
       }
     ],
-    "payloadHash": "sha256:2fb82e871799c00ed5fb86f1ee4ef09127233d91785a1008ca9b060f0abaa2d6",
-    "integrity": "sha512-cRCmfx53/T1gMuvnDa77RvWCLRl8d1/G1ZdxPk06sJrZnDoE78g4E7u3GSHjyjhfWMucqQ+wdotSMrUHx8SP/g==",
-    "shasum": "818d0a70e0e2a4b9a0947e7ddebd864316d6628c",
-    "tarballHash": "sha256:fdbcf1c3fefb0a89fc51935cf5ddb06a0ade30e087338ad9602d2af14442bae4",
+    "payloadHash": "sha256:54af6382b19831dbd39b5b362bf8587adf222b1f39ab4aa6511dd6705b33c9dc",
+    "integrity": "sha512-9C8omVtdBQxKwgb/Oonmt9qUfEisMdFO9e51+o4Jqycg5xEGIiSaV5ME0FwZ8qyIyGFQ8CnkuiqHjLSGy+aVZQ==",
+    "shasum": "57eea56d654862b9c92465a9d8419cddd430dc32",
+    "tarballHash": "sha256:0e1730aca5c078c0c09d9910f14e8be01c4c7dbb6823a62fc3fa899817c5ef5e",
     "packageJsonHash": "sha256:a1c858b4e4003712904edefb9e277a1eaa6a6baf5b9a9ea8649a2ca51ac24bf1"
   },
   "packages": [
@@ -5581,8 +5581,8 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 91958,
-      "unpackedBytes": 311734,
+      "packedBytes": 92008,
+      "unpackedBytes": 311830,
       "fileCount": 59,
       "files": [
         {
@@ -5687,7 +5687,7 @@
         },
         {
           "path": "dist/index.js",
-          "size": 235876
+          "size": 235972
         },
         {
           "path": "dist/inputs.d.ts",
@@ -5822,10 +5822,10 @@
           "size": 216
         }
       ],
-      "payloadHash": "sha256:5a06642ea1dc7f8a974b947cfdbd533a85b64c131620afabd5925bf6c494fe76",
-      "integrity": "sha512-RC0YpR6+Z9bNoh5ervO1SF5R19Hwiv06IaTFCn4Qi6r2oc+dNyQumNfSptpPwLNwFGKoU1ThtLpaIxTLq0cDNg==",
-      "shasum": "d2cb5aeabff7a4dd1835157e7c2f5a1ae0410a74",
-      "tarballHash": "sha256:27875a08f98be601f3764f37fa31fa3fe5f8f6fc2bd561ddb0f67cb58c5ee57c",
+      "payloadHash": "sha256:4e281392f4c43557ae8f11f7af279fe583cc1be51dd93e25f27e8554adc69992",
+      "integrity": "sha512-T79BgC+2yk28qrxvIad9kZKt8lLfyGApvgQRsJecJpahzHJFQ11KJwRW5sy5lGXb2bYvPT+g0ZdwEEToOTQi8w==",
+      "shasum": "0e3a527b234273fb8aa6c422ee165e7823350064",
+      "tarballHash": "sha256:2cbbf2f1330361fd77ea67a6d6015edc31940a0ae034249aa1b7b35c0eb1ea66",
       "packageJsonHash": "sha256:096fbe42cedd8cb930e1963a84d22690c74fcc3b4afc7a033b1b331889b09954",
       "manifestHash": "sha256:8073eaadc7fe09457fe8e72214076f50667c0ff431fbcaa01a756066d5e5d5bd"
     }

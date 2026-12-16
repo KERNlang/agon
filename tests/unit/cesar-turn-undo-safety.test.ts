@@ -305,6 +305,19 @@ describe('overlapping edits of one file', () => {
     expect(report.failedButChanged).toEqual([]);
   });
 
+  it('a user change between two overlapping edits survives undo when the second edit fails', async () => {
+    writeFileSync(join(cwd, 'blob'), 'original');
+    markUserTurnBoundary();
+    const finishFirst = startEdit();
+    const finishSecond = startEdit();
+    writeFileSync(join(cwd, 'blob'), 'cesar');
+    await finishFirst(true);
+    writeFileSync(join(cwd, 'blob'), 'my own work');
+    await finishSecond(false);
+    expect(undoLastTurn(cwd).refused).toHaveLength(1);
+    expect(read('blob')).toBe('my own work');
+  });
+
   it('two failed no-op edits do not evict an older snapshot at the storage cap', async () => {
     configSet('undoMaxTotalBytes', 1500);
     invalidateConfigCache();

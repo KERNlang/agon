@@ -305,7 +305,7 @@ describe('overlapping edits of one file', () => {
     expect(report.failedButChanged).toEqual([]);
   });
 
-  it('a user change between two overlapping edits survives undo when the second edit fails', async () => {
+  it.each([false, true])('a user change between two overlapping edits survives undo, whether the second edit succeeds or not: %s', async (secondSucceeds) => {
     writeFileSync(join(cwd, 'blob'), 'original');
     markUserTurnBoundary();
     const finishFirst = startEdit();
@@ -313,9 +313,41 @@ describe('overlapping edits of one file', () => {
     writeFileSync(join(cwd, 'blob'), 'cesar');
     await finishFirst(true);
     writeFileSync(join(cwd, 'blob'), 'my own work');
-    await finishSecond(false);
-    expect(undoLastTurn(cwd).refused).toHaveLength(1);
+    await finishSecond(secondSucceeds);
+    const report = undoLastTurn(cwd);
+    expect(report.refused).toEqual([{ path: 'blob', reason: expect.stringContaining('at the same time') }]);
+    expect(report.failedButChanged).toEqual([]);
     expect(read('blob')).toBe('my own work');
+  });
+
+  it.each([true, false])('the write of an edit that is still running is not blamed on the user when a third edit starts and returns %s', async (thirdSucceeds) => {
+    writeFileSync(join(cwd, 'blob'), 'original');
+    markUserTurnBoundary();
+    const finishFirst = startEdit();
+    writeFileSync(join(cwd, 'blob'), 'first');
+    await finishFirst(true);
+    const finishSecond = startEdit();
+    writeFileSync(join(cwd, 'blob'), 'second');
+    const finishThird = startEdit();
+    await finishThird(thirdSucceeds);
+    await finishSecond(true);
+    expect(undoLastTurn(cwd).refused).toEqual([{ path: 'blob', reason: expect.not.stringContaining('another program') }]);
+  });
+
+  it('a partial write of a failed overlapping edit is not hidden when the file has no snapshot', async () => {
+    configSet('undoMaxTotalBytes', 1500);
+    invalidateConfigCache();
+    writeFileSync(join(cwd, 'old'), 'o'.repeat(1000));
+    writeFileSync(join(cwd, 'blob'), 'b'.repeat(1000));
+    markUserTurnBoundary();
+    await write('old', 'old-edited');
+    const finishFirst = startEdit();
+    const finishSecond = startEdit();
+    writeFileSync(join(cwd, 'blob'), 'written');
+    await finishFirst(true);
+    writeFileSync(join(cwd, 'blob'), 'partial write');
+    await finishSecond(false);
+    expect(undoLastTurn(cwd).failedButChanged).toEqual(['blob']);
   });
 
   it('two failed no-op edits do not evict an older snapshot at the storage cap', async () => {

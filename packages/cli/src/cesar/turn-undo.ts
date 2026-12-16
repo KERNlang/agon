@@ -32,6 +32,7 @@ interface TrackedFile {
   edited: boolean;
   failedButChanged: boolean;
   changedByOthers: boolean;
+  overlapped: boolean;
 }
 
 interface ToolEventRecord { target: Set<string>; key: string }
@@ -210,11 +211,11 @@ function capturePreState(path: string, realPath: string, turn: UndoTurn): PreSta
   }
 }
 
-interface PendingMutation { turn: UndoTurn; file: TrackedFile; postAtStart?: DiskState }
+interface PendingMutation { turn: UndoTurn; file: TrackedFile }
 
 function noteOutsideChange(file: TrackedFile): void {
   if (file.pre.kind === 'unavailable') {
-    if (file.inflight === 0) file.pre.signature = statSignature(file.realPath);
+    file.pre.signature = statSignature(file.realPath);
     return;
   }
   if (!file.post) return;
@@ -232,11 +233,12 @@ function beginFileMutation(rawPath: string, cwd: string): PendingMutation | null
   const existing = turn.files.get(realPath);
   if (existing) {
     existing.aliases.add(path);
-    noteOutsideChange(existing);
+    if (existing.inflight > 0) existing.overlapped = true;
+    else noteOutsideChange(existing);
     existing.inflight += 1;
-    return { turn, file: existing, postAtStart: existing.post };
+    return { turn, file: existing };
   }
-  const file: TrackedFile = { path, realPath, aliases: new Set([path]), pre: capturePreState(path, realPath, turn), inflight: 1, edited: false, failedButChanged: false, changedByOthers: false };
+  const file: TrackedFile = { path, realPath, aliases: new Set([path]), pre: capturePreState(path, realPath, turn), inflight: 1, edited: false, failedButChanged: false, changedByOthers: false, overlapped: false };
   turn.files.set(realPath, file);
   return { turn, file };
 }
@@ -248,10 +250,8 @@ function forgetFile(turn: UndoTurn, file: TrackedFile): void {
   releaseUnreferencedBlobs();
 }
 
-function finishFileMutation({ turn, file, postAtStart }: PendingMutation, ok: boolean): void {
+function finishFileMutation({ turn, file }: PendingMutation, ok: boolean): void {
   file.inflight -= 1;
-  const anotherEditFinished = file.post !== postAtStart;
-  if (!ok && anotherEditFinished) noteOutsideChange(file);
   if (ok) file.edited = true;
   if (file.pre.kind === 'unavailable') {
     const signature = statSignature(file.realPath);
@@ -261,7 +261,7 @@ function finishFileMutation({ turn, file, postAtStart }: PendingMutation, ok: bo
     return;
   }
   const state = readDiskState(file.realPath);
-  if (!ok && (file.post ? driftSince(file.post, state) !== null : !matchesPre(file.pre, state))) file.failedButChanged = true;
+  if (!ok && !file.overlapped && (file.post ? driftSince(file.post, state) !== null : !matchesPre(file.pre, state))) file.failedButChanged = true;
   file.post = state;
   if (matchesPre(file.pre, state)) {
     if (file.inflight === 0) forgetFile(turn, file);
@@ -374,6 +374,7 @@ function restoreFile(file: TrackedFile, cwd: string): { outcome: 'restored' | 'r
   if (pre.kind === 'unavailable') return { refused: pre.reason };
   if (resolveRulePath(file.path, cwd) !== file.realPath) return { refused: 'path now resolves somewhere else (symlink changed)' };
   if (file.changedByOthers) return { refused: 'you or another program changed it between two edits of the turn, and undo would lose that change' };
+  if (file.overlapped) return { refused: 'several edits of this file ran at the same time, so undo cannot tell which changes are its own' };
   if (!file.post) return { refused: 'no verified state was recorded after the edit' };
   let validated: Identity | null = null;
   try { validated = lstatSync(file.realPath); } catch { /* absent: readDiskState reports it */ }

@@ -1,6 +1,6 @@
 import { basename } from 'node:path';
 
-const ENV_SECRET_PATTERN = /\b((?:[A-Z][A-Z0-9_]*)?(?:TOKEN|SECRET|PASSWORD|API_KEY|PRIVATE_KEY))\s*[:=]+\s*['"]?([^\s'"]{12,})['"]?/g;
+const ENV_SECRET_PATTERN = /\b((?:[A-Z][A-Z0-9_]*)?(?:TOKEN|SECRET|PASSWORD|API_KEY|PRIVATE_KEY))\s*[:=]+\s*(?:['"]\s*)?([^\s'"]{12,})['"]?/g;
 
 function isCodeCall(match: string, offset: number, content: string): boolean {
   const prefix = content.slice(content.lastIndexOf('\n', offset - 1) + 1, offset);

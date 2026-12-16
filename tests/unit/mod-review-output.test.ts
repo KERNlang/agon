@@ -221,8 +221,12 @@ describe('mod-review phase B review fixes', () => {
 
   it('redacts ordinary code and prose in review prompts, or lets a real secret assignment through', () => {
     const value = 'abcdef' + '1234567890';
-    const secrets = [`API_KEY=${value}`, `TOKEN: "${value}"`, `X_TOKEN=${value}`, `export PASSWORD=${value}`];
-    const ordinary = ['const TOKEN = getAccessToken();', 'TOKEN authenticationIsRequired', 'const SESSION_TOKEN = readSessionTokenFromVault(request);'];
+    const secrets = [`API_KEY=${value}`, `TOKEN: "${value}"`, `X_TOKEN=${value}`, `export PASSWORD=${value}`,
+      `TOKEN=" ${value}"`, `API_KEY: '\t ${value}'`, `PASSWORD="\n  ${value}"`,
+      `const TOKEN = '${value} ()';`, `const TOKEN = "${value}" ();`, `const TOKEN = ${value} (old);`, `const TOKEN = ${value}\n();`,
+      `TOKEN = ${value} ();`, `note: const TOKEN = ${value} ();`];
+    const ordinary = ['const TOKEN = getAccessToken();', 'TOKEN authenticationIsRequired', 'const SESSION_TOKEN = readSessionTokenFromVault(request);',
+      'const PASSWORD = "";\nconst authenticationName = 1;'];
     for (const redact of [redactSecrets, redactSecretsPreservingLines]) {
       for (const line of secrets) expect(redact(line)).not.toContain(value);
       for (const line of ordinary) expect(redact(line)).toBe(line);

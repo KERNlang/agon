@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 
-import { csharpCondition, csharpText, csharpType, csharpValue, namespaceOf, recordsOf, usingLines, withState } from './csharp-rule.js';
+import { call, csharpCondition, csharpText, csharpType, csharpValue, method, namespaceOf, recordsOf, usingLines, withState } from './csharp-rule.js';
 import type { InputSpec } from './inputs.js';
 import type { TestFile } from './language.js';
 import type { SavedReplay } from './replay.js';
@@ -44,70 +44,73 @@ export function csharpTestFile(rule: Rule, saved: SavedReplay, repoRoot: string,
   const used = [...new Set(calls.map(({ step }) => step))].sort((left, right) => left - right);
   const inputOf = (step: number): InputSpec => rule.steps[step]!.input ?? { type: 'none' };
   const typeOf = (step: number): string => csharpType(inputOf(step), String(step));
-  const method = (returns: string, name: string, parameters: string, body: string): string => {
-    const waits = /\bawait\b/.test(body);
-    return `    static ${waits ? `async ${returns === 'void' ? 'Task' : `Task<${returns}>`}` : returns} ${name}(${parameters})\n    {\n${body}\n    }`;
-  };
-  const call = (name: string, values: string, body: string): string => `${/\bawait\b/.test(body) ? 'await ' : ''}${name}(${values})`;
   const steps = calls.map(({ step, value }) => {
     const { name, when, run } = rule.steps[step]!;
-    return `            {
-                ${typeOf(step)} value = ${csharpValue(inputOf(step), value, String(step))};
-                if (${call(`When${step}`, 'state, value, tmp', csharpCondition(when))})
-                {
-                    current = ${csharpText(name)};
-                    ${call(`Run${step}`, 'state, value, tmp', run)};
-                    ${call('Check', 'state, tmp', rule.check)};
-                }
-            }`;
+    const values = `state, ${csharpValue(inputOf(step), value, String(step))}, tmp`;
+    return `if (${call(`AgonWhen${step}`, values, csharpCondition(when))})
+{
+    agonStep = ${csharpText(name)};
+    ${call(`AgonRun${step}`, values, run)};
+    if (agonFailure != null) throw agonFailure;
+    ${call('AgonCheck', 'state, tmp', rule.check)};
+    if (agonFailure != null) throw agonFailure;
+}`;
   });
   const methods = [
-    method('void', 'Setup', 'BreakState state, string tmp', rule.setup), method('void', 'Check', 'BreakState state, string tmp', rule.check), method('void', 'Teardown', 'BreakState state, string tmp', rule.teardown),
+    ...(['Setup', 'Check', 'Teardown'] as const).map((name) => method('void', `Agon${name}`, 'BreakState state, string tmp', rule[name.toLowerCase() as 'setup' | 'check' | 'teardown'])),
     ...used.flatMap((step) => [
-      method('bool', `When${step}`, `BreakState state, ${typeOf(step)} value, string tmp`, csharpCondition(rule.steps[step]!.when)),
-      method('void', `Run${step}`, `BreakState state, ${typeOf(step)} value, string tmp`, rule.steps[step]!.run),
+      method('bool', `AgonWhen${step}`, `BreakState state, ${typeOf(step)} value, string tmp`, csharpCondition(rule.steps[step]!.when)),
+      method('void', `AgonRun${step}`, `BreakState state, ${typeOf(step)} value, string tmp`, rule.steps[step]!.run),
     ]),
   ];
   const namespace = namespaceOf(source);
-  const body = `${framework.onClass}public class Kept_${id}
+  const helpers = `AgonHelpers_${id}`;
+  const body = `static class ${helpers}
 {
-${withState(rule.declarations)}
+    internal static readonly global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.List<object>> agonKept = new global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.List<object>>();
+    internal static global::System.Exception agonFailure;
+    internal static string agonStep = "";
 
-${used.flatMap((step) => recordsOf(inputOf(step), String(step))).join('\n')}
-
-    static readonly Dictionary<string, List<object>> kept = new Dictionary<string, List<object>>();
-    static string current = "";
-
-    static Exception fail(string code, object expected = null, object actual = null) => throw new Exception($"{code}: expected {expected}, got {actual}");
-
-    static void keep(object value)
+    internal static global::System.Exception fail(string code, object expected = null, object actual = null)
     {
-        if (!kept.ContainsKey(current)) kept[current] = new List<object>();
-        kept[current].Add(value);
+        if (agonFailure == null) agonFailure = new global::System.Exception($"{code}: expected {expected}, got {actual}");
+        throw agonFailure;
     }
+
+    internal static void keep(object value)
+    {
+        if (!agonKept.ContainsKey(agonStep)) agonKept[agonStep] = new global::System.Collections.Generic.List<object>();
+        agonKept[agonStep].Add(value);
+    }
+}
+
+${framework.onClass}public class Kept_${id}
+{
+${[withState(rule.declarations), ...used.flatMap((step) => recordsOf(inputOf(step), String(step)))].join('\n')}
 
 ${methods.join('\n\n')}
 
-    /// <summary>${rule.statement.replace(/[<&]/g, (character) => character === '<' ? '&lt;' : '&amp;')}</summary>
+    /// <summary>${rule.statement.replace(/\s+/g, ' ').replace(/[<&]/g, (character) => character === '<' ? '&lt;' : '&amp;')}</summary>
     ${framework.onMethod}
-    public async Task Repeats()
+    public async global::System.Threading.Tasks.Task Repeats()
     {
         var state = new BreakState();
-        var tmp = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName())).FullName;
+        var tmp = global::System.IO.Path.Combine(global::System.IO.Path.GetTempPath(), global::System.IO.Path.GetRandomFileName());
+        global::System.IO.Directory.CreateDirectory(tmp);
         try
         {
-            ${call('Setup', 'state, tmp', rule.setup)};
-${steps.join('\n')}
+            ${call('AgonSetup', 'state, tmp', rule.setup)};
+${steps.join('\n').replace(/^/gm, ' '.repeat(12))}
         }
         finally
         {
-            ${call('Teardown', 'state, tmp', rule.teardown)};
-            Directory.Delete(tmp, true);
-            await Task.CompletedTask;
+            ${call('AgonTeardown', 'state, tmp', rule.teardown)};
+            global::System.IO.Directory.Delete(tmp, true);
+            await global::System.Threading.Tasks.Task.CompletedTask;
         }
     }
 }`;
   const name = relative(folder, join(dirname(path), `${basename(rule.file, '.cs')}_${id}Tests.cs`));
-  const text = `#nullable disable\n${usingLines([...saved.rule.imports ?? [], framework.using], source)}\n\n${namespace ? `namespace ${namespace}\n{\n${body}\n}` : body}\n`;
+  const text = `#nullable disable\n${usingLines([...saved.rule.imports ?? [], framework.using, `static ${namespace ? `${namespace}.` : ''}${helpers}`], source)}\n\n${namespace ? `namespace ${namespace}\n{\n${body}\n}` : body}\n`;
   return { name, source: text, missing: [], hint: `If the compiler cannot reach an internal member, add this to the tested project: [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("${basename(path, '.csproj')}")]` };
 }

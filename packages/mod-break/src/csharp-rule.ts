@@ -1,3 +1,5 @@
+import { scanStatements } from '@kernlang/agon-support-worktree';
+
 import type { Encoded, InputSpec } from './inputs.js';
 import type { Rule } from './rules.js';
 
@@ -17,16 +19,16 @@ export function csharpType(spec: InputSpec, path: string): string {
     case 'integer': {
       const [lowest, highest] = [BigInt(spec.min), BigInt(spec.max)];
       if (lowest >= -(2n ** 63n) && highest < 2n ** 63n) return 'long';
-      return lowest >= 0n && highest < 2n ** 64n ? 'ulong' : 'System.Numerics.BigInteger';
+      return lowest >= 0n && highest < 2n ** 64n ? 'ulong' : 'global::System.Numerics.BigInteger';
     }
     case 'float': return 'double';
     case 'text': return 'string';
     case 'bytes': return 'byte[]';
     case 'choice': return choiceType(spec.values);
-    case 'list': return `List<${csharpType(spec.of, path)}>`;
+    case 'list': return `global::System.Collections.Generic.List<${csharpType(spec.of, path)}>`;
     case 'optional': {
       const type = csharpType(spec.of, path);
-      return /^(?:bool|long|ulong|double|System\.Numerics\.BigInteger)$/.test(type) ? `${type}?` : type;
+      return /^(?:bool|long|ulong|double|global::System\.Numerics\.BigInteger)$/.test(type) ? `${type}?` : type;
     }
     case 'record': return recordName(path);
   }
@@ -51,13 +53,13 @@ export function recordsOf(spec: InputSpec, path: string): string[] {
 function decoded(spec: InputSpec, raw: string, path: string): string {
   switch (spec.type) {
     case 'none': return 'null';
-    case 'result': return `AgonDriver.Result(${raw})`;
-    case 'list': return `AgonDriver.Entries(${raw}).Select(entry${path} => ${decoded(spec.of, `entry${path}`, path)}).ToList()`;
-    case 'optional': return `(${raw}.ValueKind == System.Text.Json.JsonValueKind.Null ? null : (${csharpType(spec, path)})${decoded(spec.of, raw, path)})`;
+    case 'result': return `global::AgonDriver.Result(${raw})`;
+    case 'list': return `global::AgonDriver.Entries(${raw}).Select(entry${path} => ${decoded(spec.of, `entry${path}`, path)}).ToList()`;
+    case 'optional': return `(${raw}.ValueKind == global::System.Text.Json.JsonValueKind.Null ? null : (${csharpType(spec, path)})${decoded(spec.of, raw, path)})`;
     case 'record': return `new ${recordName(path)}(${Object.entries(spec.fields).map(([name, of]) => decoded(of, `${raw}.GetProperty(${csharpText(name)})`, `${path}_${name}`)).join(', ')})`;
     default: {
       const type = csharpType(spec, path);
-      return type === 'object' ? `AgonDriver.Any(${raw})` : `(${type})AgonDriver.${{ bool: 'Bool', long: 'Long', ulong: 'Ulong', double: 'Double', string: 'Text', 'byte[]': 'Bytes' }[type] ?? 'Big'}(${raw})`;
+      return type === 'object' ? `global::AgonDriver.Any(${raw})` : `(${type})global::AgonDriver.${{ bool: 'Bool', long: 'Long', ulong: 'Ulong', double: 'Double', string: 'Text', 'byte[]': 'Bytes' }[type] ?? 'Big'}(${raw})`;
     }
   }
 }
@@ -69,8 +71,18 @@ export function withState(declarations = ''): string {
   return `${declarations}\n\nclass BreakState${candidates.length === 1 ? ` : ${candidates[0]![1]!}` : ''} { }`;
 }
 
+const STARTS_BODY = /^\s*(?:\{|(?:if|for|foreach|while|do|switch|try|lock|using|var)\b)/;
+
+/** True for statements. A `return` inside of a text, a comment or a lambda does not make an expression one of them. */
+function isBody(when: string): boolean {
+  let code = scanStatements(when, 'rule.cs')!.code.join('\n');
+  if (STARTS_BODY.test(code)) return true;
+  for (let before = ''; before !== code;) { before = code; code = code.replace(/\([^()[\]{}]*\)|\[[^()[\]{}]*\]|\{[^()[\]{}]*\}/g, ''); }
+  return /\breturn\b/.test(code);
+}
+
 /** An expression, or a body that returns. */
-export const csharpCondition = (when: string): string => !when.trim() ? 'return true;' : /\breturn\b/.test(when) ? when : `return ${when.trim().replace(/;$/, '')};`;
+export const csharpCondition = (when: string): string => !when.trim() ? 'return true;' : isBody(when) ? when : `return (${when.trim().replace(/;$/, '')}\n);`;
 
 export const csharpText = (text: string): string =>
   `"${[...text].map((character) => character === '"' || character === '\\' ? `\\${character}` : character >= ' ' && character <= '~' ? character : `\\U${character.codePointAt(0)!.toString(16).padStart(8, '0')}`).join('')}"`;
@@ -86,13 +98,16 @@ export function usingLines(imports: readonly string[], source: string): string {
 
 export const namespaceOf = (source: string): string | undefined => /^\s*namespace\s+([\w.]+)/m.exec(source)?.[1];
 
+/** The project can have types with the usual short names, so the code around the rule uses none. */
+const TASK = 'global::System.Threading.Tasks.Task';
+
 /** Only a body that waits is async, because an async one cannot use spans and references. */
-const method = (returns: string, name: string, parameters: string, body: string): string => {
+export const method = (returns: string, name: string, parameters: string, body: string): string => {
   const waits = /\bawait\b/.test(body);
-  const type = !waits ? returns : returns === 'void' ? 'Task' : `Task<${returns}>`;
+  const type = !waits ? returns : returns === 'void' ? TASK : `${TASK}<${returns}>`;
   return `static ${waits ? 'async ' : ''}${type} ${name}(${parameters})\n{\n${body}\n}`;
 };
-const call = (name: string, values: string, body: string): string => `${/\bawait\b/.test(body) ? 'await ' : ''}${name}(${values})`;
+export const call = (name: string, values: string, body: string): string => `${/\bawait\b/.test(body) ? 'await ' : ''}${name}(${values})`;
 
 /** Part of the namespace of the tested file, so the rule reaches its internal types by their short names. */
 export function csharpRuleFile(rule: CsharpRule, source: string): string {
@@ -104,7 +119,7 @@ export function csharpRuleFile(rule: CsharpRule, source: string): string {
 using static AgonDriver;
 
 ${namespace ? `namespace ${namespace}\n{` : ''}
-public sealed class AgonRule : AgonDriver.IRule
+public sealed class AgonRule : global::AgonDriver.IRule
 {
 ${withState(rule.declarations)}
 
@@ -119,11 +134,11 @@ ${rule.steps.map(({ run }, index) => {
   }).join('\n')}
 
     BreakState agonState;
-    string[] AgonDriver.IRule.Steps => new string[] { ${rule.steps.map(({ name }) => csharpText(name)).join(', ')} };
-    async Task AgonDriver.IRule.Setup(string tmp) { agonState = new BreakState(); ${call('AgonSetup', 'agonState, tmp', rule.setup)}; }
-    async Task AgonDriver.IRule.Check(string tmp) { ${call('AgonCheck', 'agonState, tmp', rule.check)}; }
-    async Task AgonDriver.IRule.Teardown(string tmp) { ${call('AgonTeardown', 'agonState, tmp', rule.teardown)}; }
-    async Task<bool> AgonDriver.IRule.When(int step, System.Text.Json.JsonElement raw, string tmp)
+    string[] global::AgonDriver.IRule.Steps => new string[] { ${rule.steps.map(({ name }) => csharpText(name)).join(', ')} };
+    async ${TASK} global::AgonDriver.IRule.Setup(string tmp) { agonState = new BreakState(); ${call('AgonSetup', 'agonState, tmp', rule.setup)}; }
+    async ${TASK} global::AgonDriver.IRule.Check(string tmp) { ${call('AgonCheck', 'agonState, tmp', rule.check)}; }
+    async ${TASK} global::AgonDriver.IRule.Teardown(string tmp) { ${call('AgonTeardown', 'agonState, tmp', rule.teardown)}; }
+    async ${TASK}<bool> global::AgonDriver.IRule.When(int step, global::System.Text.Json.JsonElement raw, string tmp)
     {
         switch (step)
         {
@@ -131,7 +146,7 @@ ${choose((index) => `return ${call(`AgonWhen${index}`, `agonState, ${decoded(inp
             default: return false;
         }
     }
-    async Task AgonDriver.IRule.Run(int step, System.Text.Json.JsonElement raw, string tmp)
+    async ${TASK} global::AgonDriver.IRule.Run(int step, global::System.Text.Json.JsonElement raw, string tmp)
     {
         switch (step)
         {
@@ -152,17 +167,17 @@ export function csharpValue(spec: InputSpec, value: Encoded, path: string): stri
   if (spec.type === 'optional') return csharpValue(spec.of, value, path);
   if (spec.type === 'result') {
     const [step, index] = tagged.$result as readonly [string, number];
-    return `kept[${csharpText(step)}][${index} % kept[${csharpText(step)}].Count]`;
+    return `agonKept[${csharpText(step)}][${index} % agonKept[${csharpText(step)}].Count]`;
   }
   if (spec.type === 'list') return `new ${type} { ${(value as readonly Encoded[]).map((entry) => csharpValue(spec.of, entry, path)).join(', ')} }`;
   if (spec.type === 'record') return `new ${type}(${Object.entries(spec.fields).map(([name, of]) => csharpValue(of, tagged[name]!, `${path}_${name}`)).join(', ')})`;
   if (type === 'object') return anyValue(value);
   if (type === 'double') return doubleText('$float' in tagged ? String(tagged.$float) : String(value));
-  if ('$bytes' in tagged) return `System.Convert.FromBase64String(${csharpText(String(tagged.$bytes))})`;
+  if ('$bytes' in tagged) return `global::System.Convert.FromBase64String(${csharpText(String(tagged.$bytes))})`;
   if (type === 'string') return csharpText(String(value));
   if (type === 'bool') return String(value);
   const whole = '$int' in tagged ? String(tagged.$int) : String(value);
-  return type === 'long' ? `${whole}L` : type === 'ulong' ? `${whole}UL` : `System.Numerics.BigInteger.Parse("${whole}")`;
+  return type === 'long' ? `${whole}L` : type === 'ulong' ? `${whole}UL` : `global::System.Numerics.BigInteger.Parse("${whole}")`;
 }
 
 const doubleText = (text: string): string => text === 'NaN' ? 'double.NaN' : text.endsWith('Infinity') ? `double.${text.startsWith('-') ? 'Negative' : 'Positive'}Infinity` : `${text}d`;
@@ -171,8 +186,8 @@ function anyValue(value: Encoded): string {
   if (value === null || typeof value === 'boolean') return String(value);
   if (typeof value === 'number') return `${value}L`;
   if (typeof value === 'string') return csharpText(value);
-  if (Array.isArray(value)) return `new List<object> { ${value.map(anyValue).join(', ')} }`;
+  if (Array.isArray(value)) return `new global::System.Collections.Generic.List<object> { ${value.map(anyValue).join(', ')} }`;
   const fields = Object.entries(value);
   if (fields.length === 1 && fields[0]![0] === '$float') return doubleText(String(fields[0]![1]));
-  return `new Dictionary<string, object> { ${fields.map(([name, entry]) => `[${csharpText(name)}] = ${anyValue(entry)}`).join(', ')} }`;
+  return `new global::System.Collections.Generic.Dictionary<string, object> { ${fields.map(([name, entry]) => `[${csharpText(name)}] = ${anyValue(entry)}`).join(', ')} }`;
 }

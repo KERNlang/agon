@@ -1,3 +1,5 @@
+import { RULE_PROGRAM } from './csharp-project.js';
+
 /** The same protocol as every driver. It is compiled together with the rule, in an assembly of its own. */
 export const CSHARP_DRIVER = String.raw`using System;
 using System.Collections;
@@ -10,6 +12,7 @@ using System.Linq;
 using System.Net.Sockets;
 using System.Numerics;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -129,7 +132,10 @@ public static class AgonDriver
         return error.GetType().FullName + ": " + error.Message + (inner == null ? "" : " (" + Describe(inner) + ")");
     }
 
-    /// <summary>The first code on the stack that does not come with .NET decides who raised the exception.</summary>
+    /// <summary>Only the tested project opens its internal members to the rule.</summary>
+    static bool IsTested(Assembly assembly) => assembly.GetCustomAttributes<InternalsVisibleToAttribute>().Any(friend => friend.AssemblyName.StartsWith("@RULE@,", StringComparison.Ordinal));
+
+    /// <summary>The first frame of the rule or of the tested project decides who raised the exception. A package that the rule calls itself raises it for the rule.</summary>
     static bool RaisedByRule(Exception error)
     {
         while (error.InnerException != null && (error is AggregateException || error is TargetInvocationException || error is TypeInitializationException)) error = error.InnerException;
@@ -139,7 +145,7 @@ public static class AgonDriver
             var type = frame.GetMethod()?.DeclaringType;
             if (type == null || (type.FullName ?? "").StartsWith(nameof(AgonDriver), StringComparison.Ordinal)) continue;
             if (type.Assembly == own) return true;
-            if (type.Assembly.Location.StartsWith(AppContext.BaseDirectory, StringComparison.Ordinal)) return false;
+            if (IsTested(type.Assembly)) return false;
         }
         return true;
     }
@@ -224,4 +230,4 @@ public static class AgonDriver
         Environment.Exit(0);
     }
 }
-`;
+`.replace('@RULE@', RULE_PROGRAM);

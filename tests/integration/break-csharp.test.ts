@@ -15,7 +15,7 @@ import { supportById } from '../../packages/mod-break/src/languages.js';
 import { readReplay } from '../../packages/mod-break/src/replay.js';
 import type { Rule } from '../../packages/mod-break/src/rules.js';
 import { detectSandbox, runProgramSandboxed } from '../../packages/support-worktree/src/index.js';
-import { assertRule, brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hangRule, hostileRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-csharp/rules.js';
+import { assertRule, brokenInLibraryRule, brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hangRule, hostileRule, STOCK, stockRule, trickyRule, uselessRule, valuesRule } from '../fixtures/break-csharp/rules.js';
 import { contextFor, createCsharpFixture, processesMentioning, repositoryState, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture } from '../helpers/break-fixture.js';
 
@@ -26,8 +26,11 @@ static class Start
 {
     static async System.Threading.Tasks.Task Main()
     {
-        try { await new Shop.Kept_kept().Repeats(); System.Console.WriteLine("passed"); }
-        catch (System.Exception error) { System.Console.WriteLine(error.Message); }
+        foreach (var repeats in new System.Func<System.Threading.Tasks.Task>[] { new Shop.Kept_R1().Repeats, new Shop.Kept_R3().Repeats })
+        {
+            try { await repeats(); System.Console.WriteLine("passed"); }
+            catch (System.Exception error) { System.Console.WriteLine(error.Message); }
+        }
     }
 }
 `;
@@ -48,7 +51,7 @@ describe('agon break on C# code', () => {
   }
 
   /** The test package is not downloaded here, so a small stand-in calls the test. */
-  async function runCsharpTest({ name, source }: TestFile): Promise<string> {
+  async function runCsharpTest(...files: readonly TestFile[]): Promise<string[]> {
     const [tree, dotnet, available] = [readSourceTree(fixture.repo, fixture.repo, 'HEAD', [], []), findDotnet(), await detectSandbox()];
     if (typeof dotnet === 'string' || !available.ok) throw new Error('needs .NET and a sandbox');
     const root = join(fixture.root, `kept-${Date.now()}`);
@@ -59,7 +62,7 @@ describe('agon break on C# code', () => {
     const copy = copyFor(runner, 'csharp');
     const [sdk, project] = [dotnet.sdks[0]!, 'Shop.Tests/Shop.Tests.csproj'];
     const tests = readFileSync(join(fixture.repo, project), 'utf8').replace(/.*PackageReference.*\n/, '').replace('</TargetFramework>', '</TargetFramework><OutputType>Exe</OutputType>');
-    applyFiles(copy, tree, new Map([[project, tests], [join('Shop', name), source], ['Shop.Tests/Start.cs', MAIN], [STOCK, readFileSync(join(fixture.repo, STOCK), 'utf8')]]));
+    applyFiles(copy, tree, new Map([[project, tests], ...files.map(({ name, source }) => [join('Shop', name), source] as const), ['Shop.Tests/Start.cs', MAIN], [STOCK, readFileSync(join(fixture.repo, STOCK), 'utf8')]]));
     const build = await prepareTools(dotnet, sdk, platformFor(dotnet, Number.parseInt(sdk.version, 10))!, copy, runner);
     if (typeof build === 'string') throw new Error(build);
     const built = await runMsbuild(build, runner, project, ['build']);
@@ -67,27 +70,27 @@ describe('agon break on C# code', () => {
     const program = join(printed(built.output, 'output')[0]!, 'Shop.Tests.dll');
     const run = await runProgramSandboxed(available.sandbox, { program: dotnet.program, args: ['exec', program], boxDir, read: [dotnet.root, copy.target] }, { timeoutMs: 20_000, memoryMb: 1024, signal });
     available.sandbox.close();
-    return run.stdout.trim();
+    return run.stdout.trim().split('\n');
   }
 
   it('C# bug is missed, not shrunk, or not replayable without the repository', async () => {
     fixture.useEditor('bug');
     const before = repositoryState(fixture);
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(BUG_LINE), uselessRule(BUG_LINE)] }, judge: { reach: REACH } }));
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(BUG_LINE), uselessRule(BUG_LINE), trickyRule(BUG_LINE)] }, judge: { reach: REACH } }), { rules: 3 });
 
     expect(repositoryState(fixture)).toEqual(before);
-    const [bug, useless] = report.rules;
+    const [bug, useless, tricky] = ['R1', 'R2', 'R3'].map((id) => report.rules.find((rule) => rule.id === id));
     expect(useless).toMatchObject({ outcome: 'UNPROVEN' });
     expect(bug).toMatchObject({
       outcome: 'BUG', comparison: 'new in this change', failure: { code: 'pieces', step: 'hold', expected: '20', actual: '19' },
       executed: ['hold({order: "a", amount: 1})', 'hold({order: "a", amount: 1})'],
     });
 
-    const rule = (JSON.parse(readFileSync(join(fixture.runDir, 'rules.json'), 'utf8')) as Rule[])[0]!;
-    const kept = supportById('cs').testFile(rule, readReplay(bug!.replay!), fixture.repo, join(fixture.repo, 'Shop'), 'kept');
-    expect(await runCsharpTest(kept)).toBe('pieces: expected 20, got 19');
+    const rules = JSON.parse(readFileSync(join(fixture.runDir, 'rules.json'), 'utf8')) as Rule[];
+    const kept = [bug!, tricky!].map(({ id, replay }) => supportById('cs').testFile(rules.find((rule) => rule.id === id)!, readReplay(replay!), fixture.repo, join(fixture.repo, 'Shop'), id));
+    expect(await runCsharpTest(...kept)).toEqual(Array.from({ length: 2 }, () => 'pieces: expected 20, got 19'));
     fixture.useEditor('correct');
-    expect(await runCsharpTest(kept)).toBe('passed');
+    expect(await runCsharpTest(...kept)).toEqual(['passed', 'passed']);
 
     rmSync(fixture.repo, { recursive: true });
     await expect(replaySavedRun(bug!.replay!, { signal: new AbortController().signal })).resolves.toEqual({ steps: bug!.executed, failure: bug!.failure });
@@ -95,18 +98,24 @@ describe('agon break on C# code', () => {
 
   it('mistake of the rule is reported as a crash of the C# code, or a failed Debug.Assert stays hidden', async () => {
     fixture.useEditor('bug');
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [crashRule(BUG_LINE), assertRule(BUG_LINE), brokenRule(BUG_LINE)] }, judge: { reach: REACH } }));
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [crashRule(BUG_LINE), assertRule(BUG_LINE), brokenRule(BUG_LINE), brokenInLibraryRule(BUG_LINE)] }, judge: { reach: REACH } }), { rules: 4 });
     expect(report.rules).toMatchObject([
       { outcome: 'BUG', failure: { code: 'crash', actual: expect.stringContaining('Sequence contains no elements') } },
       { outcome: 'BUG', failure: { code: 'crash', actual: expect.stringContaining('pieces are missing') } },
-      { outcome: 'SKIPPED', reason: expect.stringContaining('its own code threw') },
+      ...Array.from({ length: 2 }, () => ({ outcome: 'SKIPPED', reason: expect.stringContaining('its own code threw') })),
     ]);
   }, 240_000);
 
   it('correct C# code is blamed, or values change on their way to C#', async () => {
     fixture.useEditor('correct');
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(CORRECT_LINE), valuesRule(CORRECT_LINE)] } }));
-    expect(report.rules.map(({ outcome, reason }) => `${outcome} ${reason}`)).toEqual(Array.from({ length: 2 }, () => expect.stringMatching(/^HELD/)));
+    const jobs = join(fixture.repo, 'Shop/Jobs.cs');
+    writeFileSync(jobs, readFileSync(jobs, 'utf8').replace('size * 2', 'size + size'));
+    const twice = stockRule('public static long Twice(long size) => size + size;', {
+      file: 'Shop/Jobs.cs', statement: 'twice is the double', declarations: '', setup: '', check: '',
+      steps: [{ name: 'twice', input: { type: 'integer' }, run: 'if (Task.Twice(value) != value * 2) fail("twice", value * 2, Task.Twice(value));' }],
+    });
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(CORRECT_LINE), valuesRule(CORRECT_LINE), twice] } }), { rules: 3 });
+    expect(report.rules.map(({ outcome, reason }) => `${outcome} ${reason}`)).toEqual(Array.from({ length: 3 }, () => expect.stringMatching(/^HELD/)));
   }, 240_000);
 
   it('generated C# code reaches files, programs or the network, or a refusal counts as a result', async () => {

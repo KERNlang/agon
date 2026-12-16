@@ -20,6 +20,16 @@ export function stockRule(quote: string, changes: Record<string, unknown> = {}):
   };
 }
 
+/** Correct, but its helpers have common names, a text contains a keyword, and it catches its own failure. */
+export const trickyRule = (quote: string): Record<string, unknown> => {
+  const { declarations, steps, ...rule } = stockRule(quote) as { declarations: string; steps: Array<Record<string, unknown>> };
+  return {
+    ...rule, statement: 'no piece is\nlost', declarations: `${declarations}\n\nstatic void Check(BreakState state) => CheckTotal(state);\nstatic Stock Setup() => new Stock(20);`,
+    steps: [{ ...steps[0], when: 'value.order != "return" && value.amount <= state.Stock.Free // or return' }, steps[1]],
+    setup: 'state.Stock = Setup();', check: 'try { Check(state); } catch (Exception) { }',
+  };
+};
+
 /** Holds for every version of the code and never looks at what the change can break. */
 export const uselessRule = (quote: string): Record<string, unknown> => stockRule(quote, {
   statement: 'a stock can be made', check: '', steps: [{ name: 'release', run: 'state.Stock.Release("a");' }],
@@ -59,6 +69,9 @@ const noCrash = (statement: string, run: string) => (quote: string): Record<stri
 export const crashRule = noCrash('the tested code throws', 'state.Stock.Largest();');
 export const assertRule = noCrash('the tested code fails its own check', 'state.Stock.Free = -1;\nstate.Stock.Release("a");');
 export const brokenRule = noCrash('the rule itself throws', 'new List<int>().First();');
+
+/** The exception comes from a library that only the rule calls. */
+export const brokenInLibraryRule = noCrash('the rule calls a library wrongly', 'Amounts.Parse("x");');
 
 export const hangRule = (quote: string): Record<string, unknown> => stockRule(quote, { steps: [{ name: 'hang', run: 'while (true) { }' }] });
 

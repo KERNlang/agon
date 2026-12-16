@@ -221,10 +221,17 @@ describe('mod-review phase B review fixes', () => {
 
   it('redacts ordinary code and prose in review prompts, or lets a real secret assignment through', () => {
     const value = 'abcdef' + '1234567890';
-    const secrets = [`API_KEY=${value}`, `TOKEN: "${value}"`, `X_TOKEN=${value}`, `export PASSWORD=${value}`];
-    const ordinary = ['const TOKEN = getAccessToken();', 'TOKEN authenticationIsRequired', 'const SESSION_TOKEN = readSessionTokenFromVault(request);'];
+    const secrets = [`API_KEY=${value}`, `TOKEN: "${value}"`, `X_TOKEN=${value}`, `export PASSWORD=${value}`,
+      `TOKEN=" ${value}"`, `API_KEY: '\t ${value}'`, `PASSWORD="\n  ${value}"`, `TOKEN=" SERVICE_PASSWORD: ${value}"`, `TOKEN:\nSERVICE_PASSWORD: ${value}`, `TOKEN=\n+API_KEY='${value}'`, `TOKEN: next/PASSWORD: ${value}`, `TOKEN: ${value}TOKEN: x`, `TOKEN: ${value};API_KEY=`,
+      `TOKEN="SERVICE_PASSWORD: ${value}"`, `TOKEN:\n"SERVICE_PASSWORD": "${value}"`, `TOKEN:\nprocess.env.API_KEY = "${value}"`, `TOKEN: ${value};API_KEY="${value}"`,
+      `TOKEN: ${value.slice(0, 10)}/SERVICE_PASSWORD: ${value}`, `+TOKEN="\n+  ${value}"`, `TOKEN: ${value}SECRET==`, `const TOKEN = ${value} ();`, `const TOKEN = readValue(API_KEY= ${value})`,
+      `const TOKEN = '${value} ();';`, `const TOKEN = "${value}" ();`, `const TOKEN = ${value} (old);`, `const TOKEN = ${value}\n();`,
+      `TOKEN = ${value} ();`, `note: const TOKEN = ${value} ();`];
+    const ordinary = ['const TOKEN = getAccessToken();', 'TOKEN authenticationIsRequired', 'const SESSION_TOKEN = readSessionTokenFromVault(request);',
+      'const TOKEN = getAccessToken ();', 'a();\n  export const TOKEN = vault.getAccessToken\t( )\nb();', 'const PASSWORD = "";\nconst authenticationName = 1;'];
     for (const redact of [redactSecrets, redactSecretsPreservingLines]) {
       for (const line of secrets) expect(redact(line)).not.toContain(value);
+      if (redact === redactSecretsPreservingLines) for (const line of secrets) expect(redact(line).split('\n')).toHaveLength(line.split('\n').length);
       for (const line of ordinary) expect(redact(line)).toBe(line);
     }
   });

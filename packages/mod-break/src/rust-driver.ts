@@ -25,6 +25,13 @@ ${edition === '2024' ? 'unsafe ' : ''}extern "C" {
 
 const MAX_TEXT: usize = 4000;
 
+/// For the rule of a crate without the standard library. The rule takes all of them at once, so that its own imports win.
+#[allow(unused_imports)]
+pub(crate) mod names {
+    pub(crate) use super::std::{format, println, vec};
+    pub(crate) use super::std::{borrow::ToOwned, boxed::Box, string::String, string::ToString, vec::Vec};
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Json {
     Null,

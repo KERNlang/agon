@@ -74,8 +74,6 @@ export function withState(declarations = ''): string {
 /** Without a setup, the state has nothing to fill. */
 export const setupBody = (setup: string): string => setup.trim() || 'BreakState';
 
-const NO_STD_NAMES = ['std::{format, println, vec}', 'std::borrow::ToOwned', 'std::boxed::Box', 'std::string::{String, ToString}', 'std::vec::Vec'];
-
 const ESCAPES: Readonly<Record<string, string>> = { '"': '\\"', '\\': '\\\\', '\n': '\\n', '\r': '\\r', '\t': '\\t' };
 
 /** Text literals of Rust have other escapes than JSON. */
@@ -92,7 +90,7 @@ export function rustRuleFile(rule: RustRule, imports: readonly string[], noStd: 
 #[allow(unused_imports)]
 use super::*;
 use crate::agon_driver::{block_on, fail, keep, AnyValue, Json};
-${useLines([...noStd ? NO_STD_NAMES : [], ...imports])}
+${useLines([...noStd ? ['crate::agon_driver::names::*'] : [], ...imports])}
 
 ${withState(rule.declarations)}
 

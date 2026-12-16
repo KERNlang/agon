@@ -125,7 +125,7 @@ export async function runCargo(toolchain: RustToolchain, copy: RustCopy, repoRoo
   }, { timeoutMs: Math.min(remaining, runner.processMs * BUILD_TIME_FACTOR), memoryMb: Math.max(runner.memoryMb, BUILD_MEMORY_MB), signal: runner.signal });
   runner.signal.throwIfAborted();
   if (run.exitCode === 0 && !run.stopped) return { ok: true, output: run.stdout };
-  return { ok: false, reason: problemOf(run, copy, `${toolchain.command} fetch --manifest-path ${join(repoRoot, folder, 'Cargo.toml')}`), errors: run.stderr };
+  return { ok: false, reason: problemOf(run, copy, `PATH="${root}/bin:$PATH" cargo fetch --manifest-path "${join(repoRoot, folder, 'Cargo.toml')}"`), errors: run.stderr };
 }
 
 /** Code of the repository ran in the folder of this file, so it can be a link to anything the user can read. */

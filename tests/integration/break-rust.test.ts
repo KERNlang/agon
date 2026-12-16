@@ -91,9 +91,9 @@ describe('agon break on Rust code', () => {
     ]);
   }, 240_000);
 
-  it('correct Rust code is blamed, values change on their way to Rust, or code of a program or feature is left out', async () => {
+  it('correct Rust code is blamed, values change on their way to Rust, or code of a program, feature or no_std crate is left out', async () => {
     fixture.useEditor('correct');
-    for (const [file, from, to] of [['main.rs', 'paid - price', 'paid - price - 0'], ['extra.rs', 'amount * 2', 'amount + amount']]) {
+    for (const [file, from, to] of [['main.rs', 'paid - price', 'paid - price - 0'], ['extra.rs', 'amount * 2', 'amount + amount'], ['../../orders/src/lib.rs', 'amount > 0', '0 < amount']]) {
       const path = join(fixture.repo, 'shop/src', file!);
       writeFileSync(path, readFileSync(path, 'utf8').replace(from!, to!));
     }
@@ -102,8 +102,9 @@ describe('agon break on Rust code', () => {
       stockRule(CORRECT_LINE), valuesRule(CORRECT_LINE),
       sum('shop/src/main.rs', 'paid - price - 0', 'if change(value, value) != 0 { fail("change", 0, value); }'),
       sum('shop/src/extra.rs', 'amount + amount', 'if double(value) != value * 2 { fail("double", value * 2, double(value)); }'),
-    ] } }), { rules: 4 });
-    expect(report.rules.map(({ outcome, reason }) => `${outcome} ${reason}`)).toEqual(Array.from({ length: 4 }, () => expect.stringMatching(/^HELD/)));
+      { ...sum('orders/src/lib.rs', '0 < amount', 'if valid(value) != (value >= 1) { fail("valid", vec![value], valid(value)); }'), imports: ['std::vec', 'std::vec::Vec'] },
+    ] } }), { rules: 5 });
+    expect(report.rules.map(({ outcome, reason }) => `${outcome} ${reason}`)).toEqual(Array.from({ length: 5 }, () => expect.stringMatching(/^HELD/)));
     expect(report.notes).toContainEqual(expect.stringContaining('shop/src/extra.rs is only part of the build with all features'));
   }, 240_000);
 

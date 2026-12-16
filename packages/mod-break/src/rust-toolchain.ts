@@ -15,8 +15,6 @@ export interface RustToolchain {
   /** Real folder with the downloaded dependencies, or an empty text. */
   readonly cargoHome: string;
   readonly linker: RustLinker;
-  /** Starts the Cargo of this toolchain in the shell of the user. */
-  readonly command: string;
 }
 
 const COMMAND_LINE_TOOLS = '/Library/Developer/CommandLineTools';
@@ -92,7 +90,7 @@ export function findRust(tree: SourceTree, folder: string): RustToolchain | stri
     const linker = process.platform === 'darwin' ? macosLinker() : linuxLinker();
     if (typeof linker === 'string') return linker;
     const cargoHome = process.env.CARGO_HOME || join(homedir(), '.cargo');
-    const found = { root, version, triple, cargoHome: existsSync(cargoHome) ? realpathSync(cargoHome) : '', linker, command: name === undefined ? alone! : `rustup run ${name} cargo` };
+    const found = { root, version, triple, cargoHome: existsSync(cargoHome) ? realpathSync(cargoHome) : '', linker };
     return isBelow(own, found.cargoHome) ? `${cargoHome} is a folder of the repository` : found;
   } catch (error) { return `the Rust toolchain does not work: ${error instanceof Error ? error.message.split('\n')[0] : String(error)}`; }
 }

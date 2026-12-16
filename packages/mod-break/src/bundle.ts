@@ -66,6 +66,16 @@ function exportTargets(value: unknown): string[] {
   return Object.entries(value).flatMap(([condition, nested]) => condition === 'types' ? [] : exportTargets(nested));
 }
 
+/** As in Node, the pattern with the longest text before its star wins. */
+function mappedTargets(exported: Readonly<Record<string, unknown>>, subpath: string): string[] {
+  if (Object.hasOwn(exported, subpath)) return exportTargets(exported[subpath]);
+  const fits = ([before, after = '']: readonly string[]) => subpath.startsWith(before!) && subpath.endsWith(after) && subpath.length >= before!.length + after.length;
+  const pattern = Object.keys(exported).filter((key) => key.includes('*') && fits(key.split('*'))).sort((left, right) => right.indexOf('*') - left.indexOf('*'))[0];
+  if (pattern === undefined) return [];
+  const [before, after = ''] = pattern.split('*') as [string, string?];
+  return exportTargets(exported[pattern]).map((target) => target.replaceAll('*', () => subpath.slice(before.length, subpath.length - after.length)));
+}
+
 /** Maps a workspace package to its checked-out source. Its installed copy is a link to a checkout with another, built version. */
 function workspaceSource(tree: SourceTree, specifier: string): string | null | undefined {
   const name = Object.keys(tree.workspaces).find((candidate) => specifier === candidate || specifier.startsWith(`${candidate}/`));
@@ -75,9 +85,8 @@ function workspaceSource(tree: SourceTree, specifier: string): string | null | u
   let manifest: { exports?: unknown; module?: unknown; main?: unknown } = {};
   try { manifest = JSON.parse(readContainedText(tree.root, join(tree.workspaces[name]!, 'package.json')) ?? '') as typeof manifest; } catch { /* fall back to src/index */ }
   const exported = manifest.exports;
-  const entry = typeof exported === 'object' && exported !== null && Object.keys(exported).some((key) => key.startsWith('.'))
-    ? (exported as Record<string, unknown>)[subpath] : subpath === '.' ? exported : undefined;
-  const declared = [...exportTargets(entry), ...subpath === '.' ? [manifest.module, manifest.main].flatMap(exportTargets) : [subpath]];
+  const isMap = typeof exported === 'object' && exported !== null && Object.keys(exported).some((key) => key.startsWith('.'));
+  const declared = [...isMap ? mappedTargets(exported as Record<string, unknown>, subpath) : subpath === '.' ? exportTargets(exported) : [], ...subpath === '.' ? [manifest.module, manifest.main].flatMap(exportTargets) : [subpath]];
   const candidates = declared.flatMap((path) => {
     const withoutExtension = path.slice(0, path.length - extname(path).length);
     const source = withoutExtension.replace(/^(\.\/)?(dist|build|lib|out|esm|cjs)\//, './src/');

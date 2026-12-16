@@ -10,10 +10,10 @@
         "@kernlang/agon-mod-api"
       ],
       "sourceLocator": "@kernlang/agon-kernel@1.0.0",
-      "integrity": "sha512-n7q67vS/fUb51wRVe+/o56Z/2DZffeh/xbYQm7fV7RujrMz/h8oB/aUCbzOGUDEH5e3xMf2bFivrvn/YUS3r9A==",
-      "contentHash": "sha256:3ba4ae2efa2d3d476044d7fde99d4d686d2f9a47b5546867e03ade4db656e97d",
+      "integrity": "sha512-EWma13w66sUTwB8OZF4LdnsmWxNLsF8Shw1bmlE2gqGq/T53kKuwXOpqbwM2LlRXbZeT58XShvaNMTG6fyUzjw==",
+      "contentHash": "sha256:a2c001bce810ae4db0d711e09f5aef48d46b668617f6ebae6f432af4c4bc2dda",
       "manifestHash": "sha256:9ee85c1b0a5350661d5d135524b31ac05261d6108e6707a1745a1302aaaef56b",
-      "payloadHash": "sha256:c7691a3fbc22a6640f7773bfde2bf51065672fbc8c935bad2a7703861789f0c1"
+      "payloadHash": "sha256:7d6c5a6ff39bbcb283a4b4e82a9156c767ccc6518936478e015c257677021f6d"
     },
     {
       "id": "@kernlang/agon-mod-api",
@@ -929,10 +929,10 @@
         "agon.persistence"
       ],
       "sourceLocator": "@kernlang/agon-mod-routing-docs@1.0.0",
-      "integrity": "sha512-JZHxcj9PzatOLkZ+T0IHA7kckthABHRxI20S4riE3K4aFrYN/u2ZOGhqu43Dm7aEGsEIErJemd/R9VkDTc/MXg==",
-      "contentHash": "sha256:c0376d6e9e10730cb28f825bc1ab578c59dbb8270a348a8cbf4ca2eb8bc9f6ca",
+      "integrity": "sha512-wqcdqM3cqu8UfvTeP00J1D1iiBwxiFw9aydZZXBrVUmXlVHH1Rgg2FYR1/HgH8LNcKS+UkrS7C73FazGBnxPcA==",
+      "contentHash": "sha256:7726da57879aa8677e68b9514423c3ce72bee1946a639eedda64fbaf1cfff90d",
       "manifestHash": "sha256:2394786341508fa10e770bcdad612766b361965574cf1bb9ee68d7acdf399ca5",
-      "payloadHash": "sha256:6f66b463349753a0f33bcc2d6952a0b051ac7f5d72af779d7bc765d91c77a3b4"
+      "payloadHash": "sha256:40e573d09b02fd93ce17c08920025250f641ea94fcd0bde6b800048185d91e68"
     },
     {
       "id": "@kernlang/agon-mod-break",
@@ -953,10 +953,10 @@
         "agon.worktree"
       ],
       "sourceLocator": "@kernlang/agon-mod-break@1.0.0",
-      "integrity": "sha512-1RDiv/O9QEya+jyF02wl45vKApVN8JmZRKws5/J+GTLBzwveNDuAf75NQPrljQNt7i2tmGaOMA96PGB94Ltezg==",
-      "contentHash": "sha256:b84c57cb07f26bf73aaa136e571d114e87f8fe5cae671fbf2a4a4573c2252558",
-      "manifestHash": "sha256:4756e0dafbc2ed9cdf061ba6ed52fba049daa19f627d32423ada7f3b1804f7a5",
-      "payloadHash": "sha256:9fde5279232b2090b91060a3bdd8a83d36c23b2c37c6a1fdebe12b942a2b8f62"
+      "integrity": "sha512-lOx2/py2JXJRENmVxi/42tNUmL/Az1Yq/vvAqIRXZgbb/i1bc2kUuEBux1HYo2pnW5KH8az1/QxGjDLMFonjEQ==",
+      "contentHash": "sha256:e54b6d063169f1586c8ed4d802a7600e4e1fc32b7c888ee23eb4ffd0bb4476ef",
+      "manifestHash": "sha256:7731e294e084c30fe181073eab63750af8e3c961e13badb04905f16682a160e8",
+      "payloadHash": "sha256:3768c33ed79ad8219a849ee788a3f0e375f592a04db65873580da0bd726df0a1"
     }
   ],
   "launcherFiles": [
@@ -1323,7 +1323,7 @@
           "@kernlang/agon-mod-api": "1.0.0",
           "semver": "^7.7.4"
         },
-        "integrity": "sha512-n7q67vS/fUb51wRVe+/o56Z/2DZffeh/xbYQm7fV7RujrMz/h8oB/aUCbzOGUDEH5e3xMf2bFivrvn/YUS3r9A==",
+        "integrity": "sha512-EWma13w66sUTwB8OZF4LdnsmWxNLsF8Shw1bmlE2gqGq/T53kKuwXOpqbwM2LlRXbZeT58XShvaNMTG6fyUzjw==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-kernel/-/agon-kernel-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-agent": {
@@ -1398,7 +1398,7 @@
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-1RDiv/O9QEya+jyF02wl45vKApVN8JmZRKws5/J+GTLBzwveNDuAf75NQPrljQNt7i2tmGaOMA96PGB94Ltezg==",
+        "integrity": "sha512-lOx2/py2JXJRENmVxi/42tNUmL/Az1Yq/vvAqIRXZgbb/i1bc2kUuEBux1HYo2pnW5KH8az1/QxGjDLMFonjEQ==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-break/-/agon-mod-break-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-browser": {
@@ -1787,7 +1787,7 @@
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-JZHxcj9PzatOLkZ+T0IHA7kckthABHRxI20S4riE3K4aFrYN/u2ZOGhqu43Dm7aEGsEIErJemd/R9VkDTc/MXg==",
+        "integrity": "sha512-wqcdqM3cqu8UfvTeP00J1D1iiBwxiFw9aydZZXBrVUmXlVHH1Rgg2FYR1/HgH8LNcKS+UkrS7C73FazGBnxPcA==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-routing-docs/-/agon-mod-routing-docs-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-sanitize": {

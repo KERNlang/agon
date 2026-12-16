@@ -123,9 +123,10 @@ describe('engine identity from the backend the dispatch used', () => {
     expect(Date.now() - started).toBeLessThan(5000);
   });
 
-  it('AC-9 fetches the CLI version once per process', async () => {
+  it('AC-9 an engine without a model block is identified by its CLI version, fetched once per process', async () => {
     const counter = join(dir, 'version-calls');
-    const agy = { ...agyJson, binary: fakeBinary('agy-counted', `  echo x >> "${counter}"\n  echo "2.0.0"\n  exit 0`), searchPaths: [] };
+    configure({ engineModels: { agy: 'ignored-without-a-model-block' } });
+    const agy = { ...agyJson, model: undefined, binary: fakeBinary('agy-counted', `  echo x >> "${counter}"\n  echo "2.0.0"\n  exit 0`), searchPaths: [] };
     const first = await dispatchWith(agy);
     const second = await dispatchWith(agy);
     expect([first.identity, second.identity]).toEqual(['cli:2.0.0', 'cli:2.0.0']);

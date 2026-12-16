@@ -1,8 +1,9 @@
-import { existsSync, realpathSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdtempSync, realpathSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 import type { SandboxCommand, SandboxKind } from './os-sandbox.js';
 import { sandboxProfile } from './sandbox-profile.js';
+import { reapSandbox } from './sandbox-reaper.js';
 
 export interface ProgramInvocation {
   readonly program: string;
@@ -54,7 +55,8 @@ export function lockedProgram(bwrapPath: string | null, invocation: ProgramInvoc
       fork: starts.length > 0, exec: ['(literal (param "PROGRAM"))', ...filters(startable)], read: filters(readable), write: filters(writable),
     });
     return {
-      ...command, args: ['-i', ...environment.map(([key, value]) => `${key}=${value}`), SANDBOX_EXEC, '-D', `PROGRAM=${program}`, '-D', `BOX=${box}`,
+      ...command, ...starts.length > 0 ? { end: () => reapSandbox(mkdtempSync(join(box, 'end-')), dirname(box)) } : {},
+      args: ['-i', ...environment.map(([key, value]) => `${key}=${value}`), SANDBOX_EXEC, '-D', `PROGRAM=${program}`, '-D', `BOX=${box}`,
         ...[...readable, ...startable, ...writable].flatMap(({ name, path }) => ['-D', `${name}=${path}`]), '-p', profile, program, ...invocation.args],
     };
   }

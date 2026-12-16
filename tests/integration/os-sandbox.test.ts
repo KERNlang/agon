@@ -187,13 +187,14 @@ describe('sandbox for generated code', () => {
     expect(existsSync(outside!)).toBe(false);
   }, 60_000);
 
-  it('build passes its memory limit because only its first process is counted', async () => {
+  it('build passes its memory limit or leaves a process behind because only its first process is watched', async () => {
     const [box, script] = [join(fixture.root, 'box'), join(fixture.root, 'build.mjs')];
     mkdirSync(box);
     writeFileSync(script, `
 import { spawn } from 'node:child_process';
 const hold = 'const owner = ${JSON.stringify(fixture.root)}; const held = Buffer.alloc(150 * 1024 * 1024, 1); setInterval(() => held, 1000);';
 for (let index = 0; index < 4; index += 1) spawn(process.execPath, ['-e', hold], { stdio: 'ignore' });
+spawn(process.execPath, ['-e', 'const owner = ${JSON.stringify(fixture.root)}; setInterval(() => {}, 1000)'], { stdio: 'ignore', detached: true });
 setInterval(() => {}, 1000);`);
     const available = await detectSandbox();
     if (!available.ok) throw new Error(available.reason);

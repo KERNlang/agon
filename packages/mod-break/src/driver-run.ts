@@ -152,13 +152,15 @@ export async function runDriver(
   const boxDir = join(runner.root, nextBoxName());
   mkdirSync(boxDir, { mode: 0o700 });
   const finished = new AbortController();
-  let channel: DriverChannel | undefined;
+  let connect = (_channel: DriverChannel): void => {};
+  const connected = new Promise<DriverChannel>((resolve) => { connect = resolve; });
   const ended = runProgramSandboxed(runner.sandbox, start(boxDir), {
     timeoutMs, memoryMb: runner.memoryMb, signal: AbortSignal.any([runner.signal, finished.signal]),
-  }, (stdin, stdout) => { channel = new DriverChannel(stdin, stdout); });
+  }, (stdin, stdout) => { connect(new DriverChannel(stdin, stdout)); });
   let outcome: RunOutcome | null = null;
   let lost: DriverLost | null = null;
   try {
+    const channel = await Promise.race([connected, ended.then(() => null)]);
     if (!channel) throw new DriverLost('the process did not start', false);
     const execution = new Execution(rule, channel, boxDir, parameters.path !== undefined);
     const hello = await channel.hello();

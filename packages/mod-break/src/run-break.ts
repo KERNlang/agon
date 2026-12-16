@@ -153,9 +153,10 @@ async function runInWorkspace(
   progress.notes = notes;
   progress.proposers = proposal.proposers;
   if (proposal.proposers.length === 0) { progress.reason = 'no engine gave a usable answer'; return; }
+  const allReadable = unusable.size + unreadable.length === 0;
   if (proposal.nothingSuitable !== null) {
     progress.status = 'nothing-to-test';
-    progress.complete = true;
+    progress.complete = allReadable;
     progress.reason = `nothing suitable was found. ${proposal.nothingSuitable}`;
     return;
   }
@@ -195,7 +196,7 @@ async function runInWorkspace(
   saveRules();
   progress.rules = mostSevereFirst(finished);
   progress.status = 'completed';
-  progress.complete = isComplete(finished) && unusable.size + unreadable.length === 0;
+  progress.complete = isComplete(finished) && allReadable;
 }
 
 /** Never throws for a run that could not be done: the report says why and carries the exit code. */

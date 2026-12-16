@@ -1,16 +1,17 @@
 import { readFileSync, realpathSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024;
 
 /**
- * Content of a regular file of the repository under test, or `null`. A link anywhere below `root` is refused,
- * because it can lead to a file of the host, and what is read here goes to engines and into saved runs.
+ * Content of a regular file of the repository under test, or `null`. A path that leaves `root` and a link anywhere below it are refused,
+ * because they can lead to a file of the host, and what is read here goes to engines and into saved runs.
  */
 export function readContained(root: string, path: string): Buffer | null {
   try {
-    const wanted = join(realpathSync(root), path);
-    if (realpathSync(wanted) !== wanted) return null;
+    const base = realpathSync(root);
+    const wanted = join(base, path);
+    if (!wanted.startsWith(base + sep) || realpathSync(wanted) !== wanted) return null;
     const stat = statSync(wanted);
     return stat.isFile() && stat.size <= MAX_FILE_BYTES ? readFileSync(wanted) : null;
   } catch { return null; }

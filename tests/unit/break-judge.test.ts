@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { readContainedText } from '../../packages/mod-break/src/contained-read.js';
 import { formatReport } from '../../packages/mod-break/src/format-report.js';
 import { mostSevereFirst } from '../../packages/mod-break/src/report.js';
 import type { BreakOptions } from '../../packages/mod-break/src/index.js';
@@ -19,7 +20,7 @@ describe('who and what may call a failure a BUG', () => {
   });
   afterEach(() => fixture.cleanup());
 
-  it('file outside the repository shown to an engine', async () => {
+  it('file outside the repository shown to an engine, or an unread one counted as tested', async () => {
     const outside = join(fixture.root, 'outside.ts');
     writeFileSync(outside, "import { Editor } from './index.js';\nexport const hidden = () => new Editor(); // OUTSIDE-CANARY\n");
     const folder = join(fixture.repo, 'packages/editor/src');
@@ -38,6 +39,8 @@ describe('who and what may call a failure a BUG', () => {
     expect(report).toMatchObject({ rules: [{ outcome: 'THEORETICAL' }], untested: [{ path: 'packages/editor/src/changed.ts', reason: expect.stringContaining('link') }] });
     expect(engines.calls.map((call) => call.kind)).toEqual(expect.arrayContaining(['propose', 'judge']));
     expect(engines.calls.filter((call) => call.prompt.includes('OUTSIDE-CANARY'))).toEqual([]);
+    expect(readContainedText(fixture.repo, '../outside.ts')).toBeNull();
+    expect(await runFixture(fixture, scriptEngines({ maker: { answer: JSON.stringify({ rules: [], reason: 'only text changed' }) } }))).toMatchObject({ status: 'nothing-to-test', complete: false });
   }, 120_000);
 
   it('AC-8 flaky, blocked or self-judged failure reported as BUG', async () => {

@@ -71,6 +71,7 @@ fail("odd", nil, fmt.Sprint(value.mixed))`,
 const noCrash = (statement: string, run: string) => (quote: string): Record<string, unknown> => stockRule(quote, { kind: 'no-crash', statement, check: '', steps: [{ name: 'go', run }] });
 
 export const crashRule = noCrash('the tested code panics', 'var none *Stock\nnone.Release("a")');
+export const prefixRule = noCrash('a tested file is named like a generated one', 'fromAgonFile()');
 export const brokenRule = noCrash('the rule itself panics', '_ = strings.Repeat("a", -1)');
 
 export const hangRule = (quote: string): Record<string, unknown> => stockRule(quote, {

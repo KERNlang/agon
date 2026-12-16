@@ -7,7 +7,7 @@ import type { SourceTree } from './bundle.js';
 import { outsideTexts } from './code-text.js';
 import { nextBoxName, processLimits, STOP_REASONS, testRunOf } from './execute.js';
 import type { Runner, TestRun } from './execute.js';
-import { goCondition, goType, goValue, withState } from './go-rule.js';
+import { declaredNames, goCondition, goType, goValue, withFail, withState } from './go-rule.js';
 import { buildTestBinary, findGo, writeProgram } from './go-toolchain.js';
 import type { InputSpec } from './inputs.js';
 import type { TestFile } from './language.js';
@@ -22,17 +22,6 @@ function namesOf(entry: string): string[] {
   const last = parts.at(-1)!;
   const name = /^v\d+$/.test(last) && parts.length > 1 ? parts.at(-2)! : last.replace(/\.v\d+$/, '');
   return [name, name.replace(/^go-|[-.]go$/g, ''), name.replaceAll('-', '')].filter((local) => /^\w+$/.test(local));
-}
-
-/** Names that the helper code adds to the package. Methods belong to their type and cannot clash. */
-function declaredNames(declarations: string): string[] {
-  const names = new Set<string>();
-  outsideTexts(declarations, '//', (code) => {
-    for (const [, name] of code.matchAll(/^(?:func|type|var|const)\s+(\w+)/gm)) names.add(name!);
-    for (const [, group] of code.matchAll(/^(?:type|var|const)\s*\(([\s\S]*?)^\)/gm)) for (const [, name] of group!.matchAll(/^\s*(\w+)\b/gm)) names.add(name!);
-    return code;
-  });
-  return [...names].filter((name) => name !== 'init');
 }
 
 /** Leaves fields, methods and the keys of struct values alone. */
@@ -62,7 +51,7 @@ export function goTestFile(rule: Rule, saved: SavedReplay, packageName: string, 
     return `{\nvar value ${written(goType(inputOf(step)))} = ${written(goValue(inputOf(step), value))}\nif when${step}(value) {\nrun${step}(value, func(result interface{}) { kept[${name}] = append(kept[${name}], result) })\ncheck()\n}\n}`;
   });
   // Helper functions outside of the test can only report through a variable of the package.
-  const helpers = renamed(declarations, [...names, 'fail'], id);
+  const helpers = withFail(own(declarations), `fail_${id}`);
   const usesFail = helpers !== own(declarations);
   const code = `${helpers}\n${usesFail ? `\nvar fail_${id} func(code string, details ...interface{})\n` : ''}\n// ${rule.statement}\nfunc TestKept_${id}(t *testing.T) {
 state, tmp := &breakState_${id}{}, t.TempDir()

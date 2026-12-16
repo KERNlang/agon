@@ -11,7 +11,7 @@ import { buildTestBinary, findGo, writeProgram } from '../../packages/mod-break/
 import { keepAsTest } from '../../packages/mod-break/src/keep.js';
 import type { Rule } from '../../packages/mod-break/src/rules.js';
 import { detectSandbox, runProgramSandboxed } from '../../packages/support-worktree/src/index.js';
-import { brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hangRule, hostileRule, oddValuesRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-go/rules.js';
+import { brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hangRule, hostileRule, oddValuesRule, prefixRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-go/rules.js';
 import { contextFor, createGoFixture, processesMentioning, repositoryState, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture } from '../helpers/break-fixture.js';
 
@@ -39,6 +39,8 @@ describe('agon break on Go code', () => {
   }
 
   it('Go bug is missed, not shrunk, or not replayable without the repository', async () => {
+    writeFileSync(join(fixture.repo, 'stock/own_fail.go'), 'package stock\n\nvar (\n\tfail = func(code string, details ...interface{}) {}\n)\n');
+    fixture.commit('own fail');
     fixture.useEditor('bug');
     const before = repositoryState(fixture);
     const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(BUG_LINE), uselessRule(BUG_LINE), oddValuesRule(BUG_LINE)] }, judge: { reach: REACH } }));
@@ -66,10 +68,13 @@ describe('agon break on Go code', () => {
   }, 240_000);
 
   it('mistake of the rule is reported as a crash of the Go code', async () => {
+    writeFileSync(join(fixture.repo, 'stock/agon_orders.go'), 'package stock\n\nfunc fromAgonFile() { panic("tested code") }\n');
+    fixture.commit('file with the prefix');
     fixture.useEditor('bug');
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [crashRule(BUG_LINE), brokenRule(BUG_LINE)] }, judge: { reach: REACH } }));
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [crashRule(BUG_LINE), prefixRule(BUG_LINE), brokenRule(BUG_LINE)] }, judge: { reach: REACH } }));
     expect(report.rules).toMatchObject([
       { outcome: 'BUG', failure: { code: 'crash', actual: 'runtime error: invalid memory address or nil pointer dereference' } },
+      { outcome: 'BUG', failure: { code: 'crash', actual: 'panic: tested code' } },
       { outcome: 'SKIPPED', reason: expect.stringContaining('its own code threw') },
     ]);
   }, 240_000);

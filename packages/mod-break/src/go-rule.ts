@@ -1,4 +1,4 @@
-import { hasReturn } from './code-text.js';
+import { hasReturn, outsideTexts } from './code-text.js';
 import type { Encoded, InputSpec } from './inputs.js';
 import type { Rule } from './rules.js';
 
@@ -58,12 +58,27 @@ export function withState(declarations = ''): string {
   return `${declarations}\n\ntype breakState ${candidates.length === 1 ? `= ${candidates[0]![1]!}` : 'struct{}'}`;
 }
 
+/** Names that the helper code adds to the package. Methods belong to their type and cannot clash. */
+export function declaredNames(declarations: string): string[] {
+  const names = new Set<string>();
+  outsideTexts(declarations, '//', (code) => {
+    for (const [, name] of code.matchAll(/^(?:func|type|var|const)\s+(\w+)/gm)) names.add(name!);
+    for (const [, group] of code.matchAll(/^(?:type|var|const)\s*\(([\s\S]*?)^\)/gm)) for (const [, name] of group!.matchAll(/^\s*(\w+)\b/gm)) names.add(name!);
+    return code;
+  });
+  return [...names].filter((name) => name !== 'init');
+}
+
+/** Helper functions are outside of the function that gets `fail`, so they call `name` instead. Fields, parameters and methods named `fail` stay. */
+export const withFail = (declarations: string, name: string): string => declaredNames(declarations).includes('fail') ? declarations
+  : outsideTexts(declarations, '//', (part) => part.replace(/(?<![.\w]|^func[ \t]*\([^)]*\)[ \t]*)fail\b(?!\s*:(?!=)|[ \t]+[\w*[])/gm, name));
+
 function importLine(entry: string): string {
   const [first, second] = entry.split(' ');
   return second === undefined ? JSON.stringify(first) : `${first} ${JSON.stringify(second)}`;
 }
 
-export function goRuleFile(packageName: string, rule: GoRule, imports: readonly string[], globalFail: boolean): string {
+export function goRuleFile(packageName: string, rule: GoRule, imports: readonly string[]): string {
   const typed = rule.steps.map(({ input = { type: 'none' } }) => input as InputSpec);
   return `package ${packageName}
 
@@ -76,8 +91,8 @@ ${imports.map((entry) => `\t${importLine(entry)}`).join('\n')}
 var _ agonjson.Number
 var _ agonbig.Int
 
-${withState(rule.declarations)}
-${globalFail ? '\nfunc fail(code string, details ...interface{}) { agonFail(code, details...) }\n' : ''}
+${withFail(withState(rule.declarations), 'agonFail')}
+
 func agonSetup(${COMMON}) {
 ${rule.setup}
 }

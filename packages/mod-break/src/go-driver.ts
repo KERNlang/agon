@@ -1,3 +1,6 @@
+export const GO_DRIVER_FILE = 'agon_driver_test.go';
+export const GO_RULE_FILE = 'agon_rule_test.go';
+
 /** The same protocol as every driver. A panic below `modulePath` is one of the tested code. All names start with `agon`, because it is compiled into the package under test. Generics are avoided for modules with an old Go version. */
 export const goDriver = (packageName: string, modulePath: string): string => String.raw`package ${packageName}
 
@@ -181,7 +184,8 @@ func agonRaisedByRule() bool {
 	for {
 		frame, more := frames.Next()
 		if panicking && agonstrings.HasPrefix(frame.File, agonModule) {
-			return agonstrings.HasPrefix(agonpath.Base(frame.File), "agon_")
+			file := agonpath.Base(frame.File)
+			return file == "${GO_DRIVER_FILE}" || file == "${GO_RULE_FILE}"
 		}
 		panicking = panicking || frame.Function == "runtime.gopanic"
 		if !more {

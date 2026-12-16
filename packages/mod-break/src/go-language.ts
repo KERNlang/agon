@@ -8,7 +8,7 @@ import type { ImportSyntax } from './callers.js';
 import { readContainedText } from './contained-read.js';
 import { runDriver } from './driver-run.js';
 import type { Runner } from './execute.js';
-import { goDriver } from './go-driver.js';
+import { GO_DRIVER_FILE, GO_RULE_FILE, goDriver } from './go-driver.js';
 import { correctedImports, goRuleFile } from './go-rule.js';
 import type { GoRule } from './go-rule.js';
 import { goTestFile, tryGoTestFile } from './go-test-file.js';
@@ -67,21 +67,14 @@ async function buildRule(tree: SourceTree, file: string, rule: GoRule, runner: R
   const folder = moduleFolder(tree, file);
   const modulePath = /^\s*module\s+"?([^\s"]+)/m.exec(folder === null ? '' : readContainedText(tree.root, join(folder, 'go.mod')) ?? '')?.[1];
   if (!modulePath) return { ok: false, reason: 'no go.mod with a module name was found above it' };
-  if (/\bfail\(/.test(rule.declarations ?? '') && [...tree.files].some((path) => dirname(path) === dirname(file) && /\.go$/.test(path) && !path.endsWith('_test.go') && /^(?:func|var)\s+fail\b/m.test(readContainedText(tree.root, path) ?? ''))) {
-    return { ok: false, reason: 'the package has its own "fail", so a helper function of the rule would call that one' };
-  }
   let imports = rule.imports ?? [];
-  let globalFail = false;
   for (let attempt = 0; ; attempt += 1) {
-    const added = { 'agon_driver_test.go': goDriver(packageName, modulePath), 'agon_rule_test.go': goRuleFile(packageName, rule, imports, globalFail) };
+    const added = { [GO_DRIVER_FILE]: goDriver(packageName, modulePath), [GO_RULE_FILE]: goRuleFile(packageName, rule, imports) };
     const built = await buildTestBinary(toolchain, tree, runner, dirname(file), added, replaced);
     if (built.ok) return { ok: true, program: { [PROGRAM_FILE]: built.program }, imports };
     const corrected = correctedImports(imports, built.errors);
-    // A helper function of the rule has no parameter with this name, but the package under test could have a function with it.
-    const needsFail: boolean = !globalFail && /undefined: fail$/m.test(built.errors);
-    if (attempt >= MAX_CORRECTIONS || (!corrected && !needsFail)) return { ok: false, reason: built.reason };
-    imports = corrected ?? imports;
-    globalFail ||= needsFail;
+    if (attempt >= MAX_CORRECTIONS || !corrected) return { ok: false, reason: built.reason };
+    imports = corrected;
   }
 }
 

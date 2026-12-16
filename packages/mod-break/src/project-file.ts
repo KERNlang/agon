@@ -21,20 +21,23 @@ export interface ProjectFile {
   readonly compare: string;
   readonly forbid: readonly string[];
   readonly limits: Partial<Limits>;
+  /** Only these engines may see the code. `null` when the file does not say it. */
+  readonly engines: readonly string[] | null;
   readonly notes: readonly string[];
 }
 
-function readPlainFile(path: string): string | null {
+/** `null` when there is no such file. Never follows a link to another file. */
+export function readPlainFile(folder: string, name: string): string | null {
   let file: number;
-  try { file = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK); }
+  try { file = openSync(join(folder, name), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK); }
   catch (error) {
     const { code } = error as NodeJS.ErrnoException;
     if (code === 'ENOENT' || code === 'ENOTDIR') return null;
-    throw new Error(`${PROJECT_FILE} cannot be read: ${code}`);
+    throw new Error(`${name} cannot be read: ${code}`);
   }
   try {
     const stat = fstatSync(file);
-    if (!stat.isFile() || stat.size > MAX_FILE_BYTES) throw new Error(`${PROJECT_FILE} must be a regular file of at most ${MAX_FILE_BYTES} bytes`);
+    if (!stat.isFile() || stat.size > MAX_FILE_BYTES) throw new Error(`${name} must be a regular file of at most ${MAX_FILE_BYTES} bytes`);
     const buffer = Buffer.alloc(stat.size);
     return buffer.toString('utf8', 0, readSync(file, buffer, 0, buffer.length, 0));
   } finally { closeSync(file); }
@@ -64,24 +67,24 @@ function readLimits(value: unknown, notes: string[]): Partial<Limits> {
   return limits;
 }
 
-const KEYS = new Set(['rules', 'compare', 'forbid', 'limits']);
+const KEYS = new Set(['rules', 'compare', 'forbid', 'limits', 'engines']);
 
 export function readProjectFile(repoRoot: string): ProjectFile | null {
   if (lstatSync(join(repoRoot, '.agon'), { throwIfNoEntry: false })?.isSymbolicLink()) throw new Error('.agon is a link, so break.json could come from outside the repository');
-  const text = readPlainFile(join(repoRoot, PROJECT_FILE));
+  const text = readPlainFile(repoRoot, PROJECT_FILE);
   if (text === null) return null;
   let value: unknown;
   try { value = JSON.parse(text); } catch { throw new Error(`${PROJECT_FILE} is not valid JSON`); }
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error(`${PROJECT_FILE} must hold a JSON object`);
   const fields = value as Record<string, unknown>;
   const notes = Object.keys(fields).filter((key) => !KEYS.has(key))
-    .map((key) => `${PROJECT_FILE}: ${JSON.stringify(key.slice(0, 60))} was ignored. Only rules, compare, forbid and limits are read, and commands from a repository are never started`);
+    .map((key) => `${PROJECT_FILE}: ${JSON.stringify(key.slice(0, 60))} was ignored. Only rules, compare, forbid, limits and engines are read, and commands from a repository are never started`);
   const { compare = '' } = fields;
   if (typeof compare !== 'string' || compare.length > MAX_TEXT) throw new Error(`${PROJECT_FILE}: "compare" must be a text of at most ${MAX_TEXT} characters`);
   return {
     rules: textList(fields.rules, 'rules'), compare: compare.trim(),
     forbid: textList(fields.forbid, 'forbid').map((path) => path.trim().replace(/^\.\//, '').replace(/\/+$/, '')),
-    limits: readLimits(fields.limits, notes), notes,
+    limits: readLimits(fields.limits, notes), engines: fields.engines === undefined ? null : textList(fields.engines, 'engines').map((id) => id.trim()), notes,
   };
 }
 

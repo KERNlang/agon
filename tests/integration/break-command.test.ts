@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
@@ -6,6 +6,7 @@ import { build } from 'esbuild';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { CommandContribution, CommandResult, Json, ModServices, OutputEvent, Registrar } from '../../packages/mod-api/src/index.js';
+import { engineLimits } from '../../packages/mod-break/src/engine-policy.js';
 import { createMod } from '../../packages/mod-break/src/implementation.js';
 import { readProjectFile, resolveLimits } from '../../packages/mod-break/src/project-file.js';
 import { detectSandbox, runSandboxed } from '../../packages/support-worktree/src/index.js';
@@ -113,6 +114,35 @@ describe('the agon break command', () => {
       expect(await agonBreak({ replay: bug })).toMatchObject({ exitCode: 10 });
     } finally { available.sandbox.close(); }
     expect(readFileSync(join(fixture.repo, kept.path), 'utf8')).toContain('undo restores the text');
+  }, 120_000);
+
+  it('engine sees code although the repository does not allow it', async () => {
+    fixture.useEditor('correct');
+    const engines = { maker: { rules: [undoRule(CORRECT_LINE)] }, other: { rules: [undoRule(CORRECT_LINE)] } };
+    const project = join(fixture.repo, '.agon/break.json');
+    mkdirSync(dirname(project));
+    const run = async (spec: string | null, allowed?: string[], input: Record<string, Json> = {}) => {
+      if (spec === null) rmSync(join(fixture.repo, '.spec'), { force: true });
+      else writeFileSync(join(fixture.repo, '.spec'), spec);
+      writeFileSync(project, JSON.stringify(allowed ? { engines: allowed } : {}));
+      return report(await agonBreak({ json: true, ...input }, engines));
+    };
+    const refused = [
+      ['preset: personal\nagon: off # company code\n'], ['agon: ask'], ['preset: enterprise'], ['agon: restricted'], ['agon: Full'],
+      ['agon: restricted\r\nagon_engines: maker\r\n', ['other']], ['agon: full', []], [null, ['mak']], ['agon: restricted\nagon_engines: maker', undefined, { engines: 'other' }],
+    ] as const;
+    for (const [spec, allowed, input] of refused) {
+      expect(await run(spec, allowed && [...allowed], input), String(spec)).toMatchObject({ exitCode: 1, status: 'could-not-run', complete: false, proposers: [], rules: [] });
+    }
+    expect((await run('agon: off')).headline).toContain('.spec says "agon: off"');
+    for (const [spec, allowed, input] of [['agon: restricted\nagon_engines: maker, absent'], [null, ['maker']], ['preset: personal', ['maker'], { engines: 'maker,other' }]] as const) {
+      expect(await run(spec, allowed && [...allowed], input)).toMatchObject({ status: 'completed', proposers: ['maker'], leftOut: [expect.stringMatching(/^other was not asked, because .* allows only maker/)] });
+    }
+
+    const worktree = join(fixture.root, 'worktree');
+    fixture.git('worktree', 'add', '-q', '--detach', worktree);
+    writeFileSync(join(fixture.repo, '.spec'), 'agon: off');
+    expect(() => engineLimits(worktree, null)).toThrow('agon: off');
   }, 120_000);
 
   it('tested repository raises a limit or starts a command', () => {

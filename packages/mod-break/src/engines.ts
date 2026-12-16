@@ -2,6 +2,8 @@ import { randomBytes } from 'node:crypto';
 
 import type { InvocationContext, Json, ModServices } from '@kernlang/agon-mod-api';
 
+import type { EngineLimit } from './engine-policy.js';
+
 export type EnginePort = Pick<ModServices['engines'], 'listActive' | 'describe' | 'dispatch'>;
 
 export interface SafeEngines {
@@ -15,11 +17,17 @@ export interface SafeEngines {
  * The prompts carry untrusted code, so an engine may only propose or judge if it has no tools,
  * or if the operating system keeps its program away from everything but the prompt.
  */
-export async function listSafeEngines(engines: EnginePort, context: InvocationContext, wanted?: readonly string[]): Promise<SafeEngines> {
+export async function listSafeEngines(engines: EnginePort, context: InvocationContext, wanted?: readonly string[], limits: readonly EngineLimit[] = []): Promise<SafeEngines> {
   if (!engines.listActive || !engines.describe) throw new Error('This host cannot list and describe its engines.');
-  const active = wanted ?? await engines.listActive(context);
+  const requested = wanted ?? await engines.listActive(context);
+  const refusedBy = (id: string): EngineLimit | undefined => limits.find(({ allowed }) => !allowed.includes(id));
+  const active = requested.filter((id) => !refusedBy(id));
   const described = new Map((await engines.describe(active, context)).map((engine) => [engine.id, engine]));
   const [ids, guarantees, excluded]: [string[], string[], string[]] = [[], [], []];
+  for (const id of requested) {
+    const limit = refusedBy(id);
+    if (limit) excluded.push(`${id} was not asked, because ${limit.source} allows ${limit.allowed.length > 0 ? `only ${limit.allowed.join(', ')}` : 'no engine'}`);
+  }
   for (const id of active) {
     const engine = described.get(id);
     if (engine && !engine.binary && engine.backend === 'api') { ids.push(id); continue; }

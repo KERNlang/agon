@@ -11,6 +11,7 @@ import type { SourceTree } from './bundle.js';
 import { createWorkspace } from './checkout.js';
 import type { Workspace } from './checkout.js';
 import { decideOutcome } from './decide.js';
+import { engineLimits as readEngineLimits } from './engine-policy.js';
 import { listSafeEngines, trackDispatches } from './engines.js';
 import type { EngineLimits, EnginePort } from './engines.js';
 import { OutOfTime } from './execute.js';
@@ -205,13 +206,15 @@ export async function runBreak(options: BreakOptions, dependencies: BreakDepende
   let sandbox: OsSandbox | undefined;
   try {
     context.signal.throwIfAborted();
+    const allowed = readEngineLimits(git(context.cwd, ['rev-parse', '--show-toplevel']).trim(), options.project ?? null);
     const available = await detectSandbox(dependencies.sandboxHost);
     if (!available.ok) throw new Error(available.reason);
     const started = sandbox = available.sandbox;
     if (started.gitProblem !== null) progress.notes = [...progress.notes, `Rules for code that calls git are skipped, because git cannot run in the sandbox: ${started.gitProblem}`];
-    const safe = await listSafeEngines(engines, context, options.engineIds);
+    const safe = await listSafeEngines(engines, context, options.engineIds, allowed);
     progress.leftOut = safe.excluded;
     progress.isolation = [...progress.isolation, ...safe.guarantees];
+    if (safe.ids.length === 0 && allowed.length > 0) throw new Error(`No engine is left that may see this code and can read it safely: ${safe.excluded.join('; ') || 'none is active'}`);
     if (safe.ids.length === 0) throw new Error('No active engine can read untrusted code safely. That takes an API engine without a program of its own, or a CLI that can run locked. Add one with agon engine add.');
     const target = resolveTarget(context.cwd, options.target ?? 'uncommitted', options.base, options.maxDiffChars, options.project ?? null);
     progress.target = { label: target.label, commit: target.commit, base: target.base };

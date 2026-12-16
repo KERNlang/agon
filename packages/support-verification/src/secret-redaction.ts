@@ -1,6 +1,9 @@
 import { basename } from 'node:path';
 
-const ENV_SECRET_PATTERN = /\b((?:[A-Z][A-Z0-9_]*)?(?:TOKEN|SECRET|PASSWORD|API_KEY|PRIVATE_KEY))\s*[:=]+\s*(?:['"]\s*)?([^\s'"]{12,})['"]?/g;
+const SECRET_KEYWORD = '(?:TOKEN|SECRET|PASSWORD|API_KEY|PRIVATE_KEY)';
+/** Whitespace after the quote must not lead to another secret's name: taking that name as the value would leave its own value visible. */
+const QUOTE = String.raw`['"](?:\s+(?![^\s'"]*${SECRET_KEYWORD}\s*[:=]))?`;
+const ENV_SECRET_PATTERN = new RegExp(String.raw`\b((?:[A-Z][A-Z0-9_]*)?${SECRET_KEYWORD})\s*[:=]+\s*(?:${QUOTE})?([^\s'"]{12,})['"]?`, 'g');
 
 const DECLARATION_BEFORE = /(?<=(?:^|\n)[^\S\n]*(?:export[^\S\n]+)?(?:const|let|var)[^\S\n]+)/y;
 const CALL = /^[A-Z][A-Z0-9_]*\s*=\s*[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*\([^'"`]*\);?$/;

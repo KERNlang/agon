@@ -1,4 +1,4 @@
-import { symlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -8,7 +8,7 @@ import { mostSevereFirst } from '../../packages/mod-break/src/report.js';
 import type { BreakOptions } from '../../packages/mod-break/src/index.js';
 import type { RuleReport } from '../../packages/mod-break/src/report.js';
 import { BUG_LINE, undoRule } from '../fixtures/break-undo/rules.js';
-import { createBreakFixture, REAL_REACH, runFixture, scriptEngines } from '../helpers/break-fixture.js';
+import { contextFor, createBreakFixture, REAL_REACH, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture, ScriptedEngine } from '../helpers/break-fixture.js';
 
 describe('who and what may call a failure a BUG', () => {
@@ -109,6 +109,8 @@ describe('who and what may call a failure a BUG', () => {
     expect(unchecked.report).toMatchObject({ rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no judge gave a usable answer') }] });
     const unrelated = await run({ maker: { rules: [needsRedo] }, judge: { missingSteps: ['undo'] } });
     expect(unrelated.report).toMatchObject({ exitCode: 10, rules: [{ outcome: 'BUG' }] });
+    const unknownStep = await run({ maker: { rules: [needsRedo] }, judge: { missingSteps: ['redo()'] } });
+    expect(unknownStep.report).toMatchObject({ rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no judge gave a usable answer') }] });
     const silent = await run({ maker: { rules: [rule] }, judge: { assumes: null } });
     expect(silent.report).toMatchObject({ exitCode: 3, rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no judge gave a usable answer') }] });
   }, 120_000);
@@ -139,6 +141,15 @@ describe('who and what may call a failure a BUG', () => {
     const stuck = scriptEngines({ maker: { rules: [bug] }, stuck: { hangsAsJudge: true }, judge: {} });
     expect(await runFixture(fixture, stuck, { minutes: 0.75 })).toMatchObject({ rules: [{ outcome: 'BUG', judge: { engine: 'judge' } }] });
     expect(stuck.cancelled).toEqual(['stuck']);
+
+    const abort = new AbortController();
+    const unheard = scriptEngines({ maker: { rules: [bug] }, deaf: { deafAsJudge: true } });
+    const cancelled = await runFixture(fixture, unheard, { engineIds: ['maker', 'deaf', 'maker', 'deaf'] }, {
+      context: contextFor(fixture.repo, abort.signal), onProgress: (message) => { if (message.startsWith('Judging')) setTimeout(() => abort.abort(), 100); },
+    });
+    expect(cancelled).toMatchObject({ exitCode: 130, status: 'cancelled' });
+    expect(unheard.calls.map((call) => `${call.engine} ${call.kind}`)).toEqual(['maker propose', 'deaf propose', 'deaf judge']);
+    expect(JSON.parse(readFileSync(join(fixture.runDir, 'rules.json'), 'utf8'))).toMatchObject([{ id: 'R1', outcome: 'UNPROVEN', replay: join(fixture.runDir, 'R1') }]);
 
     const failure = { code: 'c', step: 's', expected: '1', actual: '2' };
     const results = [['SKIPPED'], ['HELD'], ['UNPROVEN'], ['UNPROVEN', failure], ['LIKELY', failure], ['BUG', failure], ['BUG', failure], ['UNPROVEN', undefined, 0]]

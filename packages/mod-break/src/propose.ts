@@ -41,7 +41,8 @@ export function readModules(checkout: string, paths: readonly string[]): Map<str
 
 function numbered(source: string, changed: readonly number[]): string {
   const lines = source.split('\n');
-  const near = (line: number) => source.length <= WHOLE_FILE_CHARS || changed.some((other) => Math.abs(other - line) <= CONTEXT_LINES);
+  const shown = new Set(changed.flatMap((line) => Array.from({ length: 2 * CONTEXT_LINES + 1 }, (_, index) => line - CONTEXT_LINES + index)));
+  const near = (line: number) => source.length <= WHOLE_FILE_CHARS || shown.has(line);
   return lines.flatMap((text, index) => near(index + 1) ? [`${index + 1}\t${text}`] : near(index) ? ['...'] : []).join('\n');
 }
 
@@ -104,6 +105,8 @@ async function collectAnswers(
   engines: EnginePort, candidates: readonly string[], promptFor: (index: number) => string, read: (engine: string, answer: string) => ParsedAnswer,
   context: InvocationContext, limits: EngineLimits, notes: string[],
 ): Promise<Answered[]> {
+  context.signal.throwIfAborted();
+  if (candidates.length === 0) return [];
   const stop = new AbortController();
   const signal = AbortSignal.any([context.signal, stop.signal]);
   const answered: Answered[] = [];
@@ -143,7 +146,7 @@ export async function proposeRules(
   const notes: string[] = [];
   if (!limits) return { proposers: [], rules: [], nothingSuitable: null, ideas: new Map(), answers: new Map(), notes: ['no engine was asked: out of time'] };
   const answered = await collectAnswers(engines, candidates,
-    (index) => buildPrompt(target, sources, intent, maxRules, languages, hasGit, callers, project, FOCUSES[(seed + index) % FOCUSES.length]!),
+    (index) => buildPrompt(target, sources, intent, maxRules, languages, hasGit, callers, project, FOCUSES[(Math.abs(seed) + index) % FOCUSES.length]!),
     (engine, answer) => parseAnswer(answer, engine, sources, maxRules), context, limits, notes);
   const ideas = new Map<string, readonly ProposedIdea[] | null>();
   for (const { engine, parsed } of answered) {
@@ -158,7 +161,7 @@ export async function proposeRules(
     for (const { engine, parsed } of usable) {
       const rule = parsed.rules[index];
       if (!rule) continue;
-      const same = rules.find((other) => isSameStatement(rule, other));
+      const same = rules.find((other) => rule.file === other.file && isSameStatement(rule, other));
       if (same) notes.push(`${engine}, dropped a rule that says the same as ${same.id}`);
       else rules.push({ ...rule, id: `R${rules.length + 1}` });
     }

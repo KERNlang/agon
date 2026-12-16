@@ -107,10 +107,11 @@ ${untrusted('existing tests', existingTests(tree, rule))}
 `;
 }
 
-function parseVerdict(tree: SourceTree, answer: string, neverRan: readonly string[]): Omit<Judgement, 'engine'> | null {
+/** A step name that the rule does not have makes the whole answer unusable, because it could name what speaks against a bug. */
+function parseVerdict(tree: SourceTree, answer: string, rule: Rule, neverRan: readonly string[]): Omit<Judgement, 'engine'> | null {
   const value = parseJsonAnswer(answer) as Record<string, unknown> & { verdict?: unknown; reason?: unknown; assumes?: unknown; missingSteps?: unknown; reachKind?: unknown; cause?: unknown; fix?: unknown } | null | undefined;
   if (typeof value !== 'object' || value === null || !VERDICTS.includes(value.verdict) || typeof value.reason !== 'string' || typeof value.assumes !== 'string') return null;
-  if (!Array.isArray(value.missingSteps) || value.reachKind === undefined) return null;
+  if (!Array.isArray(value.missingSteps) || !value.missingSteps.every((name) => rule.steps.some((step) => step.name === name)) || value.reachKind === undefined) return null;
   const reach = checkReach(tree, value);
   const missingSteps = neverRan.filter((name) => (value.missingSteps as unknown[]).includes(name));
   const optional = (text: unknown) => typeof text === 'string' ? text.slice(0, 1000) : '';
@@ -129,6 +130,7 @@ export async function judgeFailure(
 ): Promise<readonly Judgement[]> {
   if (judges.length === 0) return [];
   if (!limits) { notes.push(`no engine was asked to judge ${rule.id}: out of time`); return []; }
+  context.signal.throwIfAborted();
   const prompt = buildPrompt(tree, rule, failed, intent);
   const neverRan = stepsThatNeverRan(rule, failed.executed);
   const stop = new AbortController();
@@ -139,7 +141,7 @@ export async function judgeFailure(
     signal.addEventListener('abort', () => resolve(), { once: true });
     void Promise.all(judges.map(async (engine) => {
       try {
-        const verdict = parseVerdict(tree, await ask(engines, engine, prompt, { ...context, signal }, limits), neverRan);
+        const verdict = parseVerdict(tree, await ask(engines, engine, prompt, { ...context, signal }, limits), rule, neverRan);
         if (!verdict) throw new Error('the answer has an unusable form');
         if (signal.aborted) return;
         const judgement = { engine, ...verdict };

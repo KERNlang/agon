@@ -176,6 +176,8 @@ async function runInWorkspace(
   const finished: RuleReport[] = [];
   const failures: Array<{ readonly index: number; readonly rule: Rule; readonly failure: ConfirmedFailure }> = [];
   progress.rules = finished;
+  // Written after every rule, so that a run that is cancelled later still has its failures.
+  const saveRules = (): void => save('rules.json', finished.map((report, index) => ({ ...report, ...proposal.rules[index]!, executedSteps: report.steps })));
   for (const [index, rule] of proposal.rules.entries()) {
     onProgress?.(`Testing ${rule.id}: ${rule.statement}`);
     try {
@@ -186,11 +188,11 @@ async function runInWorkspace(
     } catch (error) {
       if (!(error instanceof OutOfTime)) throw error;
       finished.push(reportRule(rule, 'SKIPPED', `out of time: ${error.message}`, { outOfTime: true }));
-    }
+    } finally { saveRules(); }
   }
   if (failures.length > 0) onProgress?.(`Judging ${failures.length} repeated failures`);
   await Promise.all(failures.map(async ({ index, rule, failure }) => { finished[index] = await decide(rule, failure); }));
-  save('rules.json', proposal.rules.map((rule, index) => ({ ...finished[index]!, ...rule, executedSteps: finished[index]!.steps })));
+  saveRules();
   progress.rules = mostSevereFirst(finished);
   progress.status = 'completed';
   progress.complete = isComplete(finished) && unusable.size + unreadable.length === 0;

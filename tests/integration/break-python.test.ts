@@ -10,7 +10,7 @@ import { findPython } from '../../packages/mod-break/src/python-runtime.js';
 import { readReplay } from '../../packages/mod-break/src/replay.js';
 import type { Rule } from '../../packages/mod-break/src/rules.js';
 import { detectSandbox, runProgramSandboxed } from '../../packages/support-worktree/src/index.js';
-import { brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hiddenProgramRule, liarRule, onceRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-python/rules.js';
+import { brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hiddenProgramRule, hiddenWriteRule, liarRule, onceRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-python/rules.js';
 import { contextFor, createPythonFixture, processesMentioning, repositoryState, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture } from '../helpers/break-fixture.js';
 
@@ -82,10 +82,17 @@ describe('agon break on Python code', () => {
 
   it('answer that the tested Python code made up, or a hidden refusal, counts as a result', async () => {
     fixture.useEditor('correct');
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [liarRule(CORRECT_LINE), hiddenProgramRule(CORRECT_LINE)] } }));
-    expect(report.rules).toMatchObject([
+    for (const folder of ['one', 'two']) {
+      mkdirSync(join(fixture.repo, folder));
+      writeFileSync(join(fixture.repo, folder, 'same.py'), 'x = 1\n');
+    }
+    const sameName = stockRule(CORRECT_LINE, { statement: 'two files with one name', modules: [{ as: 'stock', path: STOCK }, { as: 'one', path: 'one/same.py' }, { as: 'two', path: 'two/same.py' }] });
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [liarRule(CORRECT_LINE), hiddenProgramRule(CORRECT_LINE), hiddenWriteRule(CORRECT_LINE)] }, other: { rules: [sameName] } }), { rules: 4 });
+    expect([...report.rules].sort((left, right) => left.id.localeCompare(right.id))).toMatchObject([
       { outcome: 'SKIPPED', reason: expect.stringMatching(/^could not run: the driver sent an answer/) },
+      { outcome: 'SKIPPED', reason: expect.stringContaining('the name same belongs to another module') },
       { outcome: 'SKIPPED', reason: expect.stringContaining('blocked by the sandbox: start a program') },
+      { outcome: 'SKIPPED', reason: expect.stringContaining('blocked by the sandbox: open ') },
     ]);
   }, 120_000);
 

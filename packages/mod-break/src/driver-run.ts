@@ -20,8 +20,13 @@ import type { Rule } from './rules.js';
 const MAX_STEPS_PER_RUN = 30;
 const MAX_TEXT = 2000;
 const MAX_BLOCKED = 20;
-/** Code that cannot be watched from inside only shows a refusal in its error texts. */
 const REFUSED = /operation not permitted|permission denied/i;
+
+export interface DriverStart {
+  readonly program: (boxDir: string) => ProgramInvocation;
+  /** Code that cannot be watched from inside only shows a refusal in its error texts. */
+  readonly refusalsInText?: boolean;
+}
 
 export type DriverRule = Pick<Rule, 'kind' | 'steps' | 'imports'>;
 
@@ -38,7 +43,7 @@ class Execution {
   calls: readonly DriverCall[] = [];
   readonly blocked: string[] = [];
 
-  constructor(private readonly rule: DriverRule, private readonly channel: DriverChannel, private readonly box: string, private readonly onlyFirst: boolean) {}
+  constructor(private readonly rule: DriverRule, private readonly channel: DriverChannel, private readonly box: string, private readonly onlyFirst: boolean, private readonly refusalsInText: boolean) {}
 
   text = (value: string): string => value.replaceAll(this.box, '<box>').replace(/\b0x[0-9a-f]{6,16}\b/gi, '0x…').slice(0, MAX_TEXT);
 
@@ -54,7 +59,7 @@ class Execution {
   };
 
   note({ blocked, actual, message }: DriverAnswer): void {
-    const refused = [actual, message].filter((text) => REFUSED.test(text)).map((text) => `refused: ${text}`);
+    const refused = [actual, message].filter((text) => this.refusalsInText && REFUSED.test(text)).map((text) => `refused: ${text}`);
     for (const entry of [...blocked, ...refused].map(this.text)) if (this.blocked.length < MAX_BLOCKED && !this.blocked.includes(entry)) this.blocked.push(entry);
   }
 
@@ -136,7 +141,7 @@ async function explore(rule: DriverRule, execution: Execution, parameters: Omit<
   );
   if (execution.lost) throw execution.lost;
   const common = { ...emptyResult(execution), runs: execution.examples, steps: execution.steps, notApplicable: execution.notApplicable };
-  if (details.failed && !execution.failure) execution.error ??= `the rule could not be run: ${execution.text(String(details.errorInstance))}`;
+  if (details.failed && !details.interrupted && !execution.failure) execution.error ??= `the rule could not be run: ${execution.text(String(details.errorInstance))}`;
   if (execution.error !== null) return { ...common, status: 'error', message: execution.error };
   if (execution.failure) {
     return { ...common, status: 'failed', failure: execution.failure, executed: execution.executed, calls: execution.calls,
@@ -151,7 +156,7 @@ const emptyResult = ({ blocked }: Pick<Execution, 'blocked'>): HarnessResult =>
 
 /** One fresh driver process for all examples of one execution. The random choices are made here, outside of the sandbox, from checked data. */
 export async function runDriver(
-  runner: Runner, rule: DriverRule, start: (boxDir: string) => ProgramInvocation, parameters: Omit<HarnessParameters, 'timeLimitMs'>,
+  runner: Runner, rule: DriverRule, { program, refusalsInText = false }: DriverStart, parameters: Omit<HarnessParameters, 'timeLimitMs'>,
 ): Promise<RunOutcome> {
   const { timeoutMs, timeLimitMs } = processLimits(runner);
   const boxDir = join(runner.root, nextBoxName());
@@ -159,15 +164,16 @@ export async function runDriver(
   const finished = new AbortController();
   let connect = (_channel: DriverChannel): void => {};
   const connected = new Promise<DriverChannel>((resolve) => { connect = resolve; });
-  const ended = runProgramSandboxed(runner.sandbox, start(boxDir), {
+  const ended = runProgramSandboxed(runner.sandbox, program(boxDir), {
     timeoutMs, memoryMb: runner.memoryMb, signal: AbortSignal.any([runner.signal, finished.signal]),
   }, (stdin, stdout) => { connect(new DriverChannel(stdin, stdout)); });
+  ended.catch(() => {});
   let outcome: RunOutcome | null = null;
   let lost: DriverLost | null = null;
   try {
     const channel = await Promise.race([connected, ended.then(() => null)]);
     if (!channel) throw new DriverLost('the process did not start', false);
-    const execution = new Execution(rule, channel, boxDir, parameters.path !== undefined);
+    const execution = new Execution(rule, channel, boxDir, parameters.path !== undefined, refusalsInText);
     const hello = await channel.hello();
     execution.note(hello);
     if (hello.is === 'error') outcome = { kind: 'no-result', outOfTime: false, reason: execution.text(execution.blocked.length > 0 ? `blocked by the sandbox (${execution.blocked.join('; ')})` : hello.message) };

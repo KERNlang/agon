@@ -94,7 +94,7 @@ function buildProgram(tree: SourceTree, modules: readonly RuleModule[], rule: Om
   const runtime = runtimeFor(tree, modules.map(({ path }) => path));
   if (typeof runtime === 'string') return { ok: false, reason: runtime };
   const places = modules.map(({ path }) => placeOf(packagesOf(tree), path));
-  const file: PythonRuleFile = { ...rule, modules: modules.map(({ as }, index) => ({ as, name: places[index]!.name })), importRoots: importRoots(tree, places) };
+  const file: PythonRuleFile = { ...rule, modules: modules.map(({ as, path }, index) => ({ as, path, name: places[index]!.name })), importRoots: importRoots(tree, places) };
   try {
     return { ok: true, program: {
       [DRIVER_FILE]: PYTHON_DRIVER, [RULE_FILE]: JSON.stringify(file), [SOURCES_FILE]: JSON.stringify(sourcesOf(tree, places, replaced)),
@@ -113,10 +113,10 @@ const prepare: LanguageSupport['prepare'] = (runner, program, rule) => {
   mkdirSync(folder, { mode: 0o700 });
   for (const name of [DRIVER_FILE, RULE_FILE]) writeFileSync(join(folder, name), program[name]!);
   writeSourceFiles(join(folder, SOURCE_FOLDER), jsonOf(program, SOURCES_FILE) as SourceFiles);
-  return (parameters) => runDriver(runner, rule, (boxDir) => ({
+  return (parameters) => runDriver(runner, rule, { program: (boxDir) => ({
     program: runtime.program, args: ['-S', '-s', '-B', join(folder, DRIVER_FILE), JSON.stringify(runtime.sitePackages)],
     boxDir, read: [...runtime.read, folder], env: { PYTHONHASHSEED: '0', PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1' },
-  }), parameters);
+  }) }, parameters);
 };
 
 async function examine(tree: SourceTree, paths: readonly string[], runner: Parameters<LanguageSupport['prepare']>[0]): Promise<Examined> {

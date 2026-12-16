@@ -143,6 +143,12 @@ func agonAny(raw interface{}) interface{} {
 		if _, ok := known["$float"]; ok && len(known) == 1 {
 			return agonFloat(known)
 		}
+		if _, ok := known["$int"]; ok && len(known) == 1 {
+			return agonBig(known)
+		}
+		if _, ok := known["$bytes"]; ok && len(known) == 1 {
+			return agonBytes(known)
+		}
 		fields := map[string]interface{}{}
 		for name, entry := range known {
 			fields[name] = agonAny(entry)
@@ -211,7 +217,8 @@ func agonAsError(prefix string, answer *agonAnswer) *agonAnswer {
 	return answer
 }
 
-func agonReset(environment []string) {
+func agonReset(box string, environment []string) {
+	agonos.Chdir(box)
 	agonos.Clearenv()
 	for _, entry := range environment {
 		parts := agonstrings.SplitN(entry, "=", 2)
@@ -219,7 +226,7 @@ func agonReset(environment []string) {
 	}
 	agonState, agonKept, agonFailure = &breakState{}, map[string][]interface{}{}, nil
 	agonos.RemoveAll(agonTmp)
-	if err := agonos.Mkdir(agonTmp, 0o700); err != nil {
+	if err := agonos.MkdirAll(agonTmp, 0700); err != nil {
 		panic(err)
 	}
 	agonSetup(agonState, agonFail, agonTmp)
@@ -228,7 +235,7 @@ func agonReset(environment []string) {
 func agonHandle(request agonRequest, box string, environment []string) *agonAnswer {
 	switch request.Do {
 	case "reset":
-		return agonAsError("", agonTry(func() { agonReset(environment) }))
+		return agonAsError("", agonTry(func() { agonReset(box, environment) }))
 	case "when":
 		holds := false
 		if answer := agonAsError("", agonTry(func() { holds = agonSteps[request.Step].when(request.Value) })); answer != nil {

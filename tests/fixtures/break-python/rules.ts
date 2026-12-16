@@ -63,6 +63,10 @@ for file in range(3, 20):
   }],
 });
 
+export const hiddenWriteRule = (quote: string): Record<string, unknown> => stockRule(quote, {
+  statement: 'a refused new file is noticed', steps: [{ name: 'write', run: 'import pathlib\ntry:\n    pathlib.Path(stock.__file__).with_name("new").write_text("x")\nexcept OSError:\n    pass' }],
+});
+
 export const hiddenProgramRule = (quote: string): Record<string, unknown> => stockRule(quote, {
   statement: 'a refused program is noticed', steps: [{ name: 'start', run: 'import subprocess\ntry:\n    subprocess.run(["true"])\nexcept Exception:\n    pass' }],
 });

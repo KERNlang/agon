@@ -196,7 +196,7 @@ export async function runHarness(rule: ExecutableRule): Promise<void> {
   } catch (error) {
     execution.error ??= `the rule could not be run: ${describeError(error)}`;
   }
-  if (details?.failed && !execution.failure) execution.error ??= `the rule could not be run: ${describeError(details.errorInstance)}`;
+  if (details?.failed && !details.interrupted && !execution.failure) execution.error ??= `the rule could not be run: ${describeError(details.errorInstance)}`;
   await new Promise((resolve) => setImmediate(resolve));
 
   const common = { runs: execution.examples, steps: execution.steps };

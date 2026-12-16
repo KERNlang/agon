@@ -52,7 +52,12 @@ function toolchainFor(tree: SourceTree): GoToolchain | string {
   return found;
 }
 
-const packageNameOf = (source: string): string | undefined => /^package\s+(\w+)/m.exec(source)?.[1];
+const withoutBlockComments = (source: string): string => source.replace(/\/\*[\s\S]*?\*\//g, '');
+
+const packageNameOf = (source: string): string | undefined => /^\s*package\s+([\p{L}_][\p{L}\p{N}_]*)/mu.exec(withoutBlockComments(source))?.[1];
+
+/** Imports stand before every declaration, so a text further down cannot look like one. */
+const usesCgo = (source: string): boolean => /^\s*(?:import\s+)?"C"/m.test(withoutBlockComments(source).split(/^(?:func|type|var|const)\b/m, 1)[0]!);
 
 async function buildRule(tree: SourceTree, file: string, rule: GoRule, runner: Runner, replaced?: ReadonlyMap<string, string>): Promise<BuildResult> {
   const toolchain = toolchainFor(tree);
@@ -62,6 +67,9 @@ async function buildRule(tree: SourceTree, file: string, rule: GoRule, runner: R
   const folder = moduleFolder(tree, file);
   const modulePath = /^\s*module\s+"?([^\s"]+)/m.exec(folder === null ? '' : readContainedText(tree.root, join(folder, 'go.mod')) ?? '')?.[1];
   if (!modulePath) return { ok: false, reason: 'no go.mod with a module name was found above it' };
+  if (/\bfail\(/.test(rule.declarations ?? '') && [...tree.files].some((path) => dirname(path) === dirname(file) && /\.go$/.test(path) && !path.endsWith('_test.go') && /^(?:func|var)\s+fail\b/m.test(readContainedText(tree.root, path) ?? ''))) {
+    return { ok: false, reason: 'the package has its own "fail", so a helper function of the rule would call that one' };
+  }
   let imports = rule.imports ?? [];
   let globalFail = false;
   for (let attempt = 0; ; attempt += 1) {
@@ -79,11 +87,13 @@ async function buildRule(tree: SourceTree, file: string, rule: GoRule, runner: R
 
 const prepare: LanguageSupport['prepare'] = (runner, program, rule) => {
   const path = writeProgram(runner, program[PROGRAM_FILE]!);
-  return (parameters) => runDriver(runner, rule, (boxDir) => ({ program: path, args: [], boxDir, read: [], env: { GODEBUG: 'randautoseed=0', GOTRACEBACK: 'single' } }), parameters);
+  return (parameters) => runDriver(runner, rule, {
+    program: (boxDir) => ({ program: path, args: [], boxDir, read: [], env: { GODEBUG: 'randautoseed=0', GOTRACEBACK: 'single' } }), refusalsInText: true,
+  }, parameters);
 };
 
 async function problemWith(tree: SourceTree, toolchain: GoToolchain, path: string, runner: Runner): Promise<string | null> {
-  if (/^import\s+"C"|^\s+"C"$/m.test(readContainedText(tree.root, path) ?? '')) return 'it needs cgo, which is off';
+  if (usesCgo(readContainedText(tree.root, path) ?? '')) return 'it needs cgo, which is off';
   if (moduleFolder(tree, path) === null) return 'no go.mod was found above it';
   const files = await listFiles(toolchain, tree, runner, dirname(path));
   if (typeof files === 'string') return files;

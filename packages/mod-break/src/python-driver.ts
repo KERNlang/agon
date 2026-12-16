@@ -4,7 +4,7 @@ export const SOURCE_FOLDER = 'source';
 
 /** What the host decides once per build. */
 export interface PythonRuleFile {
-  readonly modules: readonly { readonly as: string; readonly name: string }[];
+  readonly modules: readonly { readonly as: string; readonly name: string; readonly path: string }[];
   /** Below the source folder. */
   readonly importRoots: readonly string[];
   readonly declarations: string;
@@ -33,7 +33,8 @@ for standard in (0, 1, 2):
 
 blocked = []
 looking = False
-allowed = (BOX + os.sep, FOLDER + os.sep, "/dev/", "/usr/lib/", "/usr/share/", "/System/", *[path + os.sep for path in sys.path[1:] + SITE_PACKAGES])
+writable = (BOX + os.sep, "/dev/")
+allowed = (*writable, FOLDER + os.sep, "/usr/lib/", "/usr/share/", "/System/", *[path + os.sep for path in sys.path[1:] + SITE_PACKAGES])
 NEVER = {
     "subprocess.Popen": "start a program", "os.system": "start a program", "os.exec": "start a program", "os.posix_spawn": "start a program",
     "os.fork": "start a process", "os.forkpty": "start a process",
@@ -52,17 +53,18 @@ def watch(event, arguments):
         note(NEVER[event] + (" " + repr(arguments[0]) if event.startswith(("subprocess", "os.s", "os.e", "os.p")) else ""))
     elif event in ("open", "os.listdir", "os.scandir") and not looking and arguments and isinstance(arguments[0], (str, bytes)):
         path = os.path.abspath(os.fsdecode(arguments[0]))
-        if path.startswith(allowed):
+        flags = arguments[2] if event == "open" and isinstance(arguments[2], int) else 0
+        writes = flags & (os.O_WRONLY | os.O_RDWR)
+        if path.startswith(writable if writes else allowed):
             return
         looking = True
         try:
             if event == "open":
-                writes = arguments[2] & (os.O_WRONLY | os.O_RDWR) if isinstance(arguments[2], int) else 0
                 os.close(os.open(path, writes | os.O_NONBLOCK))
             else:
                 os.listdir(path)
         except OSError as error:
-            if error.errno in (errno.EPERM, errno.EROFS):
+            if error.errno in (errno.EPERM, errno.EROFS, errno.EACCES) or (error.errno == errno.ENOENT and flags & os.O_CREAT):
                 note("open " + path)
         except ValueError:
             pass
@@ -210,7 +212,7 @@ def load():
     for module in rule["modules"]:
         names[module["as"]] = importlib.import_module(module["name"])
         origin = getattr(names[module["as"]], "__file__", None) or ""
-        if not origin.startswith(SOURCE + os.sep):
+        if origin != os.path.join(SOURCE, module["path"]):
             raise ImportError("the name " + module["name"] + " belongs to another module: " + (origin or "a built-in one"))
     if rule["declarations"].strip():
         exec(compile(textwrap.dedent(rule["declarations"]), RULE_CODE + "declarations>", "exec"), names)

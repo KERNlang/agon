@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { accessSync, chmodSync, constants, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, sep } from 'node:path';
 
@@ -20,10 +20,17 @@ const MAX_ERROR_LINES = 4;
 
 const isBelow = (folder: string, path: string): boolean => path === folder || path.startsWith(folder + sep);
 
+function isProgram(path: string): boolean {
+  try {
+    accessSync(path, constants.X_OK);
+    return statSync(path).isFile();
+  } catch { return false; }
+}
+
 /** Asks the installed Go where it is, from a folder outside of the repository. A text says why there is none. */
 export function findGo(repoRoot: string): GoToolchain | string {
   const own = realpathSync(repoRoot);
-  const program = (process.env.PATH ?? '').split(':').filter((folder) => folder.startsWith('/')).map((folder) => join(folder, 'go')).find((path) => existsSync(path));
+  const program = (process.env.PATH ?? '').split(':').filter((folder) => folder.startsWith('/')).map((folder) => join(folder, 'go')).find(isProgram);
   if (!program) return 'the Go toolchain was not found on the PATH';
   if (isBelow(own, realpathSync(program))) return `${program} is a file of the repository`;
   try {
@@ -72,6 +79,7 @@ async function runGo(toolchain: GoToolchain, tree: SourceTree, runner: Runner, f
     env: {
       GOROOT: toolchain.root, GOMODCACHE: toolchain.moduleCache || join(boxDir, 'modules'), GOPATH: join(boxDir, 'home/go'), GOCACHE: cacheDir, GOTMPDIR: join(boxDir, 'tmp'),
       GOFLAGS: `-mod=${vendored ? 'vendor' : 'readonly'}`, GOPROXY: 'off', GOSUMDB: 'off', GOTOOLCHAIN: 'local', GOENV: 'off', GOTELEMETRY: 'off', CGO_ENABLED: '0',
+      ...vendored ? { GOWORK: 'off' } : {},
     },
   }, { timeoutMs: Math.min(remaining, runner.processMs * BUILD_TIME_FACTOR), memoryMb: runner.memoryMb, signal: runner.signal });
   runner.signal.throwIfAborted();
@@ -81,7 +89,7 @@ async function runGo(toolchain: GoToolchain, tree: SourceTree, runner: Runner, f
 
 /** Go files of a package that belong to the build on this system. */
 export async function listFiles(toolchain: GoToolchain, tree: SourceTree, runner: Runner, folder: string): Promise<readonly string[] | string> {
-  const listed = await runGo(toolchain, tree, runner, folder, () => ['list', '-f', '{{join .GoFiles "\\n"}}', '.']);
+  const listed = await runGo(toolchain, tree, runner, folder, () => ['list', '-e', '-f', '{{join .GoFiles "\\n"}}', '.']);
   return listed.ok ? listed.output.split('\n').filter(Boolean) : listed.reason;
 }
 

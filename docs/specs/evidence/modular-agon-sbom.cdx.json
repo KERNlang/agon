@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:8e30223b-343c-55ef-a3ab-01252f541db4",
+  "serialNumber": "urn:uuid:9d576d23-c5bd-5e35-a42b-464ba63f2fa2",
   "version": 1,
   "metadata": {
     "component": {
@@ -38,7 +38,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8f7b79e46408977a2f2e85664c8db018799068c551fc2fa3fa3a62918c7c2ca1"
+          "content": "a554813b6668b20a63115499c6a01cc8d5faf486e13829e528623c1b568d14c2"
         }
       ],
       "licenses": [
@@ -51,7 +51,7 @@
       "properties": [
         {
           "name": "npm:integrity",
-          "value": "sha512-7wsMeHGo+ppeIovoP/SMwgYsh7xmN33IXWCVsWFYKwvYXW67ZyB4jF/yQshMh82cYQ0BXWMPJUIHH5FhUb/Dcw=="
+          "value": "sha512-zxkeLL2qwyUSNy6eEBO4bSmOD7vuRew9At+4L594Bx98e/9o7Rx0m+zq9kMZKoxlOrdgqwuvGrB1feerXI4n6Q=="
         },
         {
           "name": "agon:class",
@@ -248,7 +248,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "c85908626178494eacf4a425bab3f5e0de96e5bbd040942d0f0d7495f6b74105"
+          "content": "539e833f10a7143789db038b2ec660c2ccb4b0e7211ced67c42031569e3d0c2e"
         }
       ],
       "licenses": [
@@ -261,7 +261,7 @@
       "properties": [
         {
           "name": "npm:integrity",
-          "value": "sha512-a+cj3vKClIlABAIo7VcL2ZZulbK6h+2Zf/hOBVGAszdH7LJjetxKCOq1TlISXEFblPAnlrTxwd00+Of5zyTtYw=="
+          "value": "sha512-CWb3PZPPZVeeTUxU5jlNf5+A/TwRSGPaPh9qthSWWiPU6Mthrv4eP3nzdy59aSGPbhAkfyG4cAD2SEyrdGitFQ=="
         },
         {
           "name": "agon:class",

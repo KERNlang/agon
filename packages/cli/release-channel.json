@@ -86,10 +86,10 @@
         "@kernlang/agon-support-engine-runtime"
       ],
       "sourceLocator": "@kernlang/agon-support-worktree@1.0.0",
-      "integrity": "sha512-a+cj3vKClIlABAIo7VcL2ZZulbK6h+2Zf/hOBVGAszdH7LJjetxKCOq1TlISXEFblPAnlrTxwd00+Of5zyTtYw==",
-      "contentHash": "sha256:c85908626178494eacf4a425bab3f5e0de96e5bbd040942d0f0d7495f6b74105",
+      "integrity": "sha512-CWb3PZPPZVeeTUxU5jlNf5+A/TwRSGPaPh9qthSWWiPU6Mthrv4eP3nzdy59aSGPbhAkfyG4cAD2SEyrdGitFQ==",
+      "contentHash": "sha256:539e833f10a7143789db038b2ec660c2ccb4b0e7211ced67c42031569e3d0c2e",
       "manifestHash": "sha256:aadf423ed0b93fd854f3c33c6018b948455a2c863cf6f703844df2b518df9386",
-      "payloadHash": "sha256:00f8c8bc2f28a85501234cd1cba37c11140cffbccb721e7dc039738bdba1bb22"
+      "payloadHash": "sha256:225251689310c64189bb5fc1c15e133ef84494afa6c2ae7844b9b656148c81b5"
     },
     {
       "id": "@kernlang/agon-support-panel",
@@ -2013,7 +2013,7 @@
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=1.0.0 <2"
         },
-        "integrity": "sha512-a+cj3vKClIlABAIo7VcL2ZZulbK6h+2Zf/hOBVGAszdH7LJjetxKCOq1TlISXEFblPAnlrTxwd00+Of5zyTtYw==",
+        "integrity": "sha512-CWb3PZPPZVeeTUxU5jlNf5+A/TwRSGPaPh9qthSWWiPU6Mthrv4eP3nzdy59aSGPbhAkfyG4cAD2SEyrdGitFQ==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-support-worktree/-/agon-support-worktree-1.0.0.tgz"
       },
       "node_modules/@kernlang/protocol": {

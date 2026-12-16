@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describeModelCallFailure, isModelOutputPart } from '../../packages/core/src/api/model-call-retry.js';
 import { createResumeSession } from '../../packages/core/src/persistent-session.js';
 import { cleanupTestAgonHome, setupTestAgonHome } from '../helpers/agon-home.js';
 
@@ -105,6 +106,63 @@ describe('Cesar model-call retry against a real HTTP stub', () => {
     expect(toolCalls).toBe(0);
     expect(ofType(chunks, 'error')).toHaveLength(1);
     expect(retryStatuses(chunks)).toHaveLength(0);
+  });
+
+  it('retries a refused connection instead of failing the turn while the engine restarts', async () => {
+    const baseUrl = await startStub((_req, res) => respondText(res, 'recovered'));
+    const { port } = server.address() as AddressInfo;
+    await new Promise((resolve) => server.close(resolve));
+    const session = await sessionFor(baseUrl);
+
+    const chunks: any[] = [];
+    for await (const chunk of session.send({ message: 'go' })) {
+      chunks.push(chunk);
+      if (chunk.metadata?.phase === 'waiting' && !server.listening) await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', resolve));
+    }
+
+    expect(retryStatuses(chunks)[0]?.content).toMatch(/engine unreachable, retry 1\/5/);
+    expect(ofType(chunks, 'text').map((c) => c.content).join('')).toBe('recovered');
+    expect(ofType(chunks, 'error')).toHaveLength(0);
+  });
+
+  it.each([
+    ['text', { type: 'text', text: '' }],
+    ['thinking', { type: 'thinking', thinking: '' }],
+    ['tool', { type: 'tool_use', id: 'call_1', name: 'Bash', input: {} }],
+  ])('retries an overload that arrives after an empty %s block opened, since nothing was shown or run', async (_name, block) => {
+    const baseUrl = await startStub((_req, res, n) => {
+      res.writeHead(200, { 'content-type': 'text/event-stream' });
+      const event = (data: Record<string, unknown>) => res.write(`event: ${data.type}\ndata: ${JSON.stringify(data)}\n\n`);
+      event({ type: 'message_start', message: { id: 'm1', type: 'message', role: 'assistant', content: [], model: 'm', stop_reason: null, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } } });
+      event({ type: 'content_block_start', index: 0, content_block: n === 1 ? block : { type: 'text', text: '' } });
+      if (n === 1) {
+        event({ type: 'error', error: { type: 'overloaded_error', message: 'Overloaded' } });
+      } else {
+        event({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'recovered' } });
+        event({ type: 'content_block_stop', index: 0 });
+        event({ type: 'message_delta', delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 1 } });
+        event({ type: 'message_stop' });
+      }
+      res.end();
+    });
+    const session = await sessionFor(baseUrl, {}, 'anthropic');
+
+    const chunks = await collect(session.send({ message: 'go' }));
+
+    expect(requestTimes).toHaveLength(2);
+    expect(toolCalls).toBe(0);
+    expect(ofType(chunks, 'text').map((c) => c.content).join('')).toBe('recovered');
+    expect(ofType(chunks, 'error')).toHaveLength(0);
+  });
+
+  it('lets a transient-looking wrapper hide the status or the Retry-After of the provider', () => {
+    const wrap = (cause: Record<string, unknown>) => Object.assign(new Error('wrapper'), { isRetryable: true, cause });
+    expect(describeModelCallFailure(wrap({ statusCode: 400 }), false)).toMatchObject({ retryable: false, statusCode: 400 });
+    expect(describeModelCallFailure(wrap({ statusCode: 429, responseHeaders: { 'retry-after': '7' } }), false)).toMatchObject({ retryable: true, statusCode: 429, retryAfterMs: 7_000 });
+  });
+
+  it('counts the end of a tool input as output although the tool call itself is what gets shown and run', () => {
+    expect(['tool-input-end', 'tool-call', 'tool-input-delta'].map(isModelOutputPart)).toEqual([false, true, true]);
   });
 
   it('surfaces a stream that dies after text as an error instead of a silently truncated answer', async () => {

@@ -91,6 +91,8 @@ const cli = Object.freeze({
     deadline: "Overall review deadline in seconds; seats still running when it expires are stopped",
   },
 });
+const MAX_DIFF_FIELD = 'max-diff-chars';
+const MAX_DIFF_FLAG = `--${MAX_DIFF_FIELD}`;
 const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const cesarSchema = Object.freeze({
   type: "object",
@@ -110,12 +112,12 @@ export async function runReview(
   raw: Json,
   context: Parameters<ModServices["engines"]["dispatch"]>[2],
   services: ModServices,
-  evidence: { readonly mutationEvidence?: string; readonly batch?: ReviewTarget; readonly extraContext?: ExtraContext; readonly notify?: ReviewNotify } = {},
+  evidence: { readonly mutationEvidence?: string; readonly batch?: ReviewTarget; readonly extraContext?: ExtraContext; readonly notify?: ReviewNotify; readonly limitFlag?: string } = {},
 ): Promise<CommandResult> {
   const input = raw as Record<string, Json>;
   const format = parseReviewFormat(input.format);
   if (!format) return { exitCode: 1, stderr: 'Unknown review format. Use json, text, or sarif.\n' };
-  if (isMultiTreeInput(input)) return runMultiTreeReview(input, format, context, services, (treeInput, treeContext, extraContext) => runReview(treeInput, treeContext, services, { ...evidence, ...(extraContext ? { extraContext } : {}) }), { ...(evidence.notify ? { notify: evidence.notify } : {}), ...(evidence.extraContext ? { extraContext: evidence.extraContext } : {}) });
+  if (isMultiTreeInput(input)) return runMultiTreeReview(input, format, context, services, (treeInput, treeContext, extraContext) => runReview(treeInput, treeContext, services, { ...evidence, ...(extraContext ? { extraContext } : {}) }), { ...(evidence.notify ? { notify: evidence.notify } : {}), ...(evidence.limitFlag ? { limitFlag: evidence.limitFlag } : {}), ...(evidence.extraContext ? { extraContext: evidence.extraContext } : {}) });
   const extra = evidence.extraContext ?? loadExtraContext(input, context, evidence.notify);
   if (extra && "error" in extra) return { exitCode: 1, stderr: `${extra.error}\n` };
   const maxDiffChars = seconds(input["max-diff-chars"]);
@@ -130,7 +132,7 @@ export async function runReview(
         context.cwd,
         text(input.base) || undefined,
         split ? Number.POSITIVE_INFINITY : limit,
-        "--max-diff-chars",
+        evidence.limitFlag,
       );
       if (split && resolved.diff.length > limit) {
         return await runSplitReview(resolved, limit, input, format, context, services,
@@ -181,18 +183,19 @@ export async function runReview(
     return { exitCode: 1, stderr: 'Review maxParallel must be a positive integer.\n' };
   }
   const deadline = { startedAtMs: Date.now(), ...(deadlineSeconds !== undefined ? { seconds: deadlineSeconds } : {}), now: () => Date.now(), seatCeilingsSeconds: [] };
+  const shortfall = routed ? routingShortfallMessage(routed) : undefined;
+  const refusal = routed?.identitiesVerifiable ? shortfall : undefined;
   const run = await services.runs?.start("review", text(input.label) || undefined, context);
   const manifestPath = routed ? await persistRoutingManifest(run, routed, context, services) : undefined;
-  const shortfall = routed ? routingShortfallMessage(routed) : undefined;
-  if (routed && shortfall && routed.identitiesVerifiable) {
+  if (routed && refusal) {
     if (run)
       await services.runs?.finish(run, {
         mode: "review", startedAt: run.startedAt, endedAt: new Date().toISOString(), engines: [],
-        requested: engines, timeoutSec: timeoutSeconds ?? null, summary: shortfall, ok: false,
+        requested: engines, timeoutSec: timeoutSeconds ?? null, summary: refusal, ok: false,
       }, context);
     return {
       exitCode: 1,
-      stderr: `${shortfall}.${manifestPath ? ` Routing manifest: ${manifestPath}` : ""}\n`,
+      stderr: `${refusal}.${manifestPath ? ` Routing manifest: ${manifestPath}` : ""}\n`,
       result: { target: target.label, routing: routingSummary(routed, manifestPath), reviews: [], findings: [] } as Json,
     };
   }
@@ -205,6 +208,7 @@ export async function runReview(
   const diff = redactSecretsPreservingLines(target.diff);
   const seatTimeout = timeoutSeconds !== undefined && deadlineSeconds !== undefined
     ? Math.min(timeoutSeconds, deadlineSeconds) : timeoutSeconds;
+  await extra?.announce();
   const seats = await mapWithLimit(engines, maxParallel, (engineId) => runSeat({
       engineId,
       ...(roles.has(engineId) ? { role: roles.get(engineId) } : {}),
@@ -359,7 +363,7 @@ export const createMod: AgonModFactory = (services) =>
           "Run a non-interactive evidence-grounded review of a Git diff",
         inputSchema: schema,
         cli,
-        run: (input: Json, context: any) => runReview(input, context, services),
+        run: (input: Json, context: any) => runReview(input, context, services, { limitFlag: MAX_DIFF_FLAG }),
       };
       d.push(registrar.command("cli", { id: "cliCommands:0063", ...command }));
       d.push(
@@ -375,11 +379,31 @@ export const createMod: AgonModFactory = (services) =>
             if (!Array.isArray(parsed.context)) return runReview(reviewIntentInput(parsed), context, services, { notify });
             return (async function* (): AsyncGenerator<OutputEvent> {
               const reviewInput = reviewIntentInput(parsed);
-              const notices: string[] = [];
-              const extraContext = loadExtraContext(reviewInput, context, message => notices.push(message));
+              let announce!: (message: string) => void;
+              let shown!: () => void;
+              const announced = new Promise<string>(resolve => { announce = resolve; });
+              const wasShown = new Promise<void>(resolve => { shown = resolve; });
+              const extraContext = loadExtraContext(reviewInput, context, message => { announce(message); return wasShown; });
               if (extraContext && "error" in extraContext) { yield { type: "result", result: { exitCode: 1, stderr: `${extraContext.error}\n` } }; return; }
-              for (const message of notices) yield { type: "progress", message };
-              yield { type: "result", result: await runReview(reviewInput, context, services, { notify, ...(extraContext ? { extraContext } : {}) }) };
+              const closed = new AbortController();
+              const review = runReview(reviewInput, { ...context, signal: AbortSignal.any([context.signal, closed.signal]) }, services, { notify, ...(extraContext ? { extraContext } : {}) });
+              const message = await Promise.race([announced, review.then(() => undefined)]);
+              if (message !== undefined) {
+                let resumed = false;
+                try {
+                  yield { type: "progress", message };
+                  resumed = true;
+                } finally {
+                  if (!resumed) {
+                    closed.abort();
+                    void review.catch(error => {
+                      if (error !== closed.signal.reason) services.logger?.warn(`review stopped: ${error instanceof Error ? error.message : String(error)}`);
+                    });
+                  }
+                  shown();
+                }
+              }
+              yield { type: "result", result: await review };
             })();
           },
         }),
@@ -389,7 +413,7 @@ export const createMod: AgonModFactory = (services) =>
         "tuiSlashCommands:0057",
         "tuiSlashCommands:0058",
       ])
-        d.push(registrar.command("tui", { id, ...command }));
+        d.push(registrar.command("tui", { id, ...command, run: (input, context) => runReview(input, context, services) }));
       d.push(
         registrar.tool("mcp", {
           id: "mcpTools:0021",
@@ -397,7 +421,7 @@ export const createMod: AgonModFactory = (services) =>
           inputSchema: schema,
           effect: "process",
           run: async (input, context) =>
-            commandResultToToolResult(await runReview(input, context, services)),
+            commandResultToToolResult(await runReview(input, context, services, { limitFlag: MAX_DIFF_FIELD })),
         }),
       );
       for (const id of [

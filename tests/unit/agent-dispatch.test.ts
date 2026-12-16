@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildCommand, supportsAgentMode, resolveAgentArgs } from '../../packages/adapter-cli/src/adapter-helpers.js';
+import { configSet } from '@kernlang/agon-core';
+import { cleanupTestAgonHome, setupTestAgonHome } from '../helpers/agon-home.js';
 import { EngineRegistry } from '../../packages/core/src/signals/engine-registry.js';
 import type { EngineDefinition } from '../../packages/core/src/models/types.js';
 import { join, dirname } from 'node:path';
@@ -53,15 +55,21 @@ describe('Agent Dispatch', () => {
       expect(args).not.toContain('yolo');
     });
 
-    it('agy passes no --model flag (the agy CLI has none) and prompt follows --print', () => {
-      const reg = loadRegistry();
-      const engine = reg.get('agy');
-      const binary = '/usr/local/bin/agy';
-      // agent mode is left agentic — no inline-answer preamble — so the prompt is verbatim.
-      const { args } = buildCommand(engine, 'agent', 'fix the bug', '/tmp', 120, binary);
-      expect(args).not.toContain('--model');
-      const printIdx = args.indexOf('--print');
-      expect(args[printIdx + 1]).toBe('fix the bug');
+    it.each(['exec', 'review', 'agent'] as const)('agy %s runs on the configured model, and --print still gets the prompt', (mode) => {
+      const home = setupTestAgonHome('agy-model');
+      try {
+        const engine = loadRegistry().get('agy');
+        const build = () => buildCommand(engine, mode, 'fix the bug', '/tmp', 120, '/usr/local/bin/agy');
+        const unset = build();
+        expect(unset.args).not.toContain('--model');
+        configSet('engineModels', { agy: 'gemini-4-neon' });
+        const { args, promptArg } = build();
+        expect(args[args.indexOf('--model') + 1]).toBe('gemini-4-neon');
+        expect(args[args.indexOf('--print') + 1]).toBe(promptArg);
+        expect(args.filter((arg) => !['--model', 'gemini-4-neon'].includes(arg))).toEqual(unset.args);
+      } finally {
+        cleanupTestAgonHome(home);
+      }
     });
 
     it('uses Kimi Code agent args without permissive flags', () => {

@@ -134,6 +134,47 @@ describe('turn undo never destroys later work', () => {
   });
 });
 
+describe('turn undo keeps a change made by someone else between two edits of one turn', () => {
+  const change = (kind: string, file: string) => {
+    if (kind === 'deleted') rmSync(join(cwd, file));
+    else writeFileSync(join(cwd, file), kind === 'binary' ? Buffer.from([0x6d, 0x00, 0x65]) : 'my own work\n');
+    if (existsSync(join(cwd, file))) utimesSync(join(cwd, file), new Date(), new Date(Date.now() + 5_000));
+  };
+  const onDisk = (file: string) => existsSync(join(cwd, file)) ? readFileSync(join(cwd, file), 'latin1') : null;
+
+  it.each([
+    ['existing', 'text', 'Edit'], ['existing', 'binary', 'Write'], ['existing', 'deleted', 'Edit'], ['created', 'text', 'Edit'],
+  ])('a failed later edit does not make undo destroy the user version: %s file, %s change, %s fails', async (origin, kind, tool) => {
+    if (origin === 'existing') writeFileSync(join(cwd, 'mine.txt'), 'original\n');
+    writeFileSync(join(cwd, 'other.txt'), 'original\n');
+    markUserTurnBoundary();
+    await write('mine.txt', 'cesar\n');
+    await write('other.txt', 'cesar\n');
+    change(kind, 'mine.txt');
+    const userVersion = onDisk('mine.txt');
+    const failed = await run(tool, { file_path: 'mine.txt', old_string: 'cesar', new_string: 'again', content: 'again' });
+    expect(failed.ok).toBe(false);
+
+    const report = await undo();
+
+    expect(onDisk('mine.txt')).toBe(userVersion);
+    expect(read('other.txt')).toBe('original\n');
+    expect(report).toMatch(/refused mine\.txt: .*between two edits/);
+    expect(report).not.toMatch(/reported failure/);
+  });
+
+  it('a later edit on top of the user version does not make undo throw that version away', async () => {
+    writeFileSync(join(cwd, 'mine.txt'), 'original\n');
+    markUserTurnBoundary();
+    await write('mine.txt', 'cesar\n');
+    writeFileSync(join(cwd, 'mine.txt'), 'my own work\n');
+    await write('mine.txt', 'my own work\nplus cesar\n');
+
+    expect(await undo()).toMatch(/refused mine\.txt: .*between two edits/);
+    expect(read('mine.txt')).toBe('my own work\nplus cesar\n');
+  });
+});
+
 describe('turn undo treats one user turn as a unit', () => {
   it('turn with continuations reverts as one, to the first pre-state, with exact bytes', async () => {
     const original = Buffer.from([0x63, 0x61, 0x66, 0xe9, 0x0a]);

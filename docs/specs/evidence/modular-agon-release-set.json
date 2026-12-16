@@ -824,10 +824,10 @@
         "size": 127333
       }
     ],
-    "payloadHash": "sha256:5014fe0e89529da70852ab61961f3eb196750a42f9349377dff23304388b2709",
-    "integrity": "sha512-SNPes6VqEHYk/Vf3nGhYu+MRZ3U8MK60b03iRP2OTqmlS9NVfg+VE+l/ucMy/ucBMf0TqEnWfJDOC0m+CmhdVg==",
-    "shasum": "69658d692784bc48025c4c91d9e2a58fc46f4b49",
-    "tarballHash": "sha256:5f0fd0834f9c32fa2614e25e3a00bf3f694bf1daed1cebce220f129a779c1fb8",
+    "payloadHash": "sha256:d047a47ae43e1d49a6dd175da48d4f3ca7250fec30f3da889a9a0a2273994ae6",
+    "integrity": "sha512-mWR9aAyqV3za6KaIzjbD6QRz+dNve0EPpsHrZoqBGv1fzjCKGUlwncaXLBDOWMmvZdOm7kxlnN4Yd+fgN1EOJg==",
+    "shasum": "3c7229c56501c3722f1779372c5b31e5192a40d7",
+    "tarballHash": "sha256:3954b2d8112ae83f099830ab1f7de151f3bf374bda16e78dcc348ca950c1e3fa",
     "packageJsonHash": "sha256:bad1a80d2913b8d7e6d96279ea638c0c390ecb235dcf12dc9e1693ca6f9339b1"
   },
   "packages": [
@@ -1850,9 +1850,9 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=1.0.0 <2"
       },
-      "packedBytes": 56227,
-      "unpackedBytes": 206249,
-      "fileCount": 33,
+      "packedBytes": 57806,
+      "unpackedBytes": 211666,
+      "fileCount": 34,
       "files": [
         {
           "path": "dist/dependency-overlay.d.ts",
@@ -1888,7 +1888,7 @@
         },
         {
           "path": "dist/index.js",
-          "size": 151552
+          "size": 156205
         },
         {
           "path": "dist/mutant-compile-check.d.ts",
@@ -1904,7 +1904,7 @@
         },
         {
           "path": "dist/mutation-languages.d.ts",
-          "size": 3655
+          "size": 3656
         },
         {
           "path": "dist/mutation-lexer.d.ts",
@@ -1912,7 +1912,7 @@
         },
         {
           "path": "dist/mutation-operators.d.ts",
-          "size": 650
+          "size": 901
         },
         {
           "path": "dist/mutation-runner.d.ts",
@@ -1959,6 +1959,10 @@
           "size": 1256
         },
         {
+          "path": "dist/rvalue-reference.d.ts",
+          "size": 512
+        },
+        {
           "path": "dist/shell-quote.d.ts",
           "size": 59
         },
@@ -1987,10 +1991,10 @@
           "size": 814
         }
       ],
-      "payloadHash": "sha256:79c03f839c0fafbaf6ff8e8af4e5c3c38974e1c950af956c4b8f82d18a58360e",
-      "integrity": "sha512-EG1zbwpAGQCwgLCJ4RaZQ3ab2//rF4DUbuQ9UFqM07Tjb7JD8YRqZc9NnuMnJV0joK+ymDN1inQghowa2PApZw==",
-      "shasum": "800825340dcb57393da087db1c14f7d2569368d9",
-      "tarballHash": "sha256:0007286c522481a58be2c54b64106786f4df8d0fd9cd81bfa71e31bea28fb677",
+      "payloadHash": "sha256:00f8c8bc2f28a85501234cd1cba37c11140cffbccb721e7dc039738bdba1bb22",
+      "integrity": "sha512-a+cj3vKClIlABAIo7VcL2ZZulbK6h+2Zf/hOBVGAszdH7LJjetxKCOq1TlISXEFblPAnlrTxwd00+Of5zyTtYw==",
+      "shasum": "4e3d288f55e3a3af342f726290d43cdc2bf6175a",
+      "tarballHash": "sha256:c85908626178494eacf4a425bab3f5e0de96e5bbd040942d0f0d7495f6b74105",
       "packageJsonHash": "sha256:aadf423ed0b93fd854f3c33c6018b948455a2c863cf6f703844df2b518df9386",
       "manifestHash": "sha256:aadf423ed0b93fd854f3c33c6018b948455a2c863cf6f703844df2b518df9386"
     },

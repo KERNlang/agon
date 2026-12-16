@@ -1,3 +1,5 @@
+import type { Encoded } from './inputs.js';
+
 export const RESULT_FILE = 'result.json';
 
 export interface HarnessParameters {
@@ -29,6 +31,23 @@ export interface HarnessResult {
   readonly executed: readonly string[];
   readonly blocked: readonly string[];
   readonly message: string;
+  /** Only from drivers: how often a step was chosen but its condition did not hold. */
+  readonly notApplicable?: number;
+  /** Only from drivers: the steps of the failure with their encoded values. */
+  readonly calls?: readonly DriverCall[];
+}
+
+export interface DriverCall { readonly step: number; readonly value: Encoded }
+
+/** Shrinking must stay on the failure that was found first. A smaller case that fails differently is another problem. */
+export function sameProblem(left: RuleFailure, right: RuleFailure): boolean {
+  const errorName = (failure: RuleFailure) => failure.code === 'crash' ? `${failure.step} ${failure.actual.split(':', 1)[0]}` : '';
+  return left.code === right.code && errorName(left) === errorName(right);
+}
+
+export function replayPathOf(counterexample: unknown): string {
+  const match = /\/\*replayPath=("[^"]*")\*\/$/.exec(String(counterexample));
+  return match ? JSON.parse(match[1]!) as string : '';
 }
 
 const STATUSES: readonly string[] = ['loaded', 'started', 'passed', 'failed', 'error', 'interrupted'] satisfies HarnessStatus[];

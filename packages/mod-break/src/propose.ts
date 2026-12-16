@@ -5,6 +5,8 @@ import type { InvocationContext } from '@kernlang/agon-mod-api';
 
 import { ask, untrusted, UNTRUSTED_NOTICE } from './engines.js';
 import type { EngineLimits, EnginePort } from './engines.js';
+import type { LanguageSupport } from './language.js';
+import { profileExtensions } from './languages.js';
 import { isSameStatement, parseAnswer } from './rules.js';
 import type { ParsedAnswer, ProposedIdea, Rule } from './rules.js';
 import type { ProjectFile } from './project-file.js';
@@ -31,8 +33,8 @@ export interface Proposal {
   readonly answers: ReadonlyMap<string, { readonly seconds: number; readonly answer: string }>;
 }
 
-export function readModules(checkout: string, target: BreakTarget): Map<string, string> {
-  return new Map(Object.keys(target.modules).map((path) => [path, readFileSync(join(checkout, path), 'utf8')]));
+export function readModules(checkout: string, paths: readonly string[]): Map<string, string> {
+  return new Map(paths.map((path) => [path, readFileSync(join(checkout, path), 'utf8')]));
 }
 
 function numbered(source: string, changed: readonly number[]): string {
@@ -50,8 +52,20 @@ function projectKnowledge(project: ProjectFile | null): string {
   return parts.map((part) => `${part}\n\n`).join('');
 }
 
+const filesOf = (language: LanguageSupport): string => profileExtensions(language.id).join(', ');
+
+function answerFormat(languages: readonly LanguageSupport[]): string {
+  const [only, ...others] = languages;
+  if (others.length === 0) return `{"rules":[${only!.ruleFormat}]}`;
+  return `{"rules":[...]}, where a rule looks like this:\n${languages.map((language) => `For ${filesOf(language)} files:\n${language.ruleFormat}`).join('\n')}`;
+}
+
+function howRulesRun(languages: readonly LanguageSupport[], hasGit: boolean): string {
+  return languages.map((language) => `How the code parts run${languages.length > 1 ? ` for ${filesOf(language)} files` : ''}:\n${language.instructions(hasGit)}`).join('\n\n');
+}
+
 function buildPrompt(
-  target: BreakTarget, sources: ReadonlyMap<string, string>, intent: string, maxRules: number, instructions: string, callers: string, project: ProjectFile | null, focus: string,
+  target: BreakTarget, sources: ReadonlyMap<string, string>, intent: string, maxRules: number, languages: readonly LanguageSupport[], hasGit: boolean, callers: string, project: ProjectFile | null, focus: string,
 ): string {
   return `You look for real bugs in a code change with property-based and stateful testing.
 ${UNTRUSTED_NOTICE}
@@ -63,18 +77,10 @@ Prefer rules whose failure shows the problem by itself, through what the code re
 Decide quickly: take the first promising idea and write it down. One strong rule with short code is better than several elaborate ones.
 
 Answer with one JSON object and nothing else:
-{"rules":[{
-  "kind": "invariant" or "no-crash",
-  "statement": "one sentence that says what must always hold",
-  "file": "changed file", "line": 12, "quote": "the exact text of that line, which the rule is about",
-  "modules": [{"as":"undo","path":"changed file to import"}],
-  "setup": "code", "steps": [{"name":"insert","values":"fc.string()","when":"code","run":"code"}],
-  "check": "code", "teardown": "code"
-}]}
+${answerFormat(languages)}
 If nothing in this change can be tested this way, answer {"rules":[],"reason":"why"}.
 
-How the code parts run:
-${instructions}
+${howRulesRun(languages, hasGit)}
 
 Changed modules you may import: ${JSON.stringify([...sources.keys()])}
 
@@ -130,12 +136,12 @@ async function collectAnswers(
 
 export async function proposeRules(
   engines: EnginePort, candidates: readonly string[], target: BreakTarget, sources: ReadonlyMap<string, string>,
-  intent: string, maxRules: number, instructions: string, callers: string, seed: number, project: ProjectFile | null, context: InvocationContext, limits: EngineLimits | null,
+  intent: string, maxRules: number, languages: readonly LanguageSupport[], hasGit: boolean, callers: string, seed: number, project: ProjectFile | null, context: InvocationContext, limits: EngineLimits | null,
 ): Promise<Proposal> {
   const notes: string[] = [];
   if (!limits) return { proposers: [], rules: [], nothingSuitable: null, ideas: new Map(), answers: new Map(), notes: ['no engine was asked: out of time'] };
   const answered = await collectAnswers(engines, candidates,
-    (index) => buildPrompt(target, sources, intent, maxRules, instructions, callers, project, FOCUSES[(seed + index) % FOCUSES.length]!),
+    (index) => buildPrompt(target, sources, intent, maxRules, languages, hasGit, callers, project, FOCUSES[(seed + index) % FOCUSES.length]!),
     (engine, answer) => parseAnswer(answer, engine, sources, maxRules), context, limits, notes);
   const ideas = new Map<string, readonly ProposedIdea[] | null>();
   for (const { engine, parsed } of answered) {

@@ -7,6 +7,7 @@ import type { PatchFile } from '@kernlang/agon-support-worktree';
 import { isForbidden } from './project-file.js';
 import type { ProjectFile } from './project-file.js';
 import { kindOf } from './languages.js';
+import { isLikelySecret } from './secrets.js';
 import { firstParent, git, resolveCommit, withQuietGit } from './git.js';
 
 export interface BreakTarget {
@@ -27,18 +28,6 @@ export interface BreakTarget {
 }
 
 export interface Untested { readonly path: string; readonly reason: string }
-
-const SECRET_NAMES = [
-  /^\.env/i, /\.(pem|key|p12|pfx|jks|keystore|ppk|kdbx)$/i, /^id_(rsa|dsa|ecdsa|ed25519)/i,
-  /^\.(npmrc|netrc|pypirc|pgpass|htpasswd|git-credentials|dockercfg)$/i,
-  /(^|[._-])(credentials?|secrets?|service[._-]?account)([._-].*)?(\.(json|ya?ml|toml|ini|txt|cfg|conf|csv|xml|properties)|(^|\/)[^.]*)$/i,
-];
-const SECRET_FOLDER = /(^|\/)\.(ssh|aws|gnupg|azure|kube)\//i;
-
-export function isLikelySecret(path: string): boolean {
-  const name = path.slice(path.lastIndexOf('/') + 1);
-  return SECRET_FOLDER.test(path) || SECRET_NAMES.some((pattern) => pattern.test(name));
-}
 
 interface Revisions { readonly label: string; readonly commit: string; readonly base: string | null }
 

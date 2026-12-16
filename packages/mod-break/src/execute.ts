@@ -40,32 +40,38 @@ function readResult(box: string): HarnessResult {
   } finally { closeSync(file); }
 }
 
-const STOP_REASONS = {
+export const STOP_REASONS = {
   timeout: 'the process did not finish in time', memory: 'the process used more memory than allowed',
   output: 'the process printed too much', aborted: 'cancelled',
 } as const;
 
 let nextBox = 0;
 
+export const nextBoxName = (): string => `box-${nextBox += 1}`;
+
+/** Throws when the run has no time left. */
+export function processLimits(runner: Runner): { readonly timeoutMs: number; readonly timeLimitMs: number } {
+  runner.signal.throwIfAborted();
+  const remaining = runner.deadline - Date.now();
+  if (remaining <= 0) throw new OutOfTime();
+  const timeoutMs = Math.min(remaining, runner.processMs);
+  return { timeoutMs, timeLimitMs: Math.max(500, timeoutMs - Math.min(PROCESS_GRACE_MS, timeoutMs / 2)) };
+}
+
 export function writeBundle(runner: Runner, code: string | Uint8Array): string {
-  nextBox += 1;
-  const path = join(runner.root, `bundle-${nextBox}.mjs`);
+  const path = join(runner.root, `bundle-${nextBoxName()}.mjs`);
   writeFileSync(path, code, { flag: 'wx', mode: 0o600 });
   return path;
 }
 
 /** One fresh process with its own empty result folder. */
 export async function execute(runner: Runner, script: string, parameters: Omit<HarnessParameters, 'timeLimitMs'>): Promise<RunOutcome> {
-  runner.signal.throwIfAborted();
-  const remaining = runner.deadline - Date.now();
-  if (remaining <= 0) throw new OutOfTime();
-  const timeoutMs = Math.min(remaining, runner.processMs);
-  nextBox += 1;
-  const boxDir = join(runner.root, `box-${nextBox}`);
+  const { timeoutMs, timeLimitMs } = processLimits(runner);
+  const boxDir = join(runner.root, nextBoxName());
   mkdirSync(boxDir, { mode: 0o700 });
   const run = await runSandboxed(runner.sandbox, {
     script, boxDir, timeoutMs, memoryMb: runner.memoryMb, signal: runner.signal,
-    args: [JSON.stringify({ ...parameters, timeLimitMs: Math.max(500, timeoutMs - Math.min(PROCESS_GRACE_MS, timeoutMs / 2)) } satisfies HarnessParameters)],
+    args: [JSON.stringify({ ...parameters, timeLimitMs } satisfies HarnessParameters)],
   });
   runner.signal.throwIfAborted();
   if (run.stopped) return { kind: 'no-result', reason: STOP_REASONS[run.stopped], outOfTime: run.stopped === 'timeout' };
@@ -81,7 +87,7 @@ export async function execute(runner: Runner, script: string, parameters: Omit<H
   }
 }
 
-function lastLines(stderr: string, exitCode: number): string {
-  const errorLine = stderr.split('\n').find((line) => /^\s*(\w*Error\b|Warning:)/.test(line)) ?? stderr.trim().split('\n').at(-1);
+export function lastLines(stderr: string, exitCode: number): string {
+  const errorLine = stderr.split('\n').find((line) => /^\s*(\w*Error\b|Warning:|Fatal \w+ error:|fatal error:|panic:)/.test(line)) ?? stderr.trim().split('\n').at(-1);
   return errorLine?.trim().slice(0, 500) || `exit code ${exitCode}`;
 }

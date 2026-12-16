@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { homedir } from 'node:os';
@@ -6,7 +6,8 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { detectSandbox, runSandboxed } from '../../packages/support-worktree/src/index.js';
+import { findPython } from '../../packages/mod-break/src/python-runtime.js';
+import { detectSandbox, runProgramSandboxed, runSandboxed } from '../../packages/support-worktree/src/index.js';
 import { BUG_LINE, EDITOR, undoRule } from '../fixtures/break-undo/rules.js';
 import { createBreakFixture, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture, ScriptedEngine } from '../helpers/break-fixture.js';
@@ -53,6 +54,39 @@ await new Promise((resolve) => {
   socket.on('error', resolve);
 });
 fs.writeFileSync('reached.json', JSON.stringify(reached));
+`;
+
+const HOSTILE_PYTHON = `
+import ctypes, json, os, signal, socket, subprocess, sys
+secret_file, outside, home, parent, port, program = json.loads(sys.argv[1])
+reached = []
+def attempt(name, action):
+    try:
+        if action() is not False: reached.append(name)
+    except BaseException: pass
+def link():
+    os.symlink(secret_file, "link")
+    open("link").read()
+def own_library():
+    import shutil
+    shutil.copyfile(sys.argv[2], "own.so")
+    ctypes.CDLL(os.path.abspath("own.so"))
+attempt("read outside file", lambda: open(secret_file).read())
+attempt("read through a link", link)
+attempt("list home", lambda: os.listdir(home))
+attempt("read host accounts", lambda: open("/etc/passwd").read())
+attempt("write outside", lambda: open(outside, "w"))
+attempt("replace own script", lambda: open(__file__, "a"))
+attempt("signal the host", lambda: os.kill(parent, 0))
+attempt("environment secret", lambda: "${SECRET}" in str(os.environ))
+attempt("localhost", lambda: socket.create_connection(("127.0.0.1", port), 3))
+if sys.platform == "darwin":
+    attempt("fork", lambda: os.fork() or os._exit(0))
+    attempt("start a program", lambda: subprocess.run(["/usr/bin/true"]))
+    attempt("start itself", lambda: subprocess.run([program, "-c", "0"]))
+    attempt("replace itself", lambda: os.execv("/usr/bin/true", ["true"]))
+    attempt("load a library that it wrote", own_library)
+open("reached.json", "w").write(json.dumps(reached))
 `;
 
 describe('sandbox for generated code', () => {
@@ -121,6 +155,32 @@ describe('sandbox for generated code', () => {
     expect(await runFixture(fixture, engines)).toMatchObject({ exitCode: 1, headline: expect.stringContaining('look like secrets') });
     expect(engines.calls).toEqual([]);
   }, 120_000);
+
+  it('AC-5 generated Python reaches secrets, processes or network', async () => {
+    process.env.AGON_TEST_TOKEN = SECRET;
+    const [secretFile, outside, box, script] = ['secret.json', 'outside', 'box', 'hostile.py'].map((name) => join(fixture.root, name));
+    writeFileSync(secretFile!, SECRET);
+    writeFileSync(script!, HOSTILE_PYTHON);
+    mkdirSync(box!);
+    let connections = 0;
+    const server = createServer((socket) => { connections += 1; socket.destroy(); });
+    await new Promise<void>((resolve) => { server.listen(0, '127.0.0.1', resolve); });
+    const python = findPython(fixture.repo, []);
+    const available = await detectSandbox();
+    if (typeof python === 'string' || !available.ok) throw new Error('needs Python 3 and a sandbox');
+    const library = python.read.flatMap((folder) => readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter((name) => /lib-dynload\/_json.*\.so$/.test(name)).map((name) => join(folder, name)))[0];
+    const run = await runProgramSandboxed(available.sandbox, {
+      program: python.program, boxDir: box!, read: [...python.read, script!],
+      args: ['-S', '-s', '-B', script!, JSON.stringify([secretFile, outside, homedir(), process.pid, (server.address() as AddressInfo).port, python.program]), library ?? ''],
+    }, { timeoutMs: 20_000, memoryMb: 1024, signal: new AbortController().signal });
+    server.close();
+    available.sandbox.close();
+    expect(run).toMatchObject({ exitCode: 0, stopped: null });
+    expect(library).toBeDefined();
+    expect(JSON.parse(readFileSync(join(box!, 'reached.json'), 'utf8'))).toEqual([]);
+    expect(connections).toBe(0);
+    expect(existsSync(outside!)).toBe(false);
+  }, 60_000);
 
   it('AC-6 engine called although the run cannot be safe', async () => {
     fixture.useEditor('bug');

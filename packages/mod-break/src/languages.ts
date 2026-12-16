@@ -1,11 +1,12 @@
 import { extname } from 'node:path';
 
-import { isBuildScript, isMutationTestFile, profileFor } from '@kernlang/agon-support-worktree';
+import { isBuildScript, isMutationTestFile, LANGUAGE_PROFILES, profileFor } from '@kernlang/agon-support-worktree';
 
 import { JS_SUPPORT } from './js-language.js';
+import { PYTHON_SUPPORT } from './python-language.js';
 import type { LanguageSupport } from './language.js';
 
-const SUPPORTED: readonly LanguageSupport[] = [JS_SUPPORT];
+const SUPPORTED: readonly LanguageSupport[] = [JS_SUPPORT, PYTHON_SUPPORT];
 
 /** A file type that is missing here is reported as not tested, which is the safe mistake. */
 const NOT_CODE = new Set([
@@ -35,6 +36,8 @@ export function supportById(id: string): LanguageSupport {
 export function supportsOf(paths: readonly string[]): LanguageSupport[] {
   return [...new Set(paths.map(supportOf))];
 }
+
+export const profileExtensions = (id: string): readonly string[] => LANGUAGE_PROFILES.find((profile) => profile.id === id)!.extensions;
 
 export type FileKind = 'testable' | 'no-runner' | 'not-code';
 

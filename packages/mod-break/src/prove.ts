@@ -35,8 +35,10 @@ export function enclosingFunction(source: string, line: number): readonly [numbe
 
 export interface PlantedBug { readonly description: string; readonly source: string }
 
-export function plantBugs(rule: Rule, source: string, changedLines: readonly number[], limit: number): PlantedBug[] {
-  const [first, last] = enclosingFunction(source, rule.line);
+export type FunctionFinder = (source: string, line: number) => readonly [number, number];
+
+export function plantBugs(rule: Rule, source: string, changedLines: readonly number[], limit: number, functionAt: FunctionFinder = enclosingFunction): PlantedBug[] {
+  const [first, last] = functionAt(source, rule.line);
   const candidates = generateMechanicalMutants(source, rule.file, changedLines.filter((line) => line >= first && line <= last));
   const signal = (candidate: MutationCandidate) => candidate.class === 'high-signal' ? 0 : 1;
   return candidates.sort((left, right) => signal(left) - signal(right)).slice(0, limit).map((candidate) => ({

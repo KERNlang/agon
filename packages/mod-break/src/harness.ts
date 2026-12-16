@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { RESULT_FILE } from './protocol.js';
+import { replayPathOf, RESULT_FILE, sameProblem } from './protocol.js';
 import type { HarnessParameters, HarnessResult, RuleFailure } from './protocol.js';
 
 const MAX_STEPS_PER_RUN = 30;
@@ -76,11 +76,6 @@ export function reportLoaded(..._modules: unknown[]): void {
   exit(0);
 }
 
-function sameProblem(left: RuleFailure, right: RuleFailure): boolean {
-  const errorName = (failure: RuleFailure) => failure.code === 'crash' ? `${failure.step} ${failure.actual.split(':', 1)[0]}` : '';
-  return left.code === right.code && errorName(left) === errorName(right);
-}
-
 class Execution {
   examples = 0;
   steps = 0;
@@ -114,7 +109,6 @@ class Execution {
     try { await this.rule.teardown(example.context); }
     catch (error) { this.error ??= `teardown threw ${describeError(error)}`; }
     if (!failure || this.error !== null) return;
-    // Shrinking must stay on the failure that was found first. A smaller case that fails differently is another problem.
     if (this.failure && !sameProblem(this.failure, failure)) return;
     this.failure = failure;
     this.executed = example.executed;
@@ -170,11 +164,6 @@ function commandArbitrary(step: ExecutableRule['steps'][number], silent: Set<str
       toString: () => text,
     };
   });
-}
-
-function replayPathOf(counterexample: unknown): string {
-  const match = /\/\*replayPath=("[^"]*")\*\/$/.exec(String(counterexample));
-  return match ? JSON.parse(match[1]!) as string : '';
 }
 
 export async function runHarness(rule: ExecutableRule): Promise<void> {

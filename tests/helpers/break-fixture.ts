@@ -2,14 +2,15 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { extname, join, resolve } from 'node:path';
 
 import type { InvocationContext, Json } from '../../packages/mod-api/src/index.js';
 import { runBreak } from '../../packages/mod-break/src/index.js';
 import type { BreakDependencies, BreakOptions, BreakReport, EnginePort } from '../../packages/mod-break/src/index.js';
+import { STOCK } from '../fixtures/break-python/rules.js';
 import { EDITOR } from '../fixtures/break-undo/rules.js';
 
-const FIXTURE = resolve(import.meta.dirname, '../fixtures/break-undo');
+const FIXTURES = resolve(import.meta.dirname, '../fixtures');
 
 export interface BreakFixture {
   readonly root: string;
@@ -23,13 +24,15 @@ export interface BreakFixture {
   cleanup(): void;
 }
 
-export function createBreakFixture(): BreakFixture {
+/** The versions of the changed file are in `<name>-bug` and `<name>-correct`. */
+function createFixture(folder: string, changed: string, name: string): BreakFixture {
+  const source = join(FIXTURES, folder);
   const previousTmp = process.env.TMPDIR;
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'break-test-')));
   const [repo, tmp] = [join(root, 'repo'), join(root, 'tmp')];
   mkdirSync(tmp);
   process.env.TMPDIR = tmp;
-  cpSync(join(FIXTURE, 'repo'), repo, { recursive: true });
+  cpSync(join(source, 'repo'), repo, { recursive: true });
   const git = (...args: string[]) => execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const commit = (message: string) => {
     git('add', '-A');
@@ -40,20 +43,28 @@ export function createBreakFixture(): BreakFixture {
   git('init', '-q', '-b', 'main');
   for (const [key, value] of [['user.name', 'fixture'], ['user.email', 'fixture@example.invalid'], ['commit.gpgsign', 'false']]) git('config', key!, value!);
   commit('base');
-  const history = join(repo, 'packages/history');
-  mkdirSync(join(history, 'dist'));
-  cpSync(join(FIXTURE, 'history-old-build.js'), join(history, 'dist/index.js'));
-  mkdirSync(join(repo, 'node_modules/@fixture'), { recursive: true });
-  symlinkSync(history, join(repo, 'node_modules/@fixture/history'));
   return {
     root, repo, tmp, runDir: join(root, 'run'), git, commit,
-    useEditor: (version) => cpSync(join(FIXTURE, `editor-${version}.ts`), join(repo, EDITOR)),
+    useEditor: (version) => cpSync(join(source, `${name}-${version}${extname(changed)}`), join(repo, changed)),
     cleanup: () => {
       if (previousTmp === undefined) delete process.env.TMPDIR;
       else process.env.TMPDIR = previousTmp;
       rmSync(root, { recursive: true, force: true });
     },
   };
+}
+
+export const createPythonFixture = (): BreakFixture => createFixture('break-python', STOCK, 'stock');
+
+export function createBreakFixture(): BreakFixture {
+  const fixture = createFixture('break-undo', EDITOR, 'editor');
+  const { repo } = fixture;
+  const history = join(repo, 'packages/history');
+  mkdirSync(join(history, 'dist'));
+  cpSync(join(FIXTURES, 'break-undo/history-old-build.js'), join(history, 'dist/index.js'));
+  mkdirSync(join(repo, 'node_modules/@fixture'), { recursive: true });
+  symlinkSync(history, join(repo, 'node_modules/@fixture/history'));
+  return fixture;
 }
 
 export interface ScriptedEngine {

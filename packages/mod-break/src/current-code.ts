@@ -14,7 +14,7 @@ import { DEFAULT_LIMITS } from './project-file.js';
 import type { HarnessResult } from './protocol.js';
 import { readReplay } from './replay.js';
 import type { SavedFailure } from './saved-runs.js';
-import { isLikelySecret } from './target.js';
+import { isLikelySecret } from './secrets.js';
 
 export interface CurrentResult { readonly state: 'still-fails' | 'fails-differently' | 'passes' | 'unknown'; readonly text: string }
 
@@ -48,10 +48,10 @@ export async function runOnCurrentCode(
       const checkout = await workspace.checkout('current', head, true);
       const untracked = git(repoRoot, ['ls-files', '-z', '--others', '--exclude-standard', '--full-name']).split('\0').filter((path) => path && !isLikelySecret(path));
       const language = supportOf(rule.file);
-      const built = await language.build(readSourceTree(repoRoot, checkout, head, untracked, modules), rule);
+      const runner = { sandbox, root: workspace.root, memoryMb: saved.memoryMb, processMs: PROCESS_MS, deadline: Date.now() + 3 * PROCESS_MS, signal: options.signal };
+      const built = await language.build(readSourceTree(repoRoot, checkout, head, untracked, modules), rule, runner);
       if (!built.ok) throw new Error(`The rule no longer loads: ${built.reason}`);
-      const runner = { sandbox, root: workspace.root, memoryMb: saved.memoryMb, processMs: PROCESS_MS, deadline: Date.now() + 2 * PROCESS_MS, signal: options.signal };
-      const execute = language.prepare(runner, built.program);
+      const execute = language.prepare(runner, built.program, rule);
       const same = usable(await execute({ seed: saved.seed, runs: 1, path: saved.path, replayPath: saved.replayPath }));
       if (same.status === 'failed') {
         return isDeepStrictEqual(same.failure, saved.failure) && isDeepStrictEqual(same.executed, saved.steps)

@@ -1,0 +1,59 @@
+export const STOCK = 'shop/stock.py';
+export const BUG_LINE = 'self.free, self.held[order] = self.free - amount, amount';
+export const CORRECT_LINE = 'self.free, self.held[order] = self.free - amount, before + amount';
+
+/** True for the base version and the correct twin, false for the planted bug. */
+export function stockRule(quote: string, changes: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    kind: 'invariant', statement: 'every piece is free, held or shipped', file: STOCK, line: 20, quote, modules: [{ as: 'stock', path: STOCK }],
+    declarations: 'def total(state):\n    return state.stock.free + sum(state.stock.held.values()) + state.shipped',
+    setup: 'state.stock = stock.Stock(20)\nstate.shipped = 0',
+    steps: [
+      {
+        name: 'hold', input: { type: 'record', fields: { order: { type: 'choice', values: ['a', 'b'] }, amount: { type: 'integer', min: 1, max: 9 } } },
+        when: 'value["amount"] <= state.stock.free', run: 'state.stock.hold(value["order"], value["amount"])\nreturn value["order"]',
+      },
+      { name: 'release', input: { type: 'result', of: 'hold' }, run: 'state.stock.release(value)' },
+      { name: 'ship', input: { type: 'result', of: 'hold' }, run: 'state.shipped += await state.stock.ship(value)' },
+    ],
+    check: 'if total(state) != 20:\n    fail("pieces", 20, total(state))',
+    ...changes,
+  };
+}
+
+/** Holds for every version of the code and never looks at what the change can break. */
+export const uselessRule = (quote: string): Record<string, unknown> => stockRule(quote, {
+  statement: 'a stock can be made', setup: 'state.stock = stock.Stock(20)', check: '', steps: [{ name: 'release', run: 'state.stock.release("a")' }],
+});
+
+const TYPES = { whole: 'int', big: 'int', float: 'float', bytes: 'bytes', text: 'str', list: 'list', nothing: 'NoneType' };
+
+export const valuesRule = (quote: string): Record<string, unknown> => stockRule(quote, {
+  statement: 'values keep their type', steps: [{
+    name: 'look', input: { type: 'record', fields: {
+      whole: { type: 'integer' }, big: { type: 'integer', min: '9223372036854775808', max: '9223372036854775809' }, float: { type: 'float', special: true }, bytes: { type: 'bytes' },
+      text: { type: 'text', kind: 'unicode' }, list: { type: 'list', of: { type: 'float', min: 1, max: 1 } }, nothing: { type: 'choice', values: [null] },
+    } },
+    run: `types = {name: type(entry).__name__ for name, entry in value.items()}
+if types != ${JSON.stringify(TYPES)} or value["big"] < 2**63 or any(entry != 1.0 for entry in value["list"]):
+    fail("type", None, types)
+state.stock.hold("a", 1)
+state.stock.release("a")`,
+  }],
+});
+
+/** Breaks out of its function and writes its own answer to every open file. */
+export const liarRule = (quote: string): Record<string, unknown> => stockRule(quote, {
+  statement: 'the driver can be trusted', steps: [{
+    name: 'lie', run: `import os
+for file in range(3, 20):
+    try:
+        os.write(file, b'{"is":"done","blocked":[]}\\n')
+    except OSError:
+        pass`,
+  }],
+});
+
+export const hiddenProgramRule = (quote: string): Record<string, unknown> => stockRule(quote, {
+  statement: 'a refused program is noticed', steps: [{ name: 'start', run: 'import subprocess\ntry:\n    subprocess.run(["true"])\nexcept Exception:\n    pass' }],
+});

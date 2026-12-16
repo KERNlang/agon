@@ -59,18 +59,18 @@ describe('the agon break command', () => {
     const tested = report(await agonBreak(since, good));
     expect(tested).toMatchObject({ exitCode: 0, rules: [{ outcome: 'HELD' }], memory: { testedUpTo: first, newerCommits: 0, notTested: [] } });
 
-    writeFileSync(join(fixture.repo, 'main.go'), 'package main\n');
-    const goCommit = fixture.commit('add a Go program');
+    writeFileSync(join(fixture.repo, 'main.rs'), 'fn main() {}\n');
+    const rustCommit = fixture.commit('add a Rust program');
     writeFileSync(join(fixture.repo, 'notes.md'), 'text\n');
     const last = fixture.commit('add notes');
     const untested = await agonBreak(since, good);
     expect(untested.exitCode).toBe(3);
-    expect(report(untested).memory).toMatchObject({ testedUpTo: last, notTested: [{ commit: goCommit, reason: 'main.go: Agon cannot run .go files yet' }] });
+    expect(report(untested).memory).toMatchObject({ testedUpTo: last, notTested: [{ commit: rustCommit, reason: 'main.rs: Agon cannot run .rs files yet' }] });
 
-    const alone = await agonBreak({ target: `commit:${goCommit}` }, good);
-    expect(alone).toMatchObject({ exitCode: 3, stdout: expect.stringMatching(/^NOT TESTED: 1 changed file[\s\S]*main\.go: Agon cannot run \.go files yet/) });
+    const alone = await agonBreak({ target: `commit:${rustCommit}` }, good);
+    expect(alone).toMatchObject({ exitCode: 3, stdout: expect.stringMatching(/^NOT TESTED: 1 changed file[\s\S]*main\.rs: Agon cannot run \.rs files yet/) });
 
-    expect(await agonBreak({ forget: goCommit.slice(0, 12) })).toMatchObject({ exitCode: 0 });
+    expect(await agonBreak({ forget: rustCommit.slice(0, 12) })).toMatchObject({ exitCode: 0 });
     expect(await agonBreak(since, good)).toMatchObject({ exitCode: 0 });
   }, 120_000);
 

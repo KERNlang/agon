@@ -7,9 +7,10 @@ import { isDeepStrictEqual } from 'node:util';
 import { detectSandbox } from '@kernlang/agon-support-worktree';
 import type { SandboxHost } from '@kernlang/agon-support-worktree';
 
+import type { DriverRule } from './driver-run.js';
 import type { Program } from './language.js';
 import { supportById } from './languages.js';
-import type { HarnessResult, RuleFailure } from './protocol.js';
+import type { DriverCall, HarnessResult, RuleFailure } from './protocol.js';
 
 const REPLAY_FILE = 'replay.json';
 
@@ -25,15 +26,18 @@ export interface SavedReplay {
   readonly steps: readonly string[];
   readonly failure: RuleFailure;
   readonly memoryMb: number;
+  readonly rule: DriverRule;
+  /** Only from drivers: the steps with their values. */
+  readonly calls?: readonly DriverCall[];
 }
 
 const sha256 = (content: string | Uint8Array): string => createHash('sha256').update(content).digest('hex');
 
-export function saveReplay(directory: string, language: string, program: Program, seed: number, failed: HarnessResult, memoryMb: number): void {
+export function saveReplay(directory: string, language: string, program: Program, rule: DriverRule, seed: number, failed: HarnessResult, memoryMb: number): void {
   mkdirSync(directory, { recursive: true });
   const saved: SavedReplay = {
     version: 2, language, program: Object.fromEntries(Object.entries(program).map(([name, content]) => [name, sha256(content)])), seed, path: failed.path, replayPath: failed.replayPath,
-    steps: failed.executed, failure: failed.failure!, memoryMb,
+    steps: failed.executed, failure: failed.failure!, memoryMb, rule: { kind: rule.kind, steps: rule.steps }, ...failed.calls ? { calls: failed.calls } : {},
   };
   for (const [name, content] of Object.entries(program)) writeFileSync(join(directory, name), content);
   writeFileSync(join(directory, REPLAY_FILE), `${JSON.stringify(saved, null, 2)}\n`);
@@ -73,7 +77,7 @@ export async function replaySavedRun(
     const runner = {
       sandbox: available.sandbox, root, memoryMb: saved.memoryMb, processMs: timeoutMs, deadline: Date.now() + timeoutMs, signal: options.signal,
     };
-    const run = await language.prepare(runner, program)({ seed: saved.seed, runs: 1, path: saved.path, replayPath: saved.replayPath });
+    const run = await language.prepare(runner, program, saved.rule)({ seed: saved.seed, runs: 1, path: saved.path, replayPath: saved.replayPath });
     if (run.kind === 'no-result') throw new Error(`The replay did not finish: ${run.reason}`);
     const { result } = run;
     if (result.status !== 'failed' || !isDeepStrictEqual(result.executed, saved.steps)) {

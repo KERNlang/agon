@@ -1,10 +1,16 @@
 import { parseJsonAnswer } from './engines.js';
+import { parseInput } from './inputs.js';
+import type { InputSpec } from './inputs.js';
+import { supportOf } from './languages.js';
 
 export interface RuleModule { readonly as: string; readonly path: string }
 
 export interface RuleStep {
   readonly name: string;
+  /** Code for the random values, only for languages whose rules are all code. */
   readonly values: string;
+  /** The random values as data, for all other languages. */
+  readonly input?: InputSpec;
   readonly when: string;
   readonly run: string;
 }
@@ -22,6 +28,11 @@ export interface Rule {
   readonly steps: readonly RuleStep[];
   readonly check: string;
   readonly teardown: string;
+  /** Only for driver languages. */
+  readonly imports?: readonly string[];
+  readonly declarations?: string;
+  /** Why this rule cannot run although its answer could be read. */
+  readonly unsupported?: string;
 }
 
 /** Who proposed what, including rules that were dropped, so that nobody judges their own idea. */
@@ -39,9 +50,10 @@ export interface ParsedAnswer {
 const MAX_CODE = 20_000;
 const MAX_STEPS = 12;
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
-const RESERVED_NAMES = new Set(['state', 'value', 'fail', 'fc', 'fs', 'os', 'path', 'tmp', 'rule']);
 const RULE_KEYS = new Set(['kind', 'statement', 'file', 'line', 'quote', 'modules', 'setup', 'steps', 'check', 'teardown']);
+const DRIVER_KEYS = new Set([...RULE_KEYS, 'imports', 'declarations']);
 const STEP_KEYS = new Set(['name', 'values', 'when', 'run']);
+const DRIVER_STEP_KEYS = new Set(['name', 'input', 'when', 'run']);
 
 type Fields = Record<string, unknown>;
 const isFields = (value: unknown): value is Fields => typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -65,22 +77,48 @@ function condition(code: string): string {
   return /\breturn\b/.test(bare) ? code : `return (${bare}\n);`;
 }
 
+const stepName = (value: Fields): string => text(value, 'name').replace(/[^\w .-]/g, ' ').slice(0, 60);
+
 function parseStep(value: unknown): RuleStep {
   if (!isFields(value)) throw new Error('a step is not an object');
   onlyKeys(value, STEP_KEYS);
   return {
-    name: text(value, 'name').replace(/[^\w .-]/g, ' ').slice(0, 60), values: text(value, 'values', 'fc.constant(undefined)'),
+    name: stepName(value), values: text(value, 'values', 'fc.constant(undefined)'),
     when: condition(text(value, 'when', '')), run: text(value, 'run'),
   };
 }
 
-function parseModules(value: unknown, changed: ReadonlySet<string>): RuleModule[] {
+/** An input outside the fixed set is kept as a reason, so that the report can name it. */
+function parseDriverSteps(values: readonly unknown[]): Pick<Rule, 'steps' | 'unsupported'> {
+  const names = new Set(values.flatMap((value) => isFields(value) ? [stepName(value)] : []));
+  if (names.size !== values.length) throw new Error('two steps have the same name, or a step is not an object');
+  const unsupported: string[] = [];
+  const steps = (values as readonly Fields[]).map((value): RuleStep => {
+    onlyKeys(value, DRIVER_STEP_KEYS);
+    const step = { name: stepName(value), values: '', when: text(value, 'when', ''), run: text(value, 'run') };
+    try { return { ...step, input: parseInput(value.input, names) }; } catch (error) {
+      unsupported.push(`step "${step.name}": ${error instanceof Error ? error.message : String(error)}`);
+      return step;
+    }
+  });
+  return { steps, ...unsupported.length > 0 ? { unsupported: `the fixed set of inputs is too small for this rule: ${unsupported.join('; ')}` } : {} };
+}
+
+const IMPORT = /^(?:[A-Za-z_]\w* )?[\w./@~-]+$/;
+
+function parseDriverParts(fields: Fields): Pick<Rule, 'imports' | 'declarations'> {
+  const imports = fields.imports ?? [];
+  if (!Array.isArray(imports) || !imports.every((entry): entry is string => typeof entry === 'string' && IMPORT.test(entry))) throw new Error('"imports" must be a list of names');
+  return { imports, declarations: text(fields, 'declarations', '') };
+}
+
+function parseModules(value: unknown, changed: ReadonlySet<string>, reserved: ReadonlySet<string>): RuleModule[] {
   if (!Array.isArray(value) || value.length === 0) throw new Error('"modules" must name at least one changed module');
   const modules = value.map((entry): RuleModule => {
     if (!isFields(entry)) throw new Error('a module is not an object');
     onlyKeys(entry, new Set(['as', 'path']));
     const module = { as: text(entry, 'as'), path: text(entry, 'path') };
-    if (!IDENTIFIER.test(module.as) || RESERVED_NAMES.has(module.as)) throw new Error(`module name ${JSON.stringify(module.as)} cannot be used`);
+    if (!IDENTIFIER.test(module.as) || reserved.has(module.as)) throw new Error(`module name ${JSON.stringify(module.as)} cannot be used`);
     if (!changed.has(module.path)) throw new Error(`${JSON.stringify(module.path)} is not a changed module`);
     return module;
   });
@@ -98,11 +136,12 @@ function findQuote(source: string, line: number, quote: string): number {
 }
 
 function parseRule(fields: Fields, proposer: string, sources: ReadonlyMap<string, string>): Omit<Rule, 'id'> {
-  onlyKeys(fields, RULE_KEYS);
   if (fields.kind !== 'invariant' && fields.kind !== 'no-crash') throw new Error('"kind" must be invariant or no-crash');
   const file = text(fields, 'file');
   const source = sources.get(file);
   if (source === undefined) throw new Error(`${JSON.stringify(file)} is not a changed module`);
+  const language = supportOf(file);
+  onlyKeys(fields, language.usesDriver ? DRIVER_KEYS : RULE_KEYS);
   if (!Number.isSafeInteger(fields.line)) throw new Error('"line" must be a whole number');
   const quote = text(fields, 'quote');
   if (!Array.isArray(fields.steps) || fields.steps.length === 0 || fields.steps.length > MAX_STEPS) {
@@ -111,8 +150,8 @@ function parseRule(fields: Fields, proposer: string, sources: ReadonlyMap<string
   return {
     proposer, kind: fields.kind, statement: text(fields, 'statement').replace(/\s+/g, ' ').trim(),
     file, line: findQuote(source, fields.line as number, quote), quote: quote.trim(),
-    modules: parseModules(fields.modules, new Set(sources.keys())),
-    setup: text(fields, 'setup', ''), steps: fields.steps.map(parseStep),
+    modules: language.namesModules ? parseModules(fields.modules, new Set([...sources.keys()].filter((path) => supportOf(path) === language)), language.reservedNames) : [{ as: 'target', path: file }],
+    setup: text(fields, 'setup', ''), ...language.usesDriver ? { ...parseDriverSteps(fields.steps), ...parseDriverParts(fields) } : { steps: fields.steps.map(parseStep) },
     check: text(fields, 'check', ''), teardown: text(fields, 'teardown', ''),
   };
 }

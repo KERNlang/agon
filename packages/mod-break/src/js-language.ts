@@ -25,12 +25,27 @@ function instructions(git: boolean): string {
 - Do not use the clock, random numbers, or file times in compared values. A failure must repeat exactly.`;
 }
 
+const RULE_FORMAT = `{
+  "kind": "invariant" or "no-crash",
+  "statement": "one sentence that says what must always hold",
+  "file": "changed file", "line": 12, "quote": "the exact text of that line, which the rule is about",
+  "modules": [{"as":"undo","path":"changed file to import"}],
+  "setup": "code", "steps": [{"name":"insert","values":"fc.string()","when":"code","run":"code"}],
+  "check": "code", "teardown": "code"
+}`;
+
+const withoutExtension = (path: string): string => path.slice(path.lastIndexOf('/') + 1).replace(/\.\w+$/, '');
+
 const built = (result: Awaited<ReturnType<typeof bundle>>): BuildResult =>
   result.ok ? { ok: true, program: { [PROGRAM_FILE]: result.code } } : result;
 
 export const JS_SUPPORT: LanguageSupport = {
-  id: 'js', instructions, callersOf, session: withBundler, plantBugs, testFile,
-  build: async (tree, rule, replaced) => built(await bundle(tree, RULE_ENTRY, ruleSource(rule), replaced)),
+  id: 'js', usesDriver: false, namesModules: true, ruleFormat: RULE_FORMAT,
+  reservedNames: new Set(['state', 'value', 'fail', 'fc', 'fs', 'os', 'path', 'tmp', 'rule']),
+  guarantees: (sandbox) => sandbox.guarantees,
+  isTestOf: (path, source, changed) => /\.[cm]?[jt]sx?$/.test(path) && changed.some((file) => source.includes(`/${withoutExtension(file)}`)),
+  instructions, callersOf, session: withBundler, plantBugs, testFile,
+  build: async (tree, rule, _runner, replaced) => built(await bundle(tree, RULE_ENTRY, ruleSource(rule), replaced)),
   buildTarget: async (tree, rule) => built(await bundle(tree, targetEntry(rule), null)),
   prepare: (runner, program) => {
     const script = writeBundle(runner, program[PROGRAM_FILE]!);

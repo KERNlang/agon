@@ -14,16 +14,17 @@ import { decideOutcome } from './decide.js';
 import { listSafeEngines, trackDispatches } from './engines.js';
 import type { EngineLimits, EnginePort } from './engines.js';
 import { OutOfTime } from './execute.js';
+import type { Runner } from './execute.js';
 import { git } from './git.js';
 import { independentJudges, judgeFailure } from './judge.js';
-import { supportsOf, withBuildTools } from './languages.js';
+import { profileExtensions, supportOf, supportsOf, withBuildTools } from './languages.js';
 import { guessedSettings, resolveLimits } from './project-file.js';
 import type { Limits, ProjectFile } from './project-file.js';
 import { proposeRules, readModules } from './propose.js';
 import { createReport, selectRules } from './report.js';
 import type { BreakReport, ReportFacts, RuleReport } from './report.js';
 import { resolveTarget } from './target.js';
-import type { BreakTarget } from './target.js';
+import type { BreakTarget, Untested } from './target.js';
 import { reportRule, testRule } from './test-rule.js';
 import type { ConfirmedFailure, TestBench } from './test-rule.js';
 import type { Rule } from './rules.js';
@@ -91,17 +92,39 @@ function baseLoader(workspace: Workspace, target: BreakTarget, importable: reado
   })();
 }
 
+/** Files whose tools or dependencies are missing are found before any engine is paid for an idea about them. */
+async function examine(tree: SourceTree, paths: readonly string[], runner: Runner, progress: Progress): Promise<ReadonlySet<string>> {
+  const languages = supportsOf(paths);
+  progress.isolation = [...languages.flatMap((language) => language.guarantees(runner.sandbox)
+    .map((guarantee) => languages.length > 1 ? `${profileExtensions(language.id).join(', ')}: ${guarantee}` : guarantee)), ...progress.isolation];
+  const unusable: Untested[] = [];
+  for (const language of languages) {
+    const examined = await language.examine?.(tree, paths.filter((path) => supportOf(path) === language), runner);
+    if (!examined) continue;
+    unusable.push(...examined.unusable);
+    progress.notes = [...progress.notes, ...examined.notes];
+  }
+  progress.untested = [...progress.untested, ...unusable];
+  if (unusable.length === paths.length) throw new Error(unusable.map(({ path, reason }) => `${path}: ${reason}`).join('; '));
+  return new Set(unusable.map(({ path }) => path));
+}
+
 async function runInWorkspace(
   options: BreakOptions, limits: Limits, { engines, context, onProgress }: BreakDependencies, target: BreakTarget, safe: readonly string[],
   sandbox: OsSandbox, progress: Progress, workspace: Workspace, deadline: number,
 ): Promise<void> {
   const { signal } = context;
   const totalMs = limits.minutes * 60_000;
-  const modulePaths = Object.keys(target.modules);
   const checkout = await workspace.checkout('target', target.commit, target.uncommitted);
   signal.throwIfAborted();
-  const tree = readSourceTree(target.repoRoot, checkout, target.commit, target.files.map((file) => file.path), modulePaths);
-  const sources = readModules(checkout, target);
+  const tree = readSourceTree(target.repoRoot, checkout, target.commit, target.files.map((file) => file.path), Object.keys(target.modules));
+  const runner: Runner = {
+    sandbox, root: workspace.root, memoryMb: limits.memoryMb, processMs: (options.processSeconds ?? DEFAULTS.processSeconds) * 1000, signal, deadline,
+  };
+  const unusable = await examine(tree, Object.keys(target.modules), runner, progress);
+  const modules = Object.fromEntries(Object.entries(target.modules).filter(([path]) => !unusable.has(path)));
+  const modulePaths = Object.keys(modules);
+  const sources = readModules(checkout, modulePaths);
   const intent = commitMessages(target);
 
   const engineLimits = (reserveSeconds: number) => (): EngineLimits | null => {
@@ -112,8 +135,11 @@ async function runInWorkspace(
   const languages = supportsOf(modulePaths);
   onProgress?.(`Asking ${safe.length} engines for rules about ${target.label}`);
   const proposal = await proposeRules(
-    engines, safe, target, sources, intent, maxRules, languages.map((language) => language.instructions(sandbox.gitProblem === null)).join('\n'),
-    languages.map((language) => language.callersOf(tree, modulePaths, sources.values())).join('\n'), progress.seed, options.project ?? null, context, engineLimits(Math.ceil(totalMs * TESTING_SHARE / 1000))(),
+    engines, safe, { ...target, modules }, sources, intent, maxRules, languages, sandbox.gitProblem === null,
+    languages.map((language) => {
+      const own = modulePaths.filter((path) => supportOf(path) === language);
+      return language.callersOf(tree, own, own.map((path) => sources.get(path)!));
+    }).join('\n'), progress.seed, options.project ?? null, context, engineLimits(Math.ceil(totalMs * TESTING_SHARE / 1000))(),
   );
   const save = (name: string, value: unknown): void => writeFileSync(join(options.runDir, name), `${JSON.stringify(value, null, 2)}\n`);
   save('answers.json', Object.fromEntries(proposal.answers));
@@ -130,12 +156,8 @@ async function runInWorkspace(
 
   const renamedFrom = new Map(target.files.flatMap((file) => file.renamedFrom ? [[file.path, file.renamedFrom] as const] : []));
   const bench: TestBench = {
-    runner: {
-      sandbox, root: workspace.root, memoryMb: limits.memoryMb,
-      processMs: (options.processSeconds ?? DEFAULTS.processSeconds) * 1000, signal,
-      deadline: deadline - (deadline - Date.now()) * JUDGING_SHARE,
-    },
-    tree, sources, renamedFrom, changedLines: target.modules, seed: progress.seed, runs: limits.runs,
+    runner: { ...runner, deadline: deadline - (deadline - Date.now()) * JUDGING_SHARE },
+    tree, sources, renamedFrom, changedLines: modules, seed: progress.seed, runs: limits.runs,
     runDir: options.runDir, loadedTargets: new Map(),
     baseTree: baseLoader(workspace, target, modulePaths.map((path) => renamedFrom.get(path) ?? path)),
   };
@@ -167,7 +189,7 @@ async function runInWorkspace(
   progress.rules = kept;
   notes.push(...leftOut);
   progress.status = 'completed';
-  progress.complete = isComplete(finished);
+  progress.complete = isComplete(finished) && unusable.size === 0;
 }
 
 /** Never throws for a run that could not be done: the report says why and carries the exit code. */
@@ -189,7 +211,6 @@ export async function runBreak(options: BreakOptions, dependencies: BreakDepende
     if (!available.ok) throw new Error(available.reason);
     const started = sandbox = available.sandbox;
     if (started.gitProblem !== null) progress.notes = [...progress.notes, `Rules for code that calls git are skipped, because git cannot run in the sandbox: ${started.gitProblem}`];
-    progress.isolation = started.guarantees;
     const safe = await listSafeEngines(engines, context, options.engineIds);
     progress.leftOut = safe.excluded;
     progress.isolation = [...progress.isolation, ...safe.guarantees];

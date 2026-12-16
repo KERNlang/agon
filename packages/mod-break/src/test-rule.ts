@@ -40,10 +40,10 @@ async function assertTargetLoads(bench: TestBench, rule: Rule): Promise<void> {
   let problem = bench.loadedTargets.get(key);
   if (problem === undefined) {
     const language = supportOf(rule.file);
-    const built = await language.buildTarget(bench.tree, rule);
+    const built = await language.buildTarget(bench.tree, rule, bench.runner);
     if (!built.ok) problem = built.reason;
     else {
-      const run = await language.prepare(bench.runner, built.program)({ seed: 0, runs: 0 });
+      const run = await language.prepare(bench.runner, built.program, rule)({ seed: 0, runs: 0 });
       problem = run.kind === 'no-result' ? run.reason
         : run.result.blocked.length > 0 ? `blocked by the sandbox (${run.result.blocked.join('; ')})` : null;
     }
@@ -69,9 +69,9 @@ async function prove(bench: TestBench, rule: Rule, execute: Execute, green: Harn
   const planted = language.plantBugs(rule, bench.sources.get(rule.file)!, bench.changedLines[rule.file] ?? [], MAX_PLANTED_BUGS);
   let tried = 0;
   for (const bug of planted) {
-    const built = await language.build(bench.tree, rule, new Map([[rule.file, bug.source]]));
+    const built = await language.build(bench.tree, rule, bench.runner, new Map([[rule.file, bug.source]]));
     if (!built.ok) continue;
-    const executePlanted = language.prepare(bench.runner, built.program);
+    const executePlanted = language.prepare(bench.runner, built.program, rule);
     const run = await executePlanted({ seed: bench.seed, runs: bench.runs });
     tried += 1;
     if (run.kind === 'no-result' && run.outOfTime) continue;
@@ -95,9 +95,9 @@ async function compareWithBase(bench: TestBench, rule: Rule, failed: HarnessResu
   const modules = rule.modules.map((module) => ({ ...module, path: bench.renamedFrom.get(module.path) ?? module.path }));
   if (modules.some((module) => !existsSync(join(base.root, module.path)))) return 'not comparable';
   const language = supportOf(rule.file);
-  const built = await language.build(base, { ...rule, modules });
+  const built = await language.build(base, { ...rule, modules }, bench.runner);
   if (!built.ok) return 'not comparable';
-  const run = await language.prepare(bench.runner, built.program)(replayOf(failed, bench.seed));
+  const run = await language.prepare(bench.runner, built.program, rule)(replayOf(failed, bench.seed));
   if (run.kind === 'no-result' || run.result.blocked.length > 0) return 'not comparable';
   if (run.result.status === 'passed' && run.result.steps > 0) return 'new in this change';
   return isSameFailure(failed, run.result) ? 'already there' : 'not comparable';
@@ -106,17 +106,21 @@ async function compareWithBase(bench: TestBench, rule: Rule, failed: HarnessResu
 export interface ConfirmedFailure { readonly failed: HarnessResult; readonly facts: Partial<RuleReport> }
 
 async function run(bench: TestBench, rule: Rule): Promise<ConfirmedFailure> {
+  if (rule.unsupported) throw skipped(rule.unsupported);
   await assertTargetLoads(bench, rule);
   const language = supportOf(rule.file);
-  const built = await language.build(bench.tree, rule);
+  const built = await language.build(bench.tree, rule, bench.runner);
   if (!built.ok) throw skipped(`the rule does not load: ${built.reason}`);
-  const execute = language.prepare(bench.runner, built.program);
+  const execute = language.prepare(bench.runner, built.program, rule);
   const result = usable(await execute({ seed: bench.seed, runs: bench.runs }));
   const counts = { runs: result.runs, steps: result.steps };
   if (result.status === 'error') throw skipped(`the rule is wrong: ${result.message}`, counts);
   if (result.status === 'interrupted') throw skipped(`out of time after ${result.runs} runs`, { ...counts, outOfTime: true });
   if (result.status === 'passed') {
     if (result.steps === 0) throw new Finished('UNPROVEN', `no step could run in ${result.runs} runs: ${result.message}`, counts);
+    if (result.notApplicable !== undefined && result.steps < result.runs) {
+      throw new Finished('UNPROVEN', `too few steps could run: ${result.steps} in ${result.runs} runs, and ${result.notApplicable} more did not apply`, counts);
+    }
     throw new Finished('HELD', await prove(bench, rule, execute, result), counts);
   }
   const failure = { ...counts, failure: result.failure!, executed: result.executed, neverRan: stepsThatNeverRan(rule, result.executed) };
@@ -126,7 +130,7 @@ async function run(bench: TestBench, rule: Rule): Promise<ConfirmedFailure> {
   }
   const comparison = await compareWithBase(bench, rule, result);
   const replay = join(bench.runDir, rule.id);
-  saveReplay(replay, language.id, built.program, bench.seed, result, bench.runner.memoryMb);
+  saveReplay(replay, language.id, built.program, rule, bench.seed, result, bench.runner.memoryMb);
   return { failed: result, facts: { ...failure, comparison, replay } };
 }
 

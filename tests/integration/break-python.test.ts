@@ -1,0 +1,113 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { formatReport, replaySavedRun } from '../../packages/mod-break/src/index.js';
+import { supportById } from '../../packages/mod-break/src/languages.js';
+import { findPython } from '../../packages/mod-break/src/python-runtime.js';
+import { readReplay } from '../../packages/mod-break/src/replay.js';
+import type { Rule } from '../../packages/mod-break/src/rules.js';
+import { detectSandbox, runProgramSandboxed } from '../../packages/support-worktree/src/index.js';
+import { BUG_LINE, CORRECT_LINE, hiddenProgramRule, liarRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-python/rules.js';
+import { contextFor, createPythonFixture, processesMentioning, repositoryState, runFixture, scriptEngines } from '../helpers/break-fixture.js';
+import type { BreakFixture } from '../helpers/break-fixture.js';
+
+const REACH = { reachKind: 'documented', reachFile: STOCK, reachLine: 11, reachQuote: 'class Stock:', reachHow: 'scripted' };
+
+describe('agon break on Python code', () => {
+  let fixture: BreakFixture;
+  beforeEach(() => { fixture = createPythonFixture(); });
+  afterEach(() => fixture.cleanup());
+
+  async function runUnittest(name: string): Promise<string> {
+    const python = findPython(fixture.repo, []);
+    const available = await detectSandbox();
+    if (typeof python === 'string' || !available.ok) throw new Error('needs Python 3 and a sandbox');
+    const boxDir = mkdtempSync(join(fixture.root, 'box-'));
+    const run = await runProgramSandboxed(available.sandbox, {
+      program: python.program, args: ['-B', name], boxDir, cwd: fixture.repo, read: [...python.read, fixture.repo],
+    }, { timeoutMs: 20_000, memoryMb: 1024, signal: new AbortController().signal });
+    available.sandbox.close();
+    return run.stderr;
+  }
+
+  it('Python bug is missed, not shrunk, or not replayable without the repository', async () => {
+    fixture.useEditor('bug');
+    const before = repositoryState(fixture);
+    const engines = scriptEngines({ maker: { rules: [stockRule(BUG_LINE), uselessRule(BUG_LINE)] }, judge: { reach: REACH } });
+
+    const report = await runFixture(fixture, engines);
+
+    expect(formatReport(report)).toContain('every piece is free, held or shipped');
+    expect(repositoryState(fixture)).toEqual(before);
+    const [bug, useless] = report.rules;
+    const savedRule = () => (JSON.parse(readFileSync(join(fixture.runDir, 'rules.json'), 'utf8')) as Rule[])[0]!;
+    expect(useless).toMatchObject({ outcome: 'UNPROVEN' });
+    expect(bug).toMatchObject({
+      outcome: 'BUG', comparison: 'new in this change', failure: { code: 'pieces', step: 'hold', expected: '20', actual: '19' },
+      executed: ['hold({order: "b", amount: 1})', 'hold({order: "b", amount: 1})'],
+    });
+
+    const kept = supportById('py').testFile(savedRule(), readReplay(bug!.replay!), fixture.repo, 'shop', 'kept');
+    writeFileSync(join(fixture.repo, kept.name), kept.source);
+    expect(await runUnittest(kept.name)).toMatch(/pieces: expected 20, got 19/);
+    fixture.useEditor('correct');
+    expect(await runUnittest(kept.name)).toMatch(/^OK$/m);
+
+    rmSync(fixture.repo, { recursive: true });
+    await expect(replaySavedRun(bug!.replay!, { signal: new AbortController().signal })).resolves.toEqual({ steps: bug!.executed, failure: bug!.failure });
+  }, 120_000);
+
+  it('correct Python code is blamed, or values change on their way to Python', async () => {
+    fixture.useEditor('correct');
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(CORRECT_LINE), valuesRule(CORRECT_LINE)] } }));
+    expect(report.rules).toMatchObject([{ outcome: 'HELD' }, { outcome: 'HELD' }]);
+    expect(report.counts.HELD).toBe(2);
+  }, 120_000);
+
+  it('answer that the tested Python code made up, or a hidden refusal, counts as a result', async () => {
+    fixture.useEditor('correct');
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [liarRule(CORRECT_LINE), hiddenProgramRule(CORRECT_LINE)] } }));
+    expect(report.rules).toMatchObject([
+      { outcome: 'SKIPPED', reason: expect.stringMatching(/^could not run: the driver sent an answer/) },
+      { outcome: 'SKIPPED', reason: expect.stringContaining('blocked by the sandbox: start a program') },
+    ]);
+  }, 120_000);
+
+  it('Python code that cannot be loaded costs an engine call or counts as a pass', async () => {
+    fixture.useEditor('correct');
+    const engines = scriptEngines({ maker: { rules: [stockRule(CORRECT_LINE)] } });
+    const previousPath = process.env.PATH;
+    try {
+      process.env.PATH = join(fixture.root, 'empty');
+      mkdirSync(process.env.PATH);
+      symlinkSync('/usr/bin/git', join(process.env.PATH, 'git'));
+      expect(await runFixture(fixture, engines)).toMatchObject({ exitCode: 1, headline: expect.stringContaining('no usable Python 3 was found on the PATH') });
+    } finally { process.env.PATH = previousPath; }
+    writeFileSync(join(fixture.repo, 'shop/_orders.py'), 'import not_installed_anywhere\n');
+    const report = await runFixture(fixture, engines);
+    expect(report).toMatchObject({ exitCode: 1, status: 'could-not-run', headline: expect.stringContaining('the module not_installed_anywhere is missing in') });
+    expect(engines.calls).toEqual([]);
+  }, 120_000);
+
+  it('Python process, folder or worktree left behind after a time limit or Ctrl+C during a rule', async () => {
+    fixture.useEditor('bug');
+    const before = repositoryState(fixture);
+    const stubborn = stockRule(BUG_LINE, { steps: [{ name: 'hang', run: 'import signal\nsignal.signal(signal.SIGTERM, signal.SIG_IGN)\nsignal.signal(signal.SIGINT, signal.SIG_IGN)\nwhile True:\n    pass' }] });
+    const expectNothingLeft = async () => {
+      await expect.poll(() => processesMentioning(fixture.root), { timeout: 5000 }).toEqual([]);
+      expect(repositoryState(fixture)).toEqual(before);
+    };
+    const timedOut = await runFixture(fixture, scriptEngines({ maker: { rules: [stubborn] } }), { processSeconds: 3 });
+    expect(timedOut).toMatchObject({ exitCode: 3, rules: [{ outcome: 'SKIPPED', reason: expect.stringContaining('out of time') }] });
+    await expectNothingLeft();
+
+    const abort = new AbortController();
+    const running = runFixture(fixture, scriptEngines({ maker: { rules: [stubborn] } }), {}, {
+      context: contextFor(fixture.repo, abort.signal), onProgress: (message) => { if (message.startsWith('Testing')) setTimeout(() => abort.abort(), 1500); },
+    });
+    expect(await running).toMatchObject({ exitCode: 130, status: 'cancelled' });
+    await expectNothingLeft();
+  }, 120_000);
+});

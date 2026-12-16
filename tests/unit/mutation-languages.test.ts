@@ -274,6 +274,15 @@ describe('C++ syntax that shares tokens with operators', () => {
       'if (a &&', 'return (xs && ...);', 'const bool ok = a && b;', 'x = p() && !q;', 'g(a.ok&& b);',
     ]) expect(afters('c', src), src).toEqual([src.replace('&&', '||')]);
   });
+
+  it('does not mutate the text of a C++ raw string', () => {
+    expect(afters('c', 'auto s = R"(say "A + A)" + t;')).toEqual(['auto s = R"(say "A + A)" - t;']);
+    for (const open of ['R"x(', 'LR"x(', 'uR"x(', 'UR"x(', 'u8R"x(']) {
+      expect(gen('c', `auto s = ${open}"a + b)" && c\n// d + e\n)x" + t;\nint y = a + b;`).map(m => [m.line, m.after]))
+        .toEqual([[3, ')x" - t;'], [4, 'int y = a - b;']]);
+    }
+    expect(afters('c', 'auto s = FOOR"(a" + b;')).toEqual(['auto s = FOOR"(a" - b;']);
+  });
 });
 
 describe('AC-4 multi-language test paths', () => {

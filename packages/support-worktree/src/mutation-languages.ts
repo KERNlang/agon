@@ -130,7 +130,7 @@ export const LANGUAGE_PROFILES: readonly LanguageProfile[] = [
     id: 'c',
     extensions: ['.c', '.h', '.cc', '.cpp', '.cxx', '.hpp', '.hh', '.hxx'],
     testFile: [/(^|\/)test_[^/]*\.(c|cc|cpp|cxx)$/, /_(test|unittest)\.(c|cc|cpp|cxx)$/],
-    syntax: { lineComments: ['//'], blockComment: C_BLOCK, quotes: C_STRINGS },
+    syntax: { lineComments: ['//'], blockComment: C_BLOCK, quotes: C_STRINGS, cppRawStrings: true },
     operators: C_OPERATORS,
     skipDirs: [],
     buildDirs: [],

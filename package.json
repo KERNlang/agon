@@ -58,7 +58,8 @@
     "packages/mod-worktrees",
     "packages/mod-skill-authoring",
     "packages/mod-git-actions",
-    "packages/mod-routing-docs"
+    "packages/mod-routing-docs",
+    "packages/mod-break"
   ],
   "scripts": {
     "guard:reexports": "node scripts/guard/reexport-surface.mjs",

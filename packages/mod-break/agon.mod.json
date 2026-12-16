@@ -1,0 +1,166 @@
+{
+  "schemaVersion": 2,
+  "id": "agon.break",
+  "name": "Break",
+  "version": "1.0.0",
+  "apiRange": ">=1.0.0 <2",
+  "execution": "executable",
+  "compatibility": {
+    "kernelRange": ">=0.0.0-0 <2",
+    "nodeRange": ">=22"
+  },
+  "packageClass": "user-toggleable-mod-package",
+  "entrypoints": {
+    "runtime": "dist/index.js",
+    "types": "dist/index.d.ts"
+  },
+  "display": {
+    "group": "Transform",
+    "order": 403
+  },
+  "dependencies": {
+    "required": [
+      {
+        "id": "agon.api",
+        "range": ">=0.0.0-0"
+      },
+      {
+        "id": "agon.engine-runtime",
+        "range": ">=0.0.0-0"
+      },
+      {
+        "id": "agon.persistence",
+        "range": ">=0.0.0-0"
+      },
+      {
+        "id": "agon.verification",
+        "range": ">=0.0.0-0"
+      },
+      {
+        "id": "agon.worktree",
+        "range": ">=0.0.0-0"
+      }
+    ],
+    "optional": [],
+    "conflicts": []
+  },
+  "permissions": [
+    {
+      "capability": "engine.dispatch",
+      "resources": [],
+      "required": true
+    },
+    {
+      "capability": "state.read",
+      "resources": [],
+      "required": true
+    },
+    {
+      "capability": "state.write",
+      "resources": [],
+      "required": true
+    }
+  ],
+  "platforms": [
+    "darwin-arm64",
+    "darwin-x64",
+    "linux-arm64",
+    "linux-x64"
+  ],
+  "assets": [
+    {
+      "path": "ownership.json",
+      "kind": "documentation",
+      "mediaType": "application/json",
+      "contentHash": "sha256:dd184df7163bcf8e33e57fd85b16fc1af97f41587f04848afd961facc80b4bf9",
+      "bytes": 87,
+      "executable": false,
+      "platforms": [
+        "darwin-arm64",
+        "darwin-x64",
+        "linux-arm64",
+        "linux-x64"
+      ]
+    },
+    {
+      "path": "schemas/config.schema.json",
+      "kind": "schema",
+      "mediaType": "application/schema+json",
+      "contentHash": "sha256:2879b6efc252ab9b40a96c5998f2da24cd7f152726042c4afbcc01c1c4671a75",
+      "bytes": 216,
+      "executable": false,
+      "platforms": [
+        "darwin-arm64",
+        "darwin-x64",
+        "linux-arm64",
+        "linux-x64"
+      ]
+    }
+  ],
+  "contributes": {
+    "cliCommands": [
+      {
+        "id": "physicalCliCommands:break",
+        "aliases": []
+      }
+    ],
+    "tuiActions": [
+      {
+        "id": "physicalTuiCommands:break",
+        "aliases": []
+      }
+    ],
+    "mcpTools": [],
+    "cesarTools": [],
+    "lifecycleHooks": [],
+    "resultTypes": [],
+    "configKeys": [],
+    "generatedDocs": []
+  },
+  "pack": {
+    "include": [
+      "LICENSE",
+      "agon.mod.json",
+      "dist/index.js",
+      "dist/index.d.ts",
+      "dist/implementation.d.ts",
+      "dist/harness.js",
+      "dist/bundle.d.ts",
+      "dist/callers.d.ts",
+      "dist/checkout.d.ts",
+      "dist/current-code.d.ts",
+      "dist/decide.d.ts",
+      "dist/engines.d.ts",
+      "dist/execute.d.ts",
+      "dist/format-report.d.ts",
+      "dist/git.d.ts",
+      "dist/harness-guard.d.ts",
+      "dist/harness.d.ts",
+      "dist/js-language.d.ts",
+      "dist/js-test-file.d.ts",
+      "dist/judge.d.ts",
+      "dist/keep.d.ts",
+      "dist/language.d.ts",
+      "dist/languages.d.ts",
+      "dist/options.d.ts",
+      "dist/project-file.d.ts",
+      "dist/propose.d.ts",
+      "dist/protocol.d.ts",
+      "dist/prove.d.ts",
+      "dist/reach.d.ts",
+      "dist/replay.d.ts",
+      "dist/report.d.ts",
+      "dist/rule-source.d.ts",
+      "dist/rules.d.ts",
+      "dist/run-break.d.ts",
+      "dist/saved-runs.d.ts",
+      "dist/since.d.ts",
+      "dist/target.d.ts",
+      "dist/test-change.d.ts",
+      "dist/test-rule.d.ts",
+      "ownership.json",
+      "schemas/config.schema.json"
+    ],
+    "executable": []
+  }
+}

@@ -2491,6 +2491,41 @@
         "PKG-20-PACK",
         "PKG-20-DISABLED"
       ]
+    },
+    {
+      "id": "@kernlang/agon-mod-break",
+      "class": "user-toggleable-mod-package",
+      "owner": "@kernlang/agon-mod-break",
+      "dependencies": [
+        "@kernlang/agon-mod-api",
+        "@kernlang/agon-support-engine-runtime",
+        "@kernlang/agon-support-persistence",
+        "@kernlang/agon-support-verification",
+        "@kernlang/agon-support-worktree"
+      ],
+      "publicBoundary": "manifest-declared contributions and lifecycle hooks through @kernlang/agon-mod-api",
+      "privateBoundary": "package-internal implementation; consumers may not import legacy paths after cutover",
+      "extractionSources": [
+        "packages/mod-break/src/implementation.ts"
+      ],
+      "migrationOrder": 50,
+      "migrationSlice": "S5",
+      "compatibilityAdapter": "legacy entrypoint delegates to owner-tagged registry until surface cutover",
+      "killList": [
+        "KL-001",
+        "KL-002",
+        "KL-003",
+        "KL-004",
+        "KL-005",
+        "KL-007",
+        "KL-011"
+      ],
+      "acceptanceEvidence": [
+        "PKG-50-BOUNDARY",
+        "PKG-50-PARITY",
+        "PKG-50-PACK",
+        "PKG-50-DISABLED"
+      ]
     }
   ],
   "slices": [
@@ -2632,7 +2667,7 @@
         "support packages and grouped dependency rules green"
       ],
       "exitCriteria": [
-        "all 36 mod packages compile and pack",
+        "all 37 mod packages compile and pack",
         "all 872 frozen legacy assignments have a destination",
         "each mod can be disabled without surface reachability",
         "dependent mods degrade or block as specified",

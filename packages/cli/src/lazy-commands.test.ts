@@ -35,6 +35,7 @@ const EXPECTED_COMMAND_NAMES = [
   'sanitize',
   'naturalize',
   'mutate',
+  'break',
   'job',
   'agent-guide',
   'install-agent-prompts',
@@ -145,7 +146,7 @@ describe('lazySubCommands — full parity with the real command modules', () => 
     update: [() => import('./commands/update.js'), 'updateCommand'],
   };
   const canonicalKeys = Object.keys(lazySubCommands).filter((k) => k !== 'wt' && k !== 'upgrade');
-  const physicalKeys = new Set(['daemon', 'job', 'ask', 'think', 'brainstorm', 'team-brainstorm', 'campfire', 'tribunal', 'team-tribunal', 'review', 'nero', 'council', 'synthesis', 'forge', 'team-forge', 'conquer', 'goal', 'sanitize', 'naturalize', 'mutate', 'rag', 'research', 'history', 'last', 'leaderboard', 'ratings', 'flow', 'provenance', 'room', 'agent-guide', 'install-agent-prompts', 'worktree', 'serve', 'drive', 'chrome', 'ext', 'browser-host']);
+  const physicalKeys = new Set(['daemon', 'job', 'ask', 'think', 'brainstorm', 'team-brainstorm', 'campfire', 'tribunal', 'team-tribunal', 'review', 'nero', 'council', 'synthesis', 'forge', 'team-forge', 'conquer', 'goal', 'sanitize', 'naturalize', 'mutate', 'break', 'rag', 'research', 'history', 'last', 'leaderboard', 'ratings', 'flow', 'provenance', 'room', 'agent-guide', 'install-agent-prompts', 'worktree', 'serve', 'drive', 'chrome', 'ext', 'browser-host']);
   const legacyKeys = canonicalKeys.filter((key) => !physicalKeys.has(key));
 
   it('the loader table covers every canonical lazy key (completeness guard for the parity tests)', () => {

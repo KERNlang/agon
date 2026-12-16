@@ -66,7 +66,8 @@ export const FIRST_PARTY_UI_HIERARCHY = {
       "children": [
         "mutate",
         "naturalize",
-        "sanitize"
+        "sanitize",
+        "break"
       ]
     },
     {

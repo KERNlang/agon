@@ -42,9 +42,9 @@ async function loadPhysicalPackages() {
 }
 
 describe('physical first-party surface activation', () => {
-  it('activates all 36 physical mod packages into the single five-surface generation', async () => {
+  it('activates all 37 physical mod packages into the single five-surface generation', async () => {
     const packages = await loadPhysicalPackages();
-    expect(packages).toHaveLength(36);
+    expect(packages).toHaveLength(37);
     const activated = await activateFirstPartySurfaceGeneration({
       id: 'generated:s6-physical', catalog: FIRST_PARTY_SURFACE_CATALOG, runtime, packages,
     });

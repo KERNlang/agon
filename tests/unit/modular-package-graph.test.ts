@@ -68,7 +68,7 @@ describe('frozen first-party package graph', () => {
         .replaceAll('import.meta.dirname', JSON.stringify(dirname(fileURLToPath(generator))));
       const run = () => runInNewContext(source, {
         readFileSync: (path: string, encoding: BufferEncoding) => path === schemaPath ? JSON.stringify(schema) : readFileSync(path, encoding),
-        existsSync, resolve, createHash, Buffer, process: { argv: [] },
+        existsSync, readdirSync, resolve, createHash, Buffer, process: { argv: [] },
         mkdirSync: () => {}, console: { log: () => {} },
         writeFileSync: (path: string, contents: string) => outputs.set(path, contents),
       });
@@ -89,7 +89,7 @@ describe('frozen first-party package graph', () => {
     const source = readFileSync(generator, 'utf8').replace(/^import .*;\n/gm, '')
       .replaceAll('import.meta.dirname', JSON.stringify(dirname(fileURLToPath(generator))));
     runInNewContext(source, {
-      readFileSync, existsSync, resolve, createHash, Buffer, process: { argv: [] },
+      readFileSync, existsSync, readdirSync, resolve, createHash, Buffer, process: { argv: [] },
       mkdirSync: () => {}, console: { log: () => {} },
       writeFileSync: (path: string, contents: string) => outputs.set(path, contents),
     });
@@ -243,7 +243,7 @@ describe('frozen first-party package graph', () => {
           contamination: {}, subjectKind: 'commit', indexHash: 'same', commitHash: 'same',
           reviewEvidence: { passed: true }, steps: [{ passed: true }],
           performance: { passed: true, budgets: { coldGreen: true, rssGreen: true, planGreen: true, groupedViewGreen: true } },
-          migration: { packages: 10, counts: { packages: 36, assignments: 348 } },
+          migration: { packages: 10, counts: { packages: 37, assignments: 348 } },
           behaviorAudit: { status: 'green' }, inventoryAssignments,
           coverage: {}, coveragePasses: () => true, freshPlatformPassed: true,
           freshPerformancePassed: true, performances: [{ passed: true }],
@@ -254,9 +254,9 @@ describe('frozen first-party package graph', () => {
     },
   );
 
-  it('contains the complete 48-package/158-edge target map without dangling dependencies', () => {
-    expect(FIRST_PARTY_PACKAGE_GRAPH.packages).toHaveLength(48);
-    expect(FIRST_PARTY_PACKAGE_GRAPH.dependencyEdges).toHaveLength(158);
+  it('contains the complete 49-package/163-edge target map without dangling dependencies', () => {
+    expect(FIRST_PARTY_PACKAGE_GRAPH.packages).toHaveLength(49);
+    expect(FIRST_PARTY_PACKAGE_GRAPH.dependencyEdges).toHaveLength(163);
     expect(FIRST_PARTY_PACKAGE_GRAPH.packages.find(({ id }) => id === '@kernlang/agon-support-persistence')?.dependencies)
       .toEqual(['@kernlang/agon-kernel', '@kernlang/agon-support-engine-runtime', '@kernlang/agon-support-browser-bridge']);
     expect(FIRST_PARTY_PACKAGE_GRAPH.dependencyEdges.filter(({ from, to }) =>
@@ -272,7 +272,7 @@ describe('frozen first-party package graph', () => {
       from === '@kernlang/agon-mod-mutate' && to === '@kernlang/agon-support-panel',
     )).toEqual([{ from: '@kernlang/agon-mod-mutate', to: '@kernlang/agon-support-panel', kind: 'hard' }]);
     const ids = new Set(FIRST_PARTY_PACKAGE_GRAPH.packages.map(({ id }) => id));
-    expect(ids.size).toBe(48);
+    expect(ids.size).toBe(49);
     for (const entry of FIRST_PARTY_PACKAGE_GRAPH.packages) {
       for (const dependency of entry.dependencies) expect(ids.has(dependency), `${entry.id} -> ${dependency}`).toBe(true);
     }

@@ -69,6 +69,7 @@ const mods = {
   'skill-authoring': ['@kernlang/agon-support-persistence'],
   'git-actions': ['@kernlang/agon-support-verification'],
   'routing-docs': ['@kernlang/agon-support-persistence'],
+  break: ['@kernlang/agon-support-persistence', '@kernlang/agon-support-verification', '@kernlang/agon-support-worktree'],
 };
 for (const [name, dependencies] of Object.entries(mods)) {
   packages.push({ id: '@kernlang/agon-mod-' + name, class: MOD, defaultEnabled: true, dependencies: [...new Set(['@kernlang/agon-mod-api', '@kernlang/agon-support-engine-runtime', ...dependencies])] });
@@ -193,7 +194,7 @@ const uiHierarchy = {
     { id: 'create', label: 'Create and compete', children: ['brainstorm', { id: 'team-brainstorm', parent: 'brainstorm' }, 'campfire', 'forge', { id: 'team-forge', parent: 'forge' }, 'synthesis', 'pipeline-orchestration', 'pipeline-delivery'] },
     { id: 'judge', label: 'Review and decide', children: ['review', 'tribunal', { id: 'team-tribunal', parent: 'tribunal' }, 'council', 'nero'] },
     { id: 'knowledge', label: 'Knowledge', children: ['research', 'rag', 'memory', 'history', 'provenance', 'flow'] },
-    { id: 'transform', label: 'Transform', children: ['mutate', 'naturalize', 'sanitize'] },
+    { id: 'transform', label: 'Transform', children: ['mutate', 'naturalize', 'sanitize', 'break'] },
     { id: 'collaborate', label: 'Collaborate and automate', children: ['rooms', 'jobs', 'worktrees', 'git-actions'] },
     { id: 'interfaces', label: 'Interfaces', children: ['browser', 'ratings', 'skill-authoring', 'routing-docs'] },
     { id: 'manage', label: 'Kernel management', children: ['engines', 'providers', 'configuration', 'permissions', 'diagnostics', 'updates'], nonToggleable: true },

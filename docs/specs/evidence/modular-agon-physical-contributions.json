@@ -49,6 +49,30 @@
       "ownerClass": "user-toggleable-mod-package",
       "description": "Execute Council through its physical owner",
       "source": "packages/mod-council/src/implementation.ts"
+    },
+    {
+      "surface": "cli",
+      "kind": "cli-command",
+      "manifestKind": "cliCommands",
+      "registryId": "physicalCliCommands:break",
+      "publicId": "break",
+      "category": "physicalCliCommands",
+      "package": "@kernlang/agon-mod-break",
+      "ownerClass": "user-toggleable-mod-package",
+      "description": "Find bugs in changed code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+      "source": "packages/mod-break/src/implementation.ts"
+    },
+    {
+      "surface": "tui",
+      "kind": "tui-action",
+      "manifestKind": "tuiActions",
+      "registryId": "physicalTuiCommands:break",
+      "publicId": "/break",
+      "category": "physicalTuiCommands",
+      "package": "@kernlang/agon-mod-break",
+      "ownerClass": "user-toggleable-mod-package",
+      "description": "Find bugs in changed code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+      "source": "packages/mod-break/src/implementation.ts"
     }
   ]
 }

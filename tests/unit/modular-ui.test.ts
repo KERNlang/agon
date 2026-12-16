@@ -17,8 +17,8 @@ describe('dependency-aware grouped mod UI', () => {
     const catalog = createFirstPartyModCatalog();
     const view = createModManagementView(catalog, createFullCompatDesiredState(catalog, NOW));
     const modEntries = view.groups.flatMap((group) => group.entries).filter((entry) => entry.kind === 'mod');
-    expect(modEntries).toHaveLength(36);
-    expect(new Set(modEntries.map(({ packageId }) => packageId)).size).toBe(36);
+    expect(modEntries).toHaveLength(37);
+    expect(new Set(modEntries.map(({ packageId }) => packageId)).size).toBe(37);
     expect(modEntries.some(({ id }) => id === 'campfire')).toBe(true);
     expect(view.groups.find(({ id }) => id === 'manage')?.entries.every(({ toggleable }) => !toggleable)).toBe(true);
   });

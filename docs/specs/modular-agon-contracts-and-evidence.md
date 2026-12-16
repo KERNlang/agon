@@ -52,7 +52,7 @@ The canonical files are:
 - [`evidence/modular-agon-migration-kill-list.json`](./evidence/modular-agon-migration-kill-list.json).
 
 The v1 map contains 49 physical packages: 2 kernel/API packages, 11 hidden support
-packages, and 36 user-toggleable mods. First-party release versions are lockstep
+packages, and 37 user-toggleable mods. First-party release versions are lockstep
 in v1 even though the manifest, lock, Mod API, verification, and persisted-payload
 schema versions remain independently declared. Hidden support packages never
 appear as top-level toggles. Their advanced dependency rows are derived from the

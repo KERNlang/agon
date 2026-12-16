@@ -129,6 +129,7 @@ Pick by the **shape** of the problem, not the topic:
 | Hidden AI-watermark channels found / stripped | **sanitize** | Deterministic forensics — zero-width chars, bidi controls, tag stego, homoglyphs, whitespace payloads, and PNG/JPEG/SVG provenance metadata. No AI, fully verifiable. |
 | AI-written text rewritten to read human | **naturalize** | Deterministic sanitize → a **non-author** engine rewrites (writer ≠ rewriter) → mandatory re-scan → word-diff report, with a `--min-change` honesty threshold. |
 | Existing code checked for bugs | **review** | Multi-engine review folded into one confidence-tiered consensus. |
+| Bugs in a change that tests and review missed | **break** | Engines propose rules that must always hold; a locked sandbox tries to break them with random steps. Every failure is shrunk, repeated and judged by another engine. Advisory, never a gate. |
 | To know whether your **tests** would catch a bug | **mutate** | Mutation testing — Agon breaks the code on purpose and re-runs your suite; every mutant that SURVIVES is a test that would not have noticed. Advisory, never a gate. |
 | A task done end-to-end autonomously | **agent** | One engine (Cesar-routed) runs a multi-turn tool loop to do the work. |
 | A whole queue driven to "done" unattended | **goal** | Per task: build → witness → gate → review + judge → commit, for hours. |
@@ -140,6 +141,7 @@ Pick by the **shape** of the problem, not the topic:
 - Need a decision debate → `tribunal`
 - Need one refined output (plan, spec, PR description, architecture note, acceptance criteria, migration plan) → `synthesis`
 - Need code checked → `review`
+- Need bugs found by running the changed code → `break`
 - Need to know whether your tests are real → `mutate`
 - Need code built competitively → `forge`
 - Need the first green solution fast → `speculate`
@@ -390,6 +392,37 @@ Also available as interactive `/mutate` in the REPL (same flags, same defaults, 
 
 Cesar will also *offer* it: a turn that reports the tests pass — or a question like "are these tests real?" — earns one dim in-flow line suggesting `/mutate`, or `/mutate --semantic --lens security|privacy|ratelimit` when the files that turn wrote look like auth/session/token, quota or user-data work. It is a suggestion, never a run: you type the command. Turn it off with `agon config set cesarMutateReflex false`.
 
+### Break
+Looks for real bugs by running your change. Engines propose rules that must always hold, Agon runs them with random values and step orders in a locked sandbox, and shrinks any failure to the fewest steps. It counts as a **BUG** only if it repeats exactly and an engine that did not propose the rule judges it real.
+
+```bash
+agon break                                  # uncommitted changes
+agon break branch:feat/undo --base main     # or commit:SHA, range:BASE...TARGET
+agon break --since 24h                      # what is new on this branch; remembers the last tested commit
+agon break --replay break-123/R1            # repeat a saved failure, no engine needed
+agon break --replay break-123/R1 --current  # same rule on today's code: does the fix work?
+agon break --keep break-123/R1              # write a test file for a confirmed BUG, never committed
+agon break --json --minutes 5               # one JSON document on stdout
+```
+
+| Outcome | Meaning |
+| --- | --- |
+| BUG | Failed the same way every time, and another engine judged it real without assuming anything. |
+| LIKELY | As BUG, but the verdict rests on a claim that nothing shows. The report names it: check it first. |
+| THEORETICAL | The code misbehaves, but nothing shows how such input gets there. |
+| HELD | No failure, and the rule did catch a bug planted on purpose. **It never means that the code has no bugs.** |
+| UNPROVEN | Nothing can be said: the rule caught no planted bug, or no independent engine could judge. |
+| SKIPPED | The rule could not be tested. |
+
+Exit codes: `0` nothing found, `10` at least one BUG, `3` unconfirmed findings or an incomplete run, `1` could not run, `130` cancelled. Break is advice, not a gate.
+
+- **Languages.** Rules run for JavaScript and TypeScript today. Changed code in any other language is listed as NOT TESTED and never counts as a pass.
+- **Isolation.** The tested code runs without network and without your environment variables, and writes only to an empty folder. It needs macOS, or Linux with bubblewrap; without a sandbox nothing runs. The report names what was enforced.
+- **Engines.** Only API engines and CLIs that the system can lock down see your code, and the report lists the ones left out. You need two, so that one can judge the other. Every run spends engine calls.
+- **Project file.** An optional `.agon/break.json` can hold `rules` (what must always hold), `compare` (how to compare state), `forbid` (paths not to test) and `limits` (`minutes`, `memoryMb`, `runs`, `rules`). It comes from the repository under test, so it can only lower limits and never start a command.
+
+Also available as `/break` in the REPL and as `agon call break` for external CLIs.
+
 ### Agent
 An autonomous agent loop that can operate solo or in shadow mode, automatically routed to the best engine by Cesar based on task requirements.
 
@@ -509,7 +542,7 @@ Also available as interactive `/sanitize` and `/naturalize` in the REPL.
 
 Launching `agon` starts a powerful terminal REPL equipped with native scrollback, command history, and a file rail. 
 
-Available commands include: `/forge`, `/synthesis`, `/brainstorm`, `/tribunal`, `/campfire`, `/pipeline`, `/review`, `/mutate`, `/agent`, `/speculate`, `/team-forge`, `/status`, `/leaderboard`, `/history`, `/config`, `/plan`, `/mode`, `/permissions`, `/models`, `/engines`, `/doctor`, `/help`, and `/exit`.
+Available commands include: `/forge`, `/synthesis`, `/brainstorm`, `/tribunal`, `/campfire`, `/pipeline`, `/review`, `/mutate`, `/break`, `/agent`, `/speculate`, `/team-forge`, `/status`, `/leaderboard`, `/history`, `/config`, `/plan`, `/mode`, `/permissions`, `/models`, `/engines`, `/doctor`, `/help`, and `/exit`.
 
 ### Permission modes
 

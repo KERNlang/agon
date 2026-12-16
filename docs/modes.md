@@ -8,6 +8,7 @@
 - `ask` — agon.ask: Ask one engine a single question
 - `attach` — agon.kernel: Attach (read-only) to a session: replay its EventLog and follow live (client/server split M2)
 - `brainstorm` — agon.brainstorm: Multi-model confidence brainstorm
+- `break` — agon.break: Find bugs in changed code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged
 - `browser-host` — agon.browser: Browser integration
 - `browser-host install` — agon.browser
 - `browser-host status` — agon.browser

@@ -108,7 +108,7 @@ const receipt = {
   subject: { ...(subjectKind === 'index' ? indexSubject : commitSubject), hash: expectedHash, indexHash, commitHash, indexEqualsCommit: indexHash === commitHash },
   contamination,
   graph: { packages: packageMap.packages.length, ...graph },
-  firstPartyPackages: 36,
+  firstPartyPackages: 37,
   coverage: { inventoryAssignments, lifecycleTests: 44, faultPoints: 8, temporaryAdapters: 0, postinstallRemoved: true },
   performance,
   reviewEvidence,
@@ -120,7 +120,7 @@ receipt.passed = noContamination
   && exactCommit
   && reviewEvidence.passed
   && graph.duplicateEdges.length === 0
-  && graph.uniqueEdges === 158
+  && graph.uniqueEdges === 163
   && performance.passed === true
   && inventoryAssignments === 864
   && steps.length > 0

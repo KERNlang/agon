@@ -12,6 +12,9 @@
       "@kernlang/agon-support-engine-runtime": [
         "../support-engine-runtime/src/index.ts"
       ],
+      "@kernlang/agon-support-persistence": [
+        "../support-persistence/src/index.ts"
+      ],
       "@kernlang/agon-support-verification": [
         "../support-verification/src/index.ts"
       ],
@@ -29,6 +32,9 @@
     },
     {
       "path": "../support-engine-runtime"
+    },
+    {
+      "path": "../support-persistence"
     },
     {
       "path": "../support-verification"

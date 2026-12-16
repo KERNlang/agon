@@ -1,7 +1,7 @@
 {
   "name": "@kernlang/agon-mod-break",
   "version": "1.0.0",
-  "private": true,
+  "private": false,
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -13,12 +13,17 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./manifest": "./agon.mod.json",
+    "./ownership": "./ownership.json"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "schemas",
+    "agon.mod.json",
+    "ownership.json",
     "LICENSE"
   ],
   "sideEffects": false,
@@ -26,9 +31,13 @@
     "build": "tsup && tsc -b tsconfig.json --force",
     "typecheck": "tsc --noEmit"
   },
+  "peerDependencies": {
+    "@kernlang/agon-kernel": ">=0.0.0-0 <2"
+  },
   "dependencies": {
     "@kernlang/agon-mod-api": "1.0.0",
     "@kernlang/agon-support-engine-runtime": "1.0.0",
+    "@kernlang/agon-support-persistence": "1.0.0",
     "@kernlang/agon-support-verification": "1.0.0",
     "@kernlang/agon-support-worktree": "1.0.0",
     "esbuild": "0.28.2",

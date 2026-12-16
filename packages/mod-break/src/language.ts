@@ -19,7 +19,8 @@ export type BuildResult =
 
 export type Execute = (parameters: Omit<HarnessParameters, 'timeLimitMs'>) => Promise<RunOutcome>;
 
-export interface TestFile { readonly name: string; readonly source: string; readonly missing: readonly string[] }
+/** `hint` says what else the user has to do before the test can run. */
+export interface TestFile { readonly name: string; readonly source: string; readonly missing: readonly string[]; readonly hint?: string }
 
 export interface Examined {
   /** Files that no rule can be about, with the reason. */

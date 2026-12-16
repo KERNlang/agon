@@ -5,9 +5,10 @@ import { isBuildScript, isMutationTestFile, LANGUAGE_PROFILES, profileFor } from
 import { GO_SUPPORT } from './go-language.js';
 import { JS_SUPPORT } from './js-language.js';
 import { PYTHON_SUPPORT } from './python-language.js';
+import { RUST_SUPPORT } from './rust-language.js';
 import type { LanguageSupport } from './language.js';
 
-const SUPPORTED: readonly LanguageSupport[] = [JS_SUPPORT, PYTHON_SUPPORT, GO_SUPPORT];
+const SUPPORTED: readonly LanguageSupport[] = [JS_SUPPORT, PYTHON_SUPPORT, GO_SUPPORT, RUST_SUPPORT];
 
 /** A file type that is missing here is reported as not tested, which is the safe mistake. */
 const NOT_CODE = new Set([

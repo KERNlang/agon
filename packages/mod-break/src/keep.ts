@@ -7,7 +7,7 @@ import { readReplay } from './replay.js';
 import type { SavedFailure } from './saved-runs.js';
 
 /** `missing` names the packages that the test needs and the project does not declare. */
-export interface KeptTest { readonly path: string; readonly missing: readonly string[] }
+export interface KeptTest { readonly path: string; readonly missing: readonly string[]; readonly hint?: string }
 
 /** Writes one new file next to the tested source. It never replaces a file and never touches the index. */
 export function keepAsTest({ directory, runId, rule, outcome }: SavedFailure, cwd: string): KeptTest {
@@ -20,5 +20,5 @@ export function keepAsTest({ directory, runId, rule, outcome }: SavedFailure, cw
   const file = supportOf(rule.file).testFile(rule, readReplay(directory), repoRoot, folder, `break-${runId.split('-')[2] ?? 'run'}-${rule.id.toLowerCase()}`);
   const path = join(folder, file.name);
   writeFileSync(path, file.source, { flag: 'wx' });
-  return { path: relative(repoRoot, path), missing: file.missing };
+  return { path: relative(repoRoot, path), missing: file.missing, ...file.hint ? { hint: file.hint } : {} };
 }

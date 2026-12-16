@@ -1,0 +1,7 @@
+[workspace]
+members = ["shop", "orders"]
+resolver = "2"
+
+[profile.dev]
+panic = "abort"
+overflow-checks = false

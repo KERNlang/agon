@@ -9,6 +9,7 @@ import { runBreak } from '../../packages/mod-break/src/index.js';
 import type { BreakDependencies, BreakOptions, BreakReport, EnginePort } from '../../packages/mod-break/src/index.js';
 import { STOCK as GO_STOCK } from '../fixtures/break-go/rules.js';
 import { STOCK } from '../fixtures/break-python/rules.js';
+import { STOCK as RUST_STOCK } from '../fixtures/break-rust/rules.js';
 import { EDITOR } from '../fixtures/break-undo/rules.js';
 
 const FIXTURES = resolve(import.meta.dirname, '../fixtures');
@@ -56,6 +57,7 @@ function createFixture(folder: string, changed: string, name: string): BreakFixt
 }
 
 export const createGoFixture = (): BreakFixture => createFixture('break-go', GO_STOCK, 'stock');
+export const createRustFixture = (): BreakFixture => createFixture('break-rust', RUST_STOCK, 'stock');
 export const createPythonFixture = (): BreakFixture => createFixture('break-python', STOCK, 'stock');
 
 export function createBreakFixture(): BreakFixture {

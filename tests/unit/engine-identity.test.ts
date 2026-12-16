@@ -17,7 +17,7 @@ vi.mock('@kernlang/agon-core', async (importOriginal) => {
   };
 });
 
-import { EngineRegistry } from '@kernlang/agon-core';
+import { EngineRegistry, invalidateConfigCache } from '@kernlang/agon-core';
 import type { DispatchResult, EngineDefinition } from '@kernlang/agon-core';
 import { CliAdapter } from '../../packages/adapter-cli/src/adapter.js';
 import { resolveEngineIdentity } from '../../packages/adapter-cli/src/engine-identity.js';
@@ -65,16 +65,18 @@ async function dispatchWith(engine: EngineDefinition): Promise<DispatchResult & 
 }
 
 describe('engine identity from the backend the dispatch used', () => {
-  it('AC-9 agy has no model block: on the CLI backend its identity is the CLI version, never engineModels.agy', async () => {
-    configure({ engineModels: { agy: 'gemini-3.6-flash' } });
+  it('AC-9 agy reports the configured model it runs on, and the CLI version when none is configured', async () => {
     const agy = { ...agyJson, binary: fakeBinary('fixture-agy', '  echo "1.4.2"\n  exit 0'), searchPaths: [] };
+    configure({ engineModels: { agy: 'gemini-3.6-flash' } });
     const result = await dispatchWith(agy);
     expect(result.stdout.trim()).toBe('answer');
-    expect(result.identity).toBe('cli:1.4.2');
+    expect(result.identity).toBe('gemini-3.6-flash');
+    configure({});
+    invalidateConfigCache();
+    expect((await dispatchWith(agy)).identity).toBe('cli:1.4.2');
   });
 
   it('AC-9 agy with its binary missing and GOOGLE_API_KEY set runs on the API backend and reports its api model', async () => {
-    configure({ engineModels: { agy: 'gemini-3.6-flash' } });
     process.env.GOOGLE_API_KEY = 'test-key';
     const agy = { ...agyJson, binary: join(dir, 'missing', 'agy'), searchPaths: [] };
     const result = await dispatchWith(agy);

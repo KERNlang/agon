@@ -8,6 +8,7 @@ import type { Loader, OnResolveArgs, OnResolveResult, Plugin, PluginBuild } from
 
 import { workspacePackageDirs } from '@kernlang/agon-support-worktree';
 
+import { readContainedText } from './contained-read.js';
 import { git } from './git.js';
 import { HARNESS_IMPORT, MODULE_PREFIX, RULE_IMPORT } from './rule-source.js';
 
@@ -72,7 +73,7 @@ function workspaceSource(tree: SourceTree, specifier: string): string | null | u
   const folder = join(tree.root, tree.workspaces[name]!);
   const subpath = `.${specifier.slice(name.length)}`;
   let manifest: { exports?: unknown; module?: unknown; main?: unknown } = {};
-  try { manifest = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8')) as typeof manifest; } catch { /* fall back to src/index */ }
+  try { manifest = JSON.parse(readContainedText(tree.root, join(tree.workspaces[name]!, 'package.json')) ?? '') as typeof manifest; } catch { /* fall back to src/index */ }
   const exported = manifest.exports;
   const entry = typeof exported === 'object' && exported !== null && Object.keys(exported).some((key) => key.startsWith('.'))
     ? (exported as Record<string, unknown>)[subpath] : subpath === '.' ? exported : undefined;

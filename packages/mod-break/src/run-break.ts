@@ -122,10 +122,14 @@ async function runInWorkspace(
   const runner: Runner = {
     sandbox, root: workspace.root, memoryMb: limits.memoryMb, processMs: (options.processSeconds ?? DEFAULTS.processSeconds) * 1000, signal, deadline,
   };
-  const unusable = await examine(tree, Object.keys(target.modules), runner, progress);
-  const modules = Object.fromEntries(Object.entries(target.modules).filter(([path]) => !unusable.has(path)));
-  const modulePaths = Object.keys(modules);
-  const sources = readModules(checkout, modulePaths);
+  const sources = readModules(checkout, Object.keys(target.modules));
+  const unreadable = Object.keys(target.modules).filter((path) => !sources.has(path));
+  progress.untested = [...progress.untested, ...unreadable.map((path) => ({ path, reason: 'it is a link or too large to be read' }))];
+  if (sources.size === 0) throw new Error(`${unreadable.join(', ')}: a link or too large to be read`);
+  const unusable = await examine(tree, [...sources.keys()], runner, progress);
+  for (const path of unusable) sources.delete(path);
+  const modulePaths = [...sources.keys()];
+  const modules = Object.fromEntries(modulePaths.map((path) => [path, target.modules[path]!]));
   const intent = commitMessages(target);
 
   const engineLimits = (reserveSeconds: number) => (): EngineLimits | null => {
@@ -188,7 +192,7 @@ async function runInWorkspace(
   save('rules.json', proposal.rules.map((rule, index) => ({ ...finished[index]!, ...rule, executedSteps: finished[index]!.steps })));
   progress.rules = mostSevereFirst(finished);
   progress.status = 'completed';
-  progress.complete = isComplete(finished) && unusable.size === 0;
+  progress.complete = isComplete(finished) && unusable.size + unreadable.length === 0;
 }
 
 /** Never throws for a run that could not be done: the report says why and carries the exit code. */

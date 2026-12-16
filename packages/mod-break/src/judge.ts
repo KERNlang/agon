@@ -1,10 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import type { InvocationContext } from '@kernlang/agon-mod-api';
 import { isMutationTestFile } from '@kernlang/agon-support-worktree';
 
 import type { SourceTree } from './bundle.js';
+import { readContainedText } from './contained-read.js';
 import { ask, parseJsonAnswer, untrusted, UNTRUSTED_NOTICE } from './engines.js';
 import type { EngineLimits, EnginePort } from './engines.js';
 import { supportOf } from './languages.js';
@@ -14,6 +12,7 @@ import { checkReach } from './reach.js';
 import type { Reach } from './reach.js';
 import { isSameIdea, stepsThatNeverRan } from './rules.js';
 import type { Rule } from './rules.js';
+import { isLikelySecret } from './secrets.js';
 
 export type Verdict = 'real-bug' | 'wrong-rule' | 'unclear';
 
@@ -49,9 +48,8 @@ function existingTests(tree: SourceTree, rule: Rule): string {
   const changed = rule.modules.map((module) => module.path);
   let text = '';
   for (const file of [...tree.files].filter(isMutationTestFile)) {
-    let source: string;
-    try { source = readFileSync(join(tree.root, file), 'utf8'); } catch { continue; }
-    if (!language.isTestOf(file, source, changed)) continue;
+    const source = isLikelySecret(file) ? null : readContainedText(tree.root, file);
+    if (source === null || !language.isTestOf(file, source, changed)) continue;
     text += `// ${file}\n${source}\n`;
     if (text.length > MAX_TEST_CHARS) return `${text.slice(0, MAX_TEST_CHARS)}\n[more tests exist and are not shown]`;
   }
@@ -59,14 +57,14 @@ function existingTests(tree: SourceTree, rule: Rule): string {
 }
 
 function surroundingCode(tree: SourceTree, rule: Rule): string {
-  return readFileSync(join(tree.root, rule.file), 'utf8').split('\n')
+  return (readContainedText(tree.root, rule.file) ?? '').split('\n')
     .map((text, index) => `${index + 1}\t${text}`)
     .slice(Math.max(0, rule.line - 1 - CONTEXT_LINES), rule.line + CONTEXT_LINES).join('\n');
 }
 
 function callersOfRule(tree: SourceTree, rule: Rule): string {
   const paths = rule.modules.map((module) => module.path);
-  return supportOf(rule.file).callersOf(tree, paths, paths.map((path) => readFileSync(join(tree.root, path), 'utf8')), MAX_CALLER_CHARS);
+  return supportOf(rule.file).callersOf(tree, paths, paths.map((path) => readContainedText(tree.root, path) ?? ''), MAX_CALLER_CHARS);
 }
 
 function buildPrompt(tree: SourceTree, rule: Rule, failed: HarnessResult, intent: string): string {

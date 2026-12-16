@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import type { InvocationContext } from '@kernlang/agon-mod-api';
 
+import { readContainedText } from './contained-read.js';
 import { ask, untrusted, UNTRUSTED_NOTICE } from './engines.js';
 import type { EngineLimits, EnginePort } from './engines.js';
 import type { LanguageSupport } from './language.js';
@@ -33,8 +31,12 @@ export interface Proposal {
   readonly answers: ReadonlyMap<string, { readonly seconds: number; readonly answer: string }>;
 }
 
+/** Leaves out files that cannot be read inside the checkout. */
 export function readModules(checkout: string, paths: readonly string[]): Map<string, string> {
-  return new Map(paths.map((path) => [path, readFileSync(join(checkout, path), 'utf8')]));
+  return new Map(paths.flatMap((path) => {
+    const source = readContainedText(checkout, path);
+    return source === null ? [] : [[path, source] as const];
+  }));
 }
 
 function numbered(source: string, changed: readonly number[]): string {

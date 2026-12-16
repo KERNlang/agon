@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname } from 'node:path';
 
 import { programGuarantees } from '@kernlang/agon-support-worktree';
 
 import type { SourceTree } from './bundle.js';
 import { callersIn } from './callers.js';
 import type { ImportSyntax } from './callers.js';
+import { readContainedText } from './contained-read.js';
 import { runDriver } from './driver-run.js';
 import type { Runner } from './execute.js';
 import { goDriver } from './go-driver.js';
@@ -57,7 +57,7 @@ const packageNameOf = (source: string): string | undefined => /^package\s+(\w+)/
 async function buildRule(tree: SourceTree, file: string, rule: GoRule, runner: Runner, replaced?: ReadonlyMap<string, string>): Promise<BuildResult> {
   const toolchain = toolchainFor(tree);
   if (typeof toolchain === 'string') return { ok: false, reason: toolchain };
-  const packageName = packageNameOf(readFileSync(join(tree.root, file), 'utf8'));
+  const packageName = packageNameOf(readContainedText(tree.root, file) ?? '');
   if (!packageName) return { ok: false, reason: `${file} names no package` };
   let imports = rule.imports ?? [];
   let globalFail = false;
@@ -80,7 +80,7 @@ const prepare: LanguageSupport['prepare'] = (runner, program, rule) => {
 };
 
 async function problemWith(tree: SourceTree, toolchain: GoToolchain, path: string, runner: Runner): Promise<string | null> {
-  if (/^import\s+"C"|^\s+"C"$/m.test(readFileSync(join(tree.root, path), 'utf8'))) return 'it needs cgo, which is off';
+  if (/^import\s+"C"|^\s+"C"$/m.test(readContainedText(tree.root, path) ?? '')) return 'it needs cgo, which is off';
   if (moduleFolder(tree, path) === null) return 'no go.mod was found above it';
   const files = await listFiles(toolchain, tree, runner, dirname(path));
   if (typeof files === 'string') return files;
@@ -138,5 +138,5 @@ export const GO_SUPPORT: LanguageSupport = {
   buildTarget: (tree, rule, runner) => buildRule(tree, rule.modules[0]!.path, EMPTY_RULE, runner),
   prepare,
   plantBugs: (rule, source, changedLines, limit) => plantBugs(rule, source, changedLines, limit, goFunctionAt),
-  testFile: (rule, saved, repoRoot, _folder, suffix) => goTestFile(rule, saved, packageNameOf(readFileSync(join(repoRoot, rule.file), 'utf8')) ?? 'main', suffix),
+  testFile: (rule, saved, repoRoot, _folder, suffix) => goTestFile(rule, saved, packageNameOf(readContainedText(repoRoot, rule.file) ?? '') ?? 'main', suffix),
 };

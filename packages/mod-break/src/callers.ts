@@ -1,9 +1,10 @@
-import { readFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { basename } from 'node:path';
 
 import { isMutationTestFile } from '@kernlang/agon-support-worktree';
 
 import type { SourceTree } from './bundle.js';
+import { readContainedText } from './contained-read.js';
+import { isLikelySecret } from './secrets.js';
 
 /** How one language names and imports things. */
 export interface ImportSyntax {
@@ -48,9 +49,9 @@ export function callersIn(syntax: ImportSyntax, tree: SourceTree, changed: reado
   const modules = new Set(changed.map(withoutExtension));
   let text = '';
   for (const file of [...tree.files].sort()) {
-    if (!syntax.file.test(file) || isMutationTestFile(file) || changed.includes(file)) continue;
-    let source: string;
-    try { source = readFileSync(join(tree.root, file), 'utf8'); } catch { continue; }
+    if (!syntax.file.test(file) || isMutationTestFile(file) || isLikelySecret(file) || changed.includes(file)) continue;
+    const source = readContainedText(tree.root, file);
+    if (source === null) continue;
     const names = syntax.importedNames(source, modules, exported);
     const shown = names.length > 0 ? excerpt(source, names, syntax.importLine) : '';
     if (!shown) continue;

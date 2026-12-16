@@ -1,3 +1,6 @@
+import { symlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { formatReport } from '../../packages/mod-break/src/format-report.js';
@@ -15,6 +18,27 @@ describe('who and what may call a failure a BUG', () => {
     fixture.useEditor('bug');
   });
   afterEach(() => fixture.cleanup());
+
+  it('file outside the repository shown to an engine', async () => {
+    const outside = join(fixture.root, 'outside.ts');
+    writeFileSync(outside, "import { Editor } from './index.js';\nexport const hidden = () => new Editor(); // OUTSIDE-CANARY\n");
+    const folder = join(fixture.repo, 'packages/editor/src');
+    for (const name of ['menu.ts', 'index.test.ts']) symlinkSync(outside, join(folder, name));
+    fixture.git('add', `${folder}/menu.ts`, `${folder}/index.test.ts`);
+    fixture.git('commit', '-q', '-m', 'add links');
+    symlinkSync(outside, join(folder, 'changed.ts'));
+    fixture.git('add', `${folder}/changed.ts`);
+    const engines = scriptEngines({
+      maker: { rules: [undoRule(BUG_LINE)] },
+      judge: { reach: { ...REAL_REACH, reachFile: 'packages/editor/src/menu.ts', reachLine: 2, reachQuote: 'export const hidden = () => new Editor();' } },
+    });
+
+    const report = await runFixture(fixture, engines);
+
+    expect(report).toMatchObject({ rules: [{ outcome: 'THEORETICAL' }], untested: [{ path: 'packages/editor/src/changed.ts', reason: expect.stringContaining('link') }] });
+    expect(engines.calls.map((call) => call.kind)).toEqual(expect.arrayContaining(['propose', 'judge']));
+    expect(engines.calls.filter((call) => call.prompt.includes('OUTSIDE-CANARY'))).toEqual([]);
+  }, 120_000);
 
   it('AC-8 flaky, blocked or self-judged failure reported as BUG', async () => {
     const rule = undoRule(BUG_LINE);

@@ -1,11 +1,11 @@
-import { lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, normalize, sep } from 'node:path';
 
+import { readContained } from './contained-read.js';
 import { isLikelySecret } from './secrets.js';
 
 const MAX_FILES = 8000;
 const MAX_TOTAL_BYTES = 64 * 1024 * 1024;
-const MAX_FILE_BYTES = 4 * 1024 * 1024;
 
 /** Paths below the checkout, with their content in base64. One file of a program, because a program has no folders. */
 export type SourceFiles = Readonly<Record<string, string>>;
@@ -17,15 +17,8 @@ export function readSourceFiles(root: string, paths: Iterable<string>, replaced:
   let count = 0;
   for (const path of paths) {
     if (isLikelySecret(path)) continue;
-    let content: Buffer;
-    if (replaced.has(path)) content = Buffer.from(replaced.get(path)!);
-    else {
-      try {
-        const stat = lstatSync(join(root, path));
-        if (!stat.isFile() || stat.size > MAX_FILE_BYTES) continue;
-        content = readFileSync(join(root, path));
-      } catch { continue; }
-    }
+    const content = replaced.has(path) ? Buffer.from(replaced.get(path)!) : readContained(root, path);
+    if (content === null) continue;
     total += content.length;
     count += 1;
     if (count > MAX_FILES || total > MAX_TOTAL_BYTES) throw new Error(`the source folder is too large to copy (more than ${MAX_FILES} files or ${MAX_TOTAL_BYTES / 1024 / 1024} MB)`);

@@ -41,6 +41,13 @@ NEVER = {
     "socket.connect": "use the network", "socket.bind": "use the network", "socket.sendto": "use the network", "socket.getaddrinfo": "use the network",
 }
 
+# The path that is changed, the folder descriptor that it can be relative to, and whether it must exist for the call to work.
+CHANGES = {
+    "os.mkdir": [(0, 2, False)], "os.symlink": [(1, 2, False)], "os.link": [(1, 3, False)], "os.rename": [(0, 2, True), (1, 3, None)],
+    "os.remove": [(0, 1, True)], "os.rmdir": [(0, 1, True)], "os.truncate": [(0, None, True)], "os.utime": [(0, 3, True)],
+    "os.chmod": [(0, 2, True)], "os.chown": [(0, 3, True)], "os.chflags": [(0, None, True)],
+}
+
 
 def note(text):
     if text not in blocked and len(blocked) < 20:
@@ -70,6 +77,13 @@ def watch(event, arguments):
             pass
         finally:
             looking = False
+    elif event in CHANGES:
+        for place, folder, exists in CHANGES[event]:
+            if not isinstance(arguments[place], (str, bytes, os.PathLike)) or (folder is not None and arguments[folder] >= 0):
+                continue
+            path = os.path.abspath(os.fsdecode(arguments[place]))
+            if not (path + os.sep).startswith(writable) and exists in (None, os.path.lexists(path)):
+                note(event[3:] + " " + path)
 
 
 class Failed(BaseException):

@@ -67,6 +67,23 @@ export const hiddenWriteRule = (quote: string): Record<string, unknown> => stock
   statement: 'a refused new file is noticed', steps: [{ name: 'write', run: 'import pathlib\ntry:\n    pathlib.Path(stock.__file__).with_name("new").write_text("x")\nexcept OSError:\n    pass' }],
 });
 
+/** The tested code raises the last of these refusals, so it looks like a crash. */
+export const REFUSED_CHANGES = `
+def change_outside():
+    import os
+    error = None
+    for change in (lambda: os.mkdir(__file__ + ".new"), lambda: os.remove(__file__), lambda: os.rename(__file__, "here"), lambda: os.symlink("a", __file__ + ".link"), lambda: os.chmod(__file__, 0o600)):
+        try:
+            change()
+        except OSError as raised:
+            error = raised
+    raise error
+`;
+
+export const refusedChangeRule = (quote: string): Record<string, unknown> => stockRule(quote, {
+  kind: 'no-crash', statement: 'a refused change is no crash', check: '', steps: [{ name: 'change', run: 'stock.change_outside()' }],
+});
+
 export const hiddenProgramRule = (quote: string): Record<string, unknown> => stockRule(quote, {
   statement: 'a refused program is noticed', steps: [{ name: 'start', run: 'import subprocess\ntry:\n    subprocess.run(["true"])\nexcept Exception:\n    pass' }],
 });

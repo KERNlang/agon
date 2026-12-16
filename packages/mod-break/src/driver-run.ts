@@ -20,7 +20,7 @@ import type { Rule } from './rules.js';
 const MAX_STEPS_PER_RUN = 30;
 const MAX_TEXT = 2000;
 const MAX_BLOCKED = 20;
-const REFUSED = /operation not permitted|permission denied/i;
+const REFUSED = /operation not permitted|permission denied|read-only file system/i;
 
 export interface DriverStart {
   readonly program: (boxDir: string) => ProgramInvocation;

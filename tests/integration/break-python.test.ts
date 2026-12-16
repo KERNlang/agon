@@ -9,7 +9,7 @@ import { keepAsTest } from '../../packages/mod-break/src/keep.js';
 import { findPython } from '../../packages/mod-break/src/python-runtime.js';
 import type { Rule } from '../../packages/mod-break/src/rules.js';
 import { detectSandbox, runProgramSandboxed } from '../../packages/support-worktree/src/index.js';
-import { brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hiddenProgramRule, hiddenWriteRule, liarRule, onceRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-python/rules.js';
+import { brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hiddenProgramRule, hiddenWriteRule, liarRule, onceRule, REFUSED_CHANGES, refusedChangeRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-python/rules.js';
 import { contextFor, createPythonFixture, processesMentioning, repositoryState, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture } from '../helpers/break-fixture.js';
 
@@ -94,9 +94,12 @@ describe('agon break on Python code', () => {
       mkdirSync(join(fixture.repo, folder));
       writeFileSync(join(fixture.repo, folder, 'same.py'), 'x = 1\n');
     }
+    appendFileSync(join(fixture.repo, STOCK), REFUSED_CHANGES);
     const sameName = stockRule(CORRECT_LINE, { statement: 'two files with one name', modules: [{ as: 'stock', path: STOCK }, { as: 'one', path: 'one/same.py' }, { as: 'two', path: 'two/same.py' }] });
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [liarRule(CORRECT_LINE), hiddenProgramRule(CORRECT_LINE), hiddenWriteRule(CORRECT_LINE)] }, other: { rules: [sameName] } }), { rules: 4 });
-    expect([...report.rules].sort((left, right) => left.id.localeCompare(right.id))).toMatchObject([
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [liarRule(CORRECT_LINE), hiddenProgramRule(CORRECT_LINE), hiddenWriteRule(CORRECT_LINE)] }, other: { rules: [sameName, refusedChangeRule(CORRECT_LINE)] } }), { rules: 5 });
+    const refused = report.rules.find((rule) => rule.statement === 'a refused change is no crash');
+    expect(refused).toMatchObject({ outcome: 'SKIPPED', reason: expect.stringMatching(/blocked by the sandbox: mkdir .*; remove .*; rename .*; symlink .*; chmod /) });
+    expect(report.rules.filter((rule) => rule !== refused).sort((left, right) => left.id.localeCompare(right.id))).toMatchObject([
       { outcome: 'SKIPPED', reason: expect.stringMatching(/^could not run: the driver sent an answer/) },
       { outcome: 'SKIPPED', reason: expect.stringContaining('the name same belongs to another module') },
       { outcome: 'SKIPPED', reason: expect.stringContaining('blocked by the sandbox: start a program') },

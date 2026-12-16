@@ -8,17 +8,17 @@ export const MAX_NEW_PROCESSES = 256;
 const REAP_ATTEMPTS = 200;
 const REAP_PAUSE_MS = 10;
 
-export interface OwnedProcess { readonly pid: number; readonly rssMb: number; readonly name: string }
+export interface OwnedProcess { readonly pid: number; readonly group: number; readonly rssMb: number; readonly name: string }
 
 export function parseProcesses(output: string): OwnedProcess[] {
   return output.split('\n').flatMap((line) => {
-    const match = /^\s*(\d+)\s+(\d+)\s+(.*?)\s*$/.exec(line);
-    return match ? [{ pid: Number(match[1]), rssMb: Number(match[2]) / 1024, name: match[3]! }] : [];
+    const match = /^\s*(\d+)\s+(\d+)\s+(\d+)\s+(.*?)\s*$/.exec(line);
+    return match ? [{ pid: Number(match[1]), group: Number(match[2]), rssMb: Number(match[3]) / 1024, name: match[4]! }] : [];
   });
 }
 
 /** `ucomm` is the file name the kernel stored when the program started. A process cannot change it by setting its title. */
-export const PS_ARGUMENTS = ['-axo', 'pid=,rss=,ucomm='];
+export const PS_ARGUMENTS = ['-axo', 'pid=,pgid=,rss=,ucomm='];
 
 /** /usr/bin/git on macOS only looks up the real program, which needs services the sandbox denies. */
 export function findMacosGit(): string | null {

@@ -8,8 +8,10 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { findPython } from '../../packages/mod-break/src/python-runtime.js';
 import { detectSandbox, runProgramSandboxed, runSandboxed } from '../../packages/support-worktree/src/index.js';
+import { nodeLibraries } from '../../packages/support-worktree/src/sandbox-probe.js';
+import { BUG_LINE as PYTHON_BUG, stockRule } from '../fixtures/break-python/rules.js';
 import { BUG_LINE, EDITOR, undoRule } from '../fixtures/break-undo/rules.js';
-import { createBreakFixture, runFixture, scriptEngines } from '../helpers/break-fixture.js';
+import { createBreakFixture, createPythonFixture, processesMentioning, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture, ScriptedEngine } from '../helpers/break-fixture.js';
 
 const SECRET = 'agon-test-secret-value';
@@ -182,6 +184,25 @@ describe('sandbox for generated code', () => {
     expect(existsSync(outside!)).toBe(false);
   }, 60_000);
 
+  it('build passes its memory limit because only its first process is counted', async () => {
+    const [box, script] = [join(fixture.root, 'box'), join(fixture.root, 'build.mjs')];
+    mkdirSync(box);
+    writeFileSync(script, `
+import { spawn } from 'node:child_process';
+const hold = 'const owner = ${JSON.stringify(fixture.root)}; const held = Buffer.alloc(150 * 1024 * 1024, 1); setInterval(() => held, 1000);';
+for (let index = 0; index < 4; index += 1) spawn(process.execPath, ['-e', hold], { stdio: 'ignore' });
+setInterval(() => {}, 1000);`);
+    const available = await detectSandbox();
+    if (!available.ok) throw new Error(available.reason);
+    const program = realpathSync(process.execPath);
+    const run = await runProgramSandboxed(available.sandbox, {
+      program, args: [script], boxDir: box, read: [script, ...nodeLibraries(program)], starts: [program],
+    }, { timeoutMs: 20_000, memoryMb: 500, signal: new AbortController().signal });
+    available.sandbox.close();
+    expect(run.stopped).toBe('memory');
+    expect(processesMentioning(`const owner = ${JSON.stringify(fixture.root)}`)).toEqual([]);
+  }, 60_000);
+
   it('AC-6 engine called although the run cannot be safe', async () => {
     fixture.useEditor('bug');
     const fakeBwrap = (name: string, body: string) => {
@@ -207,5 +228,17 @@ describe('sandbox for generated code', () => {
       expect(report).toMatchObject({ exitCode: 1, status: 'could-not-run', headline: expect.stringContaining(reason) });
       expect(scripted.calls).toEqual([]);
     }
+
+    // Holds for scripts of Node only, so the check of the other programs has to notice it.
+    const halfLocked = fakeBwrap('half-locked', `while [ "$1" != --chdir ]; do shift; done; cd "$2"; shift 2
+case "$2" in --max-old*) echo '{"read":false,"write":false,"environment":false,"network":false}' > probe.json;; *) exec "$@";; esac`);
+    const python = createPythonFixture();
+    try {
+      python.useEditor('bug');
+      const scripted = scriptEngines({ maker: { rules: [stockRule(PYTHON_BUG)] }, judge: {} });
+      const report = await runFixture(python, scripted, {}, { sandboxHost: { platform: 'linux', bwrapPath: halfLocked, gitPath: null } });
+      expect(report).toMatchObject({ exitCode: 1, status: 'could-not-run', headline: expect.stringMatching(/programs of other languages.*did not isolate: read, write/) });
+      expect(scripted.calls).toEqual([]);
+    } finally { python.cleanup(); }
   }, 120_000);
 });

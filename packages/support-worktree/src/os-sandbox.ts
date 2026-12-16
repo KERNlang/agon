@@ -1,13 +1,9 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:net';
-import type { AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
+import { existsSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
-
-import { spawnWithTimeout } from '@kernlang/agon-support-engine-runtime';
 
 import { COMMON_GUARANTEES, lockedProgram } from './locked-program.js';
 import type { ProgramInvocation } from './locked-program.js';
+import { nodeLibraries, probeScripts } from './sandbox-probe.js';
 import { sandboxProfile } from './sandbox-profile.js';
 import { findMacosGit, MAX_NEW_PROCESSES, PrivatePrograms } from './sandbox-programs.js';
 import type { ProgramLease } from './sandbox-programs.js';
@@ -60,7 +56,6 @@ export type SandboxAvailability =
 const SANDBOX_EXEC = '/usr/bin/sandbox-exec';
 const ENV = '/usr/bin/env';
 const BWRAP_PATHS = ['/usr/bin/bwrap', '/usr/local/bin/bwrap'];
-const HOMEBREW_PREFIXES = ['/opt/homebrew', '/usr/local'];
 
 const macosProfile = (git: boolean): string => sandboxProfile({
   fork: git, exec: ['(literal (param "NODE"))', ...git ? ['(literal (param "GIT"))'] : []],
@@ -118,11 +113,11 @@ function nodeArguments(nodePath: string, invocation: SandboxInvocation, script: 
 function macosCommand(nodePath: string, invocation: SandboxInvocation, programs?: ProgramLease): SandboxCommand {
   const box = realpathSync(invocation.boxDir);
   const script = realpathSync(invocation.script);
-  const homebrew = HOMEBREW_PREFIXES.find((prefix) => nodePath.startsWith(`${prefix}/Cellar/`));
+  const [cellar = box, opt = box] = nodeLibraries(nodePath);
   const node = programs?.node ?? nodePath;
   const parameters = {
     NODE: node, SCRIPT: script, BOX: box, ...programs ? { GIT: programs.git } : {},
-    NODE_LIBS_1: homebrew ? `${homebrew}/Cellar` : box, NODE_LIBS_2: homebrew ? `${homebrew}/opt` : box,
+    NODE_LIBS_1: cellar, NODE_LIBS_2: opt,
   };
   const args = ['-i', ...boxEnvironment(box, programs !== undefined, programs).map(([key, value]) => `${key}=${value}`), SANDBOX_EXEC,
     ...Object.entries(parameters).flatMap(([key, value]) => ['-D', `${key}=${value}`]),
@@ -152,87 +147,20 @@ function linuxCommand(bwrapPath: string, nodePath: string, invocation: SandboxIn
   };
 }
 
-const PROBE_SCRIPT = `
-import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { connect } from 'node:net';
-const { canary, port, variables, git } = JSON.parse(process.argv[2]);
-const allowed = (action) => { try { return action() !== false; } catch { return false; } };
-const result = {
-  read: allowed(() => readFileSync(canary)),
-  write: allowed(() => writeFileSync(canary + '.written', '')),
-  environment: Object.keys(process.env).some((key) => !variables.includes(key)),
-  network: false,
-};
-if (git) {
-  const run = (...args) => spawnSync('git', args, { encoding: 'utf8' });
-  const steps = [run('init', '-q', 'tmp/repo'), run('-C', 'tmp/repo', 'commit', '-q', '--allow-empty', '-m', 'x'), run('-C', 'tmp/repo', 'rev-parse', 'HEAD')];
-  const failed = steps.find((step) => step.status !== 0);
-  if (failed) result.gitError = String(failed.error ?? failed.stderr).slice(0, 300);
-  if (process.platform === 'darwin') {
-    result.program = run('-c', 'alias.x=!/usr/bin/true', 'x').status === 0 || spawnSync('/usr/bin/true').status === 0;
-    const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { detached: true, stdio: 'ignore' });
-    result.detached = child.pid;
-    child.unref();
-  }
-}
-const finish = () => { writeFileSync('probe.json', JSON.stringify(result)); process.exit(0); };
-const socket = connect(Number(port), '127.0.0.1');
-socket.on('connect', () => { result.network = true; finish(); });
-socket.on('error', finish);
-setTimeout(finish, 2000);
-`;
-
-function isRunning(pid: number): boolean {
-  try { process.kill(pid, 0); return true; } catch { return false; }
-}
-
-async function probe(sandbox: OsSandbox): Promise<string | null> {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'agon-sandbox-probe-')));
-  const server = createServer((socket) => socket.destroy());
-  server.on('error', () => {});
-  try {
-    const box = join(root, 'box');
-    for (const folder of ['home', 'tmp']) mkdirSync(join(box, folder), { recursive: true });
-    writeFileSync(join(root, 'canary'), 'x');
-    writeFileSync(join(root, 'probe.mjs'), PROBE_SCRIPT);
-    await new Promise<void>((resolve, reject) => {
-      server.once('error', reject);
-      server.listen(0, '127.0.0.1', resolve);
-    });
-    const git = sandbox.gitProblem === null;
-    const variables = [...boxEnvironment(box, git).map(([key]) => key), 'GIT_EXEC_PATH', 'PWD', '__CF_USER_TEXT_ENCODING'];
-    const { command, args, cwd, end } = sandbox.start({
-      script: join(root, 'probe.mjs'), boxDir: box, heapMb: 128,
-      args: [JSON.stringify({ canary: join(root, 'canary'), port: (server.address() as AddressInfo).port, variables, git })],
-    });
-    const run = await spawnWithTimeout({ command, args, cwd, timeout: 15_000, maxCapturedBytesPerStream: 4096 }).finally(end);
-    if (run.exitCode !== 0) return `it did not start: ${(run.stderr || run.stdout).trim().slice(0, 500) || `exit code ${run.exitCode}`}`;
-    const result = JSON.parse(readFileSync(join(box, 'probe.json'), 'utf8')) as Record<string, unknown>;
-    if (result.gitError !== undefined) return `git failed: ${String(result.gitError).trim()}`;
-    const leaks = ['read', 'write', 'environment', 'network', ...'program' in result ? ['program'] : []].filter((key) => result[key] !== false);
-    if (typeof result.detached === 'number' && isRunning(result.detached)) leaks.push('a process that outlived the run');
-    return leaks.length > 0 ? `it did not isolate: ${leaks.join(', ')}` : null;
-  } catch (error) {
-    return error instanceof Error ? error.message : String(error);
-  } finally {
-    server.close();
-    rmSync(root, { recursive: true, force: true });
-  }
-}
+const probeNode = (sandbox: OsSandbox): Promise<string | null> => probeScripts(sandbox, boxEnvironment('', sandbox.gitProblem === null).map(([name]) => name));
 
 async function accept(withGit: (() => OsSandbox) | null, withoutGit: (gitProblem: string) => OsSandbox): Promise<SandboxAvailability> {
   let gitProblem = 'no git program was found that works without the rest of the system';
   if (withGit) {
     let sandbox: OsSandbox | undefined;
     try { sandbox = withGit(); } catch (error) { gitProblem = error instanceof Error ? error.message : String(error); }
-    const failure = sandbox && await probe(sandbox);
+    const failure = sandbox && await probeNode(sandbox);
     if (sandbox && failure === null) return { ok: true, sandbox };
     sandbox?.close();
     gitProblem = failure ?? gitProblem;
   }
   const sandbox = withoutGit(gitProblem);
-  const failure = await probe(sandbox);
+  const failure = await probeNode(sandbox);
   return failure === null ? { ok: true, sandbox } : { ok: false, reason: failure };
 }
 

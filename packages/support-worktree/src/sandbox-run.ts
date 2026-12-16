@@ -6,6 +6,7 @@ import type { Readable, Writable } from 'node:stream';
 import { spawnWithTimeout } from '@kernlang/agon-support-engine-runtime';
 
 import type { ProgramInvocation } from './locked-program.js';
+import { checkProgramLock } from './sandbox-probe.js';
 import type { OsSandbox, SandboxCommand } from './os-sandbox.js';
 import { parseProcesses, PS_ARGUMENTS } from './sandbox-programs.js';
 
@@ -53,10 +54,11 @@ function linuxTreeRssMb(root: number): number {
   return kilobytes / 1024;
 }
 
+/** The first process leads a group of its own, and the programs that a build starts stay in it. */
 function macosRssMb(pid: number, processName: string | null): Promise<number> {
   return new Promise((resolve) => {
     execFile('/bin/ps', PS_ARGUMENTS, { maxBuffer: 16 * 1024 * 1024 }, (_error, stdout) => resolve(parseProcesses(stdout)
-      .filter((process) => process.pid === pid || (processName !== null && process.name.startsWith(processName)))
+      .filter((process) => process.group === pid || (processName !== null && process.name.startsWith(processName)))
       .reduce((total, process) => total + process.rssMb, 0)));
   });
 }
@@ -108,8 +110,15 @@ export async function runSandboxed(sandbox: OsSandbox, options: SandboxRunOption
   }), options);
 }
 
-/** With `interact`, the caller talks to the program through its stdin and stdout. */
+const programLocks = new WeakMap<OsSandbox, Promise<string | null>>();
+
+/** Refuses when a check with the real sandbox shows that the lock does not hold. With `interact`, the caller talks to the program through its stdin and stdout. */
 export async function runProgramSandboxed(sandbox: OsSandbox, invocation: ProgramInvocation, options: RunLimits, interact?: Interact): Promise<SandboxRunResult> {
+  let check = programLocks.get(sandbox);
+  if (!check) programLocks.set(sandbox, check = checkProgramLock(sandbox));
+  const problem = await check;
+  if (problem !== null) throw new Error(`The sandbox for programs of other languages cannot be used: ${problem}`);
+  options.signal.throwIfAborted();
   boxFolders(invocation.boxDir);
   return runCommand(sandbox, sandbox.startProgram(invocation), options, interact);
 }

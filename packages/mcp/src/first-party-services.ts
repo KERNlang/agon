@@ -14,7 +14,7 @@ import { glicko, ratingJudgingMode, chairRankInstruction, scrubRankLines, stripR
 import { EngineRegistry as CatalogEngineRegistry, tracker } from '@kernlang/agon-support-engine-catalog';
 import { classifyTask } from '@kernlang/agon-support-dedup';
 import { buildKernDraftPrompt, parseKernDraft } from '@kernlang/protocol';
-import { EngineRegistry, createRunDir, describeModEngines, getRatings, loadConfig, modDispatchCeilingSeconds, modDispatchFields, modDispatchMaxTokens, modDispatchTimeoutSeconds, modEngineBackend, pickTopRatedEngine, scanProjectContext, writeRunStatus } from '@kernlang/agon-core';
+import { EngineRegistry, createRunDir, describeModEnginesWithLockdown, getRatings, loadConfig, modDispatchCeilingSeconds, modDispatchFields, modDispatchMaxTokens, modDispatchTimeoutSeconds, modEngineBackend, pickTopRatedEngine, scanProjectContext, writeRunStatus } from '@kernlang/agon-core';
 import type { Json, ModManifest, ModServices } from '@kernlang/agon-mod-api';
 import { handleJobToolCall } from './job-tools.js';
 import { captureMcpSurfaceAuthority } from './surface-authority.js';
@@ -206,6 +206,8 @@ export function createMcpEngineServices(): ModServices['engines'] {
           outputDir,
           systemPrompt: options?.systemPrompt,
           textOnly: options?.textOnly,
+          lockdown: options?.lockdown,
+          model: options?.model,
           signal: context.signal,
         });
         const accounting = result.usage ? tracker.record(engine.id, { usage: result.usage }) : undefined;
@@ -215,7 +217,7 @@ export function createMcpEngineServices(): ModServices['engines'] {
       },
       async describe(engineIds: readonly string[], context: Parameters<ModServices['engines']['dispatch']>[2]) {
         context.signal.throwIfAborted();
-        return describeModEngines(registryFor(context.cwd).registry, engineIds);
+        return describeModEnginesWithLockdown(registryFor(context.cwd).registry, engineIds);
       },
   });
 }

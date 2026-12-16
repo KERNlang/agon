@@ -72,6 +72,20 @@
   "capabilities": ["vision"],
   "imageFlag": "--image",
 
+  "lockdown": {
+    "args": [
+      "exec", "--sandbox", "read-only", "--skip-git-repo-check", "--ignore-user-config", "--ignore-rules", "--ephemeral", "--color", "never",
+      "--disable", "apps", "--disable", "plugins", "--disable", "hooks", "--disable", "memories", "--disable", "shell_tool", "--disable", "unified_exec",
+      "--disable", "shell_snapshot", "--disable", "multi_agent", "--disable", "image_generation", "--disable", "view_image",
+      "--disable", "browser_use", "--disable", "computer_use", "-c", "web_search=\"disabled\""
+    ],
+    "modelFlag": "--model",
+    "env": { "CODEX_HOME": "{home}/.codex" },
+    "login": { "folder": "~/.codex", "read": ["auth.json"], "write": ["auth.json", "auth.json.lock", ".auth-*"] },
+    "hosts": ["chatgpt.com", "auth.openai.com", "api.openai.com"],
+    "machServices": ["com.apple.trustd.agent", "com.apple.system.opendirectoryd.libinfo", "com.apple.SecurityServer"]
+  },
+
   "isolationHints": {
     "configEnv": "CODEX_HOME",
     "personalPaths": ["~/.codex"],

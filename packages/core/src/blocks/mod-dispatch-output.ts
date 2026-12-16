@@ -1,3 +1,6 @@
+import { checkCliLockdown } from '@kernlang/agon-support-worktree';
+import type { CliLockdownState } from '@kernlang/agon-support-worktree';
+
 import type { DispatchResult, EngineDefinition } from '../models/types.js';
 import { classifyApiFailure } from '../api/failure-classify.js';
 
@@ -8,6 +11,8 @@ export interface ModEngineDescription {
   readonly binary?: string;
   readonly apiBaseUrl?: string;
   readonly backend: 'cli' | 'api';
+  /** CLI engines only: whether `lockdown` dispatches work here, and what they guarantee. */
+  readonly lockdown?: CliLockdownState;
 }
 
 interface BinaryFinder {
@@ -141,4 +146,12 @@ export function describeModEngines(registry: BinaryResolver, engineIds: readonly
     });
   }
   return described;
+}
+
+export async function describeModEnginesWithLockdown(registry: BinaryResolver, engineIds: readonly string[]): Promise<ModEngineDescription[]> {
+  return Promise.all(describeModEngines(registry, engineIds).map(async (description) => {
+    if (description.backend !== 'cli') return description;
+    const engine = registry.get(description.id);
+    return { ...description, lockdown: await checkCliLockdown(engine.lockdown, registry.findBinary(engine)) };
+  }));
 }

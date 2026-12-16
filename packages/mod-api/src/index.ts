@@ -161,6 +161,10 @@ export interface EngineDispatchOptions {
   readonly systemPrompt?: string;
   /** Forward the adapter's text-only control. This is not a process sandbox. */
   readonly textOnly?: boolean;
+  /** Run a CLI engine in an operating system sandbox, or refuse. `describe` says in advance which engines can. API engines ignore it. */
+  readonly lockdown?: boolean;
+  /** Replaces the configured model for this dispatch. Only with `lockdown` and only for CLI engines. */
+  readonly model?: string;
   readonly mode?: 'exec' | 'review' | 'agent';
   readonly maxTokens?: number;
   /** Review mode on API engines: cap the host's extend-while-streaming wall-clock ceiling. Never raises it. */
@@ -172,6 +176,8 @@ export interface EngineDescription {
   readonly binary?: string;
   readonly apiBaseUrl?: string;
   readonly backend: 'cli' | 'api';
+  /** CLI engines only: whether `lockdown` dispatches work here, and what they guarantee. */
+  readonly lockdown?: { readonly ok: true; readonly guarantees: readonly string[] } | { readonly ok: false; readonly reason: string };
 }
 
 /** Host-owned browser runtime. The browser mod owns the command surface while

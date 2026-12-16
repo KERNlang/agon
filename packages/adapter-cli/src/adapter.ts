@@ -12,6 +12,8 @@ import { planCliInvocation, promptRefusedResult } from './cli-invocation.js';
 
 import { AgentStreamQueue, buildApiAgentContext, cancelledApiAgentResult, createLinkedAbortController, encodeAgentStreamText, normalizeApiAgentOutcome, normalizeDispatchOptions, planEngineExecution } from './execution-plan.js';
 
+import { dispatchLocked } from './locked-dispatch.js';
+
 import { identifyEngine, withDispatchIdentity } from './engine-identity.js';
 
 export class CliAdapter implements EngineAdapter {
@@ -46,6 +48,10 @@ export class CliAdapter implements EngineAdapter {
   }
 
   async dispatch(options: DispatchOptions): Promise<DispatchResult> {
+    if (options.lockdown) {
+      const program = options.engine.binary ? this.registry.findBinary(options.engine) : null;
+      if (program !== null) return dispatchLocked(options, program);
+    }
     options = normalizeDispatchOptions(options);
     // Prefer CLI binary when available — API is fallback for binary-less engines. The shared execution planner owns this decision for every public adapter method.
     const binaryCandidate = options.engine.binary ? this.registry.findBinary(options.engine) : null;

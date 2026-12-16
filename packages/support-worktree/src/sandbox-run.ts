@@ -1,10 +1,12 @@
 import { execFile } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import type { Readable, Writable } from 'node:stream';
 
 import { spawnWithTimeout } from '@kernlang/agon-support-engine-runtime';
 
-import type { OsSandbox } from './os-sandbox.js';
+import type { ProgramInvocation } from './locked-program.js';
+import type { OsSandbox, SandboxCommand } from './os-sandbox.js';
 import { parseProcesses, PS_ARGUMENTS } from './sandbox-programs.js';
 
 export interface SandboxRunOptions {
@@ -77,17 +79,19 @@ function watchMemory(pid: number, limitMb: number, kind: OsSandbox['kind'], proc
   return { exceeded: () => exceeded, stop: () => { stopped = true; clearTimeout(timer); } };
 }
 
-export async function runSandboxed(sandbox: OsSandbox, options: SandboxRunOptions): Promise<SandboxRunResult> {
-  for (const directory of ['home', 'tmp']) mkdirSync(join(options.boxDir, directory), { recursive: true });
-  const { command, args, cwd, processName, end } = sandbox.start({
-    script: options.script, boxDir: options.boxDir, args: options.args, heapMb: Math.max(64, Math.floor(options.memoryMb * 0.75)),
-  });
+const boxFolders = (boxDir: string): void => { for (const directory of ['home', 'tmp']) mkdirSync(join(boxDir, directory), { recursive: true }); };
+
+type RunLimits = Pick<SandboxRunOptions, 'timeoutMs' | 'memoryMb' | 'signal' | 'maxOutputBytes'>;
+type Interact = (stdin: Writable, stdout: Readable) => void;
+
+async function runCommand(sandbox: OsSandbox, { command, args, cwd, processName, end }: SandboxCommand, options: RunLimits, interact?: Interact): Promise<SandboxRunResult> {
   const maxOutputBytes = options.maxOutputBytes ?? MAX_OUTPUT_BYTES;
   let watcher: ReturnType<typeof watchMemory> | undefined;
   const result = await spawnWithTimeout({
     command, args, cwd, timeout: options.timeoutMs, signal: options.signal,
-    maxOutputBytes, maxCapturedBytesPerStream: Math.min(MAX_CAPTURED_BYTES, maxOutputBytes),
+    maxCapturedBytesPerStream: Math.min(MAX_CAPTURED_BYTES, maxOutputBytes),
     onSpawn: (pid) => { watcher = watchMemory(pid, options.memoryMb, sandbox.kind, processName); },
+    ...interact ? { interact } : { maxOutputBytes },
   }).finally(() => { watcher?.stop(); end(); });
   const stopped = watcher?.exceeded() ? 'memory'
     : result.aborted ? 'aborted'
@@ -95,4 +99,17 @@ export async function runSandboxed(sandbox: OsSandbox, options: SandboxRunOption
     : result.stderr === `Process output exceeded ${maxOutputBytes} bytes` ? 'output'
     : null;
   return { exitCode: result.exitCode, stdout: result.stdout, stderr: result.stderr, durationMs: result.durationMs, stopped };
+}
+
+export async function runSandboxed(sandbox: OsSandbox, options: SandboxRunOptions): Promise<SandboxRunResult> {
+  boxFolders(options.boxDir);
+  return runCommand(sandbox, sandbox.start({
+    script: options.script, boxDir: options.boxDir, args: options.args, heapMb: Math.max(64, Math.floor(options.memoryMb * 0.75)),
+  }), options);
+}
+
+/** With `interact`, the caller talks to the program through its stdin and stdout. */
+export async function runProgramSandboxed(sandbox: OsSandbox, invocation: ProgramInvocation, options: RunLimits, interact?: Interact): Promise<SandboxRunResult> {
+  boxFolders(invocation.boxDir);
+  return runCommand(sandbox, sandbox.startProgram(invocation), options, interact);
 }

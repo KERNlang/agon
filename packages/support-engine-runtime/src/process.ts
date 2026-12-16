@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { basename } from 'node:path';
+import type { Readable, Writable } from 'node:stream';
 import { StringDecoder } from 'node:string_decoder';
 
 import type { DispatchResult } from './types.js';
@@ -48,13 +49,13 @@ export interface SpawnOptions {
   onSpawn?: (pid:number)=>void;
 }
 
-function spawnChild(opts: SpawnOptions) {
+function spawnChild(opts: SpawnOptions & { interact?: unknown }) {
   let child;
   try {
     child = spawn(opts.command, opts.args, {
       cwd: opts.cwd,
       env: { ...process.env, ...opts.env },
-      stdio: [opts.stdinInput === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
+      stdio: [opts.stdinInput === undefined && !opts.interact ? 'ignore' : 'pipe', 'pipe', 'pipe'],
       detached: true,
     });
   } catch (error) {
@@ -80,6 +81,8 @@ export async function spawnWithTimeout(opts: SpawnOptions & {
   maxOutputBytes?: number;
   /** Limit each captured stream without terminating the process. */
   maxCapturedBytesPerStream?: number;
+  /** Takes over stdin and stdout of the process, which are then neither limited nor captured. */
+  interact?: (stdin: Writable, stdout: Readable) => void;
 }): Promise<CapturedProcessResult> {
   if (opts.maxOutputBytes !== undefined && (!Number.isSafeInteger(opts.maxOutputBytes) || opts.maxOutputBytes < 1)) {
     throw new Error('maxOutputBytes must be a positive safe integer');
@@ -216,7 +219,8 @@ export async function spawnWithTimeout(opts: SpawnOptions & {
       }
       appendCaptured(isError ? stderrDecoder.write(data) : stdoutDecoder.write(data), isError);
     }
-    child.stdout?.on('data', (data: Buffer) => collect(data, false));
+    if (opts.interact) opts.interact(child.stdin!, child.stdout!);
+    else child.stdout?.on('data', (data: Buffer) => collect(data, false));
     child.stderr?.on('data', (data: Buffer) => collect(data, true));
 
     child.on('close', (code: number | null) => {

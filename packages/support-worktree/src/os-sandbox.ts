@@ -6,6 +6,9 @@ import { join } from 'node:path';
 
 import { spawnWithTimeout } from '@kernlang/agon-support-engine-runtime';
 
+import { COMMON_GUARANTEES, lockedProgram } from './locked-program.js';
+import type { ProgramInvocation } from './locked-program.js';
+import { sandboxProfile } from './sandbox-profile.js';
 import { findMacosGit, MAX_NEW_PROCESSES, PrivatePrograms } from './sandbox-programs.js';
 import type { ProgramLease } from './sandbox-programs.js';
 
@@ -45,6 +48,8 @@ export interface OsSandbox {
   readonly gitProblem: string | null;
   /** One script at a time. */
   start(invocation: SandboxInvocation): SandboxCommand;
+  /** Another program than Node, under the same restrictions and without git. */
+  startProgram(invocation: ProgramInvocation): SandboxCommand;
   close(): void;
 }
 
@@ -57,42 +62,10 @@ const ENV = '/usr/bin/env';
 const BWRAP_PATHS = ['/usr/bin/bwrap', '/usr/local/bin/bwrap'];
 const HOMEBREW_PREFIXES = ['/opt/homebrew', '/usr/local'];
 
-// The last matching rule wins, so each deny comes before its exceptions.
-const macosProfile = (git: boolean): string => `(version 1)
-(allow default)
-(deny network*)
-${git ? '' : '(deny process-fork)'}
-(deny process-exec*)
-(allow process-exec* (literal (param "NODE")))
-${git ? '(allow process-exec* (literal (param "GIT")))' : ''}
-(deny mach-lookup)
-(deny mach-register)
-(deny signal)
-(allow signal (target self))
-(deny process-info*)
-(allow process-info* (target self))
-(deny ipc-posix*)
-(deny ipc-sysv*)
-(deny iokit-open*)
-(deny file-write*)
-(allow file-write* (subpath (param "BOX")) (literal "/dev/null"))
-(deny file-write* (literal (param "BOX")))
-(deny file-read-data)
-(allow file-read-data
-  (literal "/") (literal "/dev/null") (literal "/dev/random") (literal "/dev/urandom")
-  (subpath "/usr/lib") (subpath "/usr/share") (subpath "/System/Library")
-  (subpath "/System/Cryptexes") (subpath "/System/Volumes/Preboot/Cryptexes")
-  (subpath "/private/var/db/dyld") (subpath "/private/var/db/timezone")
-  (literal (param "NODE")) (subpath (param "NODE_LIBS_1")) (subpath (param "NODE_LIBS_2"))
-  (literal (param "SCRIPT")) (subpath (param "BOX"))${git ? ' (literal (param "GIT"))' : ''})
-(deny file-map-executable (subpath (param "BOX")))
-`;
-
-const COMMON_GUARANTEES = [
-  'empty environment: no tokens or other variables are passed in',
-  'memory is limited by a watcher that polls, not by the kernel',
-  'generated code shares a process with the test template, so hostile code could fake its own result',
-];
+const macosProfile = (git: boolean): string => sandboxProfile({
+  fork: git, exec: ['(literal (param "NODE"))', ...git ? ['(literal (param "GIT"))'] : []],
+  read: ['(literal (param "NODE"))', '(subpath (param "NODE_LIBS_1"))', '(subpath (param "NODE_LIBS_2"))', '(literal (param "SCRIPT"))', ...git ? ['(literal (param "GIT"))'] : []],
+});
 
 const GIT_GUARANTEES = [
   'git starts with empty system and user configuration and sees only repositories in the result folder',
@@ -269,7 +242,7 @@ export async function detectSandbox(host: SandboxHost = {}): Promise<SandboxAvai
   const nodePath = realpathSync(host.nodePath ?? process.execPath);
   if (platform === 'darwin') {
     const gitPath = host.gitPath === undefined ? findMacosGit() : host.gitPath;
-    const common = { kind: 'sandbox-exec' } as const;
+    const common = { kind: 'sandbox-exec', startProgram: (invocation: ProgramInvocation) => lockedProgram(null, invocation) } as const;
     const available = await accept(gitPath === null ? null : () => {
       const programs = new PrivatePrograms(nodePath, gitPath);
       return { ...common, guarantees: guaranteesOf('sandbox-exec', true), gitProblem: null,
@@ -286,6 +259,7 @@ export async function detectSandbox(host: SandboxHost = {}): Promise<SandboxAvai
     const create = (gitProblem: string | null): OsSandbox => ({
       kind: 'bwrap', guarantees: guaranteesOf('bwrap', gitProblem === null), gitProblem,
       start: (invocation) => linuxCommand(bwrapPath, nodePath, invocation, gitProblem === null), close: () => {},
+      startProgram: (invocation) => lockedProgram(bwrapPath, invocation),
     });
     const gitPath = host.gitPath === undefined ? '/usr/bin/git' : host.gitPath;
     const available = await accept(gitPath !== null && existsSync(gitPath) ? () => create(null) : null, create);

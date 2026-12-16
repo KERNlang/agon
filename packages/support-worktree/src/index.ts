@@ -18,6 +18,8 @@ export * from './mutation-operators.js';
 export * from './mutation-sandbox.js';
 export * from './os-sandbox.js';
 export * from './sandbox-run.js';
+export { programGuarantees } from './locked-program.js';
+export type { ProgramInvocation } from './locked-program.js';
 export * from './paths.js';
 export * from './patch-apply.js';
 export * from './patch-parser.js';

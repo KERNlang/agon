@@ -1,19 +1,17 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { replaySavedRun } from '../../packages/mod-break/src/index.js';
 import { readSourceTree } from '../../packages/mod-break/src/bundle.js';
 import { buildTestBinary, findGo, writeProgram } from '../../packages/mod-break/src/go-toolchain.js';
-import type { TestFile } from '../../packages/mod-break/src/language.js';
-import { supportById } from '../../packages/mod-break/src/languages.js';
-import { readReplay } from '../../packages/mod-break/src/replay.js';
+import { keepAsTest } from '../../packages/mod-break/src/keep.js';
 import type { Rule } from '../../packages/mod-break/src/rules.js';
 import { detectSandbox, runProgramSandboxed } from '../../packages/support-worktree/src/index.js';
-import { brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hangRule, hostileRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-go/rules.js';
+import { brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hangRule, hostileRule, oddValuesRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-go/rules.js';
 import { contextFor, createGoFixture, processesMentioning, repositoryState, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture } from '../helpers/break-fixture.js';
 
@@ -24,7 +22,7 @@ describe('agon break on Go code', () => {
   beforeEach(() => { fixture = createGoFixture(); });
   afterEach(() => fixture.cleanup());
 
-  async function runGoTest({ name, source }: TestFile): Promise<string> {
+  async function runGoTest(...files: readonly string[]): Promise<string> {
     const toolchain = findGo(fixture.repo);
     const available = await detectSandbox();
     if (typeof toolchain === 'string' || !available.ok) throw new Error('needs Go and a sandbox');
@@ -32,7 +30,7 @@ describe('agon break on Go code', () => {
     const root = mkdtempSync(join(fixture.root, 'kept-'));
     const signal = new AbortController().signal;
     const runner = { sandbox, root, memoryMb: 1024, processMs: 60_000, deadline: Date.now() + 60_000, signal };
-    const built = await buildTestBinary(toolchain, readSourceTree(fixture.repo, fixture.repo, 'HEAD', [], []), runner, 'stock', { [name]: source });
+    const built = await buildTestBinary(toolchain, readSourceTree(fixture.repo, fixture.repo, 'HEAD', [], []), runner, 'stock', Object.fromEntries(files.map((path) => [basename(path), readFileSync(join(fixture.repo, path), 'utf8')])));
     if (!built.ok) throw new Error(built.reason);
     const boxDir = mkdtempSync(join(root, 'box-'));
     const run = await runProgramSandboxed(sandbox, { program: writeProgram(runner, built.program), args: [], boxDir, read: [] }, { timeoutMs: 20_000, memoryMb: 1024, signal });
@@ -43,21 +41,23 @@ describe('agon break on Go code', () => {
   it('Go bug is missed, not shrunk, or not replayable without the repository', async () => {
     fixture.useEditor('bug');
     const before = repositoryState(fixture);
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(BUG_LINE), uselessRule(BUG_LINE)] }, judge: { reach: REACH } }));
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(BUG_LINE), uselessRule(BUG_LINE), oddValuesRule(BUG_LINE)] }, judge: { reach: REACH } }));
 
     expect(repositoryState(fixture)).toEqual(before);
-    const [bug, useless] = report.rules;
+    const [bug, odd, useless] = ['every piece is free or held', 'odd values reach the code', 'a stock can be made'].map((statement) => report.rules.find((rule) => rule.statement === statement));
     expect(useless).toMatchObject({ outcome: 'UNPROVEN' });
     expect(bug).toMatchObject({
       outcome: 'BUG', comparison: 'new in this change', failure: { code: 'pieces', step: 'hold', expected: '20', actual: '19' },
       executed: ['hold({order: "a", amount: 1})', 'hold({order: "a", amount: 1})'],
     });
 
-    const rule = (JSON.parse(readFileSync(join(fixture.runDir, 'rules.json'), 'utf8')) as Rule[])[0]!;
-    const kept = supportById('go').testFile(rule, readReplay(bug!.replay!), fixture.repo, 'stock', 'kept');
-    expect(await runGoTest(kept)).toMatch(/pieces: expected and actual: \[\]interface \{\}\{20, 19\}/);
+    const rules = JSON.parse(readFileSync(join(fixture.runDir, 'rules.json'), 'utf8')) as Rule[];
+    const keep = async (id: string, runId: string) => (await keepAsTest({ directory: join(fixture.runDir, id), runId, rule: rules.find((rule) => rule.id === id)!, outcome: 'BUG' }, fixture.repo, new AbortController().signal)).path;
+    expect(await runGoTest(await keep(odd!.id, 'break-x'))).toContain('odd: expected and actual: []interface {}{interface {}(nil), "[1 map[a:2.5]]"}');
+    const kept = [await keep(bug!.id, 'break-x'), await keep(bug!.id, 'break-y')];
+    expect(await runGoTest(...kept)).toMatch(/pieces: expected and actual: \[\]interface \{\}\{20, 19\}/);
     fixture.useEditor('correct');
-    expect(await runGoTest(kept)).toBe('PASS');
+    expect(await runGoTest(...kept)).toBe('PASS');
 
     rmSync(fixture.repo, { recursive: true });
     await expect(replaySavedRun(bug!.replay!, { signal: new AbortController().signal })).resolves.toEqual({ steps: bug!.executed, failure: bug!.failure });

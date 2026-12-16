@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import { bundle, withBundler } from './bundle.js';
 import { callersOf } from './callers.js';
 import { execute, writeBundle } from './execute.js';
-import { testFile } from './js-test-file.js';
+import { testFile, tryTestFile } from './js-test-file.js';
 import type { BuildResult, LanguageSupport } from './language.js';
 import { plantBugs } from './prove.js';
 import { RULE_ENTRY, ruleSource, targetEntry } from './rule-source.js';
@@ -41,10 +41,10 @@ const built = (result: Awaited<ReturnType<typeof bundle>>): BuildResult =>
 
 export const JS_SUPPORT: LanguageSupport = {
   id: 'js', usesDriver: false, namesModules: true, ruleFormat: RULE_FORMAT,
-  reservedNames: new Set(['state', 'value', 'fail', 'fc', 'fs', 'os', 'path', 'tmp', 'rule']),
+  reservedNames: new Set(['state', 'value', 'fail', 'fc', 'fs', 'os', 'path', 'tmp', 'rule', 'test']),
   guarantees: (sandbox) => sandbox.guarantees,
   isTestOf: (path, source, changed) => /\.[cm]?[jt]sx?$/.test(path) && changed.some((file) => source.includes(`/${withoutExtension(file)}`)),
-  instructions, callersOf, session: withBundler, plantBugs, testFile,
+  instructions, callersOf, session: withBundler, plantBugs, testFile, tryTestFile,
   build: async (tree, rule, _runner, replaced) => built(await bundle(tree, RULE_ENTRY, ruleSource(rule), replaced)),
   buildTarget: async (tree, rule) => built(await bundle(tree, targetEntry(rule), null)),
   prepare: (runner, program) => {

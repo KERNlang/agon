@@ -54,6 +54,20 @@ state.stock.Release("a")`,
   }],
 });
 
+/** Fails on every version of the code, with values that are easy to write down wrongly in a test. */
+export const oddValuesRule = (quote: string): Record<string, unknown> => stockRule(quote, {
+  statement: 'odd values reach the code', check: '', declarations: 'type oddState struct { text string }\n\nfunc same(left, right string) bool { return left == right }',
+  setup: 'state.text = "agonbig.breakState"', steps: [{
+    name: 'look', input: { type: 'record', fields: {
+      big: { type: 'optional', of: { type: 'integer', min: '18446744073709551616', max: '18446744073709551616' } }, small: { type: 'float', min: -0.05, max: -0.05 },
+      mixed: { type: 'choice', values: [[1, { a: 2.5 }]] }, text: { type: 'choice', values: ['agonbig.x breakState'] },
+    } },
+    when: 'value.big != nil && "return" != ""',
+    run: `if value.small != -0.05 || (*value.big).BitLen() != 65 || !same(value.text + state.text, "agonbig.x breakStateagonbig.breakState") { fail("changed", nil, value) }
+fail("odd", nil, fmt.Sprint(value.mixed))`,
+  }],
+});
+
 const noCrash = (statement: string, run: string) => (quote: string): Record<string, unknown> => stockRule(quote, { kind: 'no-crash', statement, check: '', steps: [{ name: 'go', run }] });
 
 export const crashRule = noCrash('the tested code panics', 'var none *Stock\nnone.Release("a")');

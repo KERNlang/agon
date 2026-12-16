@@ -1,9 +1,15 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative, sep } from 'node:path';
 
+import { runSandboxed } from '@kernlang/agon-support-worktree';
+
+import { bundle, withBundler } from './bundle.js';
+import type { SourceTree } from './bundle.js';
+import { nextBoxName, processLimits, STOP_REASONS, writeBundle } from './execute.js';
+import type { Runner } from './execute.js';
 import type { TestFile } from './language.js';
 import type { SavedReplay } from './replay.js';
-import { ruleObject } from './rule-source.js';
+import { MODULE_PREFIX, ruleObject } from './rule-source.js';
 import type { Rule } from './rules.js';
 
 type TestRunner = 'vitest' | 'jest' | 'node';
@@ -17,7 +23,7 @@ function declaredPackages(repoRoot: string, folder: string): Set<string> {
       const { dependencies = {}, devDependencies = {} } = JSON.parse(readFileSync(manifest, 'utf8')) as Record<string, Record<string, string> | undefined>;
       for (const name of [...Object.keys(dependencies), ...Object.keys(devDependencies)]) names.add(name);
     }
-    if (current === repoRoot) return names;
+    if (current === repoRoot || current === dirname(current)) return names;
   }
 }
 
@@ -42,14 +48,24 @@ ${TEST_IMPORT[runner]}${imports}
 
 const rule = ${ruleObject(rule)};
 
+let failure;
 function fail(code, expected, actual) {
-  throw new Error(\`\${code}: expected \${fc.stringify(expected)}, got \${fc.stringify(actual)}\`);
+  failure ??= new Error(\`\${code}: expected \${fc.stringify(expected)}, got \${fc.stringify(actual)}\`);
+  throw failure;
+}
+
+function copyOf(value) {
+  try { return structuredClone(value); } catch { return value; }
 }
 
 test(${JSON.stringify(rule.statement)}, async () => {
   const commands = rule.steps.map((step) => step.values().map((value) => ({
     check: (example) => Boolean(step.when(example)),
-    run: async (_model, example) => { await step.run(example, value); await rule.check(example); },
+    run: async (_model, example) => {
+      await step.run(example, copyOf(value));
+      await rule.check(example);
+      if (failure) throw failure;
+    },
     toString: () => \`\${step.name}(\${fc.stringify(value)})\`,
   })));
   let started = false;
@@ -74,4 +90,17 @@ export function testFile(rule: Rule, saved: SavedReplay, repoRoot: string, folde
   const runner: TestRunner = declared.has('vitest') ? 'vitest' : declared.has('jest') ? 'jest' : 'node';
   const name = `${basename(rule.file, extname(rule.file))}.${suffix}.test.ts`;
   return { name, source: testSource(rule, saved, relative(repoRoot, join(folder, name)), runner), missing: declared.has('fast-check') ? [] : ['fast-check'] };
+}
+
+/** The sandbox has no other test runner, so the test of Node stands in for it. */
+export async function tryTestFile(tree: SourceTree, _rule: Rule, path: string, source: string, runner: Runner): Promise<string> {
+  writeFileSync(join(tree.root, path), TEST_IMPORT.node + source.replace(TEST_IMPORT.vitest, '').replace(TEST_IMPORT.node, ''), { flag: 'wx' });
+  const withTest = { ...tree, files: new Set([...tree.files, path]), importable: new Set([path]) };
+  const built = await withBundler(() => bundle(withTest, `import ${JSON.stringify(MODULE_PREFIX + path)};\n`, null));
+  if (!built.ok) throw new Error(built.reason);
+  const boxDir = join(runner.root, nextBoxName());
+  mkdirSync(boxDir, { mode: 0o700 });
+  const run = await runSandboxed(runner.sandbox, { script: writeBundle(runner, built.code), boxDir, timeoutMs: processLimits(runner).timeoutMs, memoryMb: runner.memoryMb, signal: runner.signal });
+  if (run.stopped) throw new Error(STOP_REASONS[run.stopped]);
+  return `${run.stdout}\n${run.stderr}`;
 }

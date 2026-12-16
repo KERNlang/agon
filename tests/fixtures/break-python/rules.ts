@@ -6,17 +6,17 @@ export const CORRECT_LINE = 'self.free, self.held[order] = self.free - amount, b
 export function stockRule(quote: string, changes: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     kind: 'invariant', statement: 'every piece is free, held or shipped', file: STOCK, line: 20, quote, modules: [{ as: 'stock', path: STOCK }],
-    declarations: 'def check_total(state):\n    total = state.stock.free + sum(state.stock.held.values()) + state.shipped\n    if total != 20:\n        fail("pieces", 20, total)',
+    declarations: 'def check(state):\n    total = state.stock.free + sum(state.stock.held.values()) + state.get("shipped", 0)\n    if total != 20:\n        fail("pieces", 20, total)',
     setup: 'state.stock = stock.Stock(20)\nstate.shipped = 0',
     steps: [
       {
         name: 'hold', input: { type: 'record', fields: { order: { type: 'choice', values: ['a', 'b'] }, amount: { type: 'integer', min: 1, max: 9 } } },
-        when: 'value["amount"] <= state.stock.free', run: 'state.stock.hold(value["order"], value["amount"])\nreturn value["order"]',
+        when: 'value["amount"] <= state.stock.free and "return"', run: 'state.stock.hold(value["order"], value["amount"])\nreturn value["order"]',
       },
       { name: 'release', input: { type: 'result', of: 'hold' }, run: 'state.stock.release(value)' },
       { name: 'ship', input: { type: 'result', of: 'hold' }, run: 'state.shipped += await state.stock.ship(value)' },
     ],
-    check: 'check_total(state)',
+    check: 'check(state)',
     ...changes,
   };
 }

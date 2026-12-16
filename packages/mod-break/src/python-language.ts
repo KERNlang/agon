@@ -1,13 +1,13 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 
-import { programGuarantees } from '@kernlang/agon-support-worktree';
+import { programGuarantees, runProgramSandboxed } from '@kernlang/agon-support-worktree';
 
 import type { SourceTree } from './bundle.js';
 import { callersIn } from './callers.js';
 import type { ImportSyntax } from './callers.js';
 import { runDriver } from './driver-run.js';
-import { nextBoxName } from './execute.js';
+import { nextBoxName, processLimits, STOP_REASONS } from './execute.js';
 import { INPUT_INSTRUCTIONS } from './inputs.js';
 import type { BuildResult, Examined, LanguageSupport, Program } from './language.js';
 import { readSourceFiles, writeSourceFiles } from './program-files.js';
@@ -180,6 +180,24 @@ export const PYTHON_SUPPORT: LanguageSupport = {
   buildTarget: async (tree, rule) => buildProgram(tree, rule.modules, ONLY_TARGET),
   prepare,
   plantBugs: (rule: Rule, source, changedLines, limit) => plantBugs(rule, source, changedLines, limit, pythonFunctionAt),
-  testFile: (rule, saved, repoRoot, _folder, suffix) =>
-    pythonTestFile(rule, saved, (path) => placeOf((folder) => existsSync(join(repoRoot, folder, '__init__.py')), path).name, suffix),
+  testFile(rule, saved, repoRoot, folder, suffix) {
+    const place = (path: string): Place => placeOf((name) => existsSync(join(repoRoot, name, '__init__.py')), path);
+    const roots = [...rule.modules.map(({ path }) => place(path).root), ...existsSync(join(repoRoot, 'src')) ? ['src'] : [], '.'];
+    return pythonTestFile(rule, saved, (path) => place(path).name, [...new Set(roots)].map((root) => relative(folder, join(repoRoot, root)) || '.'), suffix);
+  },
+  async tryTestFile(tree, rule, path, source, runner) {
+    const runtime = runtimeFor(tree, [rule.file]);
+    if (typeof runtime === 'string') throw new Error(runtime);
+    const folder = join(runner.root, `program-${nextBoxName()}`);
+    writeSourceFiles(folder, sourcesOf(tree, rule.modules.map((module) => placeOf(packagesOf(tree), module.path))));
+    writeFileSync(join(folder, path), source, { flag: 'wx' });
+    const boxDir = join(runner.root, nextBoxName());
+    mkdirSync(boxDir, { mode: 0o700 });
+    const run = await runProgramSandboxed(runner.sandbox, {
+      program: runtime.program, args: ['-S', '-s', '-B', join(folder, path)], boxDir, read: [...runtime.read, folder],
+      env: { PYTHONPATH: runtime.sitePackages.join(':'), PYTHONHASHSEED: '0', PYTHONUTF8: '1' },
+    }, { timeoutMs: processLimits(runner).timeoutMs, memoryMb: runner.memoryMb, signal: runner.signal });
+    if (run.stopped) throw new Error(STOP_REASONS[run.stopped]);
+    return `${run.stdout}\n${run.stderr}`;
+  },
 };

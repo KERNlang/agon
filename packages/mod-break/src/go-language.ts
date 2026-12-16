@@ -11,7 +11,7 @@ import type { Runner } from './execute.js';
 import { goDriver } from './go-driver.js';
 import { correctedImports, goRuleFile } from './go-rule.js';
 import type { GoRule } from './go-rule.js';
-import { goTestFile } from './go-test-file.js';
+import { goTestFile, tryGoTestFile } from './go-test-file.js';
 import { buildTestBinary, findGo, listFiles, moduleFolder, writeProgram } from './go-toolchain.js';
 import type { GoToolchain } from './go-toolchain.js';
 import { INPUT_INSTRUCTIONS } from './inputs.js';
@@ -152,4 +152,5 @@ export const GO_SUPPORT: LanguageSupport = {
   prepare,
   plantBugs: (rule, source, changedLines, limit) => plantBugs(rule, source, changedLines, limit, goFunctionAt),
   testFile: (rule, saved, repoRoot, _folder, suffix) => goTestFile(rule, saved, packageNameOf(readContainedText(repoRoot, rule.file) ?? '') ?? 'main', suffix),
+  tryTestFile: tryGoTestFile,
 };

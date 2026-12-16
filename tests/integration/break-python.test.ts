@@ -5,9 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { formatReport, replaySavedRun } from '../../packages/mod-break/src/index.js';
 import { parseInput, showValue } from '../../packages/mod-break/src/inputs.js';
-import { supportById } from '../../packages/mod-break/src/languages.js';
+import { keepAsTest } from '../../packages/mod-break/src/keep.js';
 import { findPython } from '../../packages/mod-break/src/python-runtime.js';
-import { readReplay } from '../../packages/mod-break/src/replay.js';
 import type { Rule } from '../../packages/mod-break/src/rules.js';
 import { detectSandbox, runProgramSandboxed } from '../../packages/support-worktree/src/index.js';
 import { brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hiddenProgramRule, hiddenWriteRule, liarRule, onceRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-python/rules.js';
@@ -50,11 +49,10 @@ describe('agon break on Python code', () => {
       executed: ['hold({order: "b", amount: 1})', 'hold({order: "b", amount: 1})'],
     });
 
-    const kept = supportById('py').testFile(savedRule(), readReplay(bug!.replay!), fixture.repo, 'shop', 'kept');
-    writeFileSync(join(fixture.repo, kept.name), kept.source);
-    expect(await runUnittest(kept.name)).toMatch(/pieces: expected 20, got 19/);
+    const kept = await keepAsTest({ directory: bug!.replay!, runId: 'break-x', rule: savedRule(), outcome: 'BUG' }, fixture.repo, new AbortController().signal);
+    expect(await runUnittest(kept.path)).toMatch(/pieces: expected 20, got 19/);
     fixture.useEditor('correct');
-    expect(await runUnittest(kept.name)).toMatch(/^OK$/m);
+    expect(await runUnittest(kept.path)).toMatch(/^OK$/m);
 
     rmSync(fixture.repo, { recursive: true });
     await expect(replaySavedRun(bug!.replay!, { signal: new AbortController().signal })).resolves.toEqual({ steps: bug!.executed, failure: bug!.failure });

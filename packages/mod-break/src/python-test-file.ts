@@ -1,5 +1,6 @@
 import { basename } from 'node:path';
 
+import { hasReturn } from './code-text.js';
 import type { Encoded } from './inputs.js';
 import type { TestFile } from './language.js';
 import type { SavedReplay } from './replay.js';
@@ -29,49 +30,67 @@ function dedented(code: string): string[] {
   return lines.map((line) => line.slice(Math.min(indent, line.length - line.trimStart().length)));
 }
 
-const condition = (code: string): string => /\breturn\b/.test(code) ? code : `return (${code.trim()}\n)`;
+const condition = (code: string): string => hasReturn(code, '#') ? code : `return (${code.trim()}\n)`;
 
 const part = (name: string, parameters: string, code: string): string =>
   `${ASYNC.test(code) ? 'async ' : ''}def ${name}(${parameters}):\n${(code.trim() ? dedented(code) : ['pass']).map((line) => line ? `    ${line}` : '').join('\n')}`;
 
 const call = (name: string, parameters: string, code: string): string => `${ASYNC.test(code) ? 'await ' : ''}${name}(${parameters})`;
 
-export function pythonTestFile(rule: Rule, saved: SavedReplay, moduleName: (path: string) => string, suffix: string): TestFile {
+export function pythonTestFile(rule: Rule, saved: SavedReplay, moduleName: (path: string) => string, folders: readonly string[], suffix: string): TestFile {
   const common = 'state, fail, tmp';
   const used = [...new Set((saved.calls ?? []).map(({ step }) => step))].sort((left, right) => left - right);
   const parts = [
-    part('setup', common, rule.setup), part('check', common, rule.check), part('teardown', common, rule.teardown),
+    part('kept_setup', common, rule.setup), part('kept_check', common, rule.check), part('kept_teardown', common, rule.teardown),
     ...used.flatMap((step) => {
       const { when, run } = rule.steps[step]!;
-      return [...when.trim() ? [part(`when_${step}`, `${common}, value`, condition(when))] : [], part(`run_${step}`, `${common}, value`, run)];
+      return [...when.trim() ? [part(`kept_when_${step}`, `${common}, value`, condition(when))] : [], part(`kept_run_${step}`, `${common}, value`, run)];
     }),
   ];
   const steps = (saved.calls ?? []).flatMap(({ step, value }) => {
     const { name, when, run } = rule.steps[step]!;
     const body = [
-      `result = ${call(`run_${step}`, `${common}, value`, run)}`,
-      `if result is not None:`, `    results.setdefault(${JSON.stringify(name)}, []).append(result)`, call('check', common, rule.check),
+      `result = ${call(`kept_run_${step}`, `${common}, value`, run)}`,
+      'if result is not None:', `    results.setdefault(${JSON.stringify(name)}, []).append(result)`, 'if failures:', '    raise RuleBroken()', call('kept_check', common, rule.check), 'if failures:', '    raise RuleBroken()',
     ];
-    return [`value = ${pythonValue(value)}`, ...when.trim() ? [`if ${call(`when_${step}`, `${common}, value`, condition(when))}:`, ...body.map((line) => `    ${line}`)] : body];
+    return [`value = ${pythonValue(value)}`, ...when.trim() ? [`if ${call(`kept_when_${step}`, `${common}, value`, condition(when))}:`, ...body.map((line) => `    ${line}`)] : body];
   });
   const isAsync = [rule.setup, rule.check, rule.teardown, ...used.flatMap((step) => [rule.steps[step]!.when, rule.steps[step]!.run])].some((code) => ASYNC.test(code));
-  const source = `import tempfile
+  const source = `import os
+import sys
+import tempfile
 import unittest
 from types import SimpleNamespace
+
+sys.path[:0] = [os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), folder)) for folder in ${JSON.stringify(folders)}]
 
 ${rule.modules.map(({ as, path }) => `import ${moduleName(path)} as ${as}`).join('\n')}
 ${rule.declarations?.trim() ? `\n${dedented(rule.declarations).join('\n')}\n` : ''}
 
-class State(SimpleNamespace):
+class KeptState(SimpleNamespace):
     def __getitem__(self, name):
         return self.__dict__[name]
 
     def __setitem__(self, name, value):
         self.__dict__[name] = value
 
+    def __contains__(self, name):
+        return name in self.__dict__
+
+    def get(self, name, other=None):
+        return self.__dict__.get(name, other)
+
+
+class RuleBroken(BaseException):
+    pass
+
+
+failures = []
+
 
 def fail(code, expected=None, actual=None):
-    raise AssertionError(f"{code}: expected {expected!r}, got {actual!r}")
+    failures.append(f"{code}: expected {expected!r}, got {actual!r}")
+    raise RuleBroken()
 
 
 ${parts.join('\n\n\n')}
@@ -80,15 +99,20 @@ ${parts.join('\n\n\n')}
 class KeptRule(unittest.${isAsync ? 'IsolatedAsyncioTestCase' : 'TestCase'}):
     ${isAsync ? 'async ' : ''}def test_rule(self):
         # ${rule.statement}
+        failures.clear()
         results = {}
-        state = State()
+        state = KeptState()
         with tempfile.TemporaryDirectory() as tmp:
-            changed = ${call('setup', common, rule.setup)}
+            changed = ${call('kept_setup', common, rule.setup)}
             state = state if changed is None else changed
             try:
 ${steps.map((line) => `                ${line}`).join('\n')}
+            except RuleBroken:
+                pass
             finally:
-                ${call('teardown', common, rule.teardown)}
+                ${call('kept_teardown', common, rule.teardown)}
+        if failures:
+            self.fail(failures[0])
 
 
 if __name__ == "__main__":

@@ -1,3 +1,4 @@
+import { hasReturn } from './code-text.js';
 import type { Encoded, InputSpec } from './inputs.js';
 import type { Rule } from './rules.js';
 
@@ -48,7 +49,7 @@ function decoded(spec: InputSpec, raw: string): string {
 
 const COMMON = 'state *breakState, fail func(code string, details ...interface{}), tmp string';
 
-export const goCondition = (code: string): string => !code.trim() ? 'return true' : /\breturn\b/.test(code) ? code : `return (${code.trim().replace(/;$/, '')})`;
+export const goCondition = (code: string): string => !code.trim() ? 'return true' : hasReturn(code, '//') ? code : `return (${code.trim().replace(/;$/, '')})`;
 
 /** Engines sometimes give the state type a name of their own. With one candidate it is clear what they meant. */
 export function withState(declarations = ''): string {
@@ -127,18 +128,19 @@ export function goValue(spec: InputSpec, value: Encoded): string {
   }
   if (spec.type === 'list') return `${type}{${(value as readonly Encoded[]).map((entry) => goValue(spec.of, entry)).join(', ')}}`;
   if (spec.type === 'record') return `${type}{${Object.entries(spec.fields).map(([name, of]) => `${name}: ${goValue(of, tagged[name]!)}`).join(', ')}}`;
-  if (spec.type === 'optional') return `func() ${type} { some := ${goType(spec.of)}(${goValue(spec.of, value)}); return &some }()`;
+  if (spec.type === 'optional') return `func() ${type} { var some ${goType(spec.of)} = ${goValue(spec.of, value)}; return &some }()`;
   if ('$bytes' in tagged) return `[]byte(${goText(Buffer.from(String(tagged.$bytes), 'base64'))})`;
   if ('$float' in tagged) {
     const text = String(tagged.$float);
     if (text === 'NaN') return 'math.NaN()';
     if (text.endsWith('Infinity')) return `math.Inf(${text.startsWith('-') ? -1 : 1})`;
-    return text.startsWith('-0.0') ? 'math.Copysign(0, -1)' : `float64(${text})`;
+    return text === '-0.0' ? 'math.Copysign(0, -1)' : `float64(${text})`;
   }
   if ('$int' in tagged) return type === 'uint64' ? `uint64(${String(tagged.$int)})` : type === 'int' ? String(tagged.$int) : `func() *big.Int { whole, _ := new(big.Int).SetString("${String(tagged.$int)}", 10); return whole }()`;
   if (type === '*agonbig.Int') return `big.NewInt(${String(value)})`;
   if (typeof value === 'string') return goText(Buffer.from(value));
-  return typeof value === 'object' ? 'nil' : String(value);
+  if (Array.isArray(value)) return `[]interface{}{${(value as readonly Encoded[]).map((entry) => goValue(spec, entry)).join(', ')}}`;
+  return typeof value === 'object' ? `map[string]interface{}{${Object.entries(tagged).map(([name, entry]) => `${JSON.stringify(name)}: ${goValue(spec, entry)}`).join(', ')}}` : String(value);
 }
 
 /** Plain characters stay readable, all others are written as bytes. */

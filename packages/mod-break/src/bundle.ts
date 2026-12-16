@@ -127,7 +127,8 @@ function sourcePlugin(tree: SourceTree, sources: ReadonlyMap<string, string>, ov
     if (!isInside(tree.root, args.importer)) return { path: args.path, namespace: 'agon-missing' };
     let installed = join(tree.repoRoot, relative(tree.root, args.resolveDir));
     while (!existsSync(installed)) installed = dirname(installed);
-    return bundler.resolve(args.path, { ...options, resolveDir: installed });
+    const fromInstalled = await bundler.resolve(args.path, { ...options, resolveDir: installed });
+    return fromInstalled.errors.length > 0 && args.path === 'fast-check' ? { path: FAST_CHECK } : fromInstalled;
   };
 
   return {

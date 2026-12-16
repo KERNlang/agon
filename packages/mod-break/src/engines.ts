@@ -50,7 +50,7 @@ export function trackDispatches(engines: EnginePort): { readonly port: EnginePor
       ...engines.describe ? { describe: engines.describe.bind(engines) } : {},
       dispatch(...request) {
         const dispatched = Promise.resolve(engines.dispatch(...request));
-        const entry: Promise<unknown> = dispatched.catch(() => {}).finally(() => running.delete(entry));
+        const entry: Promise<unknown> = Promise.allSettled([dispatched]).then(() => running.delete(entry));
         running.add(entry);
         return dispatched;
       },

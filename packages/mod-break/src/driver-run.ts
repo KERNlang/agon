@@ -168,7 +168,7 @@ export async function runDriver(
   const ended = runProgramSandboxed(runner.sandbox, program(boxDir), {
     timeoutMs, memoryMb: runner.memoryMb, signal: AbortSignal.any([runner.signal, finished.signal]),
   }, (stdin, stdout) => { connect(new DriverChannel(stdin, stdout)); });
-  ended.catch(() => {});
+  void Promise.allSettled([ended]);
   let outcome: RunOutcome | null = null;
   let lost: DriverLost | null = null;
   try {

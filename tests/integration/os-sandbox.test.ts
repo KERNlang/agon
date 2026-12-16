@@ -139,7 +139,7 @@ describe('sandbox for generated code', () => {
       ['No permissions to create new namespace', toolFree, { platform: 'linux', bwrapPath: withoutNamespaces }],
       ['did not isolate: read, write', toolFree, { platform: 'linux', bwrapPath: withoutIsolation }],
       ['No supported sandbox on win32', toolFree, { platform: 'win32' }],
-      ['No active engine runs without tools', { maker: { ...toolFree.maker, binary: 'some-cli' } }, {}],
+      ['No active engine can read untrusted code safely', { maker: { ...toolFree.maker, binary: 'some-cli' } }, {}],
     ];
     for (const [reason, engines, sandboxHost] of refusals) {
       const scripted = scriptEngines(engines);

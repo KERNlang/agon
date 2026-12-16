@@ -4,26 +4,79 @@ import type { InvocationContext, Json, ModServices } from '@kernlang/agon-mod-ap
 
 export type EnginePort = Pick<ModServices['engines'], 'listActive' | 'describe' | 'dispatch'>;
 
+export interface SafeEngines {
+  readonly ids: readonly string[];
+  /** What limits each engine that has a program of its own. */
+  readonly guarantees: readonly string[];
+  readonly excluded: readonly string[];
+}
+
 /**
- * Only engines without a program of their own are certain to get no tools. The
- * prompts carry untrusted code, so no other engine may propose or judge.
+ * The prompts carry untrusted code, so an engine may only propose or judge if it has no tools,
+ * or if the operating system keeps its program away from everything but the prompt.
  */
-export async function listToolFreeEngines(engines: EnginePort, context: InvocationContext): Promise<string[]> {
+export async function listSafeEngines(engines: EnginePort, context: InvocationContext): Promise<SafeEngines> {
   if (!engines.listActive || !engines.describe) throw new Error('This host cannot list and describe its engines.');
   const active = await engines.listActive(context);
   const described = new Map((await engines.describe(active, context)).map((engine) => [engine.id, engine]));
-  return active.filter((id) => {
+  const [ids, guarantees, excluded]: [string[], string[], string[]] = [[], [], []];
+  for (const id of active) {
     const engine = described.get(id);
-    return engine !== undefined && !engine.binary && engine.backend === 'api';
-  });
+    if (engine && !engine.binary && engine.backend === 'api') { ids.push(id); continue; }
+    if (engine?.backend === 'cli' && engine.lockdown?.ok) {
+      ids.push(id);
+      guarantees.push(`${id} runs its own program, locked by the operating system: ${engine.lockdown.guarantees.join('; ')}`);
+    } else excluded.push(`${id} was not asked, because it could not be kept away from your files: ${engine?.lockdown && !engine.lockdown.ok ? engine.lockdown.reason : 'it has a program of its own and no lockdown'}`);
+  }
+  return { ids, guarantees, excluded };
 }
 
-export interface EngineLimits { readonly timeoutSeconds: number; readonly maxTokens: number }
+const MAX_SETTLE_MS = 4000;
 
+/** `settle` waits a moment for cancelled engines, which still have processes and folders to remove. */
+export function trackDispatches(engines: EnginePort): { readonly port: EnginePort; settle(): Promise<void> } {
+  const running = new Set<Promise<unknown>>();
+  return {
+    port: {
+      ...engines.listActive ? { listActive: engines.listActive.bind(engines) } : {},
+      ...engines.describe ? { describe: engines.describe.bind(engines) } : {},
+      dispatch(...request) {
+        const dispatched = Promise.resolve(engines.dispatch(...request));
+        const entry: Promise<unknown> = dispatched.catch(() => {}).finally(() => running.delete(entry));
+        running.add(entry);
+        return dispatched;
+      },
+    },
+    async settle() {
+      let timer: NodeJS.Timeout | undefined;
+      await Promise.race([Promise.all(running), new Promise((resolve) => { timer = setTimeout(resolve, MAX_SETTLE_MS); })]);
+      clearTimeout(timer);
+    },
+  };
+}
+
+export interface EngineLimits {
+  readonly timeoutSeconds: number;
+  readonly maxTokens: number;
+  /** Models for this run, by engine id, instead of the configured ones. */
+  readonly models?: Readonly<Record<string, string>>;
+}
+
+/** Rejects on time even if the engine or the host keeps going, and cancels the engine then. */
 export async function ask(
   engines: EnginePort, engineId: string, prompt: string, context: InvocationContext, limits: EngineLimits,
 ): Promise<string> {
-  const response: Json = await engines.dispatch(engineId, prompt, context, { mode: 'exec', textOnly: true, ...limits });
+  const { timeoutSeconds, maxTokens, models } = limits;
+  const late = new AbortController();
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => { reject(new Error(`no answer within ${timeoutSeconds} s`)); late.abort(); }, timeoutSeconds * 1000);
+  });
+  const answer = async (): Promise<Json> => engines.dispatch(
+    engineId, prompt, { ...context, signal: AbortSignal.any([context.signal, late.signal]) },
+    { mode: 'exec', textOnly: true, lockdown: true, timeoutSeconds, maxTokens, ...models?.[engineId] ? { model: models[engineId] } : {} },
+  );
+  const response: Json = await Promise.race([answer(), timeout]).finally(() => clearTimeout(timer));
   if (typeof response === 'string') return response;
   if (typeof response !== 'object' || response === null || Array.isArray(response)) return '';
   const { exitCode, stdout, engineFault, stderr } = response as { readonly [key: string]: Json };

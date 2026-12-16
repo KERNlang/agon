@@ -5,25 +5,40 @@ import type { InvocationContext } from '@kernlang/agon-mod-api';
 import { isTestFile } from '@kernlang/agon-support-worktree';
 
 import type { SourceTree } from './bundle.js';
+import { callersOf } from './callers.js';
 import { ask, parseJsonAnswer, untrusted, UNTRUSTED_NOTICE } from './engines.js';
 import type { EngineLimits, EnginePort } from './engines.js';
 import type { Proposal } from './propose.js';
 import type { HarnessResult } from './protocol.js';
+import { checkReach } from './reach.js';
+import type { Reach } from './reach.js';
 import { isSameIdea, stepsThatNeverRan } from './rules.js';
 import type { Rule } from './rules.js';
 
 export type Verdict = 'real-bug' | 'wrong-rule' | 'unclear';
 
-export interface Judgement { readonly engine: string; readonly verdict: Verdict; readonly reason: string; readonly assumes: string; readonly missingSteps: readonly string[]; readonly cause: string; readonly fix: string }
+export interface Judgement {
+  readonly engine: string;
+  readonly verdict: Verdict;
+  readonly reason: string;
+  readonly assumes: string;
+  readonly missingSteps: readonly string[];
+  /** `null` together with a problem when no real way for the failing input was shown. */
+  readonly reach: Reach | null;
+  readonly reachProblem: string;
+  readonly cause: string;
+  readonly fix: string;
+}
 
 const VERDICTS: readonly unknown[] = ['real-bug', 'wrong-rule', 'unclear'] satisfies Verdict[];
 const NO_ASSUMPTION = /^(none|nothing|n\/a|-)?\.?$/i;
 const CONTEXT_LINES = 150;
 const MAX_TEST_CHARS = 30_000;
+const MAX_CALLER_CHARS = 30_000;
 
 /** Engines that proposed neither this rule nor an equivalent one, and whose earlier answers could be read. */
-export function independentJudges(rule: Rule, proposal: Proposal, toolFree: readonly string[]): string[] {
-  return toolFree.filter((engine) => {
+export function independentJudges(rule: Rule, proposal: Proposal, safe: readonly string[]): string[] {
+  return safe.filter((engine) => {
     const ideas = proposal.ideas.get(engine);
     return engine !== rule.proposer && ideas !== null && !(ideas ?? []).some((idea) => isSameIdea(rule, idea));
   });
@@ -48,19 +63,36 @@ function surroundingCode(tree: SourceTree, rule: Rule): string {
     .slice(Math.max(0, rule.line - 1 - CONTEXT_LINES), rule.line + CONTEXT_LINES).join('\n');
 }
 
+function callersOfRule(tree: SourceTree, rule: Rule): string {
+  const paths = rule.modules.map((module) => module.path);
+  return callersOf(tree, paths, paths.map((path) => readFileSync(join(tree.root, path), 'utf8')), MAX_CALLER_CHARS);
+}
+
 function buildPrompt(tree: SourceTree, rule: Rule, failed: HarnessResult, intent: string): string {
   return `Another engine proposed a rule for a code change. A program broke the rule and the failure repeats. Decide whether that shows a real bug.
 ${UNTRUSTED_NOTICE}
 
-- "real-bug": the code does something its users would call wrong, with steps that can really happen.
-- "wrong-rule": the behaviour is intended, documented, covered by an existing test or stated in the commit message, or the rule misuses the code, or the values cannot occur.
-- "unclear": you cannot tell from this information.
-The failing run below is the shortest one that was found. Go through it in order: "setup" ran once, then only the steps under "ran", each followed by "check". Work out what the code should have returned for exactly these steps, and compare that with what the rule expects. The steps under "neverRan" had no effect at all. If the rule expects something that only such a step would have done, the rule is wrong, however plausible its statement is.
+Answer three questions in this order.
+
+1. What should have happened? The failing run below is the shortest one that was found. Go through it in order: "setup" ran once, then only the steps under "ran", each followed by "check". Work out what the code should have returned or done for exactly these steps, and compare that with what the rule expects. The steps under "neverRan" had no effect at all. If the rule expects something that only such a step would have done, the rule is wrong, however plausible its statement is.
+
+2. "verdict":
+- "real-bug": the outcome harms or misleads whoever uses this code: something is lost, wrong, reported falsely, or left in a state that contradicts what the caller was told.
+- "wrong-rule": you can point to what makes the outcome right: code, a comment, a test or a commit message that shows it is wanted, or a mistake in the rule, such as misuse of the code or a false expectation.
+- "unclear": neither.
+That a rule is written down nowhere does not make it wrong. Bugs are often found exactly there, so judge the outcome itself. Equally, do not answer "real-bug" only because the rule failed: refusing to act because something changed in between is often deliberate.
+
+3. "reach": how does this input or this order of calls get to the code when real people use the program? Rules are tried with random values, and many failures need a value that nothing ever passes in. Find the one line where the failing input comes in or passes through on its way:
+- "user-input": a line that takes this from a user, for example an argument, an option or typed text
+- "file-content": a line that reads it from a file, a process or a service whose content the program does not control
+- "caller": a line of other code that calls this with such a value or in such an order
+- "documented": a line that offers the code to other programs and allows such input
+Give "file", "line", "quote" (the exact text of that line) and "how" (one sentence that follows the input from there to the failure). A program checks the quote. Check on the way whether something rejects, cleans or never produces the value. Answer null if you find no such line, or if the value is only possible in theory. A type that permits a value is not enough. null is a normal answer and does not change the verdict.
+
 "missingSteps" is required: the names from "neverRan" whose effect the failing expectation needs, or [].
-Refusing to act because something changed in between is often deliberate. Do not answer "real-bug" only because the rule failed.
 "assumes" is required. Name there every claim about another program, service, library or platform that your verdict needs and that neither the failing steps nor the code and tests below demonstrate, for example that some program accepts a certain option. Use "" only if the verdict needs no such claim. Do not rely on your memory of how other software behaves without naming it here.
 
-Answer with one JSON object and nothing else: {"verdict":"real-bug" or "wrong-rule" or "unclear","reason":"one or two sentences","assumes":"claims that nothing here demonstrates, or an empty text","missingSteps":[],"cause":"for a real bug: the likely cause, with file and line","fix":"for a real bug: the smallest fix you suggest"}
+Answer with one JSON object and nothing else: {"verdict":"real-bug" or "wrong-rule" or "unclear","reason":"one or two sentences","reach":{"kind":"caller","file":"path","line":12,"quote":"exact text","how":"one sentence"} or null,"assumes":"claims that nothing here demonstrates, or an empty text","missingSteps":[],"cause":"for a real bug: the likely cause, with file and line","fix":"for a real bug: the smallest fix you suggest"}
 
 ${untrusted('rule', JSON.stringify({ ...rule, proposer: undefined }, null, 2))}
 
@@ -70,17 +102,20 @@ ${untrusted('commit messages of the change', intent)}
 
 ${untrusted(`${rule.file} with line numbers`, surroundingCode(tree, rule))}
 
+${untrusted('how other code uses these modules, with line numbers', callersOfRule(tree, rule))}
+
 ${untrusted('existing tests', existingTests(tree, rule))}
 `;
 }
 
-function parseVerdict(answer: string, neverRan: readonly string[]): Omit<Judgement, 'engine'> | null {
-  const value = parseJsonAnswer(answer) as { verdict?: unknown; reason?: unknown; assumes?: unknown; missingSteps?: unknown; cause?: unknown; fix?: unknown } | null | undefined;
+function parseVerdict(tree: SourceTree, answer: string, neverRan: readonly string[]): Omit<Judgement, 'engine'> | null {
+  const value = parseJsonAnswer(answer) as { verdict?: unknown; reason?: unknown; assumes?: unknown; missingSteps?: unknown; reach?: unknown; cause?: unknown; fix?: unknown } | null | undefined;
   if (typeof value !== 'object' || value === null || !VERDICTS.includes(value.verdict) || typeof value.reason !== 'string' || typeof value.assumes !== 'string') return null;
-  if (!Array.isArray(value.missingSteps)) return null;
+  if (!Array.isArray(value.missingSteps) || value.reach === undefined) return null;
+  const reach = checkReach(tree, value.reach);
   const missingSteps = neverRan.filter((name) => (value.missingSteps as unknown[]).includes(name));
   const optional = (text: unknown) => typeof text === 'string' ? text.slice(0, 1000) : '';
-  return { verdict: value.verdict as Verdict, reason: value.reason.slice(0, 1000), assumes: NO_ASSUMPTION.test(value.assumes.trim()) ? '' : value.assumes.trim().slice(0, 1000), missingSteps, cause: optional(value.cause), fix: optional(value.fix) };
+  return { verdict: value.verdict as Verdict, reason: value.reason.slice(0, 1000), assumes: NO_ASSUMPTION.test(value.assumes.trim()) ? '' : value.assumes.trim().slice(0, 1000), missingSteps, ...typeof reach === 'string' ? { reach: null, reachProblem: reach } : { reach, reachProblem: '' }, cause: optional(value.cause), fix: optional(value.fix) };
 }
 
 /** Asks every judge at once, so that one that hangs cannot use up the time of the others. The first usable verdict counts. */
@@ -96,7 +131,7 @@ export async function judgeFailure(
   const signal = AbortSignal.any([context.signal, stop.signal]);
   const verdicts = judges.map(async (engine): Promise<Judgement> => {
     try {
-      const verdict = parseVerdict(await ask(engines, engine, prompt, { ...context, signal }, limits), neverRan);
+      const verdict = parseVerdict(tree, await ask(engines, engine, prompt, { ...context, signal }, limits), neverRan);
       if (verdict) return { engine, ...verdict };
       throw new Error('the answer has an unusable form');
     } catch (error) {

@@ -2,7 +2,8 @@ import type { Judgement } from './judge.js';
 import type { RuleFailure } from './protocol.js';
 import type { Rule } from './rules.js';
 
-export type Outcome = 'BUG' | 'LIKELY' | 'HELD' | 'UNPROVEN' | 'SKIPPED';
+/** THEORETICAL: the code misbehaves, but no engine could show how that input reaches it. */
+export type Outcome = 'BUG' | 'LIKELY' | 'THEORETICAL' | 'HELD' | 'UNPROVEN' | 'SKIPPED';
 export type Comparison = 'new in this change' | 'already there' | 'not comparable';
 
 export interface RuleReport {
@@ -40,7 +41,7 @@ export interface BreakReport {
   readonly notes: readonly string[];
 }
 
-const OUTCOMES: readonly Outcome[] = ['BUG', 'LIKELY', 'HELD', 'UNPROVEN', 'SKIPPED'];
+const OUTCOMES: readonly Outcome[] = ['BUG', 'LIKELY', 'THEORETICAL', 'HELD', 'UNPROVEN', 'SKIPPED'];
 const INDEPENDENCE_NOTE = 'Two engine ids of the same model family count as independent, because the host does not expose the family.';
 
 export function exitCodeOf(status: RunStatus, rules: readonly Pick<RuleReport, 'outcome'>[]): number {
@@ -50,13 +51,14 @@ export function exitCodeOf(status: RunStatus, rules: readonly Pick<RuleReport, '
   return rules.every((rule) => rule.outcome === 'HELD') ? 0 : 3;
 }
 
-const isFinding = (rule: RuleReport): boolean => rule.outcome === 'BUG' || rule.outcome === 'LIKELY';
+const isFinding = (rule: RuleReport): boolean => rule.outcome === 'BUG' || rule.outcome === 'LIKELY' || rule.outcome === 'THEORETICAL';
 
 function strength(rule: RuleReport): number {
   if (rule.outcome === 'BUG') return 0;
   if (rule.outcome === 'LIKELY') return 1;
-  if (rule.outcome === 'UNPROVEN') return rule.failure ? 2 : rule.steps > 0 ? 4 : 5;
-  return rule.outcome === 'HELD' ? 3 : 5;
+  if (rule.outcome === 'THEORETICAL') return 2;
+  if (rule.outcome === 'UNPROVEN') return rule.failure ? 3 : rule.steps > 0 ? 5 : 6;
+  return rule.outcome === 'HELD' ? 4 : 6;
 }
 
 export function selectRules(rules: readonly RuleReport[], limit: number): { readonly kept: RuleReport[]; readonly notes: string[] } {
@@ -73,7 +75,7 @@ export function createReport(facts: ReportFacts): BreakReport {
   const { reason, ...rest } = facts;
   const counts = Object.fromEntries(OUTCOMES.map((outcome) =>
     [outcome, rest.rules.filter((rule) => rule.outcome === outcome).length])) as Record<Outcome, number>;
-  const reasons = rest.rules.filter((rule) => rule.outcome === 'UNPROVEN' || rule.outcome === 'SKIPPED').map((rule) => `${rule.id} ${rule.reason}`);
+  const reasons = rest.rules.filter((rule) => ['THEORETICAL', 'UNPROVEN', 'SKIPPED'].includes(rule.outcome)).map((rule) => `${rule.id} ${rule.reason}`);
   const tally = OUTCOMES.map((outcome) => `${counts[outcome]} ${outcome}`).join(', ');
   const headline = {
     completed: `${tally}${reasons.length > 0 ? ` (${reasons.join('; ')})` : ''}`,
@@ -101,6 +103,7 @@ function ruleLines(rule: RuleReport): string[] {
   if (rule.neverRan?.length) lines.push(`  Steps of the rule that never ran: ${rule.neverRan.join(', ')}`);
   if (rule.comparison) lines.push(`  Compared with the base commit: ${rule.comparison}`);
   if (rule.judge) lines.push(`  Judge ${rule.judge.engine}: ${rule.judge.verdict}. ${rule.judge.reason}`);
+  if (rule.judge?.reach) lines.push(`  How it happens: ${rule.judge.reach.how} (${rule.judge.reach.kind}, ${rule.judge.reach.file}:${rule.judge.reach.line})`);
   if (isFinding(rule) && rule.judge?.cause) lines.push(`  Likely cause: ${rule.judge.cause}`);
   if (isFinding(rule) && rule.judge?.fix) lines.push(`  Suggested fix: ${rule.judge.fix}`);
   if (rule.replay) lines.push(`  Saved replay: ${rule.replay}`);

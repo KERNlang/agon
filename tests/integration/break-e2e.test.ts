@@ -29,7 +29,7 @@ describe('agon break on the undo fixture', () => {
     expect(repositoryState(fixture)).toEqual(before);
     const [bug, useless] = report.rules;
     expect(report).toMatchObject({ exitCode: 10, status: 'completed', counts: { BUG: 1, UNPROVEN: 1, HELD: 0, SKIPPED: 0 } });
-    expect(formatReport(report).split('\n')[0]).toMatch(/^1 BUG, 0 LIKELY, 0 HELD, 1 UNPROVEN, 0 SKIPPED \(R2 /);
+    expect(formatReport(report).split('\n')[0]).toMatch(/^1 BUG, 0 LIKELY, 0 THEORETICAL, 0 HELD, 1 UNPROVEN, 0 SKIPPED \(R2 /);
     expect(JSON.parse(readFileSync(join(fixture.runDir, 'report.json'), 'utf8'))).toEqual(report);
     expect(useless?.outcome).toBe('UNPROVEN');
     expect(bug).toMatchObject({ outcome: 'BUG', comparison: 'new in this change', judge: { engine: 'judge' }, failure: { code: 'undo-text', step: 'undo' } });

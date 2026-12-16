@@ -7,7 +7,6 @@ import type { SourceTree } from './bundle.js';
 
 const SOURCE_FILE = /\.[cm]?[jt]sx?$/;
 const CONTEXT_LINES = 6;
-const MAX_CHARS = 16_000;
 const MAX_CHARS_PER_FILE = 4000;
 
 const withoutExtension = (path: string): string => basename(path).replace(SOURCE_FILE, '');
@@ -34,7 +33,7 @@ function excerpt(source: string, names: readonly string[]): string {
 }
 
 /** How unchanged code uses the changed modules, found by its imports and cut to a fixed size. */
-export function callersOf(tree: SourceTree, changed: readonly string[], sources: Iterable<string>): string {
+export function callersOf(tree: SourceTree, changed: readonly string[], sources: Iterable<string>, maxChars = 16_000): string {
   const exported = new Set([...sources].flatMap(exportedNames));
   const modules = new Set(changed.map(withoutExtension));
   let text = '';
@@ -45,7 +44,7 @@ export function callersOf(tree: SourceTree, changed: readonly string[], sources:
     const names = importedNames(source, modules, exported);
     const shown = names.length > 0 ? excerpt(source, names) : '';
     if (!shown) continue;
-    if (text.length + shown.length > MAX_CHARS) return `${text}[more callers exist and are not shown]`;
+    if (text.length + shown.length > maxChars) return `${text}[more callers exist and are not shown]`;
     text += `// ${file}\n${shown}\n`;
   }
   return text || '(no unchanged file imports these modules)';

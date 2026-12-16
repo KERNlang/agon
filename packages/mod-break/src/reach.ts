@@ -1,0 +1,39 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { isTestFile } from '@kernlang/agon-support-worktree';
+
+import type { SourceTree } from './bundle.js';
+
+const KINDS = ['documented', 'user-input', 'file-content', 'caller'] as const;
+
+/** The place from which the failing input gets to the code. */
+export interface Reach {
+  readonly kind: (typeof KINDS)[number];
+  readonly file: string;
+  readonly line: number;
+  readonly how: string;
+}
+
+const MIN_QUOTE_CHARS = 8;
+const LINE_TOLERANCE = 3;
+
+const squeezed = (text: string): string => text.replace(/\s+/g, ' ').trim();
+
+/** Checks a claimed place against the checked-out files, so that an invented one does not count. */
+export function checkReach(tree: SourceTree, claim: unknown): Reach | string {
+  if (typeof claim !== 'object' || claim === null) return 'the judge names no way in which this input gets there';
+  const { kind, file, line, quote, how } = claim as Readonly<Record<string, unknown>>;
+  const known = KINDS.find((candidate) => candidate === kind);
+  if (!known || typeof file !== 'string' || typeof line !== 'number' || typeof quote !== 'string' || typeof how !== 'string') return 'the judge names the way in which this input gets there incompletely';
+  const place = `${file}:${line}`;
+  if (!tree.files.has(file)) return `the judge says that this input comes from ${place}, but that file does not exist`;
+  if (isTestFile(file)) return `the judge says that this input comes from ${place}, but that is a test`;
+  const wanted = squeezed(quote);
+  if (wanted.length < MIN_QUOTE_CHARS) return `the judge does not quote ${place}`;
+  const lines = readFileSync(join(tree.root, file), 'utf8').split('\n').map(squeezed);
+  const found = lines.flatMap((text, index) => text.includes(wanted) && Math.abs(index + 1 - line) <= LINE_TOLERANCE ? [index + 1] : [])
+    .sort((left, right) => Math.abs(left - line) - Math.abs(right - line))[0];
+  return found === undefined ? `the judge says that this input comes from ${place}, but that line does not say what the judge quotes`
+    : { kind: known, file, line: found, how: how.slice(0, 1000) };
+}

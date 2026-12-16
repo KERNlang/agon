@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { formatReport, selectRules } from '../../packages/mod-break/src/report.js';
 import type { RuleReport } from '../../packages/mod-break/src/report.js';
 import { BUG_LINE, undoRule } from '../fixtures/break-undo/rules.js';
-import { createBreakFixture, runFixture, scriptEngines } from '../helpers/break-fixture.js';
+import { createBreakFixture, REAL_REACH, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture, ScriptedEngine } from '../helpers/break-fixture.js';
 
 describe('who and what may call a failure a BUG', () => {
@@ -35,7 +35,7 @@ describe('who and what may call a failure a BUG', () => {
     ]);
     expect(unusable.judges).toEqual([]);
     expect(unusable.report.exitCode).toBe(3);
-    expect(unusable.report.headline).toMatch(/^0 BUG, 0 LIKELY, 0 HELD, 0 UNPROVEN, 3 SKIPPED \(R1 flaky/);
+    expect(unusable.report.headline).toMatch(/^0 BUG, 0 LIKELY, 0 THEORETICAL, 0 HELD, 0 UNPROVEN, 3 SKIPPED \(R1 flaky/);
 
     const alone = await run({ maker: { rules: [rule] } });
     expect(alone.report).toMatchObject({ exitCode: 3, rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no independent engine') }] });
@@ -49,6 +49,17 @@ describe('who and what may call a failure a BUG', () => {
     const refused = await run({ maker: { rules: [rule] }, judge: { verdict: 'wrong-rule' } });
     expect(refused.report).toMatchObject({ exitCode: 3, rules: [{ outcome: 'SKIPPED', judge: { engine: 'judge', verdict: 'wrong-rule' } }] });
     expect(refused.judges).toEqual(['judge']);
+
+    for (const [reach, problem] of [
+      [null, 'the judge names no way'],
+      [{ ...REAL_REACH, file: 'packages/editor/src/menu.ts' }, 'menu.ts:5, but that file does not exist'],
+      [{ ...REAL_REACH, quote: 'editor.insert(process.argv[2])' }, 'that line does not say what the judge quotes'],
+      [{ ...REAL_REACH, line: 400 }, 'that line does not say what the judge quotes'],
+    ] as const) {
+      const unreached = await run({ maker: { rules: [rule] }, judge: { reach } });
+      expect(unreached.report).toMatchObject({ exitCode: 3, counts: { BUG: 0, LIKELY: 0, THEORETICAL: 1 }, rules: [{ outcome: 'THEORETICAL', reason: expect.stringContaining(problem) }] });
+      expect(unreached.report.headline).toContain(problem);
+    }
 
     const unobserved = await run({ maker: { rules: [rule] }, judge: { assumes: 'the program accepts --ext' } });
     expect(unobserved.report).toMatchObject({

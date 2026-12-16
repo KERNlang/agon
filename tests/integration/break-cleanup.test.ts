@@ -39,7 +39,7 @@ describe('what an agon break run leaves behind', () => {
   });
   afterEach(() => fixture.cleanup());
 
-  it('AC-4 process or worktree left behind', async () => {
+  it('AC-4 process or worktree left behind, or a run that exceeds its time limit', async () => {
     const before = repositoryState(fixture);
     const expectNothingLeft = async () => {
       await expect.poll(() => processesMentioning(fixture.root), { timeout: 5000 }).toEqual([]);
@@ -69,6 +69,13 @@ describe('what an agon break run leaves behind', () => {
       expect(Date.now() - abortedAt).toBeLessThan(10_000);
       await expectNothingLeft();
     };
+    const limit = 0.75;
+    const started = Date.now();
+    const overdue = await runFixture(fixture, scriptEngines({ maker: { rules: [undoRule(BUG_LINE)] }, judge: { deafAsJudge: true } }), { minutes: limit });
+    expect(Date.now() - started).toBeLessThan(limit * 60_000);
+    expect(overdue).toMatchObject({ exitCode: 3, rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no judge gave a usable answer') }] });
+    await expectNothingLeft();
+
     await interruptWhen(() => processesMentioning(fixture.tmp).some((line) => line.includes('"runs":200')));
     await interruptWhen(() => runFolder() !== undefined);
 
@@ -91,5 +98,5 @@ describe('what an agon break run leaves behind', () => {
     }
     available.sandbox.close();
     await expectNothingLeft();
-  }, 120_000);
+  }, 180_000);
 });

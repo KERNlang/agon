@@ -11,7 +11,7 @@ import type { SourceTree } from './bundle.js';
 import { callersOf } from './callers.js';
 import { createWorkspace } from './checkout.js';
 import type { Workspace } from './checkout.js';
-import { listToolFreeEngines } from './engines.js';
+import { listSafeEngines, trackDispatches } from './engines.js';
 import type { EngineLimits, EnginePort } from './engines.js';
 import { OutOfTime } from './execute.js';
 import { git } from './git.js';
@@ -37,6 +37,8 @@ export interface BreakOptions {
   readonly processSeconds?: number;
   /** Output token limit per engine answer, including its thinking. */
   readonly engineTokens?: number;
+  /** Models of CLI engines for this run, by engine id, instead of the configured ones. */
+  readonly models?: Readonly<Record<string, string>>;
   readonly seed?: number;
   readonly maxDiffChars?: number;
 }
@@ -51,8 +53,10 @@ const DEFAULTS = { rules: 3, runs: 200, minutes: 10, memoryMb: 2048, processSeco
 const MAX_INTENT_CHARS = 4000;
 const MAX_ENGINE_SECONDS = 450;
 const MIN_ENGINE_SECONDS = 20;
-/** Kept free while rules are proposed, so that they can still be run and judged. */
-const TESTING_RESERVE_SECONDS = 150;
+/** Share of the run kept free while rules are proposed, so that they can still be run and judged. */
+const TESTING_SHARE = 1 / 4;
+/** Stopping engines and removing checkouts also counts towards the limit of the run. */
+const CLEANUP_MS = 10_000;
 /** Share of the time after the proposals that running the rules leaves for the judges. */
 const JUDGING_SHARE = 1 / 3;
 
@@ -74,7 +78,7 @@ function baseLoader(workspace: Workspace, target: BreakTarget, importable: reado
 }
 
 async function runInWorkspace(
-  options: BreakOptions, { engines, context }: BreakDependencies, target: BreakTarget, toolFree: readonly string[],
+  options: BreakOptions, { engines, context }: BreakDependencies, target: BreakTarget, safe: readonly string[],
   sandbox: OsSandbox, progress: Progress, workspace: Workspace, deadline: number,
 ): Promise<void> {
   const { signal } = context;
@@ -87,11 +91,11 @@ async function runInWorkspace(
 
   const engineLimits = (reserveSeconds: number) => (): EngineLimits | null => {
     const timeoutSeconds = Math.min(MAX_ENGINE_SECONDS, Math.floor((deadline - Date.now()) / 1000) - reserveSeconds);
-    return timeoutSeconds < MIN_ENGINE_SECONDS ? null : { timeoutSeconds, maxTokens: options.engineTokens ?? DEFAULTS.engineTokens };
+    return timeoutSeconds < MIN_ENGINE_SECONDS ? null : { timeoutSeconds, maxTokens: options.engineTokens ?? DEFAULTS.engineTokens, ...options.models ? { models: options.models } : {} };
   };
   const maxRules = options.rules ?? DEFAULTS.rules;
   const proposal = await proposeRules(
-    engines, toolFree, target, sources, intent, maxRules, sandbox.gitProblem === null, callersOf(tree, modulePaths, sources.values()), progress.seed, context, engineLimits(TESTING_RESERVE_SECONDS)(),
+    engines, safe, target, sources, intent, maxRules, sandbox.gitProblem === null, callersOf(tree, modulePaths, sources.values()), progress.seed, context, engineLimits(Math.ceil((options.minutes ?? DEFAULTS.minutes) * 60 * TESTING_SHARE))(),
   );
   const save = (name: string, value: unknown): void => writeFileSync(join(options.runDir, name), `${JSON.stringify(value, null, 2)}\n`);
   save('answers.json', Object.fromEntries(proposal.answers));
@@ -118,7 +122,7 @@ async function runInWorkspace(
   };
 
   const decide = async (rule: Rule, { failed, facts }: ConfirmedFailure): Promise<RuleReport> => {
-    const judges = independentJudges(rule, proposal, toolFree);
+    const judges = independentJudges(rule, proposal, safe);
     const judge = await judgeFailure(engines, judges, tree, rule, failed, intent, context, engineLimits(0)(), notes);
     if (!judge) {
       return reportRule(rule, 'UNPROVEN', judges.length === 0
@@ -127,6 +131,9 @@ async function runInWorkspace(
     const decided = { ...facts, judge };
     if (judge.verdict === 'real-bug' && judge.missingSteps.length > 0) {
       return reportRule(rule, 'UNPROVEN', `the failure depends on a step that never ran: ${judge.missingSteps.join(', ')}`, decided);
+    }
+    if (judge.verdict === 'real-bug' && !judge.reach) {
+      return reportRule(rule, 'THEORETICAL', `the code misbehaves, but nothing shows that this can happen: ${judge.reachProblem}`, decided);
     }
     if (judge.verdict === 'real-bug') {
       return judge.assumes ? reportRule(rule, 'LIKELY', `check this first: ${judge.assumes}`, decided)
@@ -160,12 +167,13 @@ async function runInWorkspace(
 
 /** Never throws for a run that could not be done: the report says why and carries the exit code. */
 export async function runBreak(options: BreakOptions, dependencies: BreakDependencies): Promise<BreakReport> {
-  const { context, engines } = dependencies;
+  const { context } = dependencies;
   const progress: Progress = {
     status: 'could-not-run', target: null, proposers: [], rules: [], isolation: [], notes: [], seed: options.seed ?? randomInt(2 ** 31 - 1),
   };
   mkdirSync(options.runDir, { recursive: true });
-  const deadline = Date.now() + (options.minutes ?? DEFAULTS.minutes) * 60_000;
+  const deadline = Date.now() + (options.minutes ?? DEFAULTS.minutes) * 60_000 - CLEANUP_MS;
+  const { port: engines, settle } = trackDispatches(dependencies.engines);
   let workspace: Workspace | undefined;
   let sandbox: OsSandbox | undefined;
   try {
@@ -175,8 +183,10 @@ export async function runBreak(options: BreakOptions, dependencies: BreakDepende
     const started = sandbox = available.sandbox;
     if (started.gitProblem !== null) progress.notes = [`Rules for code that calls git are skipped, because git cannot run in the sandbox: ${started.gitProblem}`];
     progress.isolation = started.guarantees;
-    const toolFree = await listToolFreeEngines(engines, context);
-    if (toolFree.length === 0) throw new Error('No active engine runs without tools. Only an API engine without a program of its own may read untrusted code. Add one with agon engine add.');
+    const safe = await listSafeEngines(engines, context);
+    progress.notes = [...progress.notes, ...safe.excluded];
+    progress.isolation = [...progress.isolation, ...safe.guarantees];
+    if (safe.ids.length === 0) throw new Error('No active engine can read untrusted code safely. That takes an API engine without a program of its own, or a CLI that can run locked. Add one with agon engine add.');
     const target = resolveTarget(context.cwd, options.target ?? 'uncommitted', options.base, options.maxDiffChars);
     progress.target = { label: target.label, commit: target.commit, base: target.base };
     if (Object.keys(target.modules).length === 0) {
@@ -184,12 +194,13 @@ export async function runBreak(options: BreakOptions, dependencies: BreakDepende
       progress.reason = target.files.length === 0 ? `${target.label} has no changes` : `${target.label} changes no JavaScript or TypeScript source`;
     } else {
       const opened = workspace = createWorkspace(target.repoRoot);
-      await withBundler(() => runInWorkspace(options, dependencies, target, toolFree, started, progress, opened, deadline));
+      await withBundler(() => runInWorkspace(options, { engines, context }, target, safe.ids, started, progress, opened, deadline));
     }
   } catch (error) {
     progress.status = context.signal.aborted ? 'cancelled' : 'could-not-run';
     progress.reason = error instanceof Error ? error.message : String(error);
   } finally {
+    await settle();
     sandbox?.close();
     workspace?.cleanup();
   }

@@ -39,8 +39,9 @@ export function capAdvisoryDiff(diff: string, limit: number): { readonly diff: s
   return { diff: `${diff.slice(0, limit)}\n... [truncated: ${notice}]`, notice };
 }
 
-export function gitHeaderPath(paths: string): string {
-  return /^"?a\/(.+?)"? "?b\/\1"?$/.exec(paths)?.[1] ?? /.* "?b\/(.*?)"?$/.exec(paths)?.[1] ?? paths;
+/** A renamed file's header line is ambiguous when a path contains " b/", so the section's own "rename to" line decides. */
+export function gitHeaderPath(paths: string, section: string): string {
+  return /\n(?:rename|copy) to "?([^\n]+?)"?(?:\n|$)/.exec(section)?.[1] ?? /^"?a\/(.+?)"? "?b\/\1"?$/.exec(paths)?.[1] ?? /.* "?b\/(.*?)"?$/.exec(paths)?.[1] ?? paths;
 }
 
 function filesBeyond(diff: string, limit: number): string[] {
@@ -48,7 +49,7 @@ function filesBeyond(diff: string, limit: number): string[] {
   return headers.flatMap((header, index) => {
     const end = headers[index + 1]?.index ?? diff.length;
     if (end <= limit) return [];
-    return [header[1] === 'git' ? gitHeaderPath(header[2]!) : header[2]!];
+    return [header[1] === 'git' ? gitHeaderPath(header[2]!, diff.slice(header.index, end)) : header[2]!];
   });
 }
 

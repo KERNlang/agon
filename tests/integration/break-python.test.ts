@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { formatReport, replaySavedRun } from '../../packages/mod-break/src/index.js';
+import { parseInput, showValue } from '../../packages/mod-break/src/inputs.js';
 import { supportById } from '../../packages/mod-break/src/languages.js';
 import { findPython } from '../../packages/mod-break/src/python-runtime.js';
 import { readReplay } from '../../packages/mod-break/src/replay.js';
@@ -73,6 +74,9 @@ describe('agon break on Python code', () => {
     const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(CORRECT_LINE), valuesRule(CORRECT_LINE)] } }));
     expect(report.rules).toMatchObject([{ outcome: 'HELD' }, { outcome: 'HELD' }]);
     expect(report.counts.HELD).toBe(2);
+    expect(showValue({ constructor: 'a' })).toBe('{constructor: "a"}');
+    const nested = (of: object, depth: number): object => depth === 0 ? of : { type: 'list', max: 100, of: nested(of, depth - 1) };
+    expect(() => parseInput(nested({ type: 'integer' }, 3), new Set())).toThrow('at most 50000');
   }, 120_000);
 
   it('answer that the tested Python code made up, or a hidden refusal, counts as a result', async () => {
@@ -109,6 +113,13 @@ describe('agon break on Python code', () => {
     writeFileSync(join(packages, 'not_installed_anywhere.py'), '');
     symlinkSync(python.executable, join(venv, 'bin/python'));
     expect((await runFixture(fixture, engines)).rules).toMatchObject([{ outcome: 'HELD' }]);
+
+    const system = join(fixture.root, 'usr');
+    for (const folder of ['bin', 'lib/python3.11', 'lib/python3/dist-packages']) mkdirSync(join(system, folder), { recursive: true });
+    for (const file of ['bin/python3.11', 'lib/python3.11/os.py']) writeFileSync(join(system, file), '');
+    symlinkSync('python3.11', join(system, 'bin/python3'));
+    process.env.PATH = join(system, 'bin');
+    try { expect(findPython(fixture.root, [])).toMatchObject({ sitePackages: [join(system, 'lib/python3/dist-packages')] }); } finally { process.env.PATH = previousPath; }
 
     rmSync(join(venv, 'bin/python'));
     writeFileSync(join(venv, 'bin/python'), '#!/bin/sh\n', { mode: 0o755 });

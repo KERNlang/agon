@@ -26,6 +26,8 @@ type TextKind = (typeof TEXT_KINDS)[number];
 
 const MAX_DEPTH = 5;
 const LIMITS = { text: 1000, bytes: 1000, list: 100, choice: 100, fields: 20 } as const;
+/** Values and characters that one input may need at most, because they are made outside of the sandbox. */
+const MAX_TOTAL = 50_000;
 const DEFAULT_SIZE = 12;
 const DEFAULT_INTEGER = { min: '-1000', max: '1000' } as const;
 const FIELD_NAME = /^[A-Za-z_]\w*$/;
@@ -72,14 +74,32 @@ function fieldName(name: string): string {
   return name;
 }
 
-/** Throws when the description asks for something that the fixed set does not have. */
-export function parseInput(value: unknown, stepNames: ReadonlySet<string>, depth = 0): InputSpec {
+function largestSize(spec: InputSpec): number {
+  switch (spec.type) {
+    case 'integer': return Math.max(spec.min.length, spec.max.length);
+    case 'text': case 'bytes': return 1 + spec.max;
+    case 'choice': return Math.max(...spec.values.map((value) => JSON.stringify(value).length));
+    case 'list': return 1 + spec.max * largestSize(spec.of);
+    case 'optional': return 1 + largestSize(spec.of);
+    case 'record': return Object.values(spec.fields).reduce((total, of) => total + largestSize(of), 1);
+    default: return 1;
+  }
+}
+
+/** Throws when the description asks for something that the fixed set does not have, or for too much. */
+export function parseInput(value: unknown, stepNames: ReadonlySet<string>): InputSpec {
+  const spec = parseNested(value, stepNames, 0);
+  if (largestSize(spec) > MAX_TOTAL) throw new Error(`an input may need at most ${MAX_TOTAL} values and characters in all, so use shorter lists and texts`);
+  return spec;
+}
+
+function parseNested(value: unknown, stepNames: ReadonlySet<string>, depth: number): InputSpec {
   if (value === undefined || value === null) return { type: 'none' };
   if (!isFields(value)) throw new Error('an input is not an object');
   if (depth > MAX_DEPTH) throw new Error('an input is nested too deeply');
   const inner = (of: unknown): InputSpec => {
     if (of === undefined) throw new Error(`"of" is missing in ${String(value.type)}`);
-    return parseInput(of, stepNames, depth + 1);
+    return parseNested(of, stepNames, depth + 1);
   };
   const { type } = value;
   if (type === 'none' || type === 'boolean') return { type };
@@ -162,6 +182,6 @@ export function showValue(value: Encoded): string {
   if (value === null || typeof value !== 'object') return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(showValue).join(', ')}]`;
   const entries = Object.entries(value);
-  const tag = entries.length === 1 ? TAGS[entries[0]![0]] : undefined;
+  const tag = entries.length === 1 && Object.hasOwn(TAGS, entries[0]![0]) ? TAGS[entries[0]![0]] : undefined;
   return tag ? tag(entries[0]![1]) : `{${entries.map(([name, entry]) => `${name}: ${showValue(entry)}`).join(', ')}}`;
 }

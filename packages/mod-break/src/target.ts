@@ -72,11 +72,12 @@ function refuseSecrets(files: readonly PatchFile[], label: string): void {
 }
 
 function untestedCode(files: readonly PatchFile[], diff: string, changed: ReadonlySet<string>): Untested[] {
-  const deleted = new Set(diff.split(/(?=^diff --git )/m).filter((block) => /^deleted file mode /m.test(block)).map((block) => parsePatch(block)[0]?.path));
-  return files.filter(({ path, additions, deletions }) => additions + deletions > 0 && !deleted.has(path) && !changed.has(path)).flatMap(({ path }) => {
+  const pathsWith = (line: RegExp) => new Set(diff.split(/(?=^diff --git )/m).filter((block) => line.test(block)).map((block) => parsePatch(block)[0]?.path));
+  const [deleted, unread] = [pathsWith(/^deleted file mode /m), pathsWith(/^(?:Binary files .* differ|GIT binary patch)$/m)];
+  return files.filter(({ path, additions, deletions }) => (additions + deletions > 0 || unread.has(path)) && !deleted.has(path) && !changed.has(path)).flatMap(({ path }) => {
     const kind = kindOf(path);
     if (kind === 'not-code') return [];
-    return [{ path, reason: kind === 'no-runner' ? `Agon cannot run ${extname(path)} files yet` : 'the change only removes lines from it' }];
+    return [{ path, reason: kind === 'no-runner' ? `Agon cannot run ${extname(path)} files yet` : unread.has(path) ? 'Git shows its change as binary, so nobody read it' : 'the change only removes lines from it' }];
   });
 }
 

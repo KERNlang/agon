@@ -58,11 +58,10 @@ async function testSince(
 export interface TestRun { readonly report: BreakReport; readonly runDir: string }
 
 /** A cancelled run is recorded too, so the record uses a signal of its own. */
-async function finishRun(services: ModServices, run: RunRecordHandle, report: BreakReport, context: InvocationContext): Promise<void> {
-  await services.runs!.finish(run, {
-    mode: 'break', label: report.target?.label ?? '', startedAt: run.startedAt, endedAt: new Date().toISOString(),
-    engines: [...report.proposers], ok: report.status === 'completed' || report.status === 'nothing-to-test', summary: report.headline,
-  }, { ...context, signal: new AbortController().signal });
+async function finishRun(
+  services: ModServices, run: RunRecordHandle, context: InvocationContext, result: { readonly label?: string; readonly engines: string[]; readonly ok: boolean; readonly summary: string },
+): Promise<void> {
+  await services.runs!.finish(run, { mode: 'break', label: '', startedAt: run.startedAt, endedAt: new Date().toISOString(), ...result }, { ...context, signal: new AbortController().signal });
 }
 
 export async function testChange(command: Command, services: ModServices, context: InvocationContext, onProgress: Announce): Promise<TestRun> {
@@ -71,9 +70,15 @@ export async function testChange(command: Command, services: ModServices, contex
   const project = readProjectFile(repoRoot);
   const engineIds = command.engineIds && (await services.engines.resolveRequested?.(command.engineIds, context) ?? command.engineIds);
   const run = await services.runs.start('break', command.label, context);
-  const report = command.action === 'since'
-    ? await testSince(command, project, engineIds, repoRoot, services, context, run.path, onProgress)
-    : await runTarget(command, command.target, project, engineIds, services, context, run.path, onProgress);
-  await finishRun(services, run, report, context);
+  const test = command.action === 'since'
+    ? testSince(command, project, engineIds, repoRoot, services, context, run.path, onProgress)
+    : runTarget(command, command.target, project, engineIds, services, context, run.path, onProgress);
+  const report = await test.catch(async (error: unknown) => {
+    await finishRun(services, run, context, { engines: [], ok: false, summary: error instanceof Error ? error.message : String(error) });
+    throw error;
+  });
+  await finishRun(services, run, context, {
+    label: report.target?.label ?? '', engines: [...report.proposers], ok: report.status === 'completed' || report.status === 'nothing-to-test', summary: report.headline,
+  });
   return { report, runDir: run.path };
 }

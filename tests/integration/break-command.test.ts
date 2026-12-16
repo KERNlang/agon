@@ -23,11 +23,13 @@ describe('the agon break command', () => {
   let state: Map<string, Json>;
   /** What the engines of the last command were asked. */
   let calls: ScriptedEngines['calls'];
+  let finishedRuns: unknown[];
   beforeEach(() => {
     fixture = createBreakFixture();
     previousHome = process.env.AGON_HOME;
     process.env.AGON_HOME = join(fixture.root, 'agon');
     state = new Map();
+    finishedRuns = [];
   });
   afterEach(() => {
     if (previousHome === undefined) delete process.env.AGON_HOME;
@@ -44,7 +46,7 @@ describe('the agon break command', () => {
     const services = {
       engines: scripted.port,
       state: { read: (key: string) => state.get(key), write: (key: string, value: Json) => { state.set(key, value); } },
-      runs: { start: () => ({ id: 'x', path: mkdtempSync(join(runs, 'break-')), mode: 'break', startedAt: '' }), finish: () => {} },
+      runs: { start: () => ({ id: 'x', path: mkdtempSync(join(runs, 'break-')), mode: 'break', startedAt: '' }), finish: (_run: unknown, result: unknown) => { finishedRuns.push(result); } },
     } as unknown as ModServices;
     await createMod(services).activate({ command: (surface, command) => { if (surface === 'cli') commands.push(command); return () => {}; } } as Registrar);
     for await (const event of commands[0]!.run(input, contextFor(fixture.repo)) as AsyncIterable<OutputEvent>) if (event.type === 'result') return event.result;
@@ -75,6 +77,16 @@ describe('the agon break command', () => {
     const untested = await agonBreak(since, good);
     expect(untested.exitCode).toBe(3);
     expect(report(untested).memory).toMatchObject({ testedUpTo: last, notTested: [{ commit: rustCommit, reason: 'main.rs: Agon cannot run .rs files yet' }] });
+
+    finishedRuns = [];
+    expect(await agonBreak({ since: 'soon' })).toMatchObject({ exitCode: 1 });
+    expect(finishedRuns).toMatchObject([{ ok: false, summary: expect.stringContaining('soon') }]);
+
+    writeFileSync(join(fixture.repo, '.gitattributes'), '*.ts -diff\n');
+    fixture.commit('hide the next change');
+    fixture.useEditor('bug');
+    expect(await agonBreak({ target: 'uncommitted' }, good)).toMatchObject({ exitCode: 3, stdout: expect.stringContaining(`${EDITOR}: Git shows its change as binary`) });
+    fixture.useEditor('correct');
 
     const alone = await agonBreak({ target: `commit:${rustCommit}` }, good);
     expect(alone).toMatchObject({ exitCode: 3, stdout: expect.stringMatching(/^NOT TESTED: 1 changed file[\s\S]*main\.rs: Agon cannot run \.rs files yet/) });

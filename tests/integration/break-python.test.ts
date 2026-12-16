@@ -1,7 +1,7 @@
 import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { formatReport, replaySavedRun } from '../../packages/mod-break/src/index.js';
 import { parseInput, showValue } from '../../packages/mod-break/src/inputs.js';
@@ -17,8 +17,14 @@ const REACH = { reachKind: 'documented', reachFile: STOCK, reachLine: 11, reachQ
 
 describe('agon break on Python code', () => {
   let fixture: BreakFixture;
-  beforeEach(() => { fixture = createPythonFixture(); });
-  afterEach(() => fixture.cleanup());
+  beforeEach(() => {
+    vi.stubEnv('VIRTUAL_ENV', undefined);
+    fixture = createPythonFixture();
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    fixture.cleanup();
+  });
 
   async function runUnittest(name: string): Promise<string> {
     const python = findPython(fixture.repo, []);

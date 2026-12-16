@@ -1,21 +1,24 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
 import { detectSandbox } from '@kernlang/agon-support-worktree';
 import type { SandboxHost } from '@kernlang/agon-support-worktree';
 
-import { execute, writeBundle } from './execute.js';
+import type { Program } from './language.js';
+import { supportById } from './languages.js';
 import type { HarnessResult, RuleFailure } from './protocol.js';
 
-const BUNDLE_FILE = 'bundle.mjs';
 const REPLAY_FILE = 'replay.json';
 
 export interface SavedReplay {
-  readonly version: 1;
-  readonly bundleSha256: string;
+  readonly version: 2;
+  /** Id of the language profile that built the program. */
+  readonly language: string;
+  /** Files of the program in this folder, with their SHA-256. */
+  readonly program: Readonly<Record<string, string>>;
   readonly seed: number;
   readonly path: string;
   readonly replayPath: string;
@@ -24,15 +27,15 @@ export interface SavedReplay {
   readonly memoryMb: number;
 }
 
-const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
+const sha256 = (content: string | Uint8Array): string => createHash('sha256').update(content).digest('hex');
 
-export function saveReplay(directory: string, code: string, seed: number, failed: HarnessResult, memoryMb: number): void {
+export function saveReplay(directory: string, language: string, program: Program, seed: number, failed: HarnessResult, memoryMb: number): void {
   mkdirSync(directory, { recursive: true });
   const saved: SavedReplay = {
-    version: 1, bundleSha256: sha256(code), seed, path: failed.path, replayPath: failed.replayPath,
+    version: 2, language, program: Object.fromEntries(Object.entries(program).map(([name, content]) => [name, sha256(content)])), seed, path: failed.path, replayPath: failed.replayPath,
     steps: failed.executed, failure: failed.failure!, memoryMb,
   };
-  writeFileSync(join(directory, BUNDLE_FILE), code);
+  for (const [name, content] of Object.entries(program)) writeFileSync(join(directory, name), content);
   writeFileSync(join(directory, REPLAY_FILE), `${JSON.stringify(saved, null, 2)}\n`);
 }
 
@@ -41,14 +44,27 @@ export interface ReplayResult {
   readonly failure: RuleFailure;
 }
 
-/** Runs the saved bundle, not today's code. Throws when it no longer does exactly what was saved. */
+export function readReplay(directory: string): SavedReplay {
+  const saved = JSON.parse(readFileSync(join(directory, REPLAY_FILE), 'utf8')) as SavedReplay;
+  if (saved.version !== 2) throw new Error('This replay was saved by another version of agon break.');
+  return saved;
+}
+
+function readProgram(directory: string, saved: SavedReplay): Program {
+  return Object.fromEntries(Object.entries(saved.program).map(([name, expected]) => {
+    const content = basename(name) === name ? readFileSync(join(directory, name)) : Buffer.alloc(0);
+    if (sha256(content) !== expected) throw new Error('The saved program was changed after the run, so it cannot be replayed.');
+    return [name, content];
+  }));
+}
+
+/** Runs the saved program, not today's code. Throws when it no longer does exactly what was saved. */
 export async function replaySavedRun(
   directory: string, options: { readonly signal: AbortSignal; readonly sandboxHost?: SandboxHost; readonly timeoutMs?: number },
 ): Promise<ReplayResult> {
-  const saved = JSON.parse(readFileSync(join(directory, REPLAY_FILE), 'utf8')) as SavedReplay;
-  const code = readFileSync(join(directory, BUNDLE_FILE), 'utf8');
-  if (saved.version !== 1) throw new Error('This replay was saved by another version of agon break.');
-  if (sha256(code) !== saved.bundleSha256) throw new Error('The saved bundle was changed after the run, so it cannot be replayed.');
+  const saved = readReplay(directory);
+  const program = readProgram(directory, saved);
+  const language = supportById(saved.language);
   const available = await detectSandbox(options.sandboxHost);
   if (!available.ok) throw new Error(available.reason);
   const timeoutMs = options.timeoutMs ?? 60_000;
@@ -57,7 +73,7 @@ export async function replaySavedRun(
     const runner = {
       sandbox: available.sandbox, root, memoryMb: saved.memoryMb, processMs: timeoutMs, deadline: Date.now() + timeoutMs, signal: options.signal,
     };
-    const run = await execute(runner, writeBundle(runner, code), { seed: saved.seed, runs: 1, path: saved.path, replayPath: saved.replayPath });
+    const run = await language.prepare(runner, program)({ seed: saved.seed, runs: 1, path: saved.path, replayPath: saved.replayPath });
     if (run.kind === 'no-result') throw new Error(`The replay did not finish: ${run.reason}`);
     const { result } = run;
     if (result.status !== 'failed' || !isDeepStrictEqual(result.executed, saved.steps)) {

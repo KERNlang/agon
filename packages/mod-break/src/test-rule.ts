@@ -2,15 +2,13 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 
-import { bundle } from './bundle.js';
 import type { SourceTree } from './bundle.js';
-import { execute, writeBundle } from './execute.js';
 import type { RunOutcome, Runner } from './execute.js';
+import { supportOf } from './languages.js';
+import type { Execute } from './language.js';
 import type { HarnessResult } from './protocol.js';
-import { plantBugs } from './prove.js';
 import { saveReplay } from './replay.js';
 import type { Comparison, Outcome, RuleReport } from './report.js';
-import { RULE_ENTRY, ruleSource, targetEntry } from './rule-source.js';
 import { stepsThatNeverRan } from './rules.js';
 import type { Rule } from './rules.js';
 
@@ -41,10 +39,11 @@ async function assertTargetLoads(bench: TestBench, rule: Rule): Promise<void> {
   const key = rule.modules.map((module) => module.path).sort().join('\n');
   let problem = bench.loadedTargets.get(key);
   if (problem === undefined) {
-    const bundled = await bundle(bench.tree, targetEntry(rule), null);
-    if (!bundled.ok) problem = bundled.reason;
+    const language = supportOf(rule.file);
+    const built = await language.buildTarget(bench.tree, rule);
+    if (!built.ok) problem = built.reason;
     else {
-      const run = await execute(bench.runner, writeBundle(bench.runner, bundled.code), { seed: 0, runs: 0 });
+      const run = await language.prepare(bench.runner, built.program)({ seed: 0, runs: 0 });
       problem = run.kind === 'no-result' ? run.reason
         : run.result.blocked.length > 0 ? `blocked by the sandbox (${run.result.blocked.join('; ')})` : null;
     }
@@ -55,7 +54,7 @@ async function assertTargetLoads(bench: TestBench, rule: Rule): Promise<void> {
 
 /** A blocked call anywhere makes every result of the rule worthless, also when the code hid the error. */
 function usable(run: RunOutcome): HarnessResult {
-  if (run.kind === 'no-result') throw skipped(run.outOfTime ? `out of time: ${run.reason}` : run.reason);
+  if (run.kind === 'no-result') throw skipped(run.outOfTime ? `out of time: ${run.reason}` : run.reason, run.outOfTime ? { outOfTime: true } : {});
   if (run.result.blocked.length > 0) throw skipped(`blocked by the sandbox: ${run.result.blocked.join('; ')}`);
   return run.result;
 }
@@ -65,21 +64,22 @@ const replayOf = (failed: HarnessResult, seed: number) => ({ seed, runs: 1, path
 const isSameFailure = (left: HarnessResult, right: HarnessResult): boolean =>
   right.status === 'failed' && isDeepStrictEqual(left.failure, right.failure) && isDeepStrictEqual(left.executed, right.executed);
 
-async function prove(bench: TestBench, rule: Rule, script: string, green: HarnessResult): Promise<string> {
-  const planted = plantBugs(rule, bench.sources.get(rule.file)!, bench.changedLines[rule.file] ?? [], MAX_PLANTED_BUGS);
+async function prove(bench: TestBench, rule: Rule, execute: Execute, green: HarnessResult): Promise<string> {
+  const language = supportOf(rule.file);
+  const planted = language.plantBugs(rule, bench.sources.get(rule.file)!, bench.changedLines[rule.file] ?? [], MAX_PLANTED_BUGS);
   let tried = 0;
   for (const bug of planted) {
-    const bundled = await bundle(bench.tree, RULE_ENTRY, ruleSource(rule), new Map([[rule.file, bug.source]]));
-    if (!bundled.ok) continue;
-    const plantedScript = writeBundle(bench.runner, bundled.code);
-    const run = await execute(bench.runner, plantedScript, { seed: bench.seed, runs: bench.runs });
+    const built = await language.build(bench.tree, rule, new Map([[rule.file, bug.source]]));
+    if (!built.ok) continue;
+    const executePlanted = language.prepare(bench.runner, built.program);
+    const run = await executePlanted({ seed: bench.seed, runs: bench.runs });
     tried += 1;
     if (run.kind === 'no-result' && run.outOfTime) continue;
     const caught = run.kind === 'no-result' ? null : usable(run);
     if (caught?.status !== 'failed') continue;
     const replay = replayOf(caught, bench.seed);
-    const repeated = usable(await execute(bench.runner, plantedScript, replay));
-    const unplanted = usable(await execute(bench.runner, script, replay));
+    const repeated = usable(await executePlanted(replay));
+    const unplanted = usable(await execute(replay));
     if (isSameFailure(caught, repeated) && unplanted.status === 'passed' && unplanted.steps > 0) {
       return `no failure in ${green.runs} runs and ${green.steps} steps, and the rule caught a planted bug (${bug.description}). This is not proof of no bugs`;
     }
@@ -94,9 +94,10 @@ async function compareWithBase(bench: TestBench, rule: Rule, failed: HarnessResu
   if (!base) return 'not comparable';
   const modules = rule.modules.map((module) => ({ ...module, path: bench.renamedFrom.get(module.path) ?? module.path }));
   if (modules.some((module) => !existsSync(join(base.root, module.path)))) return 'not comparable';
-  const bundled = await bundle(base, RULE_ENTRY, ruleSource({ ...rule, modules }));
-  if (!bundled.ok) return 'not comparable';
-  const run = await execute(bench.runner, writeBundle(bench.runner, bundled.code), replayOf(failed, bench.seed));
+  const language = supportOf(rule.file);
+  const built = await language.build(base, { ...rule, modules });
+  if (!built.ok) return 'not comparable';
+  const run = await language.prepare(bench.runner, built.program)(replayOf(failed, bench.seed));
   if (run.kind === 'no-result' || run.result.blocked.length > 0) return 'not comparable';
   if (run.result.status === 'passed' && run.result.steps > 0) return 'new in this change';
   return isSameFailure(failed, run.result) ? 'already there' : 'not comparable';
@@ -106,25 +107,26 @@ export interface ConfirmedFailure { readonly failed: HarnessResult; readonly fac
 
 async function run(bench: TestBench, rule: Rule): Promise<ConfirmedFailure> {
   await assertTargetLoads(bench, rule);
-  const bundled = await bundle(bench.tree, RULE_ENTRY, ruleSource(rule));
-  if (!bundled.ok) throw skipped(`the rule does not load: ${bundled.reason}`);
-  const script = writeBundle(bench.runner, bundled.code);
-  const result = usable(await execute(bench.runner, script, { seed: bench.seed, runs: bench.runs }));
+  const language = supportOf(rule.file);
+  const built = await language.build(bench.tree, rule);
+  if (!built.ok) throw skipped(`the rule does not load: ${built.reason}`);
+  const execute = language.prepare(bench.runner, built.program);
+  const result = usable(await execute({ seed: bench.seed, runs: bench.runs }));
   const counts = { runs: result.runs, steps: result.steps };
   if (result.status === 'error') throw skipped(`the rule is wrong: ${result.message}`, counts);
-  if (result.status === 'interrupted') throw skipped(`out of time after ${result.runs} runs`, counts);
+  if (result.status === 'interrupted') throw skipped(`out of time after ${result.runs} runs`, { ...counts, outOfTime: true });
   if (result.status === 'passed') {
     if (result.steps === 0) throw new Finished('UNPROVEN', `no step could run in ${result.runs} runs: ${result.message}`, counts);
-    throw new Finished('HELD', await prove(bench, rule, script, result), counts);
+    throw new Finished('HELD', await prove(bench, rule, execute, result), counts);
   }
   const failure = { ...counts, failure: result.failure!, executed: result.executed, neverRan: stepsThatNeverRan(rule, result.executed) };
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const replayed = usable(await execute(bench.runner, script, replayOf(result, bench.seed)));
+    const replayed = usable(await execute(replayOf(result, bench.seed)));
     if (!isSameFailure(result, replayed)) throw skipped('flaky: the failure did not repeat exactly', failure);
   }
   const comparison = await compareWithBase(bench, rule, result);
   const replay = join(bench.runDir, rule.id);
-  saveReplay(replay, bundled.code, bench.seed, result, bench.runner.memoryMb);
+  saveReplay(replay, language.id, built.program, bench.seed, result, bench.runner.memoryMb);
   return { failed: result, facts: { ...failure, comparison, replay } };
 }
 

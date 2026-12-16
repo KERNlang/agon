@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { formatReport, selectRules } from '../../packages/mod-break/src/report.js';
+import { formatReport } from '../../packages/mod-break/src/format-report.js';
+import { selectRules } from '../../packages/mod-break/src/report.js';
 import type { BreakOptions } from '../../packages/mod-break/src/index.js';
 import type { RuleReport } from '../../packages/mod-break/src/report.js';
 import { BUG_LINE, undoRule } from '../fixtures/break-undo/rules.js';

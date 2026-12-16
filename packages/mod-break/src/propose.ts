@@ -2,17 +2,16 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { InvocationContext } from '@kernlang/agon-mod-api';
-import fc from 'fast-check';
 
 import { ask, untrusted, UNTRUSTED_NOTICE } from './engines.js';
 import type { EngineLimits, EnginePort } from './engines.js';
 import { isSameStatement, parseAnswer } from './rules.js';
 import type { ParsedAnswer, ProposedIdea, Rule } from './rules.js';
+import type { ProjectFile } from './project-file.js';
 import type { BreakTarget } from './target.js';
 
 const WHOLE_FILE_CHARS = 40_000;
 const CONTEXT_LINES = 20;
-const FAST_CHECK_FUNCTIONS = Object.entries(fc).flatMap(([name, value]) => typeof value === 'function' && /^[a-z]/.test(name) ? [name] : []).join(', ');
 
 /** One per engine: a single question is answered in time, a long checklist is not. */
 const FOCUSES = [
@@ -42,7 +41,18 @@ function numbered(source: string, changed: readonly number[]): string {
   return lines.flatMap((text, index) => near(index + 1) ? [`${index + 1}\t${text}`] : near(index) ? ['...'] : []).join('\n');
 }
 
-function buildPrompt(target: BreakTarget, sources: ReadonlyMap<string, string>, intent: string, maxRules: number, git: boolean, callers: string, focus: string): string {
+/** Quoted as data: the file comes from the repository under test. */
+function projectKnowledge(project: ProjectFile | null): string {
+  const parts = [
+    ...project?.rules.length ? [untrusted('what the project says must always hold. Test it where the change could break it', project.rules.map((rule) => `- ${rule}`).join('\n'))] : [],
+    ...project?.compare ? [untrusted('how the project says state should be compared', project.compare)] : [],
+  ];
+  return parts.map((part) => `${part}\n\n`).join('');
+}
+
+function buildPrompt(
+  target: BreakTarget, sources: ReadonlyMap<string, string>, intent: string, maxRules: number, instructions: string, callers: string, project: ProjectFile | null, focus: string,
+): string {
   return `You look for real bugs in a code change with property-based and stateful testing.
 ${UNTRUSTED_NOTICE}
 
@@ -64,21 +74,11 @@ Answer with one JSON object and nothing else:
 If nothing in this change can be tested this way, answer {"rules":[],"reason":"why"}.
 
 How the code parts run:
-- All code is the body of an async TypeScript function, except "values" (one fast-check expression) and "when" (a synchronous body that returns whether the step may run now; leave it out for always).
-- "setup" runs before every example. The other parts see \`state\`, an object that starts empty; setup fills it or returns a new one. Keep expected values in it. Other parts change its fields and never assign \`state\` itself.
-- "run" performs one random step and gets the generated \`value\`. "check" runs after every step. "teardown" runs after every example.
-- Report a broken rule only with fail("short-code", expected, actual). In an "invariant" rule any other exception means the rule itself is wrong. In a "no-crash" rule an exception from a step is the failure.
-- Available everywhere: fail, fc (fast-check), fs, os, path (Node modules), tmp (an empty folder, new for every example) and the names from "modules". Call the code under test through that name, for example undo.undoLastTurn(). No import statements and no other modules.
-- Functions of this fast-check version, and no others: ${FAST_CHECK_FUNCTIONS}.
-- Module-level state survives between examples, so reset it in "setup".
-- There is no network and no file access outside tmp and the home folder of the test. ${git
-    ? 'The only program that can start is git, called by name without a shell; repositories must be created inside tmp, and git hooks and aliases cannot start programs.'
-    : 'No new process can start.'} Code that needs more cannot be tested.
-- Do not use the clock, random numbers, or file times in compared values. A failure must repeat exactly.
+${instructions}
 
 Changed modules you may import: ${JSON.stringify([...sources.keys()])}
 
-${untrusted('commit messages', intent)}
+${projectKnowledge(project)}${untrusted('commit messages', intent)}
 
 ${untrusted('diff', target.diff)}
 
@@ -130,12 +130,12 @@ async function collectAnswers(
 
 export async function proposeRules(
   engines: EnginePort, candidates: readonly string[], target: BreakTarget, sources: ReadonlyMap<string, string>,
-  intent: string, maxRules: number, git: boolean, callers: string, seed: number, context: InvocationContext, limits: EngineLimits | null,
+  intent: string, maxRules: number, instructions: string, callers: string, seed: number, project: ProjectFile | null, context: InvocationContext, limits: EngineLimits | null,
 ): Promise<Proposal> {
   const notes: string[] = [];
   if (!limits) return { proposers: [], rules: [], nothingSuitable: null, ideas: new Map(), answers: new Map(), notes: ['no engine was asked: out of time'] };
   const answered = await collectAnswers(engines, candidates,
-    (index) => buildPrompt(target, sources, intent, maxRules, git, callers, FOCUSES[(seed + index) % FOCUSES.length]!),
+    (index) => buildPrompt(target, sources, intent, maxRules, instructions, callers, project, FOCUSES[(seed + index) % FOCUSES.length]!),
     (engine, answer) => parseAnswer(answer, engine, sources, maxRules), context, limits, notes);
   const ideas = new Map<string, readonly ProposedIdea[] | null>();
   for (const { engine, parsed } of answered) {

@@ -1,7 +1,12 @@
+import { extname } from 'node:path';
+
 import { resolveAutoReviewBase, resolveReviewTarget } from '@kernlang/agon-support-verification';
 import { parseChangedLines, parsePatch } from '@kernlang/agon-support-worktree';
 import type { PatchFile } from '@kernlang/agon-support-worktree';
 
+import { isForbidden } from './project-file.js';
+import type { ProjectFile } from './project-file.js';
+import { kindOf } from './languages.js';
 import { firstParent, git, resolveCommit, withQuietGit } from './git.js';
 
 export interface BreakTarget {
@@ -13,12 +18,15 @@ export interface BreakTarget {
   readonly uncommitted: boolean;
   readonly diff: string;
   readonly files: readonly PatchFile[];
-  /** Changed JavaScript and TypeScript sources that a rule may import, with their changed lines. */
+  /** Changed sources that a rule may use, with their changed lines. */
   readonly modules: Readonly<Record<string, readonly number[]>>;
+  /** Changed sources that the project file keeps out of `modules`. */
+  readonly forbidden: readonly string[];
+  /** Changed code that no rule can be about, with the reason. */
+  readonly untested: readonly Untested[];
 }
 
-const MODULE = /\.[cm]?[jt]sx?$/;
-const NOT_A_MODULE = /\.d\.[cm]?ts$|(^|\/)(tests?|__tests__|spec|node_modules)\/|\.(test|spec)\.[cm]?[jt]sx?$/;
+export interface Untested { readonly path: string; readonly reason: string }
 
 const SECRET_NAMES = [
   /^\.env/i, /\.(pem|key|p12|pfx|jks|keystore|ppk|kdbx)$/i, /^id_(rsa|dsa|ecdsa|ed25519)/i,
@@ -74,7 +82,16 @@ function refuseSecrets(files: readonly PatchFile[], label: string): void {
   throw new Error(`Refusing ${label}: these changed files look like secrets and would be sent to an engine: ${secrets.join(', ')}`);
 }
 
-export function resolveTarget(cwd: string, target: string, base: string | undefined, maxDiffChars?: number): BreakTarget {
+function untestedCode(files: readonly PatchFile[], diff: string, changed: ReadonlySet<string>): Untested[] {
+  const deleted = new Set(diff.split(/(?=^diff --git )/m).filter((block) => /^deleted file mode /m.test(block)).map((block) => parsePatch(block)[0]?.path));
+  return files.filter(({ path, additions, deletions }) => additions + deletions > 0 && !deleted.has(path) && !changed.has(path)).flatMap(({ path }) => {
+    const kind = kindOf(path);
+    if (kind === 'not-code') return [];
+    return [{ path, reason: kind === 'no-runner' ? `Agon cannot run ${extname(path)} files yet` : 'the change only removes lines from it' }];
+  });
+}
+
+export function resolveTarget(cwd: string, target: string, base: string | undefined, maxDiffChars?: number, project: ProjectFile | null = null): BreakTarget {
   const repoRoot = git(cwd, ['rev-parse', '--show-toplevel']).trim();
   const uncommitted = target === 'uncommitted';
   const revisions: Revisions = uncommitted && !base
@@ -86,7 +103,11 @@ export function resolveTarget(cwd: string, target: string, base: string | undefi
   const files = parsePatch(diff);
   refuseUnreadable(files, revisions.label);
   refuseSecrets(files, revisions.label);
-  const modules = Object.fromEntries(Object.entries(parseChangedLines(diff))
-    .filter(([path]) => MODULE.test(path) && !NOT_A_MODULE.test(path)));
-  return { ...revisions, repoRoot, uncommitted, diff, files, modules };
+  const changed = Object.entries(parseChangedLines(diff)).filter(([path]) => kindOf(path) === 'testable');
+  return {
+    ...revisions, repoRoot, uncommitted, diff, files,
+    modules: Object.fromEntries(changed.filter(([path]) => !isForbidden(project, path))),
+    untested: untestedCode(files, diff, new Set(changed.map(([path]) => path))),
+    forbidden: changed.map(([path]) => path).filter((path) => isForbidden(project, path)),
+  };
 }

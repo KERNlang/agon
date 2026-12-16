@@ -15,9 +15,9 @@ export interface SafeEngines {
  * The prompts carry untrusted code, so an engine may only propose or judge if it has no tools,
  * or if the operating system keeps its program away from everything but the prompt.
  */
-export async function listSafeEngines(engines: EnginePort, context: InvocationContext): Promise<SafeEngines> {
+export async function listSafeEngines(engines: EnginePort, context: InvocationContext, wanted?: readonly string[]): Promise<SafeEngines> {
   if (!engines.listActive || !engines.describe) throw new Error('This host cannot list and describe its engines.');
-  const active = await engines.listActive(context);
+  const active = wanted ?? await engines.listActive(context);
   const described = new Map((await engines.describe(active, context)).map((engine) => [engine.id, engine]));
   const [ids, guarantees, excluded]: [string[], string[], string[]] = [[], [], []];
   for (const id of active) {
@@ -68,6 +68,7 @@ export async function ask(
 ): Promise<string> {
   const { timeoutSeconds, maxTokens, models } = limits;
   const late = new AbortController();
+  const started = Date.now();
   let timer: NodeJS.Timeout | undefined;
   const timeout = new Promise<never>((_resolve, reject) => {
     timer = setTimeout(() => { reject(new Error(`no answer within ${timeoutSeconds} s`)); late.abort(); }, timeoutSeconds * 1000);
@@ -81,7 +82,7 @@ export async function ask(
   if (typeof response !== 'object' || response === null || Array.isArray(response)) return '';
   const { exitCode, stdout, engineFault, stderr } = response as { readonly [key: string]: Json };
   if (engineFault === 'length') throw new Error(`the answer was cut off at ${limits.maxTokens} output tokens`);
-  if (engineFault === 'timeout') throw new Error(`no answer within ${limits.timeoutSeconds} s`);
+  if (engineFault === 'timeout') throw new Error(`gave up after ${Math.round((Date.now() - started) / 1000)} s, although it had ${timeoutSeconds} s`);
   if (exitCode !== undefined && exitCode !== 0) throw new Error(`exit ${String(exitCode)} ${String(stderr ?? '').slice(0, 300)}`.trim());
   return typeof stdout === 'string' ? stdout : '';
 }

@@ -47,7 +47,7 @@ const STOP_REASONS = {
 
 let nextBox = 0;
 
-export function writeBundle(runner: Runner, code: string): string {
+export function writeBundle(runner: Runner, code: string | Uint8Array): string {
   nextBox += 1;
   const path = join(runner.root, `bundle-${nextBox}.mjs`);
   writeFileSync(path, code, { flag: 'wx', mode: 0o600 });

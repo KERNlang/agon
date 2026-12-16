@@ -10,7 +10,8 @@ function moduleImports(rule: Rule): string {
   return rule.modules.map((module) => `import * as ${module.as} from ${JSON.stringify(MODULE_PREFIX + module.path)};`).join('\n');
 }
 
-export function ruleSource(rule: Rule): string {
+/** The rule as an object literal. Its functions expect the names in `CONTEXT` and the modules of the rule. */
+export function ruleObject(rule: Rule): string {
   const steps = rule.steps.map((step) => `{
   name: ${JSON.stringify(step.name)},
   values: () => (
@@ -22,9 +23,7 @@ ${step.when}
   run: async (${CONTEXT}, value) => {
 ${step.run}
 } }`);
-  return `import fc from 'fast-check';
-${moduleImports(rule)}
-export const rule = {
+  return `{
 kind: ${JSON.stringify(rule.kind)},
 setup: async (${CONTEXT}) => {
 ${rule.setup}
@@ -36,7 +35,13 @@ ${rule.check}
 },
 teardown: async (${CONTEXT}) => {
 ${rule.teardown}
-} };
+} }`;
+}
+
+export function ruleSource(rule: Rule): string {
+  return `import fc from 'fast-check';
+${moduleImports(rule)}
+export const rule = ${ruleObject(rule)};
 `;
 }
 

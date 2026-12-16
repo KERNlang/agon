@@ -156,10 +156,10 @@ function planBases(trees: readonly Tree[], explicitTarget: string, explicitBase:
   });
 }
 
-function refuseOversized(plans: readonly TreePlan[], limit: number): string | undefined {
+function refuseOversized(plans: readonly TreePlan[], limit: number, limitFlag?: string): string | undefined {
   const refusals = plans.filter(plan => (plan.diff?.length ?? 0) > limit).map(plan => {
     try {
-      resolveReviewTarget(plan.target ?? 'uncommitted', plan.path, plan.base, limit, '--max-diff-chars');
+      resolveReviewTarget(plan.target ?? 'uncommitted', plan.path, plan.base, limit, limitFlag);
       return `${plan.path}: its diff changed while being measured and is over the limit`;
     } catch (error) {
       return `${plan.path}: ${error instanceof Error ? error.message : String(error)}`;
@@ -173,7 +173,7 @@ function resolveDiffs(plans: TreePlan[]): void {
   for (const plan of plans) {
     let diff: string;
     try {
-      diff = resolveReviewTarget(plan.target ?? 'uncommitted', plan.path, plan.base, Number.POSITIVE_INFINITY, '--max-diff-chars').diff;
+      diff = resolveReviewTarget(plan.target ?? 'uncommitted', plan.path, plan.base, Number.POSITIVE_INFINITY).diff;
     } catch (error) {
       plan.status = 'failed';
       plan.error = error instanceof Error ? error.message : String(error);
@@ -241,7 +241,7 @@ export async function runMultiTreeReview(
   context: InvocationContext,
   services: ModServices,
   runTree: TreeRunner,
-  options: { readonly notify?: ReviewNotify; readonly extraContext?: ExtraContext } = {},
+  options: { readonly notify?: ReviewNotify; readonly extraContext?: ExtraContext; readonly limitFlag?: string } = {},
 ): Promise<CommandResult> {
   const notify = options.notify ?? stderrNotify;
   const refuse = (message: string): CommandResult => ({ exitCode: 1, stderr: `${message}\n` });
@@ -265,7 +265,7 @@ export async function runMultiTreeReview(
   const plans = planBases(selected.trees, text(input.target), text(input.base), warnings);
   resolveDiffs(plans);
   if (input.split !== true) {
-    const oversized = refuseOversized(plans, diffLimit);
+    const oversized = refuseOversized(plans, diffLimit, options.limitFlag);
     if (oversized) return refuse(oversized);
   }
   const reviewable = plans.filter(plan => plan.status === 'pending');
@@ -274,7 +274,7 @@ export async function runMultiTreeReview(
   }
   const { conflicts, overlaps } = crossCheck(plans, warnings);
 
-  notify(`agon review: ${plans.length} tree(s) selected, ${reviewable.length} to review, each with the full routed panel\n`);
+  await notify(`agon review: ${plans.length} tree(s) selected, ${reviewable.length} to review, each with the full routed panel\n`);
   const treeInput = Object.fromEntries(Object.entries(input).filter(([name]) => !TREE_FLAGS.includes(name)));
   const startedAtMs = Date.now();
   const run = await services.runs?.start('review', text(input.label) || undefined, context);

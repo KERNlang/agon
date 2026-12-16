@@ -224,7 +224,7 @@ describe('mod-review phase B review fixes', () => {
     const secrets = [`API_KEY=${value}`, `TOKEN: "${value}"`, `X_TOKEN=${value}`, `export PASSWORD=${value}`,
       `TOKEN=" ${value}"`, `API_KEY: '\t ${value}'`, `PASSWORD="\n  ${value}"`, `TOKEN=" SERVICE_PASSWORD: ${value}"`, `TOKEN:\nSERVICE_PASSWORD: ${value}`, `TOKEN=\n+API_KEY='${value}'`, `TOKEN: next/PASSWORD: ${value}`, `TOKEN: ${value}TOKEN: x`, `TOKEN: ${value};API_KEY=`,
       `TOKEN="SERVICE_PASSWORD: ${value}"`, `TOKEN:\n"SERVICE_PASSWORD": "${value}"`, `TOKEN:\nprocess.env.API_KEY = "${value}"`, `TOKEN: ${value};API_KEY="${value}"`,
-      `TOKEN: ${value.slice(0, 10)}/SERVICE_PASSWORD: ${value}`, `+TOKEN="\n+  ${value}"`, `TOKEN: ${value}SECRET==`, `const TOKEN = ${value} ();`,
+      `TOKEN: ${value.slice(0, 10)}/SERVICE_PASSWORD: ${value}`, `+TOKEN="\n+  ${value}"`, `TOKEN: ${value}SECRET==`, `const TOKEN = ${value} ();`, `const TOKEN = readValue(API_KEY= ${value})`,
       `const TOKEN = '${value} ();';`, `const TOKEN = "${value}" ();`, `const TOKEN = ${value} (old);`, `const TOKEN = ${value}\n();`,
       `TOKEN = ${value} ();`, `note: const TOKEN = ${value} ();`];
     const ordinary = ['const TOKEN = getAccessToken();', 'TOKEN authenticationIsRequired', 'const SESSION_TOKEN = readSessionTokenFromVault(request);',

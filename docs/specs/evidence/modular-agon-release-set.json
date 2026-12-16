@@ -243,8 +243,8 @@
         "range": "^19.2.0"
       }
     ],
-    "packedBytes": 1571072,
-    "unpackedBytes": 7289271,
+    "packedBytes": 1571152,
+    "unpackedBytes": 7288892,
     "fileCount": 144,
     "files": [
       {
@@ -256,11 +256,11 @@
         "size": 51
       },
       {
-        "path": "dist/app-RQEQTITP.js",
+        "path": "dist/app-6HQAQZM2.js",
         "size": 383839
       },
       {
-        "path": "dist/app-RQEQTITP.js.map",
+        "path": "dist/app-6HQAQZM2.js.map",
         "size": 256938
       },
       {
@@ -288,6 +288,14 @@
         "size": 51
       },
       {
+        "path": "dist/chunk-2JQTR75F.js",
+        "size": 54176
+      },
+      {
+        "path": "dist/chunk-2JQTR75F.js.map",
+        "size": 31808
+      },
+      {
         "path": "dist/chunk-37LCQRNC.js",
         "size": 714
       },
@@ -304,12 +312,12 @@
         "size": 51
       },
       {
-        "path": "dist/chunk-4AHZIKKA.js",
-        "size": 105025
+        "path": "dist/chunk-3MSQEJOM.js",
+        "size": 21076
       },
       {
-        "path": "dist/chunk-4AHZIKKA.js.map",
-        "size": 58399
+        "path": "dist/chunk-3MSQEJOM.js.map",
+        "size": 14380
       },
       {
         "path": "dist/chunk-5VMDPUTG.js",
@@ -320,19 +328,19 @@
         "size": 4857
       },
       {
-        "path": "dist/chunk-7CYIRTJX.js",
-        "size": 46752
+        "path": "dist/chunk-6PYNZ62N.js",
+        "size": 14986
       },
       {
-        "path": "dist/chunk-7CYIRTJX.js.map",
-        "size": 28851
+        "path": "dist/chunk-6PYNZ62N.js.map",
+        "size": 9394
       },
       {
-        "path": "dist/chunk-7IUN6VN6.js",
+        "path": "dist/chunk-7QUOASAA.js",
         "size": 15247
       },
       {
-        "path": "dist/chunk-7IUN6VN6.js.map",
+        "path": "dist/chunk-7QUOASAA.js.map",
         "size": 8786
       },
       {
@@ -344,44 +352,12 @@
         "size": 10118
       },
       {
-        "path": "dist/chunk-BK3XDLQ2.js",
-        "size": 35957
-      },
-      {
-        "path": "dist/chunk-BK3XDLQ2.js.map",
-        "size": 23370
-      },
-      {
-        "path": "dist/chunk-BRVKWVJT.js",
-        "size": 21076
-      },
-      {
-        "path": "dist/chunk-BRVKWVJT.js.map",
-        "size": 14380
-      },
-      {
         "path": "dist/chunk-BTZJAXT4.js",
         "size": 54750
       },
       {
         "path": "dist/chunk-BTZJAXT4.js.map",
         "size": 36365
-      },
-      {
-        "path": "dist/chunk-C4BSKUHC.js",
-        "size": 2574
-      },
-      {
-        "path": "dist/chunk-C4BSKUHC.js.map",
-        "size": 1366
-      },
-      {
-        "path": "dist/chunk-C4FULHFE.js",
-        "size": 24126
-      },
-      {
-        "path": "dist/chunk-C4FULHFE.js.map",
-        "size": 15022
       },
       {
         "path": "dist/chunk-C4OUBIJA.js",
@@ -400,20 +376,20 @@
         "size": 51545
       },
       {
-        "path": "dist/chunk-EINLLKKQ.js",
-        "size": 14986
+        "path": "dist/chunk-DULIQOBP.js",
+        "size": 15219
       },
       {
-        "path": "dist/chunk-EINLLKKQ.js.map",
-        "size": 9394
+        "path": "dist/chunk-DULIQOBP.js.map",
+        "size": 9979
       },
       {
-        "path": "dist/chunk-EVL6EGHX.js",
-        "size": 24296
+        "path": "dist/chunk-F3WDPMBC.js",
+        "size": 24126
       },
       {
-        "path": "dist/chunk-EVL6EGHX.js.map",
-        "size": 15111
+        "path": "dist/chunk-F3WDPMBC.js.map",
+        "size": 15022
       },
       {
         "path": "dist/chunk-FDN5O7WI.js",
@@ -422,6 +398,14 @@
       {
         "path": "dist/chunk-FDN5O7WI.js.map",
         "size": 15338
+      },
+      {
+        "path": "dist/chunk-G3OQXOBM.js",
+        "size": 2574
+      },
+      {
+        "path": "dist/chunk-G3OQXOBM.js.map",
+        "size": 1366
       },
       {
         "path": "dist/chunk-HZQJ6MNN.js",
@@ -448,20 +432,28 @@
         "size": 2830
       },
       {
-        "path": "dist/chunk-JIB7CIP3.js",
-        "size": 302802
-      },
-      {
-        "path": "dist/chunk-JIB7CIP3.js.map",
-        "size": 196853
-      },
-      {
         "path": "dist/chunk-JT3T5FGA.js",
         "size": 8041
       },
       {
         "path": "dist/chunk-JT3T5FGA.js.map",
         "size": 6122
+      },
+      {
+        "path": "dist/chunk-K4LCMXVE.js",
+        "size": 58756
+      },
+      {
+        "path": "dist/chunk-K4LCMXVE.js.map",
+        "size": 33572
+      },
+      {
+        "path": "dist/chunk-KUBKS3SZ.js",
+        "size": 302802
+      },
+      {
+        "path": "dist/chunk-KUBKS3SZ.js.map",
+        "size": 196853
       },
       {
         "path": "dist/chunk-L6OFDUSA.js",
@@ -480,12 +472,12 @@
         "size": 10167
       },
       {
-        "path": "dist/chunk-M7WIAZH2.js",
-        "size": 168094
+        "path": "dist/chunk-LSPKMTLB.js",
+        "size": 826849
       },
       {
-        "path": "dist/chunk-M7WIAZH2.js.map",
-        "size": 99522
+        "path": "dist/chunk-LSPKMTLB.js.map",
+        "size": 495538
       },
       {
         "path": "dist/chunk-N4RTMLOH.js",
@@ -504,12 +496,12 @@
         "size": 3151
       },
       {
-        "path": "dist/chunk-OLAH74ZT.js",
-        "size": 106081
+        "path": "dist/chunk-OASJFW3P.js",
+        "size": 35957
       },
       {
-        "path": "dist/chunk-OLAH74ZT.js.map",
-        "size": 70789
+        "path": "dist/chunk-OASJFW3P.js.map",
+        "size": 23370
       },
       {
         "path": "dist/chunk-P5AQDCKT.js",
@@ -536,36 +528,44 @@
         "size": 96819
       },
       {
-        "path": "dist/chunk-VRWFOOBX.js",
-        "size": 15219
+        "path": "dist/chunk-QVRN3TXB.js",
+        "size": 105843
       },
       {
-        "path": "dist/chunk-VRWFOOBX.js.map",
-        "size": 9979
+        "path": "dist/chunk-QVRN3TXB.js.map",
+        "size": 70648
       },
       {
-        "path": "dist/chunk-WHZC7RQ6.js",
-        "size": 826849
+        "path": "dist/chunk-RSMXKCJZ.js",
+        "size": 168094
       },
       {
-        "path": "dist/chunk-WHZC7RQ6.js.map",
-        "size": 495538
+        "path": "dist/chunk-RSMXKCJZ.js.map",
+        "size": 99522
       },
       {
-        "path": "dist/chunk-ZAZTV4KH.js",
-        "size": 54176
+        "path": "dist/chunk-T3JS2G2Z.js",
+        "size": 46752
       },
       {
-        "path": "dist/chunk-ZAZTV4KH.js.map",
-        "size": 31808
+        "path": "dist/chunk-T3JS2G2Z.js.map",
+        "size": 28851
       },
       {
-        "path": "dist/chunk-ZCLCRANC.js",
-        "size": 58756
+        "path": "dist/chunk-UM6HYA2K.js",
+        "size": 105025
       },
       {
-        "path": "dist/chunk-ZCLCRANC.js.map",
-        "size": 33572
+        "path": "dist/chunk-UM6HYA2K.js.map",
+        "size": 58399
+      },
+      {
+        "path": "dist/chunk-YNGO74G4.js",
+        "size": 24296
+      },
+      {
+        "path": "dist/chunk-YNGO74G4.js.map",
+        "size": 15111
       },
       {
         "path": "dist/chunk-ZLZSB3RM.js",
@@ -576,11 +576,11 @@
         "size": 16640
       },
       {
-        "path": "dist/cli-host-YDIDN67U.js",
+        "path": "dist/cli-host-QUV6S4DR.js",
         "size": 1565
       },
       {
-        "path": "dist/cli-host-YDIDN67U.js.map",
+        "path": "dist/cli-host-QUV6S4DR.js.map",
         "size": 813
       },
       {
@@ -592,11 +592,11 @@
         "size": 1697
       },
       {
-        "path": "dist/daemon-5VAJJ273.js",
+        "path": "dist/daemon-HVBOA2PZ.js",
         "size": 1196
       },
       {
-        "path": "dist/daemon-5VAJJ273.js.map",
+        "path": "dist/daemon-HVBOA2PZ.js.map",
         "size": 51
       },
       {
@@ -606,6 +606,14 @@
       {
         "path": "dist/dispatch-K3HBDSXN.js.map",
         "size": 14734
+      },
+      {
+        "path": "dist/dist-6ICEDE3Y.js",
+        "size": 1848
+      },
+      {
+        "path": "dist/dist-6ICEDE3Y.js.map",
+        "size": 51
       },
       {
         "path": "dist/dist-72KTFEHJ.js",
@@ -632,19 +640,11 @@
         "size": 51
       },
       {
-        "path": "dist/dist-XAIREIL3.js",
-        "size": 1848
-      },
-      {
-        "path": "dist/dist-XAIREIL3.js.map",
-        "size": 51
-      },
-      {
-        "path": "dist/doctor-W23DNEWY.js",
+        "path": "dist/doctor-TDYYFHTN.js",
         "size": 1258
       },
       {
-        "path": "dist/doctor-W23DNEWY.js.map",
+        "path": "dist/doctor-TDYYFHTN.js.map",
         "size": 51
       },
       {
@@ -664,19 +664,19 @@
         "size": 8611
       },
       {
-        "path": "dist/first-party-services-6VMBQKMQ.js",
+        "path": "dist/first-party-services-QBZLTX3V.js",
         "size": 52529
       },
       {
-        "path": "dist/first-party-services-6VMBQKMQ.js.map",
+        "path": "dist/first-party-services-QBZLTX3V.js.map",
         "size": 31666
       },
       {
-        "path": "dist/forge-PMUWJPFJ.js",
+        "path": "dist/forge-47FPS3XP.js",
         "size": 1447
       },
       {
-        "path": "dist/forge-PMUWJPFJ.js.map",
+        "path": "dist/forge-47FPS3XP.js.map",
         "size": 51
       },
       {
@@ -688,19 +688,19 @@
         "size": 4203
       },
       {
-        "path": "dist/intent-skills-HIGWNLC2.js",
+        "path": "dist/intent-skills-KNIBSLCV.js",
         "size": 981
       },
       {
-        "path": "dist/intent-skills-HIGWNLC2.js.map",
+        "path": "dist/intent-skills-KNIBSLCV.js.map",
         "size": 51
       },
       {
-        "path": "dist/lazy-commands-266HWFU6.js",
+        "path": "dist/lazy-commands-XTIC2V3M.js",
         "size": 433
       },
       {
-        "path": "dist/lazy-commands-266HWFU6.js.map",
+        "path": "dist/lazy-commands-XTIC2V3M.js.map",
         "size": 51
       },
       {
@@ -720,11 +720,11 @@
         "size": 153
       },
       {
-        "path": "dist/mod-FVEKPQJP.js",
+        "path": "dist/mod-LFOXRRYC.js",
         "size": 42651
       },
       {
-        "path": "dist/mod-FVEKPQJP.js.map",
+        "path": "dist/mod-LFOXRRYC.js.map",
         "size": 25577
       },
       {
@@ -744,11 +744,11 @@
         "size": 3696
       },
       {
-        "path": "dist/plan-mode-X3FKOREK.js",
+        "path": "dist/plan-mode-CXHN5GPV.js",
         "size": 815
       },
       {
-        "path": "dist/plan-mode-X3FKOREK.js.map",
+        "path": "dist/plan-mode-CXHN5GPV.js.map",
         "size": 51
       },
       {
@@ -764,11 +764,11 @@
         "size": 127333
       },
       {
-        "path": "dist/setup-C3SD5RWJ.js",
+        "path": "dist/setup-MIRAQYXM.js",
         "size": 285
       },
       {
-        "path": "dist/setup-C3SD5RWJ.js.map",
+        "path": "dist/setup-MIRAQYXM.js.map",
         "size": 51
       },
       {
@@ -784,19 +784,19 @@
         "size": 523935
       },
       {
-        "path": "dist/surface-authority-runtime-MWDYXIPI.js",
+        "path": "dist/surface-authority-runtime-FFXR7BWP.js",
         "size": 1169
       },
       {
-        "path": "dist/surface-authority-runtime-MWDYXIPI.js.map",
+        "path": "dist/surface-authority-runtime-FFXR7BWP.js.map",
         "size": 51
       },
       {
-        "path": "dist/update-GXV66KDM.js",
+        "path": "dist/update-YAB73NDX.js",
         "size": 3094
       },
       {
-        "path": "dist/update-GXV66KDM.js.map",
+        "path": "dist/update-YAB73NDX.js.map",
         "size": 1447
       },
       {
@@ -824,10 +824,10 @@
         "size": 127333
       }
     ],
-    "payloadHash": "sha256:b06b05270e48600b6e9a25011630a7699c789c41979fd681fcb911972b1b6dad",
-    "integrity": "sha512-on+sd0QBmz8ZTste8V3P6iaX1TfDdeOWEmLM9JuUl5Sh77uI/ytEOsqMZpsmO44w0Cmf+2QmM3DyrHu3LyEzug==",
-    "shasum": "2da95a00e3a8a33cde804d89fdc9123ea4b67ee5",
-    "tarballHash": "sha256:5e99b4f5db3286c31e479231a34d7c2372fcc6903869741fc71ee08fbfad301e",
+    "payloadHash": "sha256:b136507bf1289bd06ec1e73c60caec7180086046b547771071cc3327a911c051",
+    "integrity": "sha512-dgGQPrVBBoJ5npGMjYXEU1yM6raXxvjMI9wNuq1r5y/dxKhEwytbxkpqeq8o9ph53VLYHHxRtEKaHEPsDuv+uQ==",
+    "shasum": "f20b330cecfd814f30fa3f967b3d7582d53ddd47",
+    "tarballHash": "sha256:5d46e6144a69d16d4f3d38ae6b2b9cd2855357cf44a0077652ac198c60cd0893",
     "packageJsonHash": "sha256:bad1a80d2913b8d7e6d96279ea638c0c390ecb235dcf12dc9e1693ca6f9339b1"
   },
   "packages": [
@@ -1850,9 +1850,9 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=1.0.0 <2"
       },
-      "packedBytes": 66284,
-      "unpackedBytes": 238556,
-      "fileCount": 37,
+      "packedBytes": 68641,
+      "unpackedBytes": 246020,
+      "fileCount": 38,
       "files": [
         {
           "path": "dist/cli-lockdown.d.ts",
@@ -1892,7 +1892,7 @@
         },
         {
           "path": "dist/index.js",
-          "size": 179237
+          "size": 185605
         },
         {
           "path": "dist/mutant-compile-check.d.ts",
@@ -1908,15 +1908,15 @@
         },
         {
           "path": "dist/mutation-languages.d.ts",
-          "size": 3466
+          "size": 3656
         },
         {
           "path": "dist/mutation-lexer.d.ts",
-          "size": 1650
+          "size": 1734
         },
         {
           "path": "dist/mutation-operators.d.ts",
-          "size": 591
+          "size": 901
         },
         {
           "path": "dist/mutation-runner.d.ts",
@@ -1967,6 +1967,10 @@
           "size": 1256
         },
         {
+          "path": "dist/rvalue-reference.d.ts",
+          "size": 512
+        },
+        {
           "path": "dist/sandbox-programs.d.ts",
           "size": 1384
         },
@@ -2003,10 +2007,10 @@
           "size": 814
         }
       ],
-      "payloadHash": "sha256:be7285241cf473cf81650ec4eea48a7228c3ca241d705616185f32474133431d",
-      "integrity": "sha512-ExygQyBzf/88FJ8Lf0us32l/8H+NXDo7GXs7y/6pvJvy/oYyBfOaNrUhOdQu4f8CSq2hrDHj/MM3z8kKIF9/PQ==",
-      "shasum": "04ee7b485766ff894cd72795a9a2f08b111e65ed",
-      "tarballHash": "sha256:f6bf5eff94a826ccfabf048a12b8e72754554679294d8858e14ca09b0c7dacb3",
+      "payloadHash": "sha256:b66cda7f8e25b98e1cd6502ceb6c307ccf10232437f184d5bd2413bc70060f69",
+      "integrity": "sha512-5/qNVbGdTUocR0YJ+2AHwGeEbIlPfdEBypEKU6jmfmTxYzUPBEPXxzB5LXUbb5xVOi/Lq3uxsw/QKRXo3CMEaw==",
+      "shasum": "50698929abafaf0bbcbab60447f1b5d01722315e",
+      "tarballHash": "sha256:1c72ee1d5a8bfec34b8b6357951f86b2e9adba5ec4d64e69f80ad829d54d7465",
       "packageJsonHash": "sha256:aadf423ed0b93fd854f3c33c6018b948455a2c863cf6f703844df2b518df9386",
       "manifestHash": "sha256:aadf423ed0b93fd854f3c33c6018b948455a2c863cf6f703844df2b518df9386"
     },
@@ -3388,8 +3392,8 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 39587,
-      "unpackedBytes": 149618,
+      "packedBytes": 39532,
+      "unpackedBytes": 149380,
       "fileCount": 22,
       "files": [
         {
@@ -3426,7 +3430,7 @@
         },
         {
           "path": "dist/index.js",
-          "size": 114162
+          "size": 113924
         },
         {
           "path": "dist/panel.d.ts",
@@ -3481,10 +3485,10 @@
           "size": 844
         }
       ],
-      "payloadHash": "sha256:2cd04ea90e2e7be47d853cbfc246aaf8d66ac8df0959a940a8910296750893df",
-      "integrity": "sha512-6e2zlHixF5OTgtrh31I8SGO1FPKh4QWxf/zsb4ub9TTooYuoBVgS3Px6fgjbBV4hjUC0jw16XYBFDdMeEDLz2g==",
-      "shasum": "93506c7594cd806626aea82d8cd7b4cf5fbc65d3",
-      "tarballHash": "sha256:483437140125989a7bfabbe68dc3acf0ca881d6d95a3d2726845eb8a2018d81f",
+      "payloadHash": "sha256:4656e0589452f375d45532dd654486cc79c77603dcac775f4f5d4401baaa38a3",
+      "integrity": "sha512-15K5w4Zq2sUczesake7z+51rDOlFYd92Y0bz4TYhPYnyVdGdllY4ukt7VHnHsBW9KBOgfoUD2iePy5k1CAjaFw==",
+      "shasum": "dc5129b5d31d200f1f650193c8d01758c1297b66",
+      "tarballHash": "sha256:afbf500ab390fd1f257ab93c168e9e42494b9554e507e6dde3fc2e97b6c22465",
       "packageJsonHash": "sha256:07a0b39945a33e5dd78fa5309a94da0a3684f649f0ee06c8eb8fbd6c2c11e296",
       "manifestHash": "sha256:9e9c8018dbbe35a3429eb74e7ba0ac73aa87932c88dd85288f77aeb740904f91"
     },

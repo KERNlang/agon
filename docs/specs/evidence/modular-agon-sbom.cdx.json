@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:c258f6b6-d8d9-550b-ae3e-98db0f62fb91",
+  "serialNumber": "urn:uuid:84e15b1d-1f47-533a-8ee9-54b5dff9511f",
   "version": 1,
   "metadata": {
     "component": {
@@ -38,7 +38,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "5e99b4f5db3286c31e479231a34d7c2372fcc6903869741fc71ee08fbfad301e"
+          "content": "5d46e6144a69d16d4f3d38ae6b2b9cd2855357cf44a0077652ac198c60cd0893"
         }
       ],
       "licenses": [
@@ -51,7 +51,7 @@
       "properties": [
         {
           "name": "npm:integrity",
-          "value": "sha512-on+sd0QBmz8ZTste8V3P6iaX1TfDdeOWEmLM9JuUl5Sh77uI/ytEOsqMZpsmO44w0Cmf+2QmM3DyrHu3LyEzug=="
+          "value": "sha512-dgGQPrVBBoJ5npGMjYXEU1yM6raXxvjMI9wNuq1r5y/dxKhEwytbxkpqeq8o9ph53VLYHHxRtEKaHEPsDuv+uQ=="
         },
         {
           "name": "agon:class",
@@ -248,7 +248,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "f6bf5eff94a826ccfabf048a12b8e72754554679294d8858e14ca09b0c7dacb3"
+          "content": "1c72ee1d5a8bfec34b8b6357951f86b2e9adba5ec4d64e69f80ad829d54d7465"
         }
       ],
       "licenses": [
@@ -261,7 +261,7 @@
       "properties": [
         {
           "name": "npm:integrity",
-          "value": "sha512-ExygQyBzf/88FJ8Lf0us32l/8H+NXDo7GXs7y/6pvJvy/oYyBfOaNrUhOdQu4f8CSq2hrDHj/MM3z8kKIF9/PQ=="
+          "value": "sha512-5/qNVbGdTUocR0YJ+2AHwGeEbIlPfdEBypEKU6jmfmTxYzUPBEPXxzB5LXUbb5xVOi/Lq3uxsw/QKRXo3CMEaw=="
         },
         {
           "name": "agon:class",
@@ -758,7 +758,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "483437140125989a7bfabbe68dc3acf0ca881d6d95a3d2726845eb8a2018d81f"
+          "content": "afbf500ab390fd1f257ab93c168e9e42494b9554e507e6dde3fc2e97b6c22465"
         }
       ],
       "licenses": [
@@ -771,7 +771,7 @@
       "properties": [
         {
           "name": "npm:integrity",
-          "value": "sha512-6e2zlHixF5OTgtrh31I8SGO1FPKh4QWxf/zsb4ub9TTooYuoBVgS3Px6fgjbBV4hjUC0jw16XYBFDdMeEDLz2g=="
+          "value": "sha512-15K5w4Zq2sUczesake7z+51rDOlFYd92Y0bz4TYhPYnyVdGdllY4ukt7VHnHsBW9KBOgfoUD2iePy5k1CAjaFw=="
         },
         {
           "name": "agon:class",

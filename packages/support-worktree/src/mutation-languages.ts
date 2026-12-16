@@ -3,12 +3,12 @@ import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } 
 
 import { isTestFile } from './git-diff.js';
 import type { LexerSyntax, QuoteSpec } from './mutation-lexer.js';
-import { cLikeOperators, PYTHON_OPERATORS, RUST_OPERATORS } from './mutation-operators.js';
+import { C_OPERATORS, cLikeOperators, PYTHON_OPERATORS, RUST_OPERATORS } from './mutation-operators.js';
 import type { OperatorSpec } from './mutation-operators.js';
 import { shellQuote } from './shell-quote.js';
 
 /**
- * Everything mutation testing needs to know about one language. `syntax`/`operators` are undefined only for the JS/TS profile, which keeps the original whole-line generator. `skipDirs` never hold sources; `buildDirs` are skipped only when one of `markers` (a root file name, or `*.ext`) exists, so a JS repo's own `bin/` or `target/` is still mutated. `compileCheck` returns the compile-only command for a module root (see `compileCheckFor`); a `compiled` profile without one cannot tell a compile failure from a kill.
+ * Everything mutation testing needs to know about one language. `syntax`/`operators` are undefined only for the JS/TS profile, which keeps the original whole-line generator. `skipDirs` never hold sources; `buildDirs` are skipped only when one of `markers` (a root file name, or `*.ext`) exists, so a JS repo's own `bin/` or `target/` is still mutated. `compileCheck` returns the compile-only command for a module root (see `compileCheckFor`), where `nearest` gives the relative path of a file in the module or the closest directory above it within the repository; a `compiled` profile without one cannot tell a compile failure from a kill.
  */
 export interface LanguageProfile {
   readonly id: string;
@@ -20,7 +20,7 @@ export interface LanguageProfile {
   readonly buildDirs: readonly string[];
   readonly markers: readonly string[];
   readonly compiled?: boolean;
-  readonly compileCheck?: (has: (file: string) => boolean) => string | undefined;
+  readonly compileCheck?: (has: (file: string) => boolean, nearest?: (file: string) => string | undefined) => string | undefined;
 }
 
 const q = (open: string, escape: boolean, multiline: boolean, close: string = open): QuoteSpec => ({ open, close, escape, multiline });
@@ -28,9 +28,9 @@ const C_BLOCK = { open: '/*', close: '*/', nested: false } as const;
 const NESTED_BLOCK = { open: '/*', close: '*/', nested: true } as const;
 const C_STRINGS = [q('"', true, false), q("'", true, false)];
 const JVM_MARKERS = ['pom.xml', 'build.gradle', 'build.gradle.kts'];
-const jvmCheck = (has: (file: string) => boolean): string | undefined => {
+const jvmCheck: LanguageProfile['compileCheck'] = (has, nearest = file => (has(file) ? `./${file}` : undefined)) => {
   if (has('pom.xml')) return 'mvn -q test-compile';
-  if (has('build.gradle') || has('build.gradle.kts')) return has('gradlew') ? './gradlew testClasses' : 'gradle testClasses';
+  if (has('build.gradle') || has('build.gradle.kts')) return `${nearest('gradlew') ?? 'gradle'} testClasses`;
   return undefined;
 };
 
@@ -130,8 +130,8 @@ export const LANGUAGE_PROFILES: readonly LanguageProfile[] = [
     id: 'c',
     extensions: ['.c', '.h', '.cc', '.cpp', '.cxx', '.hpp', '.hh', '.hxx'],
     testFile: [/(^|\/)test_[^/]*\.(c|cc|cpp|cxx)$/, /_(test|unittest)\.(c|cc|cpp|cxx)$/],
-    syntax: { lineComments: ['//'], blockComment: C_BLOCK, quotes: C_STRINGS },
-    operators: cLikeOperators('c'),
+    syntax: { lineComments: ['//'], blockComment: C_BLOCK, quotes: C_STRINGS, cppRawStrings: true },
+    operators: C_OPERATORS,
     skipDirs: [],
     buildDirs: [],
     markers: [],
@@ -203,9 +203,18 @@ export function discoverLanguageGate(repoRoot: string): string {
 /**
  * The compile-only form of the language's test toolchain, used to tell a mutant that breaks compilation (invalid) from one the tests killed. `{file}` is replaced by the shell-quoted path of the mutated file. Undefined when the language has no default check.
  */
-export function compileCheckFor(profileId: string, repoRoot: string): string | undefined {
-  const has = (file: string): boolean => existsSync(join(repoRoot, file));
-  return LANGUAGE_PROFILES.find(profile => profile.id === profileId)?.compileCheck?.(has);
+export function compileCheckFor(profileId: string, moduleRoot: string, repoRoot: string = moduleRoot): string | undefined {
+  const has = (file: string): boolean => existsSync(join(moduleRoot, file));
+  const steps = relative(repoRoot, moduleRoot).split(sep).filter(Boolean);
+  const depth = steps[0] === '..' ? 0 : steps.length;
+  const nearest = (file: string): string | undefined => {
+    for (let up = 0; up <= depth; up += 1) {
+      const path = `${up === 0 ? './' : '../'.repeat(up)}${file}`;
+      if (has(path)) return path;
+    }
+    return undefined;
+  };
+  return LANGUAGE_PROFILES.find(profile => profile.id === profileId)?.compileCheck?.(has, nearest);
 }
 
 /**
@@ -260,7 +269,7 @@ export function compileChecksFor(files: readonly string[], repoRoot: string): Re
     const moduleDir = moduleDirFor(root, file, profile.markers);
     const moduleRel = moduleDir === undefined ? '' : relative(root, moduleDir);
     if (!moduleRel && profile.id in checks) continue;
-    const check = compileCheckFor(profile.id, moduleDir ?? root);
+    const check = compileCheckFor(profile.id, moduleDir ?? root, root);
     if (!check) continue;
     if (moduleRel && !check.includes('{file}')) checks[file] = `cd ${shellQuote(moduleRel)} && ${check}`;
     else if (!(profile.id in checks)) checks[profile.id] = check;

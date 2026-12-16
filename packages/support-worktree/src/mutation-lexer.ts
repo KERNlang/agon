@@ -6,13 +6,14 @@ export interface QuoteSpec {
 }
 
 /**
- * Comment and literal syntax for one language family. `quotes` are tried in order, so longer openers (`"""`) must precede their prefixes (`"`). `rustLiterals` enables raw strings (`r#"…"#`) and the char-vs-lifetime rule; `cfgTestItems` drops `#[cfg(test)]` items from the target pool.
+ * Comment and literal syntax for one language family. `quotes` are tried in order, so longer openers (`"""`) must precede their prefixes (`"`). `rustLiterals` enables raw strings (`r#"…"#`) and the char-vs-lifetime rule; `cppRawStrings` enables `R"delim(…)delim"`; `cfgTestItems` drops `#[cfg(test)]` items from the target pool.
  */
 export interface LexerSyntax {
   readonly lineComments: readonly string[];
   readonly blockComment?: { readonly open: string; readonly close: string; readonly nested: boolean };
   readonly quotes: readonly QuoteSpec[];
   readonly rustLiterals?: boolean;
+  readonly cppRawStrings?: boolean;
   readonly cfgTestItems?: boolean;
 }
 
@@ -32,6 +33,7 @@ type LexState =
 const CODE: LexState = { kind: 'code' };
 const RUST_CHAR = /^'(?:\\(?:u\{[0-9a-fA-F]{1,6}\}|x[0-9a-fA-F]{2}|.)|[^\\'\n])'/;
 const RUST_RAW = /^b?r(#*)"/;
+const CPP_RAW = /^(?:u8|[uUL])?R"([^\s()\\]{0,16})\(/;
 const CFG_TEST = /^#\[\s*cfg\s*\(\s*test\s*\)\s*\]/;
 
 function lexLine(text: string, syntax: LexerSyntax, start: LexState): { spans: Array<[number, number]>; end: LexState } {
@@ -84,6 +86,15 @@ function lexLine(text: string, syntax: LexerSyntax, start: LexState): { spans: A
       if (raw) {
         closeCode(i);
         state = { kind: 'string', quote: { open: raw[0], close: `"${raw[1]}`, escape: false, multiline: true } };
+        i += raw[0].length;
+        continue;
+      }
+    }
+    if (syntax.cppRawStrings && 'uULR'.includes(text[i]) && !/\w/.test(text[i - 1] ?? '')) {
+      const raw = CPP_RAW.exec(text.slice(i));
+      if (raw) {
+        closeCode(i);
+        state = { kind: 'string', quote: { open: raw[0], close: `)${raw[1]}"`, escape: false, multiline: true } };
         i += raw[0].length;
         continue;
       }

@@ -30,20 +30,35 @@ function ruleLines(rule: RuleReport): string[] {
   return lines;
 }
 
+/** Rules that show no bug take two lines, so that they cannot bury a finding. */
+function briefLines(rule: RuleReport): string[] {
+  if (rule.outcome === 'UNPROVEN' && rule.failure) return ruleLines(rule);
+  return [`${rule.outcome}  ${rule.id}  ${rule.statement}`, `  ${rule.reason} (${rule.file}:${rule.line}, proposed by ${rule.proposer})`,
+    ...rule.neverRan?.length ? [`  Steps of the rule that never ran: ${rule.neverRan.join(', ')}`] : []];
+}
+
 const section = (title: string, entries: readonly string[]): string[] => entries.length > 0 ? ['', title, ...entries.map((entry) => `- ${entry}`)] : [];
+
+/** What a reader needs only once. The full isolation text is in report.json and in the output of --json. */
+function closingLines(report: BreakReport): string[] {
+  const { target, proposers, rules, isolation, leftOut, guessed, seed } = report;
+  const used = Object.entries(LEGEND).filter(([outcome]) => rules.some((rule) => rule.outcome === outcome));
+  const lines = [
+    ...target ? [`Tested: ${target.label} (${target.commit.slice(0, 12)}), seed ${seed}${proposers.length > 0 ? `, rules proposed by ${proposers.join(', ')}` : ''}`] : [],
+    ...leftOut.map((engine) => `Engine left out: ${engine}`),
+    ...used.map(([outcome, meaning]) => `${outcome}: ${meaning}`),
+    ...rules.length > 0 && isolation.length > 0 ? ['Isolation: the code ran without network and could write only to its own temporary folders. Hostile code could still fake its own result. Everything that was enforced is under "isolation" in report.json'] : [],
+    ...guessed.length > 0 ? [`Guessed, because .agon/break.json does not say it: ${guessed.map((entry) => entry.split(':')[0]).join('; ')}`] : [],
+  ];
+  return lines.length > 0 ? ['', 'About this run:', ...lines] : [];
+}
 
 export function formatReport(report: BreakReport): string {
   const lines = [report.headline, 'This is advice and never blocks anything. Read a finding before you act on it.'];
-  if (report.target) lines.push(`Target: ${report.target.label} (${report.target.commit.slice(0, 12)})`, `Seed: ${report.seed}`);
-  if (report.proposers.length > 0) lines.push(`Rules proposed by: ${report.proposers.join(', ')}`);
-  if (report.rules.length > 0) lines.push(...section('What the outcomes mean:', Object.entries(LEGEND).map(([outcome, meaning]) => `${outcome}: ${meaning}`)));
-  lines.push(
-    ...section('Changed code that was NOT TESTED:', report.untested.map(({ path, reason }) => `${path}: ${reason}`)),
-    ...section(`What was enforced on this system (${process.platform}):`, report.isolation),
-    ...section('Engines that were left out:', report.leftOut),
-    ...section('Guessed, because .agon/break.json does not say it:', report.guessed),
-  );
-  for (const rule of report.rules) lines.push('', ...ruleLines(rule));
+  for (const rule of report.rules.filter(isFinding)) lines.push('', ...ruleLines(rule));
+  const others = report.rules.filter((rule) => !isFinding(rule));
+  if (others.length > 0) lines.push('', 'Other rules:', ...others.flatMap(briefLines));
+  lines.push(...section('Changed code that was NOT TESTED:', report.untested.map(({ path, reason }) => `${path}: ${reason}`)));
   if (report.memory) {
     const { testedUpTo, newerCommits, notTested } = report.memory;
     lines.push(...section('Commits:', [
@@ -52,6 +67,6 @@ export function formatReport(report: BreakReport): string {
       ...notTested.map(({ commit, reason }) => `NOT TESTED ${commit.slice(0, 12)}: ${reason} (drop it with agon break --forget ${commit.slice(0, 12)})`),
     ]));
   }
-  lines.push(...section('Notes:', report.notes));
+  lines.push(...section('Notes:', report.notes), ...closingLines(report));
   return `${lines.map(printable).join('\n')}\n`;
 }

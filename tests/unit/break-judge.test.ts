@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { formatReport } from '../../packages/mod-break/src/format-report.js';
-import { selectRules } from '../../packages/mod-break/src/report.js';
+import { mostSevereFirst } from '../../packages/mod-break/src/report.js';
 import type { BreakOptions } from '../../packages/mod-break/src/index.js';
 import type { RuleReport } from '../../packages/mod-break/src/report.js';
 import { BUG_LINE, undoRule } from '../fixtures/break-undo/rules.js';
@@ -37,7 +37,7 @@ describe('who and what may call a failure a BUG', () => {
     ]);
     expect(unusable.judges).toEqual([]);
     expect(unusable.report.exitCode).toBe(3);
-    expect(unusable.report.headline).toMatch(/^0 BUG, 0 LIKELY, 0 THEORETICAL, 0 HELD, 0 UNPROVEN, 3 SKIPPED \(R1 flaky/);
+    expect(unusable.report.headline).toMatch(/^0 BUG, 0 LIKELY, 0 THEORETICAL, 0 HELD, 0 UNPROVEN, 3 SKIPPED$/);
 
     const alone = await run({ maker: { rules: [rule] } });
     expect(alone.report).toMatchObject({ exitCode: 3, rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no independent engine') }] });
@@ -60,7 +60,6 @@ describe('who and what may call a failure a BUG', () => {
     ] as const) {
       const unreached = await run({ maker: { rules: [rule] }, judge: { reach } });
       expect(unreached.report).toMatchObject({ exitCode: 3, counts: { BUG: 0, LIKELY: 0, THEORETICAL: 1 }, rules: [{ outcome: 'THEORETICAL', reason: expect.stringContaining(problem) }] });
-      expect(unreached.report.headline).toContain(problem);
     }
 
     for (const [second, outcome] of [[{ reach: { reachKind: null } }, 'THEORETICAL'], [{ assumes: 'x' }, 'LIKELY'], [{ verdict: 'wrong-rule' }, 'UNPROVEN'], [{ hangsAsJudge: true }, 'BUG']] as const) {
@@ -102,11 +101,14 @@ describe('who and what may call a failure a BUG', () => {
     expect(engines.calls.filter((call) => call.kind === 'propose').map((call) => call.engine)).toEqual(['slow', 'first', 'second', 'judge']);
     expect(engines.cancelled).toEqual(['slow']);
     expect(report.proposers).toEqual(['first', 'second']);
-    expect(report.rules.map((rule) => [rule.proposer, rule.outcome])).toEqual([['second', 'BUG'], ['first', 'UNPROVEN']]);
+    expect(report.rules.map((rule) => [rule.proposer, rule.outcome])).toEqual([['second', 'BUG'], ['first', 'UNPROVEN'], ['second', 'SKIPPED']]);
+    const text = formatReport(report);
+    const places = ['\nBUG  R', 'Other rules:\nUNPROVEN  R', '\nSKIPPED  R2  A broken rule.', 'About this run:'].map((part) => text.indexOf(part));
+    expect(places).toEqual([...places].sort((left, right) => left - right));
+    expect(places).not.toContain(-1);
     expect(report.notes).toEqual(expect.arrayContaining([
       'slow was stopped: two usable answers had arrived', expect.stringMatching(/^judge gave an unusable answer/),
       'first, dropped a rule that says the same as R2',
-      expect.stringMatching(/^not reported above: SKIPPED R2 A broken rule\. .*threw/),
     ]));
     expect(report.rules[0]?.judge?.engine).toBe('slow');
 
@@ -117,9 +119,7 @@ describe('who and what may call a failure a BUG', () => {
     const failure = { code: 'c', step: 's', expected: '1', actual: '2' };
     const results = [['SKIPPED'], ['HELD'], ['UNPROVEN'], ['UNPROVEN', failure], ['LIKELY', failure], ['BUG', failure], ['BUG', failure], ['UNPROVEN', undefined, 0]]
       .map(([outcome, found, steps = 9], index) => ({ ...report.rules[0]!, id: `R${index}`, outcome, failure: found, steps }) as RuleReport);
-    const order = (limit: number) => selectRules(results, limit).kept.map((rule) => rule.id).join(' ');
-    expect([order(8), order(1)]).toEqual(['R5 R6 R4 R3 R1 R2 R0 R7', 'R5 R6 R4']);
-    expect(selectRules(results, 1).notes).toHaveLength(5);
+    expect(mostSevereFirst(results).map((rule) => rule.id).join(' ')).toBe('R5 R6 R4 R3 R1 R2 R0 R7');
 
     const nothing = { answer: JSON.stringify({ rules: [], reason: 'only text changed' }) };
     expect(await runFixture(fixture, scriptEngines({ first: nothing, second: { rules: [bug] }, slow: { hangs: true } })))

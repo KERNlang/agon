@@ -67,7 +67,7 @@ export const LEGEND: Readonly<Record<Outcome, string>> = {
   THEORETICAL: 'the code misbehaves, but nothing shows how such input gets there',
   HELD: 'no failure was found, and the rule did catch a planted bug. It never means that the code has no bugs',
   UNPROVEN: 'nothing can be said: the rule caught no planted bug, or no independent engine could judge the failure',
-  SKIPPED: 'the rule could not be tested',
+  SKIPPED: 'the rule could not be tested, or a judge found that the rule is wrong',
 };
 const INDEPENDENCE_NOTE = 'Two engine ids of the same model family count as independent, because the host does not expose the family.';
 
@@ -88,11 +88,7 @@ function strength(rule: RuleReport): number {
   return rule.outcome === 'HELD' ? 4 : 6;
 }
 
-export function selectRules(rules: readonly RuleReport[], limit: number): { readonly kept: RuleReport[]; readonly notes: string[] } {
-  const sorted = [...rules].sort((left, right) => strength(left) - strength(right));
-  const kept = sorted.filter((rule, index) => index < limit || isFinding(rule));
-  return { kept, notes: sorted.slice(kept.length).map((rule) => `not reported above: ${rule.outcome} ${rule.id} ${rule.statement} (${rule.reason})`) };
-}
+export const mostSevereFirst = (rules: readonly RuleReport[]): RuleReport[] => [...rules].sort((left, right) => strength(left) - strength(right));
 
 export interface ReportFacts extends Pick<BreakReport, 'status' | 'target' | 'proposers' | 'seed' | 'rules' | 'isolation' | 'leftOut' | 'untested' | 'guessed' | 'complete' | 'notes'> {
   readonly reason?: string;
@@ -102,12 +98,10 @@ export function createReport(facts: ReportFacts): BreakReport {
   const { reason, ...rest } = facts;
   const counts = Object.fromEntries(OUTCOMES.map((outcome) =>
     [outcome, rest.rules.filter((rule) => rule.outcome === outcome).length])) as Record<Outcome, number>;
-  const reasons = rest.rules.filter((rule) => ['THEORETICAL', 'UNPROVEN', 'SKIPPED'].includes(rule.outcome)).map((rule) => `${rule.id} ${rule.reason}`);
   const tally = OUTCOMES.map((outcome) => `${counts[outcome]} ${outcome}`).join(', ');
   const gap = rest.untested.length > 0 ? `NOT TESTED: ${rest.untested.length} changed ${rest.untested.length === 1 ? 'file' : 'files'}, see below. ` : '';
   const headline = gap + {
-    completed: `${tally}${reasons.length > 0 ? ` (${reasons.join('; ')})` : ''}`,
-    'nothing-to-test': `Nothing to test: ${reason}`, 'could-not-run': `Could not run: ${reason}`,
+    completed: tally, 'nothing-to-test': `Nothing to test: ${reason}`, 'could-not-run': `Could not run: ${reason}`,
     cancelled: `Cancelled. Finished before that: ${tally}`,
   }[rest.status];
   return {

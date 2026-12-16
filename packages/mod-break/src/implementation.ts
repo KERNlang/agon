@@ -51,7 +51,7 @@ async function runCommand(command: Command, services: ModServices, context: Invo
     return output(exitCode, details, text);
   }
   const { report, runDir } = await testChange(command, services, context, announce);
-  return output(report.exitCode, { ...report, runDir } as unknown as Json, `${formatReport(report)}\nFull report: ${runDir}`);
+  return output(report.exitCode, { ...report, runDir } as unknown as Json, `${formatReport(report)}Full report: ${runDir}/report.json`);
 }
 
 const STOP_SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'] as const;
@@ -88,7 +88,7 @@ async function* run(raw: Json, host: InvocationContext, services: ModServices, o
 export const createMod: AgonModFactory = (services) => Object.freeze({
   apiVersion: '1' as const,
   async activate(registrar: Registrar): Promise<Dispose> {
-    const shared = { description: 'Find bugs in changed code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged', inputSchema, cli };
+    const shared = { description: 'Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged', inputSchema, cli };
     const disposers = [
       registrar.command('cli', { id: 'physicalCliCommands:break', ...shared, run: (input, context) => run(input, context, services, true) }),
       registrar.command('tui', { id: 'physicalTuiCommands:break', ...shared, parse: parseSlashInput, run: (input, context) => run(input, context, services, false) }),

@@ -21,7 +21,7 @@ import { profileExtensions, supportOf, supportsOf, withBuildTools } from './lang
 import { guessedSettings, resolveLimits } from './project-file.js';
 import type { Limits, ProjectFile } from './project-file.js';
 import { proposeRules, readModules } from './propose.js';
-import { createReport, selectRules } from './report.js';
+import { createReport, mostSevereFirst } from './report.js';
 import type { BreakReport, ReportFacts, RuleReport } from './report.js';
 import { resolveTarget } from './target.js';
 import type { BreakTarget, Untested } from './target.js';
@@ -185,9 +185,7 @@ async function runInWorkspace(
   if (failures.length > 0) onProgress?.(`Judging ${failures.length} repeated failures`);
   await Promise.all(failures.map(async ({ index, rule, failure }) => { finished[index] = await decide(rule, failure); }));
   save('rules.json', proposal.rules.map((rule, index) => ({ ...finished[index]!, ...rule, executedSteps: finished[index]!.steps })));
-  const { kept, notes: leftOut } = selectRules(finished, maxRules);
-  progress.rules = kept;
-  notes.push(...leftOut);
+  progress.rules = mostSevereFirst(finished);
   progress.status = 'completed';
   progress.complete = isComplete(finished) && unusable.size === 0;
 }

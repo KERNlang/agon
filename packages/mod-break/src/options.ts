@@ -14,7 +14,7 @@ const FIELDS = {
   replay: { type: 'string', description: 'Run a saved failure again, by the id that the report shows. Asks no engine' },
   current: { type: 'boolean', description: "With --replay: run the saved rule on today's code, to see whether a fix works" },
   keep: { type: 'string', description: 'Write the test file for a confirmed BUG, by the id that the report shows. Nothing is committed' },
-  rules: { type: 'string', description: `Rules per engine and in the report (default 3, at most ${HIGHEST.rules})` },
+  rules: { type: 'string', description: `Rules per engine (default 3, at most ${HIGHEST.rules})` },
   minutes: { type: 'string', description: `Time limit of the whole run (default 10, at most ${HIGHEST.minutes})` },
   runs: { type: 'string', description: `Random runs per rule (default 200, at most ${HIGHEST.runs})` },
   memory: { type: 'string', description: `Memory limit in MB for the code under test (default 2048, at most ${HIGHEST.memoryMb})` },

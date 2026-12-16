@@ -33,7 +33,7 @@ export interface ModelRetryPlan {
   failure: ModelCallFailure;
 }
 
-const NON_OUTPUT_STREAM_PARTS = new Set(['start', 'start-step', 'error', 'raw']);
+const NON_OUTPUT_STREAM_PARTS = new Set(['start', 'start-step', 'error', 'raw', 'text-start', 'text-end', 'reasoning-start', 'reasoning-end', 'tool-input-start']);
 const STATUS_TICK_MS = 5_000;
 
 export function isModelOutputPart(partType: unknown): boolean {
@@ -75,7 +75,7 @@ function underlyingError(err: unknown): Record<string, unknown> {
   let current = err;
   for (let depth = 0; depth < 4 && current && typeof current === 'object'; depth++) {
     const record = current as Record<string, unknown>;
-    if (record.statusCode !== undefined) break;
+    if (record.statusCode !== undefined || record.isRetryable === true) break;
     const next = record.lastError ?? record.cause;
     if (next === undefined) break;
     current = next;

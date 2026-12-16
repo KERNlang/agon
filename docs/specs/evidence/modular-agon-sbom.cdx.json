@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:84e15b1d-1f47-533a-8ee9-54b5dff9511f",
+  "serialNumber": "urn:uuid:35875815-7ceb-5793-b97c-62827d07bbcd",
   "version": 1,
   "metadata": {
     "component": {
@@ -38,7 +38,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "5d46e6144a69d16d4f3d38ae6b2b9cd2855357cf44a0077652ac198c60cd0893"
+          "content": "411d6132e87af700c6d7a93f8c23f13ffcc140ced6ecf11c9eaa83be98cef491"
         }
       ],
       "licenses": [
@@ -51,7 +51,7 @@
       "properties": [
         {
           "name": "npm:integrity",
-          "value": "sha512-dgGQPrVBBoJ5npGMjYXEU1yM6raXxvjMI9wNuq1r5y/dxKhEwytbxkpqeq8o9ph53VLYHHxRtEKaHEPsDuv+uQ=="
+          "value": "sha512-40V5N40Gyj1G2CEoTLMmEG54zemw/pObxX5+gRl1wADruE6/V1PbNmOV8ceYZv0QXPgxsd0TZWbloyzcEoL2Vg=="
         },
         {
           "name": "agon:class",
@@ -68,7 +68,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "a26b585aac40010526a0622a2b4c554b7d350c51ba0f49f9225dcde63d3c86b7"
+          "content": "17533a3548771bee14856c7be334946f3fe63ac3dfccb2752d997869d880315c"
         }
       ],
       "licenses": [
@@ -81,7 +81,7 @@
       "properties": [
         {
           "name": "npm:integrity",
-          "value": "sha512-tPlUTLfkKrpmrD4qLV7HopwBa4FWYysR1iisu7A4dUoBPkzUme5ON8rwMv9lnSlllbgjv9fBK5FlTR2TArcBsg=="
+          "value": "sha512-DDTI5QgDQXchUy2xtp1B+3HERUlgn46diR0IPRFycq2iDAfruU7WNoS449eeex0ascfsuDiHDySSkAGU6HOu6A=="
         },
         {
           "name": "agon:class",
@@ -1478,7 +1478,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "8f979f12dd26e9ffbec181a8454c037f1be9c8436b4b8cc8918a48fd2c4dac48"
+          "content": "98af34b727dabd0a6c8412ee60cd5f49a5ab8a7413e151db98d8b0227291308e"
         }
       ],
       "licenses": [
@@ -1491,7 +1491,37 @@
       "properties": [
         {
           "name": "npm:integrity",
-          "value": "sha512-lo8BaaE37P7zv4kdXIW04yjRAZwFPAWXrfuY1961G+4Su0fVSD7CYe42NNxXmKaN4NqAywkSxdS4hKTHIAnSkw=="
+          "value": "sha512-xWpxusTv7vYmKmwVVQLvNevtt6Jhq5BNFdRtKOU11zBOzCOnAb3vyrCr/VNLdxqndYex4qcBgXvscHXHoe8IGg=="
+        },
+        {
+          "name": "agon:class",
+          "value": "user-toggleable-mod-package"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "@kernlang/agon-mod-break@1.0.0",
+      "group": "@kernlang",
+      "name": "agon-mod-break",
+      "version": "1.0.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9014521a67941767602389c987fa3a47f1cb96145cd2176cbf14bc4d9389174a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "npm:integrity",
+          "value": "sha512-Ddzj3vFdKhnWEt8irOdzzNrJTfF8kSyBqbSHPMtgR4ekK65JWNu/HY6IrnuHncGNOLvkm6vxXuuPzWWcifuAKQ=="
         },
         {
           "name": "agon:class",
@@ -2854,6 +2884,47 @@
     },
     {
       "type": "library",
+      "bom-ref": "npm:node_modules/esbuild-wasm@0.28.2",
+      "name": "esbuild-wasm",
+      "version": "0.28.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "19c715c21bf79a63945501c2426d8ec7fadbcbc9ff12a530bd9c44e8f8df8a4aeafe55b0f60f565ffbbd1329169e9a2ddcaa3a8f8dba0e041d79adb158a20040"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "agon:npm-location",
+          "value": "node_modules/esbuild-wasm"
+        },
+        {
+          "name": "npm:integrity",
+          "value": "sha512-GccVwhv3mmOUVQHCQm2Ox/rby8n/EqUwvZxE6Pjfikrq/lWw9g9WX/u9EykWnpot3Ko6j426DgQdea2xWKIAQA=="
+        },
+        {
+          "name": "agon:payload-sha256",
+          "value": "sha256:797fae1abcce34a1c7dfd01bc0fe409575305ae83b9eda51bd5c8f7f8031cdc9"
+        },
+        {
+          "name": "agon:class",
+          "value": "external-npm-dependency"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/esbuild-wasm/-/esbuild-wasm-0.28.2.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "npm:node_modules/eventsource-parser@3.1.1",
       "name": "eventsource-parser",
       "version": "3.1.1",
@@ -2890,6 +2961,47 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/eventsource-parser/-/eventsource-parser-3.1.1.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:node_modules/fast-check@4.11.0",
+      "name": "fast-check",
+      "version": "4.11.0",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "57851cdb7f2b85039d42573e1b3ec91ba48606dad69d62fc77fe91ca205e08c70d28c845e836742a40151c94b2355e6be250343e622967a891a53568cf8aa3a0"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "agon:npm-location",
+          "value": "node_modules/fast-check"
+        },
+        {
+          "name": "npm:integrity",
+          "value": "sha512-V4Uc238rhQOdQlc+Gz7JG6SGBtrWnWL8d/6RyiBeCMcNKMhF6DZ0KkAVHJSyNV5r4lA0PmIpZ6iRpTVoz4qjoA=="
+        },
+        {
+          "name": "agon:payload-sha256",
+          "value": "sha256:af22d3cbd11a2f3437e9f1a40a12e340e76ab876f538f8d817a4329d81ed0810"
+        },
+        {
+          "name": "agon:class",
+          "value": "external-npm-dependency"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/fast-check/-/fast-check-4.11.0.tgz"
         }
       ]
     },
@@ -3669,6 +3781,47 @@
         {
           "type": "distribution",
           "url": "https://registry.npmjs.org/pidusage/-/pidusage-4.0.1.tgz"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "npm:node_modules/pure-rand@8.4.2",
+      "name": "pure-rand",
+      "version": "8.4.2",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "befb8e1a072e3c9022ae51efb90c354eb3a2c3ba6d6885d79886cdba234e63a94d189247e3d3d0d4a8f89ddefcde73dd42141d89c80e8d5236c88ffd043ebf36"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT"
+        }
+      ],
+      "properties": [
+        {
+          "name": "agon:npm-location",
+          "value": "node_modules/pure-rand"
+        },
+        {
+          "name": "npm:integrity",
+          "value": "sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng=="
+        },
+        {
+          "name": "agon:payload-sha256",
+          "value": "sha256:60f1bbb579e579ba66c1ca621b9c9b147c7cb702af277871c740f58f820024dd"
+        },
+        {
+          "name": "agon:class",
+          "value": "external-npm-dependency"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/pure-rand/-/pure-rand-8.4.2.tgz"
         }
       ]
     },
@@ -4663,6 +4816,19 @@
       ]
     },
     {
+      "ref": "@kernlang/agon-mod-break@1.0.0",
+      "dependsOn": [
+        "@kernlang/agon-kernel@1.0.0",
+        "@kernlang/agon-mod-api@1.0.0",
+        "@kernlang/agon-support-engine-runtime@1.0.0",
+        "@kernlang/agon-support-persistence@1.0.0",
+        "@kernlang/agon-support-verification@1.0.0",
+        "@kernlang/agon-support-worktree@1.0.0",
+        "npm:node_modules/esbuild-wasm@0.28.2",
+        "npm:node_modules/fast-check@4.11.0"
+      ]
+    },
+    {
       "ref": "@kernlang/agon-mod-browser@1.0.0",
       "dependsOn": [
         "@kernlang/agon-kernel@1.0.0",
@@ -5075,6 +5241,7 @@
         "@kernlang/agon-mod-agent@1.0.0",
         "@kernlang/agon-mod-ask@1.0.0",
         "@kernlang/agon-mod-brainstorm@1.0.0",
+        "@kernlang/agon-mod-break@1.0.0",
         "@kernlang/agon-mod-browser@1.0.0",
         "@kernlang/agon-mod-campfire@1.0.0",
         "@kernlang/agon-mod-conquer@1.0.0",
@@ -5312,8 +5479,18 @@
       "dependsOn": []
     },
     {
+      "ref": "npm:node_modules/esbuild-wasm@0.28.2",
+      "dependsOn": []
+    },
+    {
       "ref": "npm:node_modules/eventsource-parser@3.1.1",
       "dependsOn": []
+    },
+    {
+      "ref": "npm:node_modules/fast-check@4.11.0",
+      "dependsOn": [
+        "npm:node_modules/pure-rand@8.4.2"
+      ]
     },
     {
       "ref": "npm:node_modules/get-east-asian-width@1.6.0",
@@ -5436,6 +5613,10 @@
       "dependsOn": [
         "npm:node_modules/safe-buffer@5.2.1"
       ]
+    },
+    {
+      "ref": "npm:node_modules/pure-rand@8.4.2",
+      "dependsOn": []
     },
     {
       "ref": "npm:node_modules/react-reconciler@0.33.0",

@@ -91,7 +91,7 @@ function npmInventory(candidateChannel) {
 }
 
 function validate(candidateRelease, candidateMap) {
-  if (candidateRelease.packageCount !== 49 || candidateRelease.packages.length !== 49 || candidateRelease.artifactCount !== 51) fail('SBOM source must contain 50 modular packages, one launcher and the legacy sidecar artifact');
+  if (candidateRelease.packageCount !== 49 || candidateRelease.packages.length !== 49 || candidateRelease.artifactCount !== 51) fail('SBOM source must contain 49 modular packages, one launcher and the legacy sidecar artifact');
   if (candidateRelease.compatibilityArtifacts?.length !== 1 || candidateRelease.compatibilityArtifacts[0].id !== sidecarPackage.name
     || candidateRelease.compatibilityArtifacts[0].version !== sidecarPackage.version) fail('legacy sidecar artifact identity differs from its package');
   if (candidateRelease.launcher?.id !== '@kernlang/agon' || candidateRelease.launcher.version !== candidateRelease.version || !candidateRelease.launcher.integrity || !candidateRelease.launcher.tarballHash) fail('release launcher evidence is missing or malformed');

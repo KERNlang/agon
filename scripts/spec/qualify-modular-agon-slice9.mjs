@@ -132,7 +132,7 @@ if (process.argv.includes('--self-test')) {
     releaseArtifacts: 51, physicalMods: 37, platformPassed: 3, platformExternallyBlocked: 9,
     platformFailed: 0, measuredPerformanceSlices: 8 };
   if (!coveragePasses(baseline)) throw new Error('S9 coverage rejected valid fixture evidence');
-  for (const releaseArtifacts of [49, 51]) {
+  for (const releaseArtifacts of [50, 52]) {
     if (coveragePasses({ ...baseline, releaseArtifacts })) throw new Error('S9 coverage accepted a missing or extra release artifact');
   }
   if (coveragePasses({ ...baseline, platformPassed: 0, platformExternallyBlocked: 12 })) throw new Error('S9 coverage accepted an all-blocked platform matrix');

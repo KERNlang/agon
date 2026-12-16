@@ -10,10 +10,10 @@
         "@kernlang/agon-mod-api"
       ],
       "sourceLocator": "@kernlang/agon-kernel@1.0.0",
-      "integrity": "sha512-tPlUTLfkKrpmrD4qLV7HopwBa4FWYysR1iisu7A4dUoBPkzUme5ON8rwMv9lnSlllbgjv9fBK5FlTR2TArcBsg==",
-      "contentHash": "sha256:a26b585aac40010526a0622a2b4c554b7d350c51ba0f49f9225dcde63d3c86b7",
+      "integrity": "sha512-DDTI5QgDQXchUy2xtp1B+3HERUlgn46diR0IPRFycq2iDAfruU7WNoS449eeex0ascfsuDiHDySSkAGU6HOu6A==",
+      "contentHash": "sha256:17533a3548771bee14856c7be334946f3fe63ac3dfccb2752d997869d880315c",
       "manifestHash": "sha256:9ee85c1b0a5350661d5d135524b31ac05261d6108e6707a1745a1302aaaef56b",
-      "payloadHash": "sha256:92baf7323a9f2c4610a05d0335416542be0afded9e5401509d43ee16c96f6075"
+      "payloadHash": "sha256:e7d1b7078cfcf09fbdd7cc8682ee8c8f70441bdda4d105d2dc38bc5bcc0e019a"
     },
     {
       "id": "@kernlang/agon-mod-api",
@@ -929,10 +929,34 @@
         "agon.persistence"
       ],
       "sourceLocator": "@kernlang/agon-mod-routing-docs@1.0.0",
-      "integrity": "sha512-lo8BaaE37P7zv4kdXIW04yjRAZwFPAWXrfuY1961G+4Su0fVSD7CYe42NNxXmKaN4NqAywkSxdS4hKTHIAnSkw==",
-      "contentHash": "sha256:8f979f12dd26e9ffbec181a8454c037f1be9c8436b4b8cc8918a48fd2c4dac48",
+      "integrity": "sha512-xWpxusTv7vYmKmwVVQLvNevtt6Jhq5BNFdRtKOU11zBOzCOnAb3vyrCr/VNLdxqndYex4qcBgXvscHXHoe8IGg==",
+      "contentHash": "sha256:98af34b727dabd0a6c8412ee60cd5f49a5ab8a7413e151db98d8b0227291308e",
       "manifestHash": "sha256:2394786341508fa10e770bcdad612766b361965574cf1bb9ee68d7acdf399ca5",
-      "payloadHash": "sha256:1f1dceeb27f7af4983e7b754a61bdd989718addd2c03820ab1634d053be1adc9"
+      "payloadHash": "sha256:d8373b1132b2e0e81cd22696d3e694bfa6dd45a3eedff66014100bf01844ef4a"
+    },
+    {
+      "id": "@kernlang/agon-mod-break",
+      "version": "1.0.0",
+      "dependencies": [
+        "@kernlang/agon-mod-api",
+        "@kernlang/agon-support-engine-runtime",
+        "@kernlang/agon-support-persistence",
+        "@kernlang/agon-support-verification",
+        "@kernlang/agon-support-worktree"
+      ],
+      "modId": "agon.break",
+      "manifestDependencies": [
+        "agon.api",
+        "agon.engine-runtime",
+        "agon.persistence",
+        "agon.verification",
+        "agon.worktree"
+      ],
+      "sourceLocator": "@kernlang/agon-mod-break@1.0.0",
+      "integrity": "sha512-Ddzj3vFdKhnWEt8irOdzzNrJTfF8kSyBqbSHPMtgR4ekK65JWNu/HY6IrnuHncGNOLvkm6vxXuuPzWWcifuAKQ==",
+      "contentHash": "sha256:9014521a67941767602389c987fa3a47f1cb96145cd2176cbf14bc4d9389174a",
+      "manifestHash": "sha256:526bb9cf9c6bfcafed5ec23b87f0b575ade8c6e756a72d1709bde7dfdc4f856d",
+      "payloadHash": "sha256:cfb2c0b25e7c7d58642736aebcee23be704fd17ccba7f3a39a03baba911ac257"
     }
   ],
   "launcherFiles": [
@@ -940,44 +964,44 @@
     "README.md",
     "dist/agon-orchestration-3FHZ62KI.js",
     "dist/agon-orchestration-3FHZ62KI.js.map",
-    "dist/app-6HQAQZM2.js",
-    "dist/app-6HQAQZM2.js.map",
+    "dist/app-MJADMJRS.js",
+    "dist/app-MJADMJRS.js.map",
     "dist/attach-6IL6WXX6.js",
     "dist/attach-6IL6WXX6.js.map",
     "dist/browser-host.js",
     "dist/browser-host.js.map",
-    "dist/call-KXZJGQXO.js",
-    "dist/call-KXZJGQXO.js.map",
-    "dist/chunk-2JQTR75F.js",
-    "dist/chunk-2JQTR75F.js.map",
+    "dist/call-WAJ7RXOB.js",
+    "dist/call-WAJ7RXOB.js.map",
     "dist/chunk-37LCQRNC.js",
     "dist/chunk-37LCQRNC.js.map",
     "dist/chunk-3G43QNFV.js",
     "dist/chunk-3G43QNFV.js.map",
-    "dist/chunk-3MSQEJOM.js",
-    "dist/chunk-3MSQEJOM.js.map",
+    "dist/chunk-3W4LKBI3.js",
+    "dist/chunk-3W4LKBI3.js.map",
     "dist/chunk-5VMDPUTG.js",
     "dist/chunk-5VMDPUTG.js.map",
-    "dist/chunk-6PYNZ62N.js",
-    "dist/chunk-6PYNZ62N.js.map",
-    "dist/chunk-7QUOASAA.js",
-    "dist/chunk-7QUOASAA.js.map",
+    "dist/chunk-6DS6MIPD.js",
+    "dist/chunk-6DS6MIPD.js.map",
+    "dist/chunk-75AYHRJ7.js",
+    "dist/chunk-75AYHRJ7.js.map",
     "dist/chunk-B4UWW3GA.js",
     "dist/chunk-B4UWW3GA.js.map",
     "dist/chunk-BTZJAXT4.js",
     "dist/chunk-BTZJAXT4.js.map",
+    "dist/chunk-BXUWJM4M.js",
+    "dist/chunk-BXUWJM4M.js.map",
     "dist/chunk-C4OUBIJA.js",
     "dist/chunk-C4OUBIJA.js.map",
     "dist/chunk-D5XB3WNT.js",
     "dist/chunk-D5XB3WNT.js.map",
-    "dist/chunk-DULIQOBP.js",
-    "dist/chunk-DULIQOBP.js.map",
-    "dist/chunk-F3WDPMBC.js",
-    "dist/chunk-F3WDPMBC.js.map",
-    "dist/chunk-FDN5O7WI.js",
-    "dist/chunk-FDN5O7WI.js.map",
-    "dist/chunk-G3OQXOBM.js",
-    "dist/chunk-G3OQXOBM.js.map",
+    "dist/chunk-FQ2JLHGM.js",
+    "dist/chunk-FQ2JLHGM.js.map",
+    "dist/chunk-FZUD3RXA.js",
+    "dist/chunk-FZUD3RXA.js.map",
+    "dist/chunk-GQBVYASV.js",
+    "dist/chunk-GQBVYASV.js.map",
+    "dist/chunk-HFTKIL5J.js",
+    "dist/chunk-HFTKIL5J.js.map",
     "dist/chunk-HZQJ6MNN.js",
     "dist/chunk-HZQJ6MNN.js.map",
     "dist/chunk-IUXC7V6V.js",
@@ -986,22 +1010,18 @@
     "dist/chunk-J2GLTFWE.js.map",
     "dist/chunk-JT3T5FGA.js",
     "dist/chunk-JT3T5FGA.js.map",
-    "dist/chunk-K4LCMXVE.js",
-    "dist/chunk-K4LCMXVE.js.map",
-    "dist/chunk-KUBKS3SZ.js",
-    "dist/chunk-KUBKS3SZ.js.map",
+    "dist/chunk-L6474UZW.js",
+    "dist/chunk-L6474UZW.js.map",
     "dist/chunk-L6OFDUSA.js",
     "dist/chunk-L6OFDUSA.js.map",
     "dist/chunk-LRUN32H4.js",
     "dist/chunk-LRUN32H4.js.map",
-    "dist/chunk-LSPKMTLB.js",
-    "dist/chunk-LSPKMTLB.js.map",
     "dist/chunk-N4RTMLOH.js",
     "dist/chunk-N4RTMLOH.js.map",
     "dist/chunk-NZ6B5K4U.js",
     "dist/chunk-NZ6B5K4U.js.map",
-    "dist/chunk-OASJFW3P.js",
-    "dist/chunk-OASJFW3P.js.map",
+    "dist/chunk-P4Y6M3TM.js",
+    "dist/chunk-P4Y6M3TM.js.map",
     "dist/chunk-P5AQDCKT.js",
     "dist/chunk-P5AQDCKT.js.map",
     "dist/chunk-PH7GJKPM.js",
@@ -1012,20 +1032,24 @@
     "dist/chunk-QVRN3TXB.js.map",
     "dist/chunk-RSMXKCJZ.js",
     "dist/chunk-RSMXKCJZ.js.map",
-    "dist/chunk-T3JS2G2Z.js",
-    "dist/chunk-T3JS2G2Z.js.map",
-    "dist/chunk-UM6HYA2K.js",
-    "dist/chunk-UM6HYA2K.js.map",
+    "dist/chunk-URZRMCT7.js",
+    "dist/chunk-URZRMCT7.js.map",
+    "dist/chunk-XJCZYZHB.js",
+    "dist/chunk-XJCZYZHB.js.map",
     "dist/chunk-YNGO74G4.js",
     "dist/chunk-YNGO74G4.js.map",
+    "dist/chunk-ZHN6BAJF.js",
+    "dist/chunk-ZHN6BAJF.js.map",
     "dist/chunk-ZLZSB3RM.js",
     "dist/chunk-ZLZSB3RM.js.map",
-    "dist/cli-host-QUV6S4DR.js",
-    "dist/cli-host-QUV6S4DR.js.map",
+    "dist/chunk-ZS724K7M.js",
+    "dist/chunk-ZS724K7M.js.map",
+    "dist/cli-host-U7M3I6LY.js",
+    "dist/cli-host-U7M3I6LY.js.map",
     "dist/config-O3CAGSUR.js",
     "dist/config-O3CAGSUR.js.map",
-    "dist/daemon-HVBOA2PZ.js",
-    "dist/daemon-HVBOA2PZ.js.map",
+    "dist/daemon-ZRY26PPL.js",
+    "dist/daemon-ZRY26PPL.js.map",
     "dist/dispatch-K3HBDSXN.js",
     "dist/dispatch-K3HBDSXN.js.map",
     "dist/dist-6ICEDE3Y.js",
@@ -1036,46 +1060,46 @@
     "dist/dist-7IRBBZQF.js.map",
     "dist/dist-JCFURNBO.js",
     "dist/dist-JCFURNBO.js.map",
-    "dist/doctor-TDYYFHTN.js",
-    "dist/doctor-TDYYFHTN.js.map",
+    "dist/doctor-FQWONVMO.js",
+    "dist/doctor-FQWONVMO.js.map",
     "dist/engine-B6JN24CK.js",
     "dist/engine-B6JN24CK.js.map",
     "dist/first-party-services-6C3SI5AX.js",
     "dist/first-party-services-6C3SI5AX.js.map",
-    "dist/first-party-services-QBZLTX3V.js",
-    "dist/first-party-services-QBZLTX3V.js.map",
-    "dist/forge-47FPS3XP.js",
-    "dist/forge-47FPS3XP.js.map",
+    "dist/first-party-services-JKB4IZNO.js",
+    "dist/first-party-services-JKB4IZNO.js.map",
+    "dist/forge-OLMV5X3W.js",
+    "dist/forge-OLMV5X3W.js.map",
     "dist/index.js",
     "dist/index.js.map",
-    "dist/intent-skills-KNIBSLCV.js",
-    "dist/intent-skills-KNIBSLCV.js.map",
-    "dist/lazy-commands-XTIC2V3M.js",
-    "dist/lazy-commands-XTIC2V3M.js.map",
+    "dist/intent-skills-AFI3RCK7.js",
+    "dist/intent-skills-AFI3RCK7.js.map",
+    "dist/lazy-commands-WPYYJWSC.js",
+    "dist/lazy-commands-WPYYJWSC.js.map",
     "dist/login-K2UFE3YS.js",
     "dist/login-K2UFE3YS.js.map",
     "dist/mcp/index.js",
     "dist/mcp/index.js.map",
-    "dist/mod-LFOXRRYC.js",
-    "dist/mod-LFOXRRYC.js.map",
+    "dist/mod-5TMA4KNE.js",
+    "dist/mod-5TMA4KNE.js.map",
     "dist/models-QVCB32IJ.js",
     "dist/models-QVCB32IJ.js.map",
     "dist/onboarding-TIZX4PMB.js",
     "dist/onboarding-TIZX4PMB.js.map",
-    "dist/plan-mode-CXHN5GPV.js",
-    "dist/plan-mode-CXHN5GPV.js.map",
+    "dist/plan-mode-BLJKSZC4.js",
+    "dist/plan-mode-BLJKSZC4.js.map",
     "dist/provider-D6ATVKXN.js",
     "dist/provider-D6ATVKXN.js.map",
     "dist/release-channel.json",
-    "dist/setup-MIRAQYXM.js",
-    "dist/setup-MIRAQYXM.js.map",
+    "dist/setup-MZXMUG4Y.js",
+    "dist/setup-MZXMUG4Y.js.map",
     "dist/src-CYX5Y5QY.js",
     "dist/src-CYX5Y5QY.js.map",
     "dist/stable-launcher.js",
-    "dist/surface-authority-runtime-FFXR7BWP.js",
-    "dist/surface-authority-runtime-FFXR7BWP.js.map",
-    "dist/update-YAB73NDX.js",
-    "dist/update-YAB73NDX.js.map",
+    "dist/surface-authority-runtime-JZOZKB3R.js",
+    "dist/surface-authority-runtime-JZOZKB3R.js.map",
+    "dist/update-Y52HMTNY.js",
+    "dist/update-Y52HMTNY.js.map",
     "package.json",
     "py/agon-model-probe-wrapper.py",
     "py/agon-tui-probe.py",
@@ -1241,6 +1265,7 @@
           "@kernlang/agon-mod-agent": "1.0.0",
           "@kernlang/agon-mod-ask": "1.0.0",
           "@kernlang/agon-mod-brainstorm": "1.0.0",
+          "@kernlang/agon-mod-break": "1.0.0",
           "@kernlang/agon-mod-browser": "1.0.0",
           "@kernlang/agon-mod-campfire": "1.0.0",
           "@kernlang/agon-mod-conquer": "1.0.0",
@@ -1298,7 +1323,7 @@
           "@kernlang/agon-mod-api": "1.0.0",
           "semver": "^7.7.4"
         },
-        "integrity": "sha512-tPlUTLfkKrpmrD4qLV7HopwBa4FWYysR1iisu7A4dUoBPkzUme5ON8rwMv9lnSlllbgjv9fBK5FlTR2TArcBsg==",
+        "integrity": "sha512-DDTI5QgDQXchUy2xtp1B+3HERUlgn46diR0IPRFycq2iDAfruU7WNoS449eeex0ascfsuDiHDySSkAGU6HOu6A==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-kernel/-/agon-kernel-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-agent": {
@@ -1356,6 +1381,25 @@
         },
         "integrity": "sha512-oKumXdRhhUAVzHtlcV7m2+oLvc+YGaM3ZkemS/Tw/Yy9CjMID8cu0/IaZSBNRM63UXt1Wc9c5HrcQ2UNjezzjw==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-brainstorm/-/agon-mod-brainstorm-1.0.0.tgz"
+      },
+      "node_modules/@kernlang/agon-mod-break": {
+        "name": "@kernlang/agon-mod-break",
+        "version": "1.0.0",
+        "license": "MIT",
+        "dependencies": {
+          "@kernlang/agon-mod-api": "1.0.0",
+          "@kernlang/agon-support-engine-runtime": "1.0.0",
+          "@kernlang/agon-support-persistence": "1.0.0",
+          "@kernlang/agon-support-verification": "1.0.0",
+          "@kernlang/agon-support-worktree": "1.0.0",
+          "esbuild-wasm": "0.28.2",
+          "fast-check": "4.11.0"
+        },
+        "peerDependencies": {
+          "@kernlang/agon-kernel": ">=0.0.0-0 <2"
+        },
+        "integrity": "sha512-Ddzj3vFdKhnWEt8irOdzzNrJTfF8kSyBqbSHPMtgR4ekK65JWNu/HY6IrnuHncGNOLvkm6vxXuuPzWWcifuAKQ==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-break/-/agon-mod-break-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-browser": {
         "name": "@kernlang/agon-mod-browser",
@@ -1548,9 +1592,9 @@
         "dependencies": {
           "@kernlang/agon-mod-api": "1.0.0",
           "@kernlang/agon-support-engine-runtime": "1.0.0",
+          "@kernlang/agon-support-panel": "1.0.0",
           "@kernlang/agon-support-verification": "1.0.0",
-          "@kernlang/agon-support-worktree": "1.0.0",
-          "@kernlang/agon-support-panel": "1.0.0"
+          "@kernlang/agon-support-worktree": "1.0.0"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
@@ -1743,7 +1787,7 @@
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-lo8BaaE37P7zv4kdXIW04yjRAZwFPAWXrfuY1961G+4Su0fVSD7CYe42NNxXmKaN4NqAywkSxdS4hKTHIAnSkw==",
+        "integrity": "sha512-xWpxusTv7vYmKmwVVQLvNevtt6Jhq5BNFdRtKOU11zBOzCOnAb3vyrCr/VNLdxqndYex4qcBgXvscHXHoe8IGg==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-routing-docs/-/agon-mod-routing-docs-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-sanitize": {
@@ -2280,6 +2324,18 @@
         "integrity": "sha512-zC2lQGkM7QX+Gm6iM3+WIdZJzthsEd14LvRNJneSO2hzyz/zNBENR8+YXWo1cKxgPBtV6ksPYHELbcwBRzmdCw==",
         "license": "MIT"
       },
+      "node_modules/esbuild-wasm": {
+        "version": "0.28.2",
+        "resolved": "https://registry.npmjs.org/esbuild-wasm/-/esbuild-wasm-0.28.2.tgz",
+        "integrity": "sha512-GccVwhv3mmOUVQHCQm2Ox/rby8n/EqUwvZxE6Pjfikrq/lWw9g9WX/u9EykWnpot3Ko6j426DgQdea2xWKIAQA==",
+        "license": "MIT",
+        "bin": {
+          "esbuild": "bin/esbuild"
+        },
+        "engines": {
+          "node": ">=18"
+        }
+      },
       "node_modules/eventsource-parser": {
         "version": "3.1.1",
         "resolved": "https://registry.npmjs.org/eventsource-parser/-/eventsource-parser-3.1.1.tgz",
@@ -2287,6 +2343,28 @@
         "license": "MIT",
         "engines": {
           "node": ">=18.0.0"
+        }
+      },
+      "node_modules/fast-check": {
+        "version": "4.11.0",
+        "resolved": "https://registry.npmjs.org/fast-check/-/fast-check-4.11.0.tgz",
+        "integrity": "sha512-V4Uc238rhQOdQlc+Gz7JG6SGBtrWnWL8d/6RyiBeCMcNKMhF6DZ0KkAVHJSyNV5r4lA0PmIpZ6iRpTVoz4qjoA==",
+        "funding": [
+          {
+            "type": "individual",
+            "url": "https://github.com/sponsors/dubzzz"
+          },
+          {
+            "type": "opencollective",
+            "url": "https://opencollective.com/fast-check"
+          }
+        ],
+        "license": "MIT",
+        "dependencies": {
+          "pure-rand": "^8.0.0"
+        },
+        "engines": {
+          "node": ">=12.17.0"
         }
       },
       "node_modules/get-east-asian-width": {
@@ -2555,6 +2633,22 @@
         "engines": {
           "node": ">=18"
         }
+      },
+      "node_modules/pure-rand": {
+        "version": "8.4.2",
+        "resolved": "https://registry.npmjs.org/pure-rand/-/pure-rand-8.4.2.tgz",
+        "integrity": "sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==",
+        "funding": [
+          {
+            "type": "individual",
+            "url": "https://github.com/sponsors/dubzzz"
+          },
+          {
+            "type": "opencollective",
+            "url": "https://opencollective.com/fast-check"
+          }
+        ],
+        "license": "MIT"
       },
       "node_modules/react": {
         "version": "19.2.8",
@@ -2881,7 +2975,9 @@
     "node_modules/convert-to-spaces": "sha256:77b81c2404b1c6072d3589d1627d481973f476d7c9763d33115aa54d182b7858",
     "node_modules/environment": "sha256:f567a76cba08f89cf56d993e1daf122bb10fac0972b3e759b2785f5f0c81c8a7",
     "node_modules/es-toolkit": "sha256:a61e2ee9baae9ce70128a2ed07f387f953a8cf68bfceeab479558fbffeab5f68",
+    "node_modules/esbuild-wasm": "sha256:797fae1abcce34a1c7dfd01bc0fe409575305ae83b9eda51bd5c8f7f8031cdc9",
     "node_modules/eventsource-parser": "sha256:03083c07068a76c5b66f317a05a004f486df078d93ef0846b8b8450b0e6ee890",
+    "node_modules/fast-check": "sha256:af22d3cbd11a2f3437e9f1a40a12e340e76ab876f538f8d817a4329d81ed0810",
     "node_modules/get-east-asian-width": "sha256:f8bb084cb62d82d50b575e36bf5b6addedf3318f61f03cbf3596f75d4c4b4188",
     "node_modules/has-flag": "sha256:fda39bb4ca784c471eafdc5a4d7bb3f6e7228249ca661b55e9eed461ace1771d",
     "node_modules/indent-string": "sha256:edc9bc5eb2e2d0ca12fee22f6a8194d4e71d6abdac1312568296a10c76bd20ce",
@@ -2901,6 +2997,7 @@
     "node_modules/onetime": "sha256:233b09c43feb698090bbf1204b16e57ed5aba6b0f0d55ef7b9795acd5c9ded22",
     "node_modules/patch-console": "sha256:8638e5338972fc9e07dfae27b1cfb7607f307e65331e577a6f3e93d153e6b412",
     "node_modules/pidusage": "sha256:23e9cd56f5c36c7cdc35ab0cd6024f77d4d0eee1067413eae99efd09003554e0",
+    "node_modules/pure-rand": "sha256:60f1bbb579e579ba66c1ca621b9c9b147c7cb702af277871c740f58f820024dd",
     "node_modules/react": "sha256:704d478493145dcaa3625f23f3f0579e4cf5e1115df766e4f27d60d6b1ea826f",
     "node_modules/react-reconciler": "sha256:0f29948c7edc3dc8f86cd16efe5f3a816555071a07d38926eb124c727021f706",
     "node_modules/restore-cursor": "sha256:9e633eb98d64c98cd66c029775b4dfd255b0f877f84b09c7cf4f4e15349f4e3f",

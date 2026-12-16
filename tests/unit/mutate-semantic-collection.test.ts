@@ -164,7 +164,7 @@ describe('legacy semantic collection contract', () => {
     expect(console.warn).toHaveBeenCalledTimes(2);
   });
 
-  it.each(['[]', 'Nothing realistic here.\n```json\n[]\n```'])('does not report an engine that proposes nothing as malformed: %j', async text => {
+  it.each(['[]', 'Nothing realistic here.\n```json\n[]\n```', 'Nothing realistic here: ```json []```'])('does not report an engine that proposes nothing as malformed: %j', async text => {
     const f = fixture();
     f.dispatch.mockResolvedValue(result(text));
     const out = await collectSemanticMutants(f.opts);

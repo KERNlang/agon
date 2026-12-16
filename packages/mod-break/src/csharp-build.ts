@@ -120,7 +120,7 @@ export async function compile({ dotnet, sdk }: CsharpBuild, runner: Runner, kind
   return { ...step, program: step.ok ? readFileSync(join(step.box, name)) : null };
 }
 
-/** Runs MSBuild, which also runs build logic of the project and its packages. It cannot start any process. */
+/** Runs MSBuild, which also runs build logic of the project and its packages. On macOS it cannot start any process. */
 export function runMsbuild(build: CsharpBuild, runner: Runner, project: string, args: readonly string[], properties: Readonly<Record<string, string>> = {}): Promise<Step> {
   const { dotnet, sdk, copy, tools, packages } = build;
   const settings = {

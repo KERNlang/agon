@@ -41,7 +41,7 @@ function problemOf({ stopped, stderr, exitCode }: SandboxRunResult, copy: BuildC
   const script = /failed to run custom build command for `([^`]+)`/.exec(text)?.[1];
   if (script) {
     const said = text.split('--- stderr')[1]?.split('\n').map((line) => line.trim()).filter(Boolean).slice(0, MAX_ERRORS).join('; ') ?? '';
-    return `the build script of ${script} failed in the locked build step, which has no network and starts only the Rust tools, the linker and what it built: ${said}`.slice(0, 800);
+    return `the build script of ${script} failed in the locked build step, which has no network and reaches few programs and files: ${said}`.slice(0, 800);
   }
   const errors = text.split(/^(?=error)/m).filter((part) => /^error(?:\[|:)/.test(part) && !/^error: (?:could not compile|aborting)/.test(part)).map((part) => {
     const place = /-->\s+(\S+:\d+)/.exec(part)?.[1];

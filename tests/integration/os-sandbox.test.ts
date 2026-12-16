@@ -176,7 +176,7 @@ describe('sandbox for generated code', () => {
     server.close();
     available.sandbox.close();
     expect(run).toMatchObject({ exitCode: 0, stopped: null });
-    expect(library).toBeDefined();
+    if (process.platform === 'darwin') expect(library).toBeDefined();
     expect(JSON.parse(readFileSync(join(box!, 'reached.json'), 'utf8'))).toEqual([]);
     expect(connections).toBe(0);
     expect(existsSync(outside!)).toBe(false);

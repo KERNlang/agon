@@ -12,7 +12,7 @@ export interface ProgramInvocation {
   readonly boxDir: string;
   /** Files and folders that the program can read, besides the system and itself. */
   readonly read: readonly string[];
-  /** A second folder that the program can write to. Nothing in it can be loaded as code. */
+  /** A second folder that the program can write to. On macOS nothing in it can be loaded as code. */
   readonly cacheDir?: string;
   /** Files and folders with the only other programs that can start. Without it, no new process can start. */
   readonly starts?: readonly string[];

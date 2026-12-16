@@ -96,7 +96,7 @@ export async function spawnWithTimeout(opts: SpawnOptions & {
       ...(captureLimit === undefined ? {} : { aborted: true, outputTruncated: false }) };
   }
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const startTime = Date.now();
     let timedOut = false;
     let aborted = false;
@@ -219,8 +219,9 @@ export async function spawnWithTimeout(opts: SpawnOptions & {
       }
       appendCaptured(isError ? stderrDecoder.write(data) : stdoutDecoder.write(data), isError);
     }
-    if (opts.interact) opts.interact(child.stdin!, child.stdout!);
-    else child.stdout?.on('data', (data: Buffer) => collect(data, false));
+    if (opts.interact) {
+      try { opts.interact(child.stdin!, child.stdout!); } catch (error) { killChild(); reject(error); }
+    } else child.stdout?.on('data', (data: Buffer) => collect(data, false));
     child.stderr?.on('data', (data: Buffer) => collect(data, true));
 
     child.on('close', (code: number | null) => {

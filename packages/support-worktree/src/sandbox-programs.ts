@@ -61,7 +61,7 @@ export class PrivatePrograms {
     const name = randomBytes(5).toString('hex');
     const folder = join(this.root, name);
     const [node, git] = [join(folder, `${name}-node`), join(folder, `${name}-git`)];
-    const processes = execFileSync('/bin/ps', ['-axo', 'pid=', '-U', String(process.getuid!())], { encoding: 'utf8' }).trim().split('\n').length;
+    const processes = execFileSync('/bin/ps', ['-o', 'pid=', '-U', String(process.getuid!())], { encoding: 'utf8' }).trim().split('\n').length;
     mkdirSync(folder);
     renameSync(this.idle.node, node);
     renameSync(this.idle.git, git);
@@ -71,11 +71,14 @@ export class PrivatePrograms {
       end: () => {
         if (this.current !== lease) return;
         // Before the kill: without the old paths nothing can start anymore, so the list of processes can only shrink.
-        renameSync(node, this.idle.node);
-        renameSync(git, this.idle.git);
-        this.current = null;
-        rmSync(folder, { recursive: true, force: true });
-        killAll(name);
+        try {
+          renameSync(node, this.idle.node);
+          renameSync(git, this.idle.git);
+          rmSync(folder, { recursive: true, force: true });
+        } finally {
+          this.current = null;
+          killAll(name);
+        }
       },
     };
     return this.current = lease;

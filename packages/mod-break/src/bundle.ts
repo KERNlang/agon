@@ -3,8 +3,8 @@ import { builtinModules, createRequire } from 'node:module';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { build, stop } from 'esbuild';
-import type { Loader, OnResolveArgs, OnResolveResult, Plugin, PluginBuild } from 'esbuild';
+import { build, stop } from 'esbuild-wasm';
+import type { Loader, OnResolveArgs, OnResolveResult, Plugin, PluginBuild } from 'esbuild-wasm';
 
 import { workspacePackageDirs } from '@kernlang/agon-support-worktree';
 

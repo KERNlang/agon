@@ -40,7 +40,7 @@
     "@kernlang/agon-support-persistence": "1.0.0",
     "@kernlang/agon-support-verification": "1.0.0",
     "@kernlang/agon-support-worktree": "1.0.0",
-    "esbuild": "0.28.2",
+    "esbuild-wasm": "0.28.2",
     "fast-check": "4.11.0"
   }
 }

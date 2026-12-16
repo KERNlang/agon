@@ -236,7 +236,7 @@ function expectedFiles(packageRecord) {
   const dependencyVersions = Object.fromEntries(packageRecord.dependencies.map((dependency) => [dependency, packageVersion(dependency)]));
   if (short === 'research') dependencyVersions.undici = '^6.28.0';
   if (short === 'flow') dependencyVersions.zod = '^4.3.6';
-  if (short === 'break') Object.assign(dependencyVersions, { esbuild: '0.28.2', 'fast-check': '4.11.0' });
+  if (short === 'break') Object.assign(dependencyVersions, { 'esbuild-wasm': '0.28.2', 'fast-check': '4.11.0' });
   const packageJson = {
     name: packageName,
     version: RELEASE_VERSION,

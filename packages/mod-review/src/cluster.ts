@@ -64,49 +64,42 @@ function touches(a: [number, number], b: [number, number]): boolean {
 
 export function createClusterer(): Clusterer {
   const groups: Group[] = [];
-  const groupByKey = new Map<string, Group>();
-  const keyByExact = new Map<string, string>();
+  const groupsByExact = new Map<string, Group[]>();
 
-  function join(group: Group, finding: RawFinding, member: Member | undefined): void {
+  function join(group: Group, finding: RawFinding, member: Member): string {
     group.engines.add(finding.engine);
-    if (member) group.members.push(member);
+    group.members.push(member);
+    return group.key;
   }
 
   return {
     keyFor(finding, exactKey) {
       const file = (finding.file || '').trim().toLowerCase();
       const span = lineSpan(finding.lines);
-      const member = file && span ? { exactKey, tokens: problemTokens(finding.problem), span } : undefined;
-      const known = keyByExact.get(exactKey);
-      const knownGroup = known ? groupByKey.get(known) : undefined;
-      if (known && (!knownGroup || !member || knownGroup.members.every((m) => m.exactKey === exactKey || touches(m.span, member.span)))) {
-        if (knownGroup) join(knownGroup, finding, member);
-        return known;
-      }
+      if (!file || !span) return exactKey;
+      const member: Member = { exactKey, tokens: problemTokens(finding.problem), span };
+      const exactGroups = groupsByExact.get(exactKey) ?? [];
+      groupsByExact.set(exactKey, exactGroups);
+      const known = exactGroups.find((g) => g.members.every((m) => m.exactKey === exactKey || touches(m.span, span)));
+      if (known) return join(known, finding, member);
       let best: Group | undefined;
       let bestScore = 0;
-      if (member) {
-        for (const g of groups) {
-          if (g.file !== file || g.engines.has(finding.engine) || !g.members.every((m) => touches(m.span, member.span))) continue;
-          const score = g.members.reduce((sum, m) => sum + wordingSimilarity(member.tokens, m.tokens), 0) / g.members.length;
-          if (score >= MERGE_SIMILARITY && score > bestScore) {
-            best = g;
-            bestScore = score;
-          }
+      for (const g of groups) {
+        if (g.file !== file || g.engines.has(finding.engine) || !g.members.every((m) => touches(m.span, span))) continue;
+        const score = g.members.reduce((sum, m) => sum + wordingSimilarity(member.tokens, m.tokens), 0) / g.members.length;
+        if (score >= MERGE_SIMILARITY && score > bestScore) {
+          best = g;
+          bestScore = score;
         }
       }
       if (best) {
-        join(best, finding, member);
-        if (!known) keyByExact.set(exactKey, best.key);
-        return best.key;
+        exactGroups.push(best);
+        return join(best, finding, member);
       }
-      const key = groupByKey.has(exactKey) ? `${exactKey}#${groups.length}` : exactKey;
-      if (member) {
-        const group = { key, file, engines: new Set([finding.engine]), members: [member] };
-        groups.push(group);
-        groupByKey.set(key, group);
-      }
-      if (!known) keyByExact.set(exactKey, key);
+      const key = groups.some((g) => g.key === exactKey) ? `${exactKey}#${groups.length}` : exactKey;
+      const group: Group = { key, file, engines: new Set([finding.engine]), members: [member] };
+      groups.push(group);
+      exactGroups.push(group);
       return key;
     },
   };

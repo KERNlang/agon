@@ -261,6 +261,21 @@ describe('AC-3 no mutants in comments, docstrings or strings', () => {
   });
 });
 
+describe('C++ syntax that shares tokens with operators', () => {
+  it('does not turn an rvalue reference into `||`, which never compiles', () => {
+    for (const src of [
+      'void f(A&& x);', 'void f(A &&x) {', 'void f(int n, ns::A&& x, B&& y);', 'void f(A&&);', 'void f(const A && x);',
+      'for (auto && x : xs) {', 'auto&& [k, v] = pair;', 'template <class... T> void f(T&&... xs);', 'T y = static_cast<T&&>(x);',
+      'A&& take() &&;', 'A& operator=(A&& o) && noexcept;', 'A&& x = make();', '  A&& first, // a',
+    ]) expect(afters('c', src), src).toEqual([]);
+    expect(afters('c', 'bool f(A&& x) { return a && b; }')).toEqual(['bool f(A&& x) { return a || b; }']);
+    for (const src of [
+      'if (a && b) {', 'if (a&&b) {', 'if (a&& b) {', 'while (a &&b) {', 'ok = a&& b;', 'return a &&b;', 'f(a && b);',
+      'if (a &&', 'return (xs && ...);', 'const bool ok = a && b;', 'x = p() && !q;', 'g(a.ok&& b);',
+    ]) expect(afters('c', src), src).toEqual([src.replace('&&', '||')]);
+  });
+});
+
 describe('AC-4 multi-language test paths', () => {
   it.each([
     'test_x.py', 'pkg/x_test.py', 'conftest.py', 'x_test.go', 'src/XTest.java', 'XTests.cs', 'spec/x_spec.rb',

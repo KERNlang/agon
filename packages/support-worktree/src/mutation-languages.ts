@@ -3,7 +3,7 @@ import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } 
 
 import { isTestFile } from './git-diff.js';
 import type { LexerSyntax, QuoteSpec } from './mutation-lexer.js';
-import { cLikeOperators, PYTHON_OPERATORS, RUST_OPERATORS } from './mutation-operators.js';
+import { C_OPERATORS, cLikeOperators, PYTHON_OPERATORS, RUST_OPERATORS } from './mutation-operators.js';
 import type { OperatorSpec } from './mutation-operators.js';
 import { shellQuote } from './shell-quote.js';
 
@@ -131,7 +131,7 @@ export const LANGUAGE_PROFILES: readonly LanguageProfile[] = [
     extensions: ['.c', '.h', '.cc', '.cpp', '.cxx', '.hpp', '.hh', '.hxx'],
     testFile: [/(^|\/)test_[^/]*\.(c|cc|cpp|cxx)$/, /_(test|unittest)\.(c|cc|cpp|cxx)$/],
     syntax: { lineComments: ['//'], blockComment: C_BLOCK, quotes: C_STRINGS },
-    operators: cLikeOperators('c'),
+    operators: C_OPERATORS,
     skipDirs: [],
     buildDirs: [],
     markers: [],

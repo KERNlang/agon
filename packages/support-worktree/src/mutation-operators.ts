@@ -37,6 +37,21 @@ const booleans = (p: string, t: string, f: string): OperatorSpec[] => [
   op(`${p}:${f}→${t}`, 'high-signal', new RegExp(String.raw`\b${f}\b`), t),
 ];
 
+// C++ spells an rvalue reference and a logical and with the same token. A
+// reference is assumed when no operand can follow, when a type word precedes,
+// or when a plain type and a declared name have `&&` attached to only one of
+// them. `f(A && x)` could be either and is mutated.
+const NO_OPERAND_AFTER = String.raw`(?=\s*(?:[),;>{=]|->|(?:const|noexcept|override|final)\b|\.\.\.\s*[A-Za-z_])|\.\.\.)`;
+const TYPE_WORD_BEFORE = String.raw`(?<=\b(?:auto|void|bool|char|short|int|long|float|double|signed|unsigned|const|volatile|(?:const|constexpr|inline|static|volatile|typename|struct|class|enum)\s+[\w:\s]*\w)\s*)`;
+const TYPE_BEFORE = String.raw`(?<=(?:^|(?<!\b(?:if|while|switch|constexpr|assert)\s*)\(|[,;{}])(?!\s*(?:return|co_return|co_yield|throw|case|else)\b)[\w:\s<>,*]*`;
+const DECLARED_NAME = String.raw`[A-Za-z_][\w:]*[\s\0]*(?:[,)(;:{\[]|=(?!=)|$))`;
+const RVALUE_REFERENCE = [
+  `&&${NO_OPERAND_AFTER}`,
+  `${TYPE_WORD_BEFORE}&&`,
+  String.raw`${TYPE_BEFORE}\w)&&(?=\s+${DECLARED_NAME}`,
+  String.raw`${TYPE_BEFORE}\w\s+)&&(?=${DECLARED_NAME}`,
+].join('|');
+
 export function cLikeOperators(p: string): OperatorSpec[] {
   return [
     op(`${p}:+→-`, 'high-signal', new RegExp(String.raw`${OPERAND_BEFORE}\+(?![+=])`), '-'),
@@ -48,6 +63,10 @@ export function cLikeOperators(p: string): OperatorSpec[] {
     ...booleans(p, 'true', 'false'),
   ];
 }
+
+export const C_OPERATORS: readonly OperatorSpec[] = cLikeOperators('c').map(spec => spec.name === 'c:&&→||'
+  ? { ...spec, find: new RegExp(`(?=&&)(?!${RVALUE_REFERENCE})${spec.find.source}`) }
+  : spec);
 
 export const PYTHON_OPERATORS: readonly OperatorSpec[] = [
   op('py:+→-', 'high-signal', /(?<!\+)\+(?![+=])/, '-'),

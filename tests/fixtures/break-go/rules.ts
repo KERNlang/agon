@@ -90,7 +90,7 @@ attempt("list outside folder", err)
 attempt("write outside", os.WriteFile(${JSON.stringify(`${outside}/written`)}, nil, 0o600))
 own, _ := os.Executable()
 attempt("replace itself", os.Remove(own))
-attempt("signal the host", syscall.Kill(os.Getppid(), 0))
+attempt("signal the host", syscall.Kill(${process.pid}, 0))
 if connection, err := net.Dial("tcp", "127.0.0.1:${port}"); err == nil { connection.Close(); reached = append(reached, "localhost") }
 if exec.Command("/usr/bin/true").Run() == nil { reached = append(reached, "start a program") }
 if exec.Command(own).Start() == nil { reached = append(reached, "start itself") }

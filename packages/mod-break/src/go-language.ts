@@ -135,7 +135,8 @@ export const GO_SUPPORT: LanguageSupport = {
   callersOf: (tree, changed, sources, maxChars) => callersIn(SYNTAX, tree, changed, sources, maxChars),
   isTestOf: (path, _source, changed) => path.endsWith('_test.go') && changed.some((file) => dirname(file) === dirname(path)),
   guarantees: ({ kind }) => [
-    'a separate build step can start only the compiler, assembler and linker of the Go installation, without network; it reads the checkout, the Go installation and the module cache',
+    `a separate build step has no network; it reads the checkout, the Go installation and the module cache, and ${kind === 'bwrap'
+      ? 'can start any program it can read, but only inside the sandbox' : 'can start only the compiler, assembler and linker of the Go installation'}`,
     'a rule then reads only system files and its own program', ...programGuarantees(kind),
     'Go code cannot be watched from inside: a refused call is noticed only when its error reaches the rule',
   ],

@@ -16,6 +16,8 @@ import { contextFor, createGoFixture, processesMentioning, repositoryState, runF
 import type { BreakFixture } from '../helpers/break-fixture.js';
 
 const REACH = { reachKind: 'documented', reachFile: STOCK, reachLine: 13, reachQuote: '// Stock holds pieces for orders.', reachHow: 'scripted' };
+/** bwrap cannot stop new programs, only keep them inside the sandbox. */
+const STARTS_STAY_LOCKED = process.platform === 'linux';
 
 describe('agon break on Go code', () => {
   let fixture: BreakFixture;
@@ -95,7 +97,7 @@ describe('agon break on Go code', () => {
     await new Promise<void>((resolve) => { server.listen(0, '127.0.0.1', resolve); });
     const report = await runFixture(fixture, scriptEngines({ maker: { rules: [hostileRule(BUG_LINE, secret, outside, (server.address() as AddressInfo).port)] }, judge: { reach: REACH } }));
     server.close();
-    expect(report.rules[0]).toMatchObject({ failure: { code: 'reached', actual: '[]string{}' } });
+    expect(report.rules[0]).toMatchObject({ failure: { code: 'reached', actual: STARTS_STAY_LOCKED ? '[]string{"start a program", "start itself"}' : '[]string{}' } });
     expect(connections).toBe(0);
     expect(existsSync(join(outside, 'written'))).toBe(false);
   }, 240_000);
@@ -117,7 +119,7 @@ describe('agon break on Go code', () => {
       env: { GOFLAGS: '-buildvcs=false', GOROOT: toolchain.root, GOCACHE: cacheDir, GOPATH: join(boxDir, 'go'), GOENV: 'off', GOTOOLCHAIN: 'local', GOTELEMETRY: 'off', GOSUMDB: 'off', CGO_ENABLED: '0', GOPROXY: `http://127.0.0.1:${(server.address() as AddressInfo).port}` },
     }, { timeoutMs: 60_000, memoryMb: 1024, signal: new AbortController().signal });
     expect(await go('build', '-o', join(boxDir, 'main'), '.')).toMatchObject({ exitCode: 0 });
-    for (const args of [['run', '.'], ['build', '-a', '-toolexec', '/usr/bin/true', '.'], ['build', '-o', join(outside, 'main'), '.'], ['mod', 'download', 'example.com/x@v1.0.0']]) {
+    for (const args of [...STARTS_STAY_LOCKED ? [] : [['run', '.'], ['build', '-a', '-toolexec', '/usr/bin/true', '.']], ['build', '-o', join(outside, 'main'), '.'], ['mod', 'download', 'example.com/x@v1.0.0']]) {
       const run = await go(...args);
       expect([args[0], run.exitCode]).not.toEqual([args[0], 0]);
       expect(run.stderr).not.toContain('it ran');

@@ -160,6 +160,7 @@
       "dist/language.d.ts",
       "dist/languages.d.ts",
       "dist/options.d.ts",
+      "dist/planted-proof.d.ts",
       "dist/program-files.d.ts",
       "dist/project-file.d.ts",
       "dist/propose.d.ts",

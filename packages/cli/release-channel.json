@@ -10,10 +10,10 @@
         "@kernlang/agon-mod-api"
       ],
       "sourceLocator": "@kernlang/agon-kernel@1.0.0",
-      "integrity": "sha512-EWma13w66sUTwB8OZF4LdnsmWxNLsF8Shw1bmlE2gqGq/T53kKuwXOpqbwM2LlRXbZeT58XShvaNMTG6fyUzjw==",
-      "contentHash": "sha256:a2c001bce810ae4db0d711e09f5aef48d46b668617f6ebae6f432af4c4bc2dda",
+      "integrity": "sha512-VynOeLge9x+MNCi1q97xy1HViCr5LokNLXgCYSui6ZI5+K4xhdJHgywEhQ6YnM+aH9NtEF4XNIogGl/9+pZHIw==",
+      "contentHash": "sha256:0dd4d65ddbd80fbe240a4ca6783b2db64ca4036e67672b48627819d4cd53ab59",
       "manifestHash": "sha256:9ee85c1b0a5350661d5d135524b31ac05261d6108e6707a1745a1302aaaef56b",
-      "payloadHash": "sha256:7d6c5a6ff39bbcb283a4b4e82a9156c767ccc6518936478e015c257677021f6d"
+      "payloadHash": "sha256:c15b78290c31506f56656683dc053ebd5d0ddd0d68dc6ff0769bb798a022a71e"
     },
     {
       "id": "@kernlang/agon-mod-api",
@@ -86,10 +86,10 @@
         "@kernlang/agon-support-engine-runtime"
       ],
       "sourceLocator": "@kernlang/agon-support-worktree@1.0.0",
-      "integrity": "sha512-l/bmMdkZS4o6CRbrKK5fPv7m2b7HFICv6rE0WmAJoNnK2/eRtCh9VUJTSxzb2gp1jgZdK7K6pIhjRHnVvgxgwQ==",
-      "contentHash": "sha256:c9d92034967e2c169dde127ccdcc21aa344bdd3c4910495e8d5e0c82703d175d",
+      "integrity": "sha512-VyQ7GhUhDn0G54Mk4xy1DFsgOPIVmK2kt5WvuBElScVNCxYbfvV+SPveunHp9lkpOpAk83klrnpSlJqgQNrTUg==",
+      "contentHash": "sha256:bd58cd7d4fe3d953b59e43e9f32968edb4220939cea7213ebeeab973b17be01e",
       "manifestHash": "sha256:aadf423ed0b93fd854f3c33c6018b948455a2c863cf6f703844df2b518df9386",
-      "payloadHash": "sha256:5b24b71cac31368276202a0652405ee6a9d39c5c70ee09c30d9310b044e50cef"
+      "payloadHash": "sha256:fdba572b3a940630fdb5b2aeb88fc5902569c290c3b80ff897cd54f0ac94458f"
     },
     {
       "id": "@kernlang/agon-support-panel",
@@ -953,10 +953,10 @@
         "agon.worktree"
       ],
       "sourceLocator": "@kernlang/agon-mod-break@1.0.0",
-      "integrity": "sha512-lOx2/py2JXJRENmVxi/42tNUmL/Az1Yq/vvAqIRXZgbb/i1bc2kUuEBux1HYo2pnW5KH8az1/QxGjDLMFonjEQ==",
-      "contentHash": "sha256:e54b6d063169f1586c8ed4d802a7600e4e1fc32b7c888ee23eb4ffd0bb4476ef",
-      "manifestHash": "sha256:7731e294e084c30fe181073eab63750af8e3c961e13badb04905f16682a160e8",
-      "payloadHash": "sha256:3768c33ed79ad8219a849ee788a3f0e375f592a04db65873580da0bd726df0a1"
+      "integrity": "sha512-olKB4X8WhlJ01BMoVjOqDzi9BgRuIMj8OcDc9XEOS+WDmyQr3a7ICfzq064VqTKeCEHxKSZPJM7Tbh2A0Fgl6Q==",
+      "contentHash": "sha256:62c63818d1dbc71349a7af0679da46da3a5b3700179311fafa5d7685e3f1509d",
+      "manifestHash": "sha256:9ccb088067818cde4792f26f75a2c357a3a3fe59d65caadb75aae5acd735b16f",
+      "payloadHash": "sha256:3829db93c7c48b1d39a69044536d795670f4f9becd0323d2450a5da5e2a47d9e"
     }
   ],
   "launcherFiles": [
@@ -1323,7 +1323,7 @@
           "@kernlang/agon-mod-api": "1.0.0",
           "semver": "^7.7.4"
         },
-        "integrity": "sha512-EWma13w66sUTwB8OZF4LdnsmWxNLsF8Shw1bmlE2gqGq/T53kKuwXOpqbwM2LlRXbZeT58XShvaNMTG6fyUzjw==",
+        "integrity": "sha512-VynOeLge9x+MNCi1q97xy1HViCr5LokNLXgCYSui6ZI5+K4xhdJHgywEhQ6YnM+aH9NtEF4XNIogGl/9+pZHIw==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-kernel/-/agon-kernel-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-agent": {
@@ -1398,7 +1398,7 @@
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-lOx2/py2JXJRENmVxi/42tNUmL/Az1Yq/vvAqIRXZgbb/i1bc2kUuEBux1HYo2pnW5KH8az1/QxGjDLMFonjEQ==",
+        "integrity": "sha512-olKB4X8WhlJ01BMoVjOqDzi9BgRuIMj8OcDc9XEOS+WDmyQr3a7ICfzq064VqTKeCEHxKSZPJM7Tbh2A0Fgl6Q==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-break/-/agon-mod-break-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-browser": {
@@ -2057,7 +2057,7 @@
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=1.0.0 <2"
         },
-        "integrity": "sha512-l/bmMdkZS4o6CRbrKK5fPv7m2b7HFICv6rE0WmAJoNnK2/eRtCh9VUJTSxzb2gp1jgZdK7K6pIhjRHnVvgxgwQ==",
+        "integrity": "sha512-VyQ7GhUhDn0G54Mk4xy1DFsgOPIVmK2kt5WvuBElScVNCxYbfvV+SPveunHp9lkpOpAk83klrnpSlJqgQNrTUg==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-support-worktree/-/agon-support-worktree-1.0.0.tgz"
       },
       "node_modules/@kernlang/protocol": {

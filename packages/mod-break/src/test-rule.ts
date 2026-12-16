@@ -130,7 +130,7 @@ async function run(bench: TestBench, rule: Rule): Promise<ConfirmedFailure> {
   }
   const comparison = await compareWithBase(bench, rule, result);
   const replay = join(bench.runDir, rule.id);
-  saveReplay(replay, language.id, built.program, rule, bench.seed, result, bench.runner.memoryMb);
+  saveReplay(replay, language.id, built.program, { ...rule, ...built.imports ? { imports: built.imports } : {} }, bench.seed, result, bench.runner.memoryMb);
   return { failed: result, facts: { ...failure, comparison, replay } };
 }
 

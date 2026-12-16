@@ -37,7 +37,7 @@ export function saveReplay(directory: string, language: string, program: Program
   mkdirSync(directory, { recursive: true });
   const saved: SavedReplay = {
     version: 2, language, program: Object.fromEntries(Object.entries(program).map(([name, content]) => [name, sha256(content)])), seed, path: failed.path, replayPath: failed.replayPath,
-    steps: failed.executed, failure: failed.failure!, memoryMb, rule: { kind: rule.kind, steps: rule.steps }, ...failed.calls ? { calls: failed.calls } : {},
+    steps: failed.executed, failure: failed.failure!, memoryMb, rule: { kind: rule.kind, steps: rule.steps, ...rule.imports ? { imports: rule.imports } : {} }, ...failed.calls ? { calls: failed.calls } : {},
   };
   for (const [name, content] of Object.entries(program)) writeFileSync(join(directory, name), content);
   writeFileSync(join(directory, REPLAY_FILE), `${JSON.stringify(saved, null, 2)}\n`);

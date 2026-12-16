@@ -23,7 +23,7 @@ const MAX_BLOCKED = 20;
 /** Code that cannot be watched from inside only shows a refusal in its error texts. */
 const REFUSED = /operation not permitted|permission denied/i;
 
-export type DriverRule = Pick<Rule, 'kind' | 'steps'>;
+export type DriverRule = Pick<Rule, 'kind' | 'steps' | 'imports'>;
 
 type Asks = (request: DriverRequest) => Promise<DriverAnswer>;
 

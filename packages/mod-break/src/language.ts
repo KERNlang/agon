@@ -13,7 +13,8 @@ import type { Untested } from './target.js';
 export type Program = Readonly<Record<string, string | Uint8Array>>;
 
 export type BuildResult =
-  | { readonly ok: true; readonly program: Program }
+  /** `imports` is what the rule needed in the end, when that is not what the engine wrote. */
+  | { readonly ok: true; readonly program: Program; readonly imports?: readonly string[] }
   | { readonly ok: false; readonly reason: string };
 
 export type Execute = (parameters: Omit<HarnessParameters, 'timeLimitMs'>) => Promise<RunOutcome>;

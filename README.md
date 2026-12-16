@@ -416,7 +416,7 @@ agon break --json --minutes 5               # one JSON document on stdout
 
 Exit codes: `0` nothing found, `10` at least one BUG, `3` unconfirmed findings or an incomplete run, `1` could not run, `130` cancelled. Break is advice, not a gate.
 
-- **Languages.** Rules run for JavaScript and TypeScript today. Changed code in any other language is listed as NOT TESTED and never counts as a pass.
+- **Languages.** Rules run for JavaScript, TypeScript, Python and Go today. Python uses the project's own virtual environment, or else the first `python3` on your `PATH`; pytest fixtures are not supported. Go uses your installed toolchain and module cache, with cgo off. Nothing is ever installed or downloaded: what is missing is named in the report. Changed code in any other language is listed as NOT TESTED and never counts as a pass.
 - **Isolation.** The tested code runs without network and without your environment variables, and writes only to an empty folder. It needs macOS, or Linux with bubblewrap; without a sandbox nothing runs. The report names what was enforced.
 - **Engines.** Only API engines and CLIs that the system can lock down see your code, and the report lists the ones left out. You need two, so that one can judge the other. Every run spends engine calls.
 - **Project file.** An optional `.agon/break.json` can hold `rules` (what must always hold), `compare` (how to compare state), `forbid` (paths not to test) and `limits` (`minutes`, `memoryMb`, `runs`, `rules`). It comes from the repository under test, so it can only lower limits and never start a command.

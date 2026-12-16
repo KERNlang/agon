@@ -90,7 +90,7 @@ export function findPython(repoRoot: string, folders: readonly string[]): Python
     if (typeof found === 'string') { problems.push(found); continue; }
     const site = join(found.library, 'site-packages');
     const sitePackages = isRealFolder(site) ? [site] : [];
-    return { executable: found.executable, program: found.program, version: found.version, read: found.read, sitePackages: isFolder(site) ? [site] : [], source: `${candidate}, because the project has no virtual environment in ${VENV_FOLDERS.join(', ')}` };
+    return { ...found, read: [...found.read, ...sitePackages], sitePackages, source: `${candidate}, because the project has no virtual environment in ${VENV_FOLDERS.join(', ')}` };
   }
   return `no usable Python 3 was found${problems.length > 0 ? `: ${problems.join('; ')}` : ' on the PATH'}`;
 }

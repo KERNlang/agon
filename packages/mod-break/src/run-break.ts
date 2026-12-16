@@ -19,7 +19,7 @@ import type { Runner } from './execute.js';
 import { git } from './git.js';
 import { independentJudges, judgeFailure } from './judge.js';
 import { profileExtensions, supportOf, supportsOf, withBuildTools } from './languages.js';
-import { guessedSettings, resolveLimits } from './project-file.js';
+import { guessedSettings, readProjectFile, resolveLimits } from './project-file.js';
 import type { Limits, ProjectFile } from './project-file.js';
 import { proposeRules, readModules } from './propose.js';
 import { createReport, mostSevereFirst } from './report.js';
@@ -39,6 +39,7 @@ export interface BreakOptions {
   readonly runs?: number;
   readonly minutes?: number;
   readonly memoryMb?: number;
+  /** Default: `.agon/break.json` of the repository. */
   readonly project?: ProjectFile | null;
   /** Asks only these engines instead of every active one. */
   readonly engineIds?: readonly string[];
@@ -196,8 +197,13 @@ async function runInWorkspace(
 }
 
 /** Never throws for a run that could not be done: the report says why and carries the exit code. */
-export async function runBreak(options: BreakOptions, dependencies: BreakDependencies): Promise<BreakReport> {
+export async function runBreak(chosen: BreakOptions, dependencies: BreakDependencies): Promise<BreakReport> {
   const { context } = dependencies;
+  let options = chosen;
+  let unreadable: unknown;
+  if (chosen.project === undefined) {
+    try { options = { ...chosen, project: readProjectFile(git(context.cwd, ['rev-parse', '--show-toplevel']).trim()) }; } catch (error) { unreadable = error; }
+  }
   const limits = resolveLimits(options, options.project ?? null);
   const progress: Progress = {
     status: 'could-not-run', complete: false, target: null, proposers: [], rules: [], isolation: [], leftOut: [], untested: [],
@@ -210,6 +216,7 @@ export async function runBreak(options: BreakOptions, dependencies: BreakDepende
   let sandbox: OsSandbox | undefined;
   try {
     context.signal.throwIfAborted();
+    if (unreadable !== undefined) throw unreadable;
     const allowed = readEngineLimits(git(context.cwd, ['rev-parse', '--show-toplevel']).trim(), options.project ?? null);
     const available = await detectSandbox(dependencies.sandboxHost);
     if (!available.ok) throw new Error(available.reason);

@@ -67,6 +67,15 @@ function readLimits(value: unknown, notes: string[]): Partial<Limits> {
   return limits;
 }
 
+/** Refuses what could never match, because the author believes that it protects something. */
+function forbiddenPath(entry: string): string {
+  const path = entry.trim().replace(/^\.\//, '').replace(/\/+$/, '');
+  if (!path || /[*?[\]{}\\]/.test(path) || path.split('/').some((part) => part === '' || part === '.' || part === '..')) {
+    throw new Error(`${PROJECT_FILE}: "forbid" takes files and folders relative to the top of the repository, without wildcards, not ${JSON.stringify(entry)}`);
+  }
+  return path;
+}
+
 const KEYS = new Set(['rules', 'compare', 'forbid', 'limits', 'engines']);
 
 export function readProjectFile(repoRoot: string): ProjectFile | null {
@@ -83,7 +92,7 @@ export function readProjectFile(repoRoot: string): ProjectFile | null {
   if (typeof compare !== 'string' || compare.length > MAX_TEXT) throw new Error(`${PROJECT_FILE}: "compare" must be a text of at most ${MAX_TEXT} characters`);
   return {
     rules: textList(fields.rules, 'rules'), compare: compare.trim(),
-    forbid: textList(fields.forbid, 'forbid').map((path) => path.trim().replace(/^\.\//, '').replace(/\/+$/, '')),
+    forbid: textList(fields.forbid, 'forbid').map(forbiddenPath),
     limits: readLimits(fields.limits, notes), engines: fields.engines === undefined ? null : textList(fields.engines, 'engines').map((id) => id.trim()), notes,
   };
 }
@@ -93,7 +102,8 @@ export const isForbidden = (project: ProjectFile | null, path: string): boolean 
 
 /** An option of the user counts more than the file, and the file more than the default. */
 export function resolveLimits(chosen: Partial<Limits>, project: ProjectFile | null): Limits {
-  return { ...DEFAULT_LIMITS, ...project?.limits, ...chosen };
+  const limitOf = (name: LimitName): number => chosen[name] ?? project?.limits[name] ?? DEFAULT_LIMITS[name];
+  return { minutes: limitOf('minutes'), memoryMb: limitOf('memoryMb'), runs: limitOf('runs'), rules: limitOf('rules') };
 }
 
 export function guessedSettings(project: ProjectFile | null, chosen: Partial<Limits>): string[] {

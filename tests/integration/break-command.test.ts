@@ -12,13 +12,15 @@ import { readProjectFile, resolveLimits } from '../../packages/mod-break/src/pro
 import { resolveTarget } from '../../packages/mod-break/src/target.js';
 import { detectSandbox, runSandboxed } from '../../packages/support-worktree/src/index.js';
 import { BUG_LINE, CORRECT_LINE, EDITOR, undoRule } from '../fixtures/break-undo/rules.js';
-import { contextFor, createBreakFixture, scriptEngines } from '../helpers/break-fixture.js';
-import type { BreakFixture, ScriptedEngine } from '../helpers/break-fixture.js';
+import { contextFor, createBreakFixture, runFixture, scriptEngines } from '../helpers/break-fixture.js';
+import type { BreakFixture, ScriptedEngine, ScriptedEngines } from '../helpers/break-fixture.js';
 
 describe('the agon break command', () => {
   let fixture: BreakFixture;
   let previousHome: string | undefined;
   let state: Map<string, Json>;
+  /** What the engines of the last command were asked. */
+  let calls: ScriptedEngines['calls'];
   beforeEach(() => {
     fixture = createBreakFixture();
     previousHome = process.env.AGON_HOME;
@@ -35,8 +37,10 @@ describe('the agon break command', () => {
     const commands: CommandContribution[] = [];
     const runs = join(process.env.AGON_HOME!, 'runs');
     mkdirSync(runs, { recursive: true });
+    const scripted = scriptEngines(engines);
+    calls = scripted.calls;
     const services = {
-      engines: scriptEngines(engines).port,
+      engines: scripted.port,
       state: { read: (key: string) => state.get(key), write: (key: string, value: Json) => { state.set(key, value); } },
       runs: { start: () => ({ id: 'x', path: mkdtempSync(join(runs, 'break-')), mode: 'break', startedAt: '' }), finish: () => {} },
     } as unknown as ModServices;
@@ -130,15 +134,21 @@ describe('the agon break command', () => {
     };
     const refused = [
       ['preset: personal\nagon: off # company code\n'], ['agon: ask'], ['preset: enterprise'], ['agon: restricted'], ['agon: Full'],
+      ['preset: personal\nagon : off'], ['preset: personal\n  agon: off'], ['agon: full\nagon: off'],
       ['agon: restricted\r\nagon_engines: maker\r\n', ['other']], ['agon: full', []], [null, ['mak']], ['agon: restricted\nagon_engines: maker', undefined, { engines: 'other' }],
     ] as const;
     for (const [spec, allowed, input] of refused) {
       expect(await run(spec, allowed && [...allowed], input), String(spec)).toMatchObject({ exitCode: 1, status: 'could-not-run', complete: false, proposers: [], rules: [] });
+      expect(calls).toEqual([]);
     }
     expect((await run('agon: off')).headline).toContain('.spec says "agon: off"');
     for (const [spec, allowed, input] of [['agon: restricted\nagon_engines: maker, absent'], [null, ['maker']], ['preset: personal', ['maker'], { engines: 'maker,other' }]] as const) {
       expect(await run(spec, allowed && [...allowed], input)).toMatchObject({ status: 'completed', proposers: ['maker'], leftOut: [expect.stringMatching(/^other was not asked, because .* allows only maker/)] });
+      expect(calls.map((call) => call.engine)).toEqual(['maker']);
     }
+    const direct = scriptEngines(engines);
+    expect(await runFixture(fixture, direct, { minutes: undefined })).toMatchObject({ proposers: ['maker'] });
+    expect(direct.calls.map((call) => call.engine)).toEqual(['maker']);
 
     const worktree = join(fixture.root, 'worktree');
     fixture.git('worktree', 'add', '-q', '--detach', worktree);
@@ -153,6 +163,10 @@ describe('the agon break command', () => {
     expect(resolveLimits({}, project)).toEqual({ minutes: 10, runs: 50, memoryMb: 2048, rules: 3 });
     expect(project).not.toHaveProperty('commands');
     expect(project.notes).toHaveLength(4);
+    for (const entry of ['.', '/', './', 'src/**', '/src', '../src', 'a/../b']) {
+      writeFileSync(join(fixture.repo, '.agon/break.json'), JSON.stringify({ forbid: [entry] }));
+      expect(() => readProjectFile(fixture.repo), entry).toThrow('"forbid"');
+    }
 
     fixture.useEditor('correct');
     const target = resolveTarget(fixture.repo, 'uncommitted', undefined);

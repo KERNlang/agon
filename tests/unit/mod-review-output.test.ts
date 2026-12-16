@@ -226,7 +226,7 @@ describe('mod-review phase B review fixes', () => {
       `const TOKEN = '${value} ()';`, `const TOKEN = "${value}" ();`, `const TOKEN = ${value} (old);`, `const TOKEN = ${value}\n();`,
       `TOKEN = ${value} ();`, `note: const TOKEN = ${value} ();`];
     const ordinary = ['const TOKEN = getAccessToken();', 'TOKEN authenticationIsRequired', 'const SESSION_TOKEN = readSessionTokenFromVault(request);',
-      'const PASSWORD = "";\nconst authenticationName = 1;'];
+      'const TOKEN = getAccessToken ();', 'a();\n  export const TOKEN = vault.getAccessToken\t( )\nb();', 'const PASSWORD = "";\nconst authenticationName = 1;'];
     for (const redact of [redactSecrets, redactSecretsPreservingLines]) {
       for (const line of secrets) expect(redact(line)).not.toContain(value);
       for (const line of ordinary) expect(redact(line)).toBe(line);

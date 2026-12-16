@@ -2,10 +2,20 @@ import { basename } from 'node:path';
 
 const ENV_SECRET_PATTERN = /\b((?:[A-Z][A-Z0-9_]*)?(?:TOKEN|SECRET|PASSWORD|API_KEY|PRIVATE_KEY))\s*[:=]+\s*(?:['"]\s*)?([^\s'"]{12,})['"]?/g;
 
+const DECLARATION_BEFORE = /(?<=(?:^|\n)[^\S\n]*(?:export[^\S\n]+)?(?:const|let|var)[^\S\n]+)/y;
+const CALL = /^[A-Z][A-Z0-9_]*\s*=\s*[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*\([^'"`]*\);?$/;
+const CALLEE = /^[A-Z][A-Z0-9_]*[ \t]*=[ \t]*[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/;
+/** Only empty parentheses: `abcdefghijkl (old)` may be a secret with a note, so it stays redacted. */
+const SPACED_CALL_AFTER = /[ \t]+\([ \t]*\)[ \t]*(?:;|\r?\n|$)/y;
+
+function matchesAt(pattern: RegExp, content: string, index: number): boolean {
+  pattern.lastIndex = index;
+  return pattern.test(content);
+}
+
 function isCodeCall(match: string, offset: number, content: string): boolean {
-  const prefix = content.slice(content.lastIndexOf('\n', offset - 1) + 1, offset);
-  return /^\s*(?:export\s+)?(?:const|let|var)\s+$/.test(prefix)
-    && /^[A-Z][A-Z0-9_]*\s*=\s*[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*\([^'"`]*\);?$/.test(match);
+  return matchesAt(DECLARATION_BEFORE, content, offset)
+    && (CALL.test(match) || (CALLEE.test(match) && matchesAt(SPACED_CALL_AFTER, content, offset + match.length)));
 }
 
 export const SECRET_PATTERNS: RegExp[] = [

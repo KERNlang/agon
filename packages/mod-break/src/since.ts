@@ -75,30 +75,42 @@ export function planSince(repoRoot: string, windowMs: number, memory: Memory, pr
     try { return probe(target); } catch (error) { return { problem: (error instanceof Error ? error.message : String(error)).slice(0, 300) }; }
   };
 
+  const isListed = (commit: string): boolean => notTested.some((entry) => entry.commit === commit);
   const partlyTested = (count: number): NotTested[] => commits.slice(0, count).flatMap((commit) => {
+    if (isListed(commit)) return [];
     const checked = check(`commit:${commit}`);
-    if (!('untested' in checked) || checked.untested.length === 0 || notTested.some((entry) => entry.commit === commit)) return [];
+    if (!('untested' in checked) || checked.untested.length === 0) return [];
     const [first, ...others] = checked.untested as [Untested, ...Untested[]];
     return [{ commit, reason: `${first.path}: ${first.reason}${others.length > 0 ? `, and ${others.length} more files` : ''}` }];
   });
 
-  let start = marker ?? (commits[0] ? firstParent(repoRoot, commits[0]) : null);
+  // The marker can be on the merged side of a merge, and then the new commits do not start from it.
+  let start = commits[0] ? firstParent(repoRoot, commits[0]) : marker;
   let batch: { readonly end: string; readonly count: number; readonly testable: boolean } | null = null;
+  const skipBatch = (end: string, count: number): void => {
+    notTested.push(...partlyTested(count));
+    start = end;
+    batch = null;
+  };
   for (let index = 0; index < commits.length; index += 1) {
     const commit = commits[index]!;
+    // The root commit has no parent to start a range from, so it is a batch of its own.
+    if (batch && start === null) {
+      if (batch.testable) break;
+      skipBatch(batch.end, batch.count);
+    }
     const checked = check(targetFor(start, commit));
     if ('testable' in checked) { batch = { end: commit, count: index + 1, testable: checked.testable }; continue; }
     if (batch?.testable) break;
-    if (batch) { notTested.push(...partlyTested(batch.count)); start = batch.end; batch = null; index -= 1; continue; }
-    notTested.push({ commit, reason: checked.problem });
+    if (batch) { skipBatch(batch.end, batch.count); index -= 1; continue; }
+    if (!isListed(commit)) notTested.push({ commit, reason: checked.problem });
     start = commit;
   }
   if (batch?.testable) {
     return { target: targetFor(start, batch.end), start, end: batch.end, retried: null, newerCommits: commits.length - batch.count, partly: partlyTested(batch.count), notTested, notes };
   }
   if (batch) {
-    notTested.push(...partlyTested(batch.count));
-    start = batch.end;
+    skipBatch(batch.end, batch.count);
     notes.push('The newest commits change no code that can be tested');
   }
   const retried = notTested.find(({ commit }) => {
@@ -116,12 +128,14 @@ export function memoryAfter(plan: SincePlan, complete: boolean): Memory {
   };
 }
 
-/** Another run may have finished meanwhile. The marker never moves back behind it. */
+/** Another run may have finished meanwhile. The marker never moves back behind it, and an entry that it removed does not come back. */
 export async function storeMemory(state: StatePort, key: string, repoRoot: string, before: Memory, after: Memory): Promise<void> {
   const current = await readMemory(state, key);
-  const added = current.notTested.filter(({ commit }) => [before, after].every((memory) => !memory.notTested.some((entry) => entry.commit === commit)));
-  const isAhead = current.marker !== before.marker && current.marker && after.marker && isAncestor(repoRoot, after.marker, current.marker);
-  await state.write(key, { marker: isAhead ? current.marker : after.marker, notTested: [...after.notTested, ...added] } as unknown as Json);
+  const has = (memory: Memory, commit: string): boolean => memory.notTested.some((entry) => entry.commit === commit);
+  const added = current.notTested.filter(({ commit }) => !has(before, commit) && !has(after, commit));
+  const kept = after.notTested.filter(({ commit }) => !has(before, commit) || has(current, commit));
+  const isAhead = current.marker !== before.marker && current.marker && (!after.marker || isAncestor(repoRoot, after.marker, current.marker));
+  await state.write(key, { marker: isAhead ? current.marker : after.marker, notTested: [...kept, ...added] } as unknown as Json);
 }
 
 export async function forgetCommit(state: StatePort, key: string, prefix: string): Promise<string> {

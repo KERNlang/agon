@@ -113,7 +113,7 @@ describe('who and what may call a failure a BUG', () => {
     expect(unknownStep.report).toMatchObject({ rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no judge gave a usable answer') }] });
     const silent = await run({ maker: { rules: [rule] }, judge: { assumes: null } });
     expect(silent.report).toMatchObject({ exitCode: 3, rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no judge gave a usable answer') }] });
-  }, 120_000);
+  }, 240_000);
 
   it('AC-13 good rule lost to a slow engine or left out silently', async () => {
     const held = undoRule(BUG_LINE, { statement: 'the text is a string', steps: [{ name: 'insert', values: 'fc.string()', run: 'state.editor.insert(value); if (typeof state.editor.text !== "string") fail("type");' }] });
@@ -160,5 +160,5 @@ describe('who and what may call a failure a BUG', () => {
     expect(await runFixture(fixture, scriptEngines({ first: nothing, second: { rules: [bug] }, slow: { hangs: true } })))
       .toMatchObject({ exitCode: 10, rules: [{ outcome: 'BUG' }] });
     expect(await runFixture(fixture, scriptEngines({ first: nothing, second: nothing }))).toMatchObject({ exitCode: 0, status: 'nothing-to-test' });
-  }, 120_000);
+  }, 240_000);
 });

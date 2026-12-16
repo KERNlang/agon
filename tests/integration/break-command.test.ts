@@ -9,6 +9,8 @@ import type { CommandContribution, CommandResult, Json, ModServices, OutputEvent
 import { engineLimits } from '../../packages/mod-break/src/engine-policy.js';
 import { createMod } from '../../packages/mod-break/src/implementation.js';
 import { readProjectFile, resolveLimits } from '../../packages/mod-break/src/project-file.js';
+import { planSince, storeMemory } from '../../packages/mod-break/src/since.js';
+import type { NotTested } from '../../packages/mod-break/src/since.js';
 import { resolveTarget } from '../../packages/mod-break/src/target.js';
 import { detectSandbox, runSandboxed } from '../../packages/support-worktree/src/index.js';
 import { BUG_LINE, CORRECT_LINE, EDITOR, undoRule } from '../fixtures/break-undo/rules.js';
@@ -52,7 +54,8 @@ describe('the agon break command', () => {
   const report = (result: CommandResult) => JSON.parse(result.stdout!) as Record<string, any>;
 
   it('AC-7 untested commit remembered as tested, or code without a runner counted as a pass', async () => {
-    fixture.git('commit', '-q', '--amend', '--no-edit', '--date=2020-01-01T00:00:00Z');
+    process.env.GIT_COMMITTER_DATE = '2020-01-01T00:00:00Z';
+    try { fixture.git('commit', '-q', '--amend', '--no-edit'); } finally { delete process.env.GIT_COMMITTER_DATE; }
     fixture.useEditor('correct');
     const first = fixture.commit('rewrite clear');
     const since = { since: '24h', json: true };
@@ -79,6 +82,35 @@ describe('the agon break command', () => {
     expect(await agonBreak({ forget: rustCommit.slice(0, 12) })).toMatchObject({ exitCode: 0 });
     expect(await agonBreak(since, good)).toMatchObject({ exitCode: 0 });
   }, 120_000);
+
+  it('commit in the --since window is lost, repeated or forgotten', async () => {
+    const commit = (name: string) => {
+      writeFileSync(join(fixture.repo, name), name);
+      return fixture.commit(name);
+    };
+    const plan = (marker: string | null, notTested: NotTested[] = [], refused: readonly string[] = []) => planSince(fixture.repo, 3_600_000, { marker, notTested }, (target) => {
+      if (refused.some((id) => target === `commit:${id}` || target.endsWith(`..${id}`))) throw new Error('cannot be read');
+      return { testable: true, untested: [] };
+    });
+    const root = fixture.git('rev-parse', 'HEAD').trim();
+    const mine = commit('mine');
+    expect(plan(null)).toMatchObject({ target: `commit:${root}`, end: root, newerCommits: 1 });
+    expect(plan(root)).toMatchObject({ target: `range:${root}..${mine}`, end: mine });
+
+    fixture.git('checkout', '-q', '-b', 'other', root);
+    const theirs = commit('theirs');
+    fixture.git('merge', '-q', '--no-ff', '-m', 'merge', 'main');
+    const merged = fixture.git('rev-parse', 'HEAD').trim();
+    expect(plan(mine)).toMatchObject({ target: `range:${root}..${merged}` });
+
+    const known = { commit: theirs, reason: 'cannot be read' };
+    expect(plan('f'.repeat(40), [known], [root, theirs]).notTested.filter((entry) => entry.commit === theirs)).toHaveLength(1);
+
+    const port = { read: async () => state.get('key'), write: async (_key: string, value: Json) => { state.set('key', value); } } as unknown as ModServices['state'];
+    state.set('key', { marker: mine, notTested: [] });
+    await storeMemory(port, 'key', fixture.repo, { marker: null, notTested: [known] }, { marker: null, notTested: [known] });
+    expect(state.get('key')).toEqual({ marker: mine, notTested: [] });
+  });
 
   it('kept test or fix check that says nothing about the bug', async () => {
     writeFileSync(join(fixture.repo, EDITOR), `${readFileSync(join(fixture.repo, EDITOR), 'utf8')}Object.assign(Editor.prototype, { locked: true });\n`);

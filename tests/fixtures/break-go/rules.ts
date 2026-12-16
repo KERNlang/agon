@@ -57,7 +57,7 @@ state.stock.Release("a")`,
 const noCrash = (statement: string, run: string) => (quote: string): Record<string, unknown> => stockRule(quote, { kind: 'no-crash', statement, check: '', steps: [{ name: 'go', run }] });
 
 export const crashRule = noCrash('the tested code panics', 'var none *Stock\nnone.Release("a")');
-export const brokenRule = noCrash('the rule itself panics', 'var none map[string]int\nnone["a"] = 1');
+export const brokenRule = noCrash('the rule itself panics', '_ = strings.Repeat("a", -1)');
 
 export const hangRule = (quote: string): Record<string, unknown> => stockRule(quote, {
   imports: ['os/signal'], steps: [{ name: 'hang', run: 'signal.Ignore()\nfor {\n}' }],

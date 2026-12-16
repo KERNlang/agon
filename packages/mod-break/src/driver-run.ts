@@ -37,7 +37,6 @@ class Execution {
   executed: readonly string[] = [];
   calls: readonly DriverCall[] = [];
   readonly blocked: string[] = [];
-  readonly possible = new Set<string>();
 
   constructor(private readonly rule: DriverRule, private readonly channel: DriverChannel, private readonly box: string, private readonly onlyFirst: boolean) {}
 
@@ -64,17 +63,19 @@ class Execution {
     this.examples += 1;
     const example = new Example(this);
     const reset = await this.ask({ do: 'reset' });
-    if (reset.is === 'error') this.error = `setup threw ${this.text(reset.message)}`;
+    if (reset.is === 'error') example.problem = `setup threw ${this.text(reset.message)}`;
     else {
       try { await fc.asyncModelRun(() => ({ model: example, real: example }), commands); }
-      catch (error) { if (!example.failure && this.error === null) throw error; }
+      catch (error) { if (!example.failure && example.problem === null) throw error; }
     }
     this.steps += example.calls.length;
     const end = await this.ask({ do: 'end' });
-    if (end.is === 'error') this.error ??= `teardown threw ${this.text(end.message)}`;
+    if (end.is === 'error') example.problem ??= `teardown threw ${this.text(end.message)}`;
     const { failure } = example;
-    if (failure?.code === 'crash' && this.rule.kind !== 'no-crash') this.error ??= `step ${failure.step} threw ${failure.actual}`;
-    if (!failure || this.error !== null || (this.failure && !sameProblem(this.failure, failure))) return;
+    if (example.crashed && this.rule.kind !== 'no-crash') example.problem ??= `step ${failure!.step} threw ${failure!.actual}`;
+    // While a failure is being shrunk, a smaller case with an error is only another case that does not fail.
+    if (example.problem !== null && !this.failure) this.error = example.problem;
+    if (!failure || example.problem !== null || (this.failure && !sameProblem(this.failure, failure))) return;
     Object.assign(this, { failure, executed: example.executed, calls: example.calls });
     throw new Error(failure.code);
   }
@@ -84,16 +85,18 @@ class Example {
   readonly executed: string[] = [];
   readonly calls: DriverCall[] = [];
   failure: RuleFailure | null = null;
+  crashed = false;
+  problem: string | null = null;
 
   constructor(private readonly execution: Execution) {}
 
   async canRun(step: number, name: string, value: Encoded): Promise<boolean> {
     const { is, message } = await this.execution.ask({ do: 'when', step, value });
     if (is === 'error') {
-      this.execution.error = `the condition of "${name}" threw ${this.execution.text(message)}`;
+      this.problem = `the condition of "${name}" threw ${this.execution.text(message)}`;
       throw new Error(is);
     }
-    if (is === 'yes') this.execution.possible.add(name); else this.execution.notApplicable += 1;
+    if (is !== 'yes') this.execution.notApplicable += 1;
     return is === 'yes';
   }
 
@@ -103,7 +106,8 @@ class Example {
     const { is, code, expected, actual, message } = await this.execution.ask({ do: 'run', step, value });
     if (is === 'done') return;
     const { text } = this.execution;
-    if (is === 'error') this.execution.error = `step "${name}": ${text(message)}`;
+    this.crashed = is === 'crash';
+    if (is === 'error') this.problem = `step "${name}": ${text(message)}`;
     else this.failure = is === 'crash' ? { code: 'crash', step: name, expected: 'no exception', actual: text(message) } : { code: text(code), step: name, expected: text(expected), actual: text(actual) };
     throw new Error(is);
   }
@@ -132,13 +136,14 @@ async function explore(rule: DriverRule, execution: Execution, parameters: Omit<
   );
   if (execution.lost) throw execution.lost;
   const common = { ...emptyResult(execution), runs: execution.examples, steps: execution.steps, notApplicable: execution.notApplicable };
+  if (details.failed && !execution.failure) execution.error ??= `the rule could not be run: ${execution.text(String(details.errorInstance))}`;
   if (execution.error !== null) return { ...common, status: 'error', message: execution.error };
   if (execution.failure) {
     return { ...common, status: 'failed', failure: execution.failure, executed: execution.executed, calls: execution.calls,
       path: details.counterexamplePath ?? '', replayPath: replayPathOf(details.counterexample?.[0]) };
   }
   const message = execution.steps > 0 ? '' : rule.steps.map(({ name }) => `the condition of "${name}" was never true`).join('; ');
-  return { ...common, status: details.interrupted || details.failed ? 'interrupted' : 'passed', message };
+  return { ...common, status: details.interrupted ? 'interrupted' : 'passed', message };
 }
 
 const emptyResult = ({ blocked }: Pick<Execution, 'blocked'>): HarnessResult =>

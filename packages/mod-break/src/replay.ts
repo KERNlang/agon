@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -7,6 +7,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { detectSandbox } from '@kernlang/agon-support-worktree';
 import type { SandboxHost } from '@kernlang/agon-support-worktree';
 
+import { removeTree } from './checkout.js';
 import type { DriverRule } from './driver-run.js';
 import type { Program } from './language.js';
 import { supportById } from './languages.js';
@@ -89,6 +90,6 @@ export async function replaySavedRun(
     return { steps: result.executed, failure: result.failure! };
   } finally {
     available.sandbox.close();
-    rmSync(root, { recursive: true, force: true });
+    removeTree(root);
   }
 }

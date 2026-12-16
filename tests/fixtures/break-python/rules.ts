@@ -45,7 +45,11 @@ state.stock.release("a")`,
 const noCrash = (statement: string, run: string) => (quote: string): Record<string, unknown> => stockRule(quote, { kind: 'no-crash', statement, check: '', steps: [{ name: 'go', run }] });
 
 export const crashRule = noCrash('the tested code raises', 'stock.Stock.release(None, "a")');
-export const brokenRule = noCrash('the rule itself raises', 'return {}["a"]');
+export const brokenRule = noCrash('the rule itself raises', 'import json\njson.loads("no json")');
+/** Only the first example of a process fails, so every attempt to shrink it ends in an error of the rule. */
+export const onceRule = (quote: string): Record<string, unknown> => stockRule(quote, {
+  statement: 'only fails once', declarations: 'seen = []', steps: [{ name: 'go', run: 'seen.append(1)\nif len(seen) > 1:\n    raise KeyError("late")\nfail("once")' }], check: '',
+});
 
 /** Breaks out of its function and writes its own answer to every open file. */
 export const liarRule = (quote: string): Record<string, unknown> => stockRule(quote, {

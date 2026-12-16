@@ -101,10 +101,15 @@ describe('agon break on the undo fixture', () => {
     const onlyCrashes = undoRule(CORRECT_UNDO_LINE, {
       steps: [{ name: 'undo', run: 'state.editor.undo();' }], check: 'if (false) fail("never");',
     });
+    const breaksTemplate = undoRule(CORRECT_UNDO_LINE, { statement: 'a', steps: [{ name: 'undo', run: 'fs.chmodSync(path.dirname(tmp), 0o500);' }] });
+    const failsOnce = undoRule(CORRECT_UNDO_LINE, { statement: 'b', steps: [{ name: 'undo', run: 'if (globalThis.seen) throw new Error("late"); globalThis.seen = true; fail("once");' }] });
 
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [onlyCrashes] } }), { target: 'commit:HEAD' });
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [onlyCrashes, breaksTemplate, failsOnce] } }), { target: 'commit:HEAD' });
 
-    expect(report.rules[0]).toMatchObject({ outcome: 'UNPROVEN', reason: 'the rule caught none of 1 planted bugs' });
+    const [useless, broken, once] = [onlyCrashes, breaksTemplate, failsOnce].map(({ statement }) => report.rules.find((rule) => rule.statement === statement));
+    expect(useless).toMatchObject({ outcome: 'UNPROVEN', reason: 'the rule caught none of 1 planted bugs' });
+    expect(broken).toMatchObject({ outcome: 'SKIPPED', reason: expect.stringMatching(/^the rule is wrong: .*EACCES/) });
+    expect(once).toMatchObject({ outcome: 'UNPROVEN', failure: { code: 'once' } });
     expect(report.exitCode).toBe(3);
   }, 120_000);
 

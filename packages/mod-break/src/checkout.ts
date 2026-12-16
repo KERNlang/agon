@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readdirSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -11,6 +11,23 @@ export interface Workspace {
   readonly root: string;
   checkout(name: string, commit: string, includeLocalWork: boolean): Promise<string>;
   cleanup(): void;
+}
+
+function unlock(folder: string): void {
+  chmodSync(folder, 0o700);
+  for (const entry of readdirSync(folder, { withFileTypes: true })) if (entry.isDirectory()) unlock(join(folder, entry.name));
+}
+
+/** Generated code can take away the permissions of its own folders. Returns false when something is left. */
+export function removeTree(root: string): boolean {
+  try { rmSync(root, { recursive: true, force: true }); }
+  catch {
+    try {
+      unlock(root);
+      rmSync(root, { recursive: true, force: true });
+    } catch { return false; }
+  }
+  return true;
 }
 
 export function createWorkspace(repoRoot: string): Workspace {
@@ -28,8 +45,8 @@ export function createWorkspace(repoRoot: string): Workspace {
       try { git(repoRoot, ['worktree', 'remove', '--force', '--force', path]); }
       catch { if (registered(path)) left.push(path); }
     }
-    rmSync(root, { recursive: true, force: true });
-    if (left.length > 0 || existsSync(root)) console.warn(`[agon] break: could not remove ${[...left, ...existsSync(root) ? [root] : []].join(', ')}`);
+    if (!removeTree(root)) left.push(root);
+    if (left.length > 0) console.warn(`[agon] break: could not remove ${left.join(', ')}`);
   };
   const registered = (path: string): boolean => {
     try { return git(repoRoot, ['worktree', 'list', '--porcelain', '-z']).split('\0').includes(`worktree ${path}`); }

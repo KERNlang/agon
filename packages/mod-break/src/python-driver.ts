@@ -190,10 +190,12 @@ class Example:
 
 
 def raised_by_rule(error):
-    trace = error.__traceback__
-    while trace is not None and trace.tb_next is not None:
+    trace, tested = error.__traceback__, False
+    while trace is not None:
+        file = trace.tb_frame.f_code.co_filename
+        tested = file.startswith(SOURCE + os.sep) or (tested and not file.startswith(RULE_CODE))
         trace = trace.tb_next
-    return trace is not None and trace.tb_frame.f_code.co_filename.startswith(RULE_CODE)
+    return not tested
 
 
 def load():

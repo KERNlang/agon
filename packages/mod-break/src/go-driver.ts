@@ -1,5 +1,5 @@
-/** The same protocol as every driver. All names start with `agon`, because it is compiled into the package under test. Generics are avoided for modules with an old Go version. */
-export const goDriver = (packageName: string): string => String.raw`package ${packageName}
+/** The same protocol as every driver. A panic below `modulePath` is one of the tested code. All names start with `agon`, because it is compiled into the package under test. Generics are avoided for modules with an old Go version. */
+export const goDriver = (packageName: string, modulePath: string): string => String.raw`package ${packageName}
 
 import (
 	agonbufio "bufio"
@@ -16,6 +16,7 @@ import (
 )
 
 const agonMaxText = 4000
+const agonModule = ${JSON.stringify(`${modulePath}/`)}
 
 type agonStep struct {
 	name string
@@ -173,12 +174,12 @@ func agonRaisedByRule() bool {
 	panicking := false
 	for {
 		frame, more := frames.Next()
-		if panicking && !agonstrings.HasPrefix(frame.Function, "runtime.") {
-			return agonpath.Base(frame.File) == "agon_rule_test.go"
+		if panicking && agonstrings.HasPrefix(frame.File, agonModule) {
+			return agonstrings.HasPrefix(agonpath.Base(frame.File), "agon_")
 		}
 		panicking = panicking || frame.Function == "runtime.gopanic"
 		if !more {
-			return false
+			return true
 		}
 	}
 }

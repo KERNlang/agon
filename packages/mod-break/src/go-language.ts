@@ -1,4 +1,4 @@
-import { basename, dirname } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 
 import { programGuarantees } from '@kernlang/agon-support-worktree';
 
@@ -59,10 +59,13 @@ async function buildRule(tree: SourceTree, file: string, rule: GoRule, runner: R
   if (typeof toolchain === 'string') return { ok: false, reason: toolchain };
   const packageName = packageNameOf(readContainedText(tree.root, file) ?? '');
   if (!packageName) return { ok: false, reason: `${file} names no package` };
+  const folder = moduleFolder(tree, file);
+  const modulePath = /^\s*module\s+"?([^\s"]+)/m.exec(folder === null ? '' : readContainedText(tree.root, join(folder, 'go.mod')) ?? '')?.[1];
+  if (!modulePath) return { ok: false, reason: 'no go.mod with a module name was found above it' };
   let imports = rule.imports ?? [];
   let globalFail = false;
   for (let attempt = 0; ; attempt += 1) {
-    const added = { 'agon_driver_test.go': goDriver(packageName), 'agon_rule_test.go': goRuleFile(packageName, rule, imports, globalFail) };
+    const added = { 'agon_driver_test.go': goDriver(packageName, modulePath), 'agon_rule_test.go': goRuleFile(packageName, rule, imports, globalFail) };
     const built = await buildTestBinary(toolchain, tree, runner, dirname(file), added, replaced);
     if (built.ok) return { ok: true, program: { [PROGRAM_FILE]: built.program }, imports };
     const corrected = correctedImports(imports, built.errors);

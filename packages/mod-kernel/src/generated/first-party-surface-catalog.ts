@@ -4087,7 +4087,7 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "owner": {
       "id": "agon.break",
       "version": "1.0.0",
-      "contentHash": "sha256:976c36e40706fe6e7f19fe9858f015c7c728cf610527caca9b791a9a3b3cba0f"
+      "contentHash": "sha256:b014052bbe78d32c6f7b7082feeb5cb05c38a17b979eee84ada02d8bef2dec3a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
@@ -7802,7 +7802,7 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "owner": {
       "id": "agon.break",
       "version": "1.0.0",
-      "contentHash": "sha256:976c36e40706fe6e7f19fe9858f015c7c728cf610527caca9b791a9a3b3cba0f"
+      "contentHash": "sha256:b014052bbe78d32c6f7b7082feeb5cb05c38a17b979eee84ada02d8bef2dec3a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",

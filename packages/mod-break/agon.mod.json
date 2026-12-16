@@ -132,6 +132,7 @@
       "dist/decide.d.ts",
       "dist/driver-channel.d.ts",
       "dist/driver-run.d.ts",
+      "dist/engine-policy.d.ts",
       "dist/engines.d.ts",
       "dist/execute.d.ts",
       "dist/format-report.d.ts",

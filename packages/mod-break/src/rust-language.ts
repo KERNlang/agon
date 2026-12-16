@@ -177,6 +177,6 @@ export const RUST_SUPPORT: LanguageSupport = {
   buildTarget: (tree, rule, runner) => buildRule(tree, rule.modules[0]!.path, EMPTY_RULE, runner),
   prepare,
   planting: { functionAt: rustFunctionAt, reach: (line) => `crate::agon_driver::agon_reach("${REACH_PREFIX}${line}");`, crash: 'if true { panic!("planted"); }' },
-  testFile: (rule, saved, _repoRoot, _folder, suffix) => rustTestFile(rule, saved, suffix),
+  testFile: (rule, saved, repoRoot, _folder, suffix) => rustTestFile(rule, saved, repoRoot, suffix),
   tryTestFile: tryRustTestFile,
 };

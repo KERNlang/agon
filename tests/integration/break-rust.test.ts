@@ -53,8 +53,11 @@ describe('agon break on Rust code', () => {
 
   it('Rust bug is missed, not shrunk, or not replayable without the repository', async () => {
     fixture.useEditor('bug');
+    const orders = join(fixture.repo, 'orders/src/lib.rs');
+    writeFileSync(orders, readFileSync(orders, 'utf8').replace('amount > 0', '0 < amount'));
     const before = repositoryState(fixture);
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(BUG_LINE), uselessRule(BUG_LINE), trickyRule(BUG_LINE)] }, judge: { reach: REACH } }), { rules: 3 });
+    const withoutStd = stockRule('0 < amount', { file: 'orders/src/lib.rs', statement: 'no_std', imports: [], declarations: '', setup: '', check: '', steps: [{ name: 'look', run: 'fail("valid", vec![valid(1)], Vec::<bool>::new())' }] });
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(BUG_LINE), uselessRule(BUG_LINE), trickyRule(BUG_LINE), withoutStd] }, judge: { reach: REACH } }), { rules: 4 });
 
     expect(repositoryState(fixture)).toEqual(before);
     const [bug, useless, tricky] = ['R1', 'R2', 'R3'].map((id) => report.rules.find((rule) => rule.id === id));
@@ -66,6 +69,7 @@ describe('agon break on Rust code', () => {
 
     const kept = [await keep(bug!), await keep(tricky!)];
     expect(kept).toEqual(['shop/src/stock_break_x_r1.rs', 'shop/src/stock_break_x_r3.rs']);
+    expect(await keep(report.rules.find((rule) => rule.id === 'R4')!)).toBe('orders/src/lib_break_x_r4.rs');
     fixture.useEditor('correct');
     for (const [index, id] of ['R1', 'R3'].entries()) expect(await tryAgain(kept[index]!, id)).toMatchObject({ failure: '', output: expect.stringContaining('1 passed') });
 

@@ -1,5 +1,6 @@
-import { basename } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 
+import { readContainedText } from './contained-read.js';
 import type { InputSpec } from './inputs.js';
 import type { TestFile } from './language.js';
 import type { SavedReplay } from './replay.js';
@@ -73,8 +74,24 @@ enum AnyValue {
     Record(std::vec::Vec<(std::string::String, AnyValue)>),
 }`;
 
+/** What the prelude of a crate without `std` lacks. */
+const NAMES = `mod agon_names {
+    pub use super::std::{borrow::ToOwned, boxed::Box, format, println, string::String, string::ToString, vec, vec::Vec};
+}
+use agon_names::*;`;
+
+/** Looks at the crate roots in their usual places. A crate that has `std` in its tests counts as one with it. */
+function hasNoStd(repoRoot: string, file: string): boolean {
+  for (let folder = dirname(file); ; folder = dirname(folder)) {
+    if (readContainedText(repoRoot, join(folder, 'Cargo.toml')) !== null) {
+      return [file, join(folder, 'src/lib.rs'), join(folder, 'src/main.rs')].some((path) => /^\s*#!\[(?!.*not\(test\)).*\bno_std\b/m.test(readContainedText(repoRoot, path) ?? ''));
+    }
+    if (folder === '.') return false;
+  }
+}
+
 /** The steps of one saved failure as a module. Only a child of the tested file can reach its private items, so the file needs one more line. */
-export function rustTestFile(rule: Rule, saved: SavedReplay, suffix: string): TestFile {
+export function rustTestFile(rule: Rule, saved: SavedReplay, repoRoot: string, suffix: string): TestFile {
   const id = suffix.replace(/\W/g, '_');
   const calls = saved.calls ?? [];
   const used = [...new Set(calls.map(({ step }) => step))].sort((left, right) => left - right);
@@ -110,6 +127,6 @@ ${steps.join('\n')}
   const body = [withState(rule.declarations), ...used.flatMap((step) => recordsOf(inputOf(step), String(step))), ...functions, test].join('\n\n');
   const helpers = [stop ? LASTING_FAIL : FAIL, ...keeps ? [KEEP] : [], ...body.includes('block_on') ? [BLOCK_ON] : [], ...used.some((step) => usesAnyValue(inputOf(step))) ? [ANY_VALUE] : []];
   const name = `${basename(rule.file, '.rs')}_${id}.rs`;
-  const source = `#![allow(unused_imports, unused_variables, dead_code, redundant_semicolons)]\n\nextern crate std;\n\nuse super::*;\n${useLines(saved.rule.imports ?? [])}\n\n${[...helpers, body].join('\n\n')}\n`;
+  const source = `#![allow(unused_imports, unused_variables, dead_code, redundant_semicolons)]\n\nextern crate std;\n\nuse super::*;\n${hasNoStd(repoRoot, rule.file) ? `${NAMES}\n` : ''}${useLines(saved.rule.imports ?? [])}\n\n${[...helpers, body].join('\n\n')}\n`;
   return { name, source, missing: [], hint: `Rust runs it only after you add this to the end of ${rule.file}: #[cfg(test)] #[path = ${rustText(name)}] mod ${id};` };
 }

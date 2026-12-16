@@ -4090,10 +4090,10 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
       "contentHash": "sha256:976c36e40706fe6e7f19fe9858f015c7c728cf610527caca9b791a9a3b3cba0f"
     },
     "ownerClass": "user-toggleable-mod-package",
-    "description": "Find bugs in changed code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+    "description": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
     "accessibility": {
-      "label": "Find bugs in changed code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
-      "fallbackText": "Find bugs in changed code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+      "label": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+      "fallbackText": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
       "keyboardAccessible": true,
       "colorIndependent": true
     }
@@ -7805,10 +7805,10 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
       "contentHash": "sha256:976c36e40706fe6e7f19fe9858f015c7c728cf610527caca9b791a9a3b3cba0f"
     },
     "ownerClass": "user-toggleable-mod-package",
-    "description": "Find bugs in changed code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+    "description": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
     "accessibility": {
-      "label": "Find bugs in changed code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
-      "fallbackText": "Find bugs in changed code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+      "label": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+      "fallbackText": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
       "keyboardAccessible": true,
       "colorIndependent": true
     }

@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -26,7 +25,7 @@ export function createWorkspace(repoRoot: string): Workspace {
     const left: string[] = [];
     for (const path of checkouts) {
       // Forced twice, because an interrupted `worktree add` leaves the entry locked.
-      try { execFileSync('git', ['worktree', 'remove', '--force', '--force', path], { cwd: repoRoot, stdio: 'ignore' }); }
+      try { git(repoRoot, ['worktree', 'remove', '--force', '--force', path]); }
       catch { if (registered(path)) left.push(path); }
     }
     rmSync(root, { recursive: true, force: true });

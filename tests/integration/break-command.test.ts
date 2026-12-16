@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
@@ -9,6 +9,7 @@ import type { CommandContribution, CommandResult, Json, ModServices, OutputEvent
 import { engineLimits } from '../../packages/mod-break/src/engine-policy.js';
 import { createMod } from '../../packages/mod-break/src/implementation.js';
 import { readProjectFile, resolveLimits } from '../../packages/mod-break/src/project-file.js';
+import { resolveTarget } from '../../packages/mod-break/src/target.js';
 import { detectSandbox, runSandboxed } from '../../packages/support-worktree/src/index.js';
 import { BUG_LINE, CORRECT_LINE, EDITOR, undoRule } from '../fixtures/break-undo/rules.js';
 import { contextFor, createBreakFixture, scriptEngines } from '../helpers/break-fixture.js';
@@ -152,5 +153,15 @@ describe('the agon break command', () => {
     expect(resolveLimits({}, project)).toEqual({ minutes: 10, runs: 50, memoryMb: 2048, rules: 3 });
     expect(project).not.toHaveProperty('commands');
     expect(project.notes).toHaveLength(4);
+
+    fixture.useEditor('correct');
+    const target = resolveTarget(fixture.repo, 'uncommitted', undefined);
+    const [script, marker] = [join(fixture.root, 'driver.sh'), join(fixture.root, 'driver-ran')];
+    writeFileSync(script, `#!/bin/sh\ntouch ${marker}\n`, { mode: 0o755 });
+    writeFileSync(join(fixture.repo, '.git/info/attributes'), '*.ts diff=own\n');
+    for (const [key, value] of [['diff.external', script], ['diff.own.textconv', script], ['diff.noprefix', 'true'], ['color.ui', 'always']] as const) fixture.git('config', key, value);
+    expect(resolveTarget(fixture.repo, 'uncommitted', undefined)).toEqual(target);
+    expect(Object.keys(resolveTarget(fixture.repo, `commit:${fixture.commit('rewrite')}`, undefined).modules)).toEqual([EDITOR]);
+    expect(existsSync(marker)).toBe(false);
   });
 });

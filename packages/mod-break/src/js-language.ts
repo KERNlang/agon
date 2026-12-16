@@ -20,7 +20,7 @@ function instructions(git: boolean): string {
 - Functions of this fast-check version, and no others: ${FAST_CHECK_FUNCTIONS}.
 - Module-level state survives between examples, so reset it in "setup".
 - There is no network and no file access outside tmp and the home folder of the test. ${git
-    ? 'The only program that can start is git, called by name without a shell; repositories must be created inside tmp, and git hooks and aliases cannot start programs.'
+    ? 'The only program that can start is git, called by name without a shell; repositories must be created inside tmp, and git hooks and aliases do not work.'
     : 'No new process can start.'} Code that needs more cannot be tested.
 - Do not use the clock, random numbers, or file times in compared values. A failure must repeat exactly.`;
 }

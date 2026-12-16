@@ -1,30 +1,22 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { basename } from 'node:path';
 
 import { programGuarantees } from '@kernlang/agon-support-worktree';
 
-import { applyFiles, copyFor, filesOf, textOf } from './build-copy.js';
+import { filesOf, textOf } from './build-copy.js';
 import type { SourceTree } from './bundle.js';
 import { callersIn } from './callers.js';
 import type { ImportSyntax } from './callers.js';
-import { compile, DOTNET_ENV, majorOf, prepareTools, printed, readOutput, referencesIn, runMsbuild, sdkFor } from './csharp-build.js';
-import type { CsharpBuild } from './csharp-build.js';
 import { CSHARP_DRIVER } from './csharp-driver.js';
-import { RULE_PROGRAM } from './csharp-project.js';
+import { buildProgram, placeOf, startOf } from './csharp-place.js';
+import type { Place } from './csharp-place.js';
 import { csharpRuleFile } from './csharp-rule.js';
 import type { CsharpRule } from './csharp-rule.js';
-import { csharpTestFile } from './csharp-test-file.js';
-import { findDotnet, platformFor, usableFrameworks } from './csharp-toolchain.js';
-import type { Platform } from './csharp-toolchain.js';
+import { csharpTestFile, tryCsharpTestFile } from './csharp-test-file.js';
 import { runDriver } from './driver-run.js';
-import { nextBoxName } from './execute.js';
 import type { Runner } from './execute.js';
 import { INPUT_INSTRUCTIONS } from './inputs.js';
 import type { BuildResult, Examined, LanguageSupport } from './language.js';
 import { REACH_PREFIX } from './prove.js';
-
-const RULE_FILE = `${RULE_PROGRAM}.dll`;
-const CONFIG_FILE = `${RULE_PROGRAM}.runtimeconfig.json`;
 
 const RULE_FORMAT = `{
   "kind": "invariant" or "no-crash",
@@ -49,100 +41,12 @@ const instructions = (): string => `- All code is C# and is compiled into an ass
 
 const EMPTY_RULE: CsharpRule = { setup: '', check: '', teardown: '', steps: [] };
 
-/** One project and the framework it is built for. */
-interface Place { readonly build: CsharpBuild; readonly project: string; readonly framework: string; readonly platform: Platform }
-
-const places = new WeakMap<SourceTree, Map<string, Place | string>>();
-
-/** The closest project file above a file. A text with a space says why there is none. */
-function projectOf(tree: SourceTree, path: string): { readonly project: string } | string {
-  for (let folder = dirname(path); ; folder = dirname(folder)) {
-    const found = [...tree.files].filter((file) => file.endsWith('.csproj') && dirname(file) === folder);
-    if (found.length > 1) return `${folder} has more than one project file`;
-    if (found.length === 1) return { project: found[0]! };
-    if (folder === '.') return 'no .csproj file was found above it';
-  }
-}
-
-async function restoreProject(build: CsharpBuild, runner: Runner, tree: SourceTree, project: string, all: readonly string[], framework: string): Promise<string | null> {
-  const restored = await runMsbuild(build, runner, project, ['restore']);
-  if (restored.ok) return null;
-  const missing = [...new Set([...restored.output.matchAll(/error NU110[1-3]: Unable to find package ([\w-]+(?:\.[\w-]+)*)/g)].map(([, name]) => name))];
-  const tool = missing.length > 0 ? null : /The SDK '([^']+)' specified could not be found/.exec(restored.output)?.[1];
-  if (missing.length === 0 && !tool) return restored.reason;
-  const only = all.length > 1 && all.some((name) => usableFrameworks([name], majorOf(build.sdk), () => true).length === 0) ? ` -p:TargetFrameworks=${framework}` : '';
-  return `a NuGet package is not downloaded (${tool ?? missing.slice(0, 5).join(', ')}), and Agon downloads nothing. Run this once: dotnet restore "${join(tree.repoRoot, project)}"${only}`;
-}
-
-async function findPlace(tree: SourceTree, project: string, runner: Runner): Promise<Place | string> {
-  if (!/<Project\b[^>]*\bSdk=|<Sdk\b|<Import\b[^>]*\bSdk=/.test(textOf(filesOf(tree), project))) return `${project} has the old project format, which only Visual Studio on Windows can build`;
-  const dotnet = findDotnet(tree.repoRoot);
-  if (typeof dotnet === 'string') return dotnet;
-  const copy = copyFor(runner, 'csharp');
-  applyFiles(copy, tree);
-  const sdk = await sdkFor(dotnet, tree, copy, runner, dirname(project));
-  if (typeof sdk === 'string') return sdk;
-  const major = majorOf(sdk);
-  const newest = platformFor(dotnet, major);
-  if (!newest) return `.NET SDK ${sdk.version} has no reference assemblies or no runtime for net${major}.0`;
-  const build = await prepareTools(dotnet, sdk, newest, copy, runner);
-  if (typeof build === 'string') return build;
-  const described = await runMsbuild(build, runner, project, ['msbuild', '-t:AgonFrameworks']);
-  if (!described.ok) return described.reason;
-  const all = [...new Set(printed(described.output, 'frameworks').flatMap((line) => decodeURIComponent(line).split(';')).map((name) => name.trim()).filter(Boolean))];
-  const framework = usableFrameworks(all, major, (entry) => platformFor(dotnet, entry) !== null)[0];
-  if (!framework) return `${project} is made for ${all.join(', ') || 'no framework'}, and the installed .NET SDK ${sdk.version} can build only up to net${major}.0, without Windows, phone and browser variants`;
-  const problem = await restoreProject(build, runner, tree, project, all, framework);
-  return problem ?? { build, project, framework, platform: platformFor(dotnet, Number(/^net(\d+)\.0$/.exec(framework)?.[1] ?? major)) ?? newest };
-}
-
-async function placeOf(tree: SourceTree, path: string, runner: Runner): Promise<Place | string> {
-  const found = projectOf(tree, path);
-  if (typeof found === 'string') return found;
-  const known = places.get(tree) ?? new Map<string, Place | string>();
-  places.set(tree, known);
-  const place = known.get(found.project) ?? await findPlace(tree, found.project, runner);
-  known.set(found.project, place);
-  return place;
-}
-
-const nameOf = (path: string): string => basename(path).toLowerCase();
-
-async function buildRule(tree: SourceTree, path: string, rule: CsharpRule, runner: Runner, replaced?: ReadonlyMap<string, string>): Promise<BuildResult> {
-  const place = await placeOf(tree, path, runner);
-  if (typeof place === 'string') return { ok: false, reason: place };
-  const { build, project, framework, platform } = place;
-  const { copy, tools, packages, dotnet } = build;
-  applyFiles(copy, tree, replaced);
-  const built = await runMsbuild(build, runner, project, ['build', '--no-restore', '-f', framework], { AgonFile: join(copy.folder, path) });
-  if (!built.ok) return { ok: false, reason: built.reason };
-  if (printed(built.output, 'source').length === 0) return { ok: false, reason: 'it is not part of the build on this system' };
-  const output = printed(built.output, 'output')[0];
-  if (!output) return { ok: false, reason: 'the C# build named no output' };
-  const used = printed(built.output, 'reference');
-  const isWeb = platform.webReferences !== null && used.some((reference) => reference.includes('/Microsoft.AspNetCore.App.Ref/'));
-  const own = [...referencesIn(platform.references), ...isWeb ? referencesIn(platform.webReferences!) : []];
-  const known = new Set(own.map(nameOf));
-  const folder = join(runner.root, `rule-${nextBoxName()}`);
-  mkdirSync(folder, { mode: 0o700 });
-  const sources = { 'rule.cs': csharpRuleFile(rule, textOf(filesOf(tree), path)), 'driver.cs': CSHARP_DRIVER };
-  for (const [name, content] of Object.entries(sources)) writeFileSync(join(folder, name), content);
-  const compiled = await compile(build, runner, 'exe', Object.keys(sources).map((name) => join(folder, name)), [...own, ...used.filter((reference) => !known.has(nameOf(reference)))], [tools, folder, copy.target, packages, dotnet.root]);
-  if (!compiled.ok) return { ok: false, reason: compiled.reason };
-  const config = { runtimeOptions: { framework: { name: isWeb ? 'Microsoft.AspNetCore.App' : 'Microsoft.NETCore.App', version: platform.version }, configProperties: { 'System.GC.Server': false } } };
-  return { ok: true, program: { ...readOutput(copy, output), [RULE_FILE]: compiled.program!, [CONFIG_FILE]: JSON.stringify(config) } };
-}
+const buildRule = (tree: SourceTree, path: string, rule: CsharpRule, runner: Runner, replaced?: ReadonlyMap<string, string>): Promise<BuildResult> =>
+  buildProgram(tree, path, { 'rule.cs': csharpRuleFile(rule, textOf(filesOf(tree), path)), 'driver.cs': CSHARP_DRIVER }, runner, replaced);
 
 const prepare: LanguageSupport['prepare'] = (runner, program, rule) => {
-  const dotnet = findDotnet();
-  if (typeof dotnet === 'string') throw new Error(dotnet);
-  const folder = join(runner.root, `program-${nextBoxName()}`);
-  mkdirSync(folder, { mode: 0o700 });
-  for (const [name, content] of Object.entries(program)) writeFileSync(join(folder, name), content);
-  return (parameters) => runDriver(runner, rule, {
-    program: (boxDir) => ({ program: dotnet.program, args: ['exec', join(folder, RULE_FILE)], boxDir, read: [dotnet.root, folder], env: { ...DOTNET_ENV, DOTNET_ROOT: dotnet.root } }),
-    refusalsInText: false,
-  }, parameters);
+  const start = startOf(runner, program);
+  return (parameters) => runDriver(runner, rule, { program: start, refusalsInText: false }, parameters);
 };
 
 async function problemWith(tree: SourceTree, path: string, runner: Runner): Promise<string | null> {
@@ -202,7 +106,8 @@ export const CSHARP_SUPPORT: LanguageSupport = {
   callersOf: (tree, changed, sources, maxChars) => callersIn(SYNTAX, tree, changed, sources, maxChars),
   isTestOf: (path, source, changed) => /Tests?\.cs$/.test(path) && changed.some((file) => new RegExp(`\\b${withoutEnding(file).replace(/\W/g, '\\W')}\\b`).test(source) || withoutEnding(path) === withoutEnding(file)),
   guarantees: ({ kind }) => [
-    'build logic and source generators of the project and of its packages run in a separate, locked build step: without network, secrets or host variables; it reads a copy of the checkout, the .NET SDK and downloaded packages, writes only to temporary folders and cannot start any process',
+    `build logic and source generators of the project and of its packages run in a separate, locked build step: without network, secrets or host variables; it reads a copy of the checkout, the .NET SDK and downloaded packages, writes only to temporary folders and ${kind === 'bwrap'
+      ? 'can start any program it can read, but only inside the sandbox, and all of them end with it' : 'cannot start any process'}`,
     'code that runs in the build step could change the program under test, and with it the result',
     'a rule then reads only system files, .NET and its own program', ...programGuarantees(kind),
     'C# code is watched for the exceptions that a refused call raises; native code is not',
@@ -215,5 +120,5 @@ export const CSHARP_SUPPORT: LanguageSupport = {
     functionAt: csharpFunctionAt, crash: 'if (true) throw new global::System.Exception("planted");',
     reach: (line) => `if (global::System.AppDomain.CurrentDomain.GetData("${REACH_PREFIX}${line}") == null) { global::System.AppDomain.CurrentDomain.SetData("${REACH_PREFIX}${line}", ""); global::System.IO.File.WriteAllText("${REACH_PREFIX}${line}", ""); }`,
   },
-  testFile: (rule, saved, repoRoot, folder, suffix) => csharpTestFile(rule, saved, repoRoot, folder, suffix),
+  testFile: csharpTestFile, tryTestFile: tryCsharpTestFile,
 };

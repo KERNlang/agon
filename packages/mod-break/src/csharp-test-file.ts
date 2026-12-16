@@ -1,14 +1,21 @@
-import { readdirSync } from 'node:fs';
+import { mkdirSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
 
+import { runProgramSandboxed } from '@kernlang/agon-support-worktree';
+
+import type { SourceTree } from './bundle.js';
 import { readContainedText } from './contained-read.js';
+import { buildProgram, startOf } from './csharp-place.js';
 import { call, csharpCondition, csharpText, csharpType, csharpValue, method, namespaceOf, recordsOf, usingLines, withState } from './csharp-rule.js';
+import { nextBoxName, processLimits, STOP_REASONS, testRunOf } from './execute.js';
+import type { Runner, TestRun } from './execute.js';
 import type { InputSpec } from './inputs.js';
 import type { TestFile } from './language.js';
 import type { SavedReplay } from './replay.js';
 import type { Rule } from './rules.js';
 
 const MAX_DEPTH = 6;
+const FAILED = 'agon-kept-test: ';
 const FRAMEWORKS = [
   { packages: /"xunit(?:\.v3)?"/i, using: 'Xunit', onClass: '', onMethod: '[Fact]' },
   { packages: /"NUnit"/i, using: 'NUnit.Framework', onClass: '[TestFixture]\n', onMethod: '[Test]' },
@@ -113,5 +120,31 @@ ${steps.join('\n').replace(/^/gm, ' '.repeat(12))}
 }`;
   const name = relative(folder, join(dirname(path), `${basename(rule.file, '.cs')}_${id}Tests.cs`));
   const text = `#nullable disable\n${usingLines([...saved.rule.imports ?? [], framework.using, `static ${namespace ? `${namespace}.` : ''}${helpers}`], source)}\n\n${namespace ? `namespace ${namespace}\n{\n${body}\n}` : body}\n`;
-  return { name, source: text, missing: [], hint: `If the compiler cannot reach an internal member, add this to the tested project: [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("${basename(path, '.csproj')}")]` };
+  return { name, source: text, missing: [] };
+}
+
+/** Test runners start programs of their own, so a small program calls the test of the built test project instead. */
+const caller = (source: string): string => {
+  const namespace = namespaceOf(source);
+  return `static class AgonKeptTest
+{
+    static int Main()
+    {
+        try { new global::${namespace ? `${namespace}.` : ''}${/^\s*public class (Kept_\w+)/m.exec(source)![1]!}().Repeats().GetAwaiter().GetResult(); return 0; }
+        catch (global::System.Exception error) { global::System.Console.Error.WriteLine("${FAILED}" + error); return 1; }
+    }
+}
+`;
+};
+
+export async function tryCsharpTestFile(tree: SourceTree, _rule: Rule, path: string, source: string, runner: Runner): Promise<TestRun> {
+  const built = await buildProgram(tree, path, { 'test.cs': caller(source) }, runner, new Map([[path, source]]));
+  if (!built.ok) {
+    throw new Error(`${built.reason}${/\bCS0122\b/.test(built.reason) ? `. If the tests may use internal members, add [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("NAME OF THE TEST PROJECT")] to the tested project` : ''}`);
+  }
+  const boxDir = join(runner.root, nextBoxName());
+  mkdirSync(boxDir, { mode: 0o700 });
+  const run = await runProgramSandboxed(runner.sandbox, startOf(runner, built.program)(boxDir), { timeoutMs: processLimits(runner).timeoutMs, memoryMb: runner.memoryMb, signal: runner.signal });
+  if (run.stopped) throw new Error(STOP_REASONS[run.stopped]);
+  return testRunOf(run, { stderr: new RegExp(`^(?:${FAILED}|Process terminated|Unhandled exception)`, 'm') });
 }

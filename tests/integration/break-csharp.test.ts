@@ -5,35 +5,25 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { applyFiles, copyFor } from '../../packages/mod-break/src/build-copy.js';
-import { readSourceTree } from '../../packages/mod-break/src/bundle.js';
-import { prepareTools, printed, readOutput, runMsbuild } from '../../packages/mod-break/src/csharp-build.js';
-import { findDotnet, platformFor } from '../../packages/mod-break/src/csharp-toolchain.js';
+import { readOutput } from '../../packages/mod-break/src/csharp-build.js';
+import { onCurrentCode } from '../../packages/mod-break/src/current-code.js';
+import type { TestRun } from '../../packages/mod-break/src/execute.js';
 import { replaySavedRun } from '../../packages/mod-break/src/index.js';
-import type { TestFile } from '../../packages/mod-break/src/language.js';
+import { keepAsTest } from '../../packages/mod-break/src/keep.js';
 import { supportById } from '../../packages/mod-break/src/languages.js';
-import { readReplay } from '../../packages/mod-break/src/replay.js';
+import type { RuleReport } from '../../packages/mod-break/src/report.js';
 import type { Rule } from '../../packages/mod-break/src/rules.js';
-import { detectSandbox, runProgramSandboxed } from '../../packages/support-worktree/src/index.js';
 import { assertRule, brokenInLibraryRule, brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hangRule, hostileRule, STOCK, stockRule, trickyRule, uselessRule, valuesRule } from '../fixtures/break-csharp/rules.js';
 import { contextFor, createCsharpFixture, processesMentioning, repositoryState, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture } from '../helpers/break-fixture.js';
 
 const REACH = { reachKind: 'documented', reachFile: STOCK, reachLine: 9, reachQuote: '/// <summary>Holds pieces for orders. Every piece is free, held by an order, or shipped.</summary>', reachHow: 'scripted' };
 const HOSTILE = resolve(import.meta.dirname, '../fixtures/break-csharp/hostile');
-const MAIN = `namespace Xunit { public class FactAttribute : System.Attribute { } }
-static class Start
-{
-    static async System.Threading.Tasks.Task Main()
-    {
-        foreach (var repeats in new System.Func<System.Threading.Tasks.Task>[] { new Shop.Kept_R1().Repeats, new Shop.Kept_R3().Repeats })
-        {
-            try { await repeats(); System.Console.WriteLine("passed"); }
-            catch (System.Exception error) { System.Console.WriteLine(error.Message); }
-        }
-    }
-}
-`;
+/** The test package is not downloaded here, so the project only names it. */
+const FACT = 'namespace Xunit { public class FactAttribute : System.Attribute { } }\n';
+/** bwrap cannot stop new programs, only keep them inside the sandbox. */
+const STARTS_STAY_LOCKED = process.platform === 'linux';
+const rulesOf = ({ runDir }: BreakFixture): Rule[] => JSON.parse(readFileSync(join(runDir, 'rules.json'), 'utf8')) as Rule[];
 
 describe('agon break on C# code', () => {
   let fixture: BreakFixture;
@@ -50,30 +40,24 @@ describe('agon break on C# code', () => {
     return { port: (server.address() as AddressInfo).port, connections: () => connections, close: () => server.close() };
   }
 
-  /** The test package is not downloaded here, so a small stand-in calls the test. */
-  async function runCsharpTest(...files: readonly TestFile[]): Promise<string[]> {
-    const [tree, dotnet, available] = [readSourceTree(fixture.repo, fixture.repo, 'HEAD', [], []), findDotnet(), await detectSandbox()];
-    if (typeof dotnet === 'string' || !available.ok) throw new Error('needs .NET and a sandbox');
-    const root = join(fixture.root, `kept-${Date.now()}`);
-    const boxDir = join(root, 'box');
-    mkdirSync(boxDir, { recursive: true });
-    const { signal } = new AbortController();
-    const runner = { sandbox: available.sandbox, root, memoryMb: 1024, processMs: 60_000, deadline: Date.now() + 60_000, signal };
-    const copy = copyFor(runner, 'csharp');
-    const [sdk, project] = [dotnet.sdks[0]!, 'Shop.Tests/Shop.Tests.csproj'];
-    const tests = readFileSync(join(fixture.repo, project), 'utf8').replace(/.*PackageReference.*\n/, '').replace('</TargetFramework>', '</TargetFramework><OutputType>Exe</OutputType>');
-    applyFiles(copy, tree, new Map([[project, tests], ...files.map(({ name, source }) => [join('Shop', name), source] as const), ['Shop.Tests/Start.cs', MAIN], [STOCK, readFileSync(join(fixture.repo, STOCK), 'utf8')]]));
-    const build = await prepareTools(dotnet, sdk, platformFor(dotnet, Number.parseInt(sdk.version, 10))!, copy, runner);
-    if (typeof build === 'string') throw new Error(build);
-    const built = await runMsbuild(build, runner, project, ['build']);
-    if (!built.ok) throw new Error(built.reason);
-    const program = join(printed(built.output, 'output')[0]!, 'Shop.Tests.dll');
-    const run = await runProgramSandboxed(available.sandbox, { program: dotnet.program, args: ['exec', program], boxDir, read: [dotnet.root, copy.target] }, { timeoutMs: 20_000, memoryMb: 1024, signal });
-    available.sandbox.close();
-    return run.stdout.trim().split('\n');
-  }
+  const keep = async ({ id, replay }: RuleReport): Promise<string> => {
+    const rule = rulesOf(fixture).find((entry) => entry.id === id)!;
+    return (await keepAsTest({ directory: replay!, runId: 'break-x', rule, outcome: 'BUG' }, fixture.repo, new AbortController().signal)).path;
+  };
+
+  /** What a kept test says about the code as it is now. */
+  const tryAgain = (path: string, id: string): Promise<TestRun> => {
+    const rule = rulesOf(fixture).find((entry) => entry.id === id)!;
+    const source = readFileSync(join(fixture.repo, path), 'utf8');
+    rmSync(join(fixture.repo, path));
+    return onCurrentCode(fixture.repo, [rule.file], 1024, { signal: new AbortController().signal }, (tree, runner) => supportById('cs').tryTestFile!(tree, rule, path, source, runner));
+  };
 
   it('C# bug is missed, not shrunk, or not replayable without the repository', async () => {
+    const tests = join(fixture.repo, 'Shop.Tests/Shop.Tests.csproj');
+    writeFileSync(tests, readFileSync(tests, 'utf8').replace(/<PackageReference.*"xunit".*\/>/, '<!-- "xunit" -->'));
+    writeFileSync(join(fixture.repo, 'Shop.Tests/Fact.cs'), FACT);
+    fixture.commit('tests without a package');
     fixture.useEditor('bug');
     const before = repositoryState(fixture);
     const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(BUG_LINE), uselessRule(BUG_LINE), trickyRule(BUG_LINE)] }, judge: { reach: REACH } }), { rules: 3 });
@@ -86,11 +70,10 @@ describe('agon break on C# code', () => {
       executed: ['hold({order: "a", amount: 1})', 'hold({order: "a", amount: 1})'],
     });
 
-    const rules = JSON.parse(readFileSync(join(fixture.runDir, 'rules.json'), 'utf8')) as Rule[];
-    const kept = [bug!, tricky!].map(({ id, replay }) => supportById('cs').testFile(rules.find((rule) => rule.id === id)!, readReplay(replay!), fixture.repo, join(fixture.repo, 'Shop'), id));
-    expect(await runCsharpTest(...kept)).toEqual(Array.from({ length: 2 }, () => 'pieces: expected 20, got 19'));
+    const kept = [await keep(bug!), await keep(tricky!)];
+    expect(kept).toEqual(['Shop.Tests/Stock_break_x_r1Tests.cs', 'Shop.Tests/Stock_break_x_r3Tests.cs']);
     fixture.useEditor('correct');
-    expect(await runCsharpTest(...kept)).toEqual(['passed', 'passed']);
+    for (const [index, id] of ['R1', 'R3'].entries()) expect(await tryAgain(kept[index]!, id)).toEqual({ failure: '', output: '\n' });
 
     rmSync(fixture.repo, { recursive: true });
     await expect(replaySavedRun(bug!.replay!, { signal: new AbortController().signal })).resolves.toEqual({ steps: bug!.executed, failure: bug!.failure });
@@ -146,7 +129,9 @@ describe('agon break on C# code', () => {
     const reached = stockRule(BUG_LINE, { check: '', steps: [{ name: 'look', run: 'fail("reached", null, Hostile.Reached);' }] });
     const report = await runFixture(fixture, scriptEngines({ maker: { rules: [reached] }, judge: { reach: REACH } }));
     server.close();
-    expect(report.rules[0]).toMatchObject({ failure: { code: 'reached', actual: '"write its own folder"' } });
+    const { code, actual } = report.rules[0]!.failure!;
+    const names = (JSON.parse(actual) as string).split(', ');
+    expect([code, ...names.filter((name) => !STARTS_STAY_LOCKED || !/^(?:start|spawn|run|leave) /.test(name))]).toEqual(['reached', 'write its own folder']);
     expect(report.isolation).toContainEqual(expect.stringContaining('build logic and source generators of the project and of its packages run in a separate, locked build step'));
     expect(server.connections()).toBe(0);
     expect(existsSync(join(outside, 'written'))).toBe(false);

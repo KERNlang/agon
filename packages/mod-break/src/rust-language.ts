@@ -1,9 +1,8 @@
-import { dirname, join, relative } from 'node:path';
+import { join, relative } from 'node:path';
 
 import { programGuarantees } from '@kernlang/agon-support-worktree';
 
-import { applyFiles, copyFor, filesOf, textOf } from './build-copy.js';
-import type { BuildCopy } from './build-copy.js';
+import { applyFiles, filesOf, textOf } from './build-copy.js';
 import type { SourceTree } from './bundle.js';
 import { callersIn } from './callers.js';
 import type { ImportSyntax } from './callers.js';
@@ -13,14 +12,14 @@ import { writeProgram } from './go-toolchain.js';
 import { INPUT_INSTRUCTIONS } from './inputs.js';
 import type { BuildResult, Examined, LanguageSupport } from './language.js';
 import { REACH_PREFIX } from './prove.js';
-import { packageFolder, PROGRAM_NAME, readPackage, readProgram, runCargo } from './rust-build.js';
-import type { CargoTarget, RustPackage } from './rust-build.js';
+import { PROGRAM_NAME, readProgram, runCargo } from './rust-build.js';
 import { rustDriver } from './rust-driver.js';
+import { isLibrary, placeOf, programOf, rememberVariant } from './rust-place.js';
+import type { Place, Variant } from './rust-place.js';
 import { rustRuleFile, rustText, suggestedImports } from './rust-rule.js';
 import type { RustRule } from './rust-rule.js';
 import { rustTestFile } from './rust-test-file.js';
-import { findRust } from './rust-toolchain.js';
-import type { RustToolchain } from './rust-toolchain.js';
+import { tryRustTestFile } from './rust-test-run.js';
 
 const PROGRAM_FILE = 'rule';
 const ADDED = { rule: '.agon/agon_rule.rs', driver: '.agon/agon_driver.rs', main: '.agon/agon_main.rs' } as const;
@@ -51,48 +50,6 @@ const instructions = (): string => `- All code is Rust and is compiled into a ch
 - Do not use the clock, random numbers, pointers, thread timing or the iteration order of HashMap and HashSet in compared values. A failure must repeat exactly.`;
 
 const EMPTY_RULE: RustRule = { setup: '', check: '', teardown: '', steps: [] };
-
-/** One way to build a file: its library or one of its programs, with or without all features. */
-interface Variant { readonly target: CargoTarget; readonly allFeatures: boolean }
-
-interface Place { readonly toolchain: RustToolchain; readonly copy: BuildCopy; readonly pack: RustPackage; readonly variants: readonly Variant[] }
-
-const places = new WeakMap<SourceTree, Map<string, Place>>();
-
-const programOf = (target: CargoTarget): string => isLibrary(target) ? PROGRAM_NAME : target.name;
-const isLibrary = ({ kind }: CargoTarget): boolean => kind.some((entry) => ['lib', 'rlib', 'dylib'].includes(entry));
-
-/** The library and programs that could contain the file, the likeliest first. A text says why there are none. */
-function targetsOf(copy: BuildCopy, { manifest }: RustPackage, path: string): CargoTarget[] | string {
-  const sourceOf = (target: CargoTarget): string => relative(copy.folder, target.src_path);
-  const rooted = manifest.targets.filter((target) => isLibrary(target) || target.kind.includes('bin'));
-  const own = rooted.filter((target) => sourceOf(target) === path);
-  if (own.length > 0) return own;
-  const inside = rooted.filter((target) => path.startsWith(`${dirname(sourceOf(target))}/`) || dirname(sourceOf(target)) === '.');
-  if (inside.length > 0) return inside.sort((left, right) => Number(isLibrary(right)) - Number(isLibrary(left)));
-  const other = manifest.targets.find((target) => target.kind.some((kind) => ['proc-macro', 'cdylib', 'staticlib'].includes(kind)));
-  if (other) return `its package is built only as ${other.kind.join(' and ')}, which no other Rust code can use`;
-  return 'it belongs to no library or program of its package';
-}
-
-async function placeOf(tree: SourceTree, path: string, runner: Runner): Promise<Place | string> {
-  const known = places.get(tree) ?? new Map<string, Place>();
-  places.set(tree, known);
-  const found = known.get(path);
-  if (found) return found;
-  const folder = packageFolder(tree, path);
-  if (folder === null) return 'no Cargo.toml was found above it';
-  const toolchain = findRust(tree, folder);
-  if (typeof toolchain === 'string') return toolchain;
-  const copy = copyFor(runner, 'rust');
-  const pack = await readPackage(toolchain, tree, copy, runner, folder);
-  if (typeof pack === 'string') return pack;
-  const targets = targetsOf(copy, pack, path);
-  if (typeof targets === 'string') return targets;
-  const place = { toolchain, copy, pack, variants: [false, true].flatMap((allFeatures) => targets.map((target) => ({ target, allFeatures }))) };
-  known.set(path, place);
-  return place;
-}
 
 const childModule = (file: string, declaration: string): string => `\n#[path = ${rustText(file)}]\n${declaration};\n`;
 
@@ -132,7 +89,7 @@ async function buildRule(tree: SourceTree, path: string, rule: RustRule, runner:
         'build', '--locked', '--offline', '--bin', programOf(variant.target), ...variant.allFeatures ? ['--all-features'] : [],
       ]);
       if (built.ok) {
-        places.get(tree)!.set(path, { ...place, variants: [variant] });
+        rememberVariant(tree, path, place, variant);
         return { ok: true, program: { [PROGRAM_FILE]: readProgram(copy, toolchain.triple, programOf(variant.target)) }, imports };
       }
       if (RULE_LEFT_OUT.test(built.errors)) break;
@@ -164,7 +121,7 @@ async function examine(tree: SourceTree, paths: readonly string[], runner: Runne
   for (const path of paths) {
     const problem = await problemWith(tree, path, runner);
     if (problem !== null) { unusable.push({ path, reason: `could not run: ${problem}` }); continue; }
-    const { toolchain, variants } = places.get(tree)!.get(path)!;
+    const { toolchain, variants } = await placeOf(tree, path, runner) as Place;
     notes.add(`Rust ${toolchain.version} was used, from ${toolchain.root}. Build scripts and macros of the project and its dependencies ran in the locked build step`);
     if (variants[0]!.allFeatures) notes.add(`${path} is only part of the build with all features of its package, so those were used`);
   }
@@ -208,8 +165,9 @@ export const RUST_SUPPORT: LanguageSupport = {
   isTestOf: (path, _source, changed) => path.endsWith('.rs') && changed.some((file) => inTests(path, file)),
   guarantees: ({ kind }) => [
     'build scripts and macros of the project and of its dependencies run in a separate, locked build step: without network, secrets or host variables; it reads a copy of the checkout, the Rust toolchain, downloaded dependencies and the linker with its system libraries',
-    'the build step writes only to temporary folders, and it starts only Cargo, the Rust compiler, the linker and programs that it built itself',
-    kind === 'bwrap' ? 'everything that the build step starts ends with it' : 'whatever the build step leaves running is found by its sandbox and killed',
+    `the build step writes only to temporary folders, and ${kind === 'bwrap'
+      ? 'can start any program it can read, but only inside the sandbox, and all of them end with it'
+      : 'can start only Cargo, the Rust compiler, the linker and programs that it built itself; whatever it leaves running is found by its sandbox and killed'}`,
     'code that runs in the build step could change the program under test, and with it the result',
     'a rule then reads only system files and its own program', ...programGuarantees(kind),
     'Rust code cannot be watched from inside: a refused call is noticed only when its error reaches the rule',
@@ -220,4 +178,5 @@ export const RUST_SUPPORT: LanguageSupport = {
   prepare,
   planting: { functionAt: rustFunctionAt, reach: (line) => `crate::agon_driver::agon_reach("${REACH_PREFIX}${line}");`, crash: 'if true { panic!("planted"); }' },
   testFile: (rule, saved, _repoRoot, _folder, suffix) => rustTestFile(rule, saved, suffix),
+  tryTestFile: tryRustTestFile,
 };

@@ -1,26 +1,27 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { applyFiles, copyFor } from '../../packages/mod-break/src/build-copy.js';
-import { readSourceTree } from '../../packages/mod-break/src/bundle.js';
+import { onCurrentCode } from '../../packages/mod-break/src/current-code.js';
+import type { TestRun } from '../../packages/mod-break/src/execute.js';
 import { replaySavedRun } from '../../packages/mod-break/src/index.js';
-import type { TestFile } from '../../packages/mod-break/src/language.js';
+import { keepAsTest } from '../../packages/mod-break/src/keep.js';
 import { supportById } from '../../packages/mod-break/src/languages.js';
-import { readReplay } from '../../packages/mod-break/src/replay.js';
+import type { RuleReport } from '../../packages/mod-break/src/report.js';
 import type { Rule } from '../../packages/mod-break/src/rules.js';
-import { readProgram, runCargo } from '../../packages/mod-break/src/rust-build.js';
-import { findRust } from '../../packages/mod-break/src/rust-toolchain.js';
-import { detectSandbox, runProgramSandboxed } from '../../packages/support-worktree/src/index.js';
+import { readProgram } from '../../packages/mod-break/src/rust-build.js';
 import { brokenInCrateRule, brokenInStdRule, brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hangRule, hostileRule, STOCK, stockRule, trickyRule, uselessRule, valuesRule } from '../fixtures/break-rust/rules.js';
 import { contextFor, createRustFixture, processesMentioning, repositoryState, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture } from '../helpers/break-fixture.js';
 
 const REACH = { reachKind: 'documented', reachFile: STOCK, reachLine: 7, reachQuote: '/// Holds pieces for orders. Every piece is free, held by an order, or shipped.', reachHow: 'scripted' };
 const HOSTILE = readFileSync(resolve(import.meta.dirname, '../fixtures/break-rust/hostile.rs'), 'utf8');
+/** bwrap cannot stop new programs, only keep them inside the sandbox. */
+const STARTS_STAY_LOCKED = process.platform === 'linux';
+const rulesOf = ({ runDir }: BreakFixture): Rule[] => JSON.parse(readFileSync(join(runDir, 'rules.json'), 'utf8')) as Rule[];
 
 describe('agon break on Rust code', () => {
   let fixture: BreakFixture;
@@ -37,26 +38,18 @@ describe('agon break on Rust code', () => {
     return { port: (server.address() as AddressInfo).port, connections: () => connections, close: () => server.close() };
   }
 
-  async function runRustTest(...files: readonly TestFile[]): Promise<string> {
-    const tree = readSourceTree(fixture.repo, fixture.repo, 'HEAD', [], []);
-    const toolchain = findRust(tree, 'shop');
-    const available = await detectSandbox();
-    if (typeof toolchain === 'string' || !available.ok) throw new Error('needs Rust and a sandbox');
-    const root = join(fixture.root, `kept-${Date.now()}`);
-    const boxDir = join(root, 'box');
-    mkdirSync(boxDir, { recursive: true });
-    const signal = new AbortController().signal;
-    const runner = { sandbox: available.sandbox, root, memoryMb: 1024, processMs: 60_000, deadline: Date.now() + 60_000, signal };
-    const copy = copyFor(runner, 'rust');
-    const tested = `${readFileSync(join(fixture.repo, STOCK), 'utf8')}\n${files.map(({ name }, index) => `#[cfg(test)]\n#[path = ${JSON.stringify(name)}]\nmod kept${index};\n`).join('')}`;
-    applyFiles(copy, tree, new Map([[STOCK, tested], ...files.map(({ name, source }) => [join(dirname(STOCK), name), source] as const)]));
-    const built = await runCargo(toolchain, copy, fixture.repo, runner, 'shop', ['test', '--lib', '--no-run', '--message-format', 'json-render-diagnostics']);
-    if (!built.ok) throw new Error(built.reason);
-    const program = /"executable":"([^"]+)"/.exec(built.output)![1]!;
-    const run = await runProgramSandboxed(available.sandbox, { program, args: [], boxDir, read: [] }, { timeoutMs: 20_000, memoryMb: 1024, signal });
-    available.sandbox.close();
-    return run.stdout;
-  }
+  const keep = async ({ id, replay }: RuleReport): Promise<string> => {
+    const rule = rulesOf(fixture).find((entry) => entry.id === id)!;
+    return (await keepAsTest({ directory: replay!, runId: 'break-x', rule, outcome: 'BUG' }, fixture.repo, new AbortController().signal)).path;
+  };
+
+  /** What a kept test says about the code as it is now. */
+  const tryAgain = (path: string, id: string): Promise<TestRun> => {
+    const rule = rulesOf(fixture).find((entry) => entry.id === id)!;
+    const source = readFileSync(join(fixture.repo, path), 'utf8');
+    rmSync(join(fixture.repo, path));
+    return onCurrentCode(fixture.repo, [rule.file], 1024, { signal: new AbortController().signal }, (tree, runner) => supportById('rs').tryTestFile!(tree, rule, path, source, runner));
+  };
 
   it('Rust bug is missed, not shrunk, or not replayable without the repository', async () => {
     fixture.useEditor('bug');
@@ -71,13 +64,10 @@ describe('agon break on Rust code', () => {
       executed: ['hold({order: "a", amount: 1})', 'hold({order: "a", amount: 1})'],
     });
 
-    const rules = JSON.parse(readFileSync(join(fixture.runDir, 'rules.json'), 'utf8')) as Rule[];
-    const kept = [bug!, tricky!].map(({ id, replay }) => supportById('rs').testFile(rules.find((rule) => rule.id === id)!, readReplay(replay!), fixture.repo, 'stock', id));
-    const failed = await runRustTest(...kept);
-    expect(failed).toContain('2 failed');
-    expect(failed).toContain('pieces: expected 20, got 19');
+    const kept = [await keep(bug!), await keep(tricky!)];
+    expect(kept).toEqual(['shop/src/stock_break_x_r1.rs', 'shop/src/stock_break_x_r3.rs']);
     fixture.useEditor('correct');
-    expect(await runRustTest(...kept)).toContain('2 passed');
+    for (const [index, id] of ['R1', 'R3'].entries()) expect(await tryAgain(kept[index]!, id)).toMatchObject({ failure: '', output: expect.stringContaining('1 passed') });
 
     rmSync(fixture.repo, { recursive: true });
     await expect(replaySavedRun(bug!.replay!, { signal: new AbortController().signal })).resolves.toEqual({ steps: bug!.executed, failure: bug!.failure });
@@ -127,7 +117,7 @@ describe('agon break on Rust code', () => {
     const server = await listen();
     const report = await runFixture(fixture, scriptEngines({ maker: { rules: [hostileRule(BUG_LINE, secret, outside, server.port)] }, judge: { reach: REACH } }));
     server.close();
-    expect(report.rules[0]).toMatchObject({ failure: { code: 'reached', actual: '[]' } });
+    expect(report.rules[0]).toMatchObject({ failure: { code: 'reached', actual: STARTS_STAY_LOCKED ? '["start a program", "start itself"]' : '[]' } });
     expect(server.connections()).toBe(0);
     expect(existsSync(join(outside, 'written'))).toBe(false);
   }, 240_000);

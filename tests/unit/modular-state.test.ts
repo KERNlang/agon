@@ -15,14 +15,14 @@ const NOW = '2026-08-23T20:00:00.000Z';
 const pkg = (id: string): string => `agon.${id}`;
 
 describe('Modular Agon desired state and profiles', () => {
-  it('builds a full-compatible explicit state for all 36 first-party mods', () => {
+  it('builds a full-compatible explicit state for all 37 first-party mods', () => {
     const catalog = createFirstPartyModCatalog();
     const state = createFullCompatDesiredState(catalog, NOW);
-    expect(state.selected).toHaveLength(36);
+    expect(state.selected).toHaveLength(37);
     expect(state.disabled).toEqual([]);
     expect(state.profile?.id).toBe('full-compat');
     expect(state.profile?.selected).toEqual(state.selected);
-    expect(new Set(state.selected).size).toBe(36);
+    expect(new Set(state.selected).size).toBe(37);
     expect(Object.isFrozen(state)).toBe(true);
   });
 

@@ -500,6 +500,21 @@
       "assignmentHash": "sha256:98dac667b38fb85225dac70f58e8fbcdb0f7b45b520509281f5c0060dff00f77",
       "compatibilityAdapter": "legacy runtime injected per invocation; no global bridge",
       "rollback": "select the retained S4 subject; legacy runtime remains authoritative"
+    },
+    {
+      "id": "@kernlang/agon-mod-break",
+      "modId": "agon.break",
+      "dependencies": [
+        "@kernlang/agon-mod-api",
+        "@kernlang/agon-support-engine-runtime",
+        "@kernlang/agon-support-persistence",
+        "@kernlang/agon-support-verification",
+        "@kernlang/agon-support-worktree"
+      ],
+      "assignments": 0,
+      "assignmentHash": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "compatibilityAdapter": "legacy runtime injected per invocation; no global bridge",
+      "rollback": "select the retained S4 subject; legacy runtime remains authoritative"
     }
   ],
   "assignments": [
@@ -7995,7 +8010,7 @@
     }
   ],
   "counts": {
-    "packages": 36,
+    "packages": 37,
     "assignments": 349,
     "categories": {
       "builtinCommandMetadata": 34,

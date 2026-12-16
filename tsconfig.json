@@ -159,6 +159,9 @@
     },
     {
       "path": "packages/mod-routing-docs"
+    },
+    {
+      "path": "packages/mod-break"
     }
   ]
 }

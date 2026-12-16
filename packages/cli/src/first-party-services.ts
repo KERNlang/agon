@@ -2,7 +2,7 @@ import { resolveExplicitReviewEngines } from '@kernlang/agon-support-verificatio
 import { resolveCurrentIdentities } from '@kernlang/agon-support-engine-runtime';
 import { cliRunRecordHost } from './run-record-host.js';
 import { patchApplicationHost } from './patch-application-host.js';
-import { EngineRegistry, buildKernContextSpine, createRunDir, describeModEngines, eventLogFlush, getRatings, loadConfig, modDispatchCeilingSeconds, modDispatchFields, modDispatchMaxTokens, modDispatchTimeoutSeconds, modEngineBackend, pickTopRatedEngine, printRunSummary, scanProjectContext, setSessionRoot } from '@kernlang/agon-core';
+import { EngineRegistry, buildKernContextSpine, createRunDir, describeModEnginesWithLockdown, eventLogFlush, getRatings, loadConfig, modDispatchCeilingSeconds, modDispatchFields, modDispatchMaxTokens, modDispatchTimeoutSeconds, modEngineBackend, pickTopRatedEngine, printRunSummary, scanProjectContext, setSessionRoot } from '@kernlang/agon-core';
 import { createCliAdapter } from '@kernlang/agon-adapter-cli';
 import { createForgeHostServices } from '@kernlang/agon-core';
 import { createSessionWorktree, findSessionWorktree, worktreePathFor, rehydrateSessionWorktree } from '@kernlang/agon-core';
@@ -383,7 +383,7 @@ export function createCliEngineServices(): ModServices['engines'] {
       const maxTokens = modDispatchMaxTokens(mode, options?.maxTokens, config, engine);
       const timeoutSeconds = Math.max(1, modDispatchTimeoutSeconds(mode, options?.timeoutSeconds, config, options?.maxWallSeconds) ?? 120);
       const ceilingSeconds = modDispatchCeilingSeconds(mode, modEngineBackend(registry, engine), Math.max(timeoutSeconds, Number(engine.timeout) || 0), config, options?.maxWallSeconds);
-      const result = await createCliAdapter(registry).dispatch({ engine, prompt, cwd: context.cwd, mode, timeout: timeoutSeconds, outputDir, systemPrompt: options?.systemPrompt, textOnly: options?.textOnly, signal: context.signal, ...(maxTokens !== undefined ? { maxTokens } : {}), ...(ceilingSeconds !== undefined ? { maxWallSeconds: ceilingSeconds } : {}) });
+      const result = await createCliAdapter(registry).dispatch({ engine, prompt, cwd: context.cwd, mode, timeout: timeoutSeconds, outputDir, systemPrompt: options?.systemPrompt, textOnly: options?.textOnly, lockdown: options?.lockdown, model: options?.model, signal: context.signal, ...(maxTokens !== undefined ? { maxTokens } : {}), ...(ceilingSeconds !== undefined ? { maxWallSeconds: ceilingSeconds } : {}) });
       const accounting = result.usage ? tracker.record(engine.id, { usage: result.usage }) : undefined;
       return { engineId: engine.id, exitCode: result.exitCode, stdout: result.stdout, stderr: result.stderr, durationMs: result.durationMs, timedOut: result.timedOut, outputDir,
         ...(accounting ? { costUsd: accounting.costUsd, costSource: accounting.source } : {}),
@@ -392,7 +392,7 @@ export function createCliEngineServices(): ModServices['engines'] {
     async describe(engineIds: readonly string[], context: Parameters<ModServices['engines']['dispatch']>[2]) {
       context.signal.throwIfAborted();
       const registry = new EngineRegistry(); registry.load(resolveBuiltinEnginesDir());
-      return describeModEngines(registry, engineIds);
+      return describeModEnginesWithLockdown(registry, engineIds);
     },
   });
 }

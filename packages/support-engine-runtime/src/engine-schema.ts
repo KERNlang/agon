@@ -146,6 +146,21 @@ export const IsolationHintsSchema = z.object({
   repoConfigGuard: z.object({ args: z.array(z.string()), env: z.record(z.string(), z.string()).optional() }).optional(),
 });
 
+export const EngineLockdownSchema = z.object({
+  args: z.array(z.string()),
+  envelope: z.literal('event-stream').optional(),
+  modelFlag: z.string().min(1),
+  env: z.record(z.string(), z.string()).optional(),
+  login: z.object({
+    folder: z.string().regex(/^~\/\.[\w-][\w.-]*(\/[\w-][\w.-]*)*$/, 'the login folder must be a hidden folder in the home folder, such as ~/.name'),
+    read: z.array(z.string().regex(/^[\w.-]*[\w-][\w.-]*$/, 'login files must be plain file names')).min(1),
+    write: z.array(z.string().regex(/^[\w.-]*[\w-][\w.-]*\*?$/, 'login files must be plain file names, with * only at the end')).optional(),
+  }),
+  hosts: z.array(z.string().regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/, 'hosts must be full host names')).min(1),
+  machServices: z.array(z.string().regex(/^[\w.-]+$/)).optional(),
+  localServer: z.boolean().optional(),
+});
+
 // Proactive context-window budget. MUST be modelled here or Zod silently strips
 // it at load (z.object drops unknown keys), leaving every registry-loaded engine
 // with sessionBudget=undefined — which makes the pre-turn gate inert. Mirrors
@@ -223,6 +238,7 @@ export const EngineDefinitionSchema = z.object({
   api: ApiConfigSchema.optional(),
   companion: CompanionConfigSchema.optional(),
   isolationHints: IsolationHintsSchema.optional(),
+  lockdown: EngineLockdownSchema.optional(),
   sessionBudget: SessionBudgetSchema.optional(),
   cliModels: EngineCliModelConfigSchema.optional(),
 });

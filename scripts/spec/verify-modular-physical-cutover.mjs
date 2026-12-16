@@ -7,5 +7,5 @@ const rows=mods.map((id)=>{const short=id.replace('@kernlang/agon-mod-','');cons
 const physical=rows.filter((row)=>row.physical&&!row.compatibility);const remaining=rows.filter((row)=>!physical.includes(row));
 const receipt={schemaVersion:2,gate:'first-party-physical-package-coverage',scope:'implementation-presence-only',
   warning:'This gate does not prove legacy owner removal or generated-surface authority; verify-modular-kill-list.mjs owns that acceptance truth.',
-  passed:physical.length===36,counts:{target:36,physical:physical.length,remaining:remaining.length},physical:physical.map(({id})=>id),remaining};
+  passed:physical.length===37,counts:{target:37,physical:physical.length,remaining:remaining.length},physical:physical.map(({id})=>id),remaining};
 if(!process.argv.includes('--no-write'))writeFileSync(resolve(root,'docs/specs/evidence/modular-agon-physical-cutover.json'),JSON.stringify(receipt,null,2)+'\n');console.log(JSON.stringify(receipt,null,2));if(!receipt.passed)process.exitCode=1;

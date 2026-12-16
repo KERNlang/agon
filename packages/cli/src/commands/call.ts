@@ -12,7 +12,10 @@ import { fail, info } from '../blocks/output-format.js';
 
 import { resolveBuiltinEnginesDir } from '../lib/engines-dir.js';
 
-export interface CallCommandOptions {
+import { CALL_BREAK_FLAGS, callBreakArguments } from './call-break.js';
+import type { CallBreakOptions } from './call-break.js';
+
+export interface CallCommandOptions extends CallBreakOptions {
   workflow: string;
   input?: string;
   team?: boolean;
@@ -371,6 +374,8 @@ export function buildCallCommands(opts: CallCommandOptions): BuiltCallCommands {
       ...timeout,
       ...engines,
     ]);
+  } else if (workflow === 'break') {
+    commands.push(['break', ...(opts.input?.trim() ? [opts.input.trim()] : []), ...callBreakArguments(opts, opts.engineTimeout), ...engines]);
   } else if (workflow === 'doctor') {
     // Passthrough so external CLIs that standardize on `agon call <workflow>`
     // can reach the top-level doctor. `agon call doctor` -> `agon doctor`,
@@ -392,7 +397,7 @@ export function buildCallCommands(opts: CallCommandOptions): BuiltCallCommands {
     commands.push(['tribunal', `Review the pipeline result for: ${task}`, '--rounds', opts.rounds?.trim() || '1', ...tribunalMode, ...tribunalProtocol, ...timeout, ...engines]);
     return { cwd, commands, workflowMeta: { workflowId: spec.id, version: spec.version, planId: plan.logicalPlanId } };
   } else {
-    throw new Error(`Unknown call workflow: ${opts.workflow}. Use forge, brainstorm, synthesis, tribunal, council, campfire, think, nero, research, conquer, chrome, pipeline, review, goal, sanitize, naturalize, mutate, doctor, or a team-* workflow.`);
+    throw new Error(`Unknown call workflow: ${opts.workflow}. Use forge, brainstorm, synthesis, tribunal, council, campfire, think, nero, research, conquer, chrome, pipeline, review, goal, sanitize, naturalize, mutate, break, doctor, or a team-* workflow.`);
   }
 
   return { cwd, commands };
@@ -451,13 +456,14 @@ export const callCommand: any = defineCommand({
     description: 'Live bridge for external CLIs to run Agon modes',
   },
   args: {
+    ...Object.fromEntries(CALL_BREAK_FLAGS.map(({ option, kind, help }) => [option, { type: kind, description: help }])),
     ...Object.fromEntries(REVIEW_TREE_FLAGS.map(({ option, kind, help }) => [option, {
       type: kind === 'switch' ? 'boolean' : 'string',
       description: `review: ${help}`,
     }])),
     workflow: {
       type: 'positional',
-      description: 'Workflow: forge, brainstorm, synthesis, tribunal, council, campfire, think, nero, research, conquer, chrome, pipeline, review, goal, sanitize, naturalize, mutate, doctor, or team-*',
+      description: 'Workflow: forge, brainstorm, synthesis, tribunal, council, campfire, think, nero, research, conquer, chrome, pipeline, review, goal, sanitize, naturalize, mutate, break, doctor, or team-*',
       required: true,
     },
     input: {
@@ -670,7 +676,7 @@ export const callCommand: any = defineCommand({
         lens: args.lens,
         build: args.build,
         test: args.test,
-        ...Object.fromEntries(REVIEW_TREE_FLAGS.map(({ option }) => [option, args[option]])),
+        ...Object.fromEntries([...CALL_BREAK_FLAGS, ...REVIEW_TREE_FLAGS].map(({ option }) => [option, args[option]])),
       });
     } catch (err) {
       exitWithFailure(err instanceof Error ? err.message : String(err));
@@ -681,10 +687,10 @@ export const callCommand: any = defineCommand({
       exitWithFailure('Unable to resolve current Agon CLI entry script.');
     }
 
-    if (!args.jsonl) {
-      info(`Agon call: ${built.commands.map((cmd) => cmd[0]).join(' -> ')}`);
-    } else {
+    if (args.jsonl) {
       writeJsonl({ type: 'agon.call.start', commands: built.commands, cwd: built.cwd, workflow: built.workflowMeta });
+    } else if (!args.json) {
+      info(`Agon call: ${built.commands.map((cmd) => cmd[0]).join(' -> ')}`);
     }
 
     let workflowRun: WorkflowRun | null = null;

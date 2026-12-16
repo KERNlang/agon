@@ -435,6 +435,13 @@ describe('agon call command mapping', () => {
     ]);
   });
 
+  it('routes break with its id options and without inventing a target', () => {
+    expect(buildCallCommands({ workflow: 'break', replay: 'break-1/R1', current: true, json: true, engines: 'a,b' }).commands)
+      .toEqual([['break', '--replay', 'break-1/R1', '--current', '--json', '--engines', 'a,b']]);
+    expect(buildCallCommands({ workflow: 'break', replay: '' }).commands).toEqual([['break', '--replay', '']]);
+    expect(() => buildCallCommands({ workflow: 'break', engineTimeout: '900' })).toThrow('--minutes');
+  });
+
   it('routes mutate in diff mode with no positional, forwarding engines and timeout', () => {
     expect(buildCallCommands({
       workflow: 'mutate',

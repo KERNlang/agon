@@ -112,7 +112,7 @@ const receipt = {
   subject: { ...(subjectKind === 'index' ? indexSubject : commitSubject), hash: expectedHash, indexHash, commitHash, indexEqualsCommit: indexHash === commitHash },
   contamination,
   graph: { packages: packageMap.packages.length, ...graph },
-  firstPartyPackages: 36,
+  firstPartyPackages: 37,
   migration: { assignments: migration.counts.assignments, counts: migration.counts },
   behaviorAudit,
   performance,
@@ -125,9 +125,9 @@ receipt.passed = noContamination
   && exactCommit
   && reviewEvidence.passed
   && graph.duplicateEdges.length === 0
-  && graph.uniqueEdges === 158
+  && graph.uniqueEdges === 163
   && performance.passed === true
-  && migration.counts.packages === 36 && migration.counts.assignments === 348
+  && migration.counts.packages === 37 && migration.counts.assignments === 348
   && behaviorAudit.status === 'green'
   && steps.length > 0
   && steps.every(({ passed }) => passed);

@@ -1259,11 +1259,11 @@ try {
   const repairedReuse = JSON.parse(requireOk('repaired-installation-reuse', run(stable,
     ['setup', '--profile', 'minimal', '--with', 'think,review', '--offline', '--cache', npmCache, '--json'], { cwd: scratch, env: setupEnv })).stdout);
   if (repairedReuse.status !== 'already-qualified') throw new Error('repaired installation was not reusable');
-  // Full compatibility includes 36 mods and 48 packages. The 49th release
+  // Full compatibility includes 37 mods and 49 packages. The 50th release
   // package is disabled SaaS support, not a default profile dependency.
   for (const [id, profile, withMods, expectedStatus, packageCount] of [
-    ['full-profile-install', 'full-compat', null, 'installed', 48],
-    ['full-profile-reuse', 'full-compat', null, 'already-qualified', 48],
+    ['full-profile-install', 'full-compat', null, 'installed', 49],
+    ['full-profile-reuse', 'full-compat', null, 'already-qualified', 49],
     ['small-profile-return', 'minimal', 'think,review', 'installed', 15],
     ['small-profile-reuse', 'minimal', 'think,review', 'already-qualified', 15],
   ]) {
@@ -1273,7 +1273,7 @@ try {
     if (response.status !== expectedStatus || response.packageCount !== packageCount) throw new Error(`${id}: incorrect installation/reuse result`);
     const pointer = await host.readCurrentPointer();
     const desired = pointer && await host.readGenerationDesiredState(pointer);
-    if (!desired || desired.selected.length !== (profile === 'full-compat' ? 36 : 3)) throw new Error(`${id}: incorrect selected mod set`);
+    if (!desired || desired.selected.length !== (profile === 'full-compat' ? 37 : 3)) throw new Error(`${id}: incorrect selected mod set`);
     checks.push({ id: `${id}-result`, passed: true, detail: `${expectedStatus}; ${packageCount} packages; ${desired.selected.length} selected mods` });
   }
   const provenanceSetup = JSON.parse(requireOk('provenance-profile-install', run(stable,

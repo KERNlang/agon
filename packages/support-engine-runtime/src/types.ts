@@ -33,6 +33,22 @@ export interface SessionBudget {
   estimator?: 'chars-per-token' | 'message-history';
   charsPerToken?: number;
 }
+/** What a CLI needs inside an operating system sandbox to answer one text question. A CLI without this never sees untrusted code. */
+export interface EngineLockdown {
+  /** Everything after the program name. `{timeout}` is the limit in seconds. The prompt always arrives on stdin. */
+  args: string[];
+  envelope?: 'event-stream';
+  modelFlag: string;
+  /** `{home}` is the empty home folder inside the sandbox. */
+  env?: Record<string, string>;
+  /** The CLI's own sign-in files, which it can read. In `write`, a trailing `*` stands for any ending. */
+  login: { folder: string; read: string[]; write?: string[] };
+  /** The only hosts it can reach, through a proxy. */
+  hosts: string[];
+  machServices?: string[];
+  /** The CLI starts a server for itself on localhost. */
+  localServer?: boolean;
+}
 export interface EngineDefinition {
   schemaVersion: 1 | 2 | 3;
   id: string;
@@ -70,6 +86,7 @@ export interface EngineDefinition {
   companion?: CompanionConfig;
   sessionBudget?: SessionBudget;
   cliModels?: EngineCliModelConfig;
+  lockdown?: EngineLockdown;
   isolationHints?: {
     configEnv?: string; strictMcpArgs?: string[]; personalPaths?: string[]; authFiles?: string[];
     authMarker?: string; setupHint?: string; loginArgs?: string[]; supportsProjectMcp?: boolean;
@@ -89,6 +106,10 @@ export interface DispatchOptions {
   images?: ImageAttachment[];
   systemPrompt?: string;
   textOnly?: boolean;
+  /** Runs a CLI engine in its declared operating system sandbox, or refuses. `timeout` is then exact. */
+  lockdown?: boolean;
+  /** Replaces the configured model for this dispatch. Only with `lockdown`. */
+  model?: string;
   /** False excludes project context from API dispatch prompts. */
   includeProjectContext?: boolean;
   tools?: Array<{ type: string; function: { name: string; description: string; parameters: Record<string, unknown> } }>;

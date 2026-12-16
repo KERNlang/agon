@@ -49,7 +49,7 @@ for (const surface of ['cli', 'tui', 'mcp', 'cesar', 'docs']) {
 }
 
 const userPackages = packageMap.packages.filter((entry) => entry.class === 'user-toggleable-mod-package');
-if (userPackages.length !== 36) fail(`expected 36 physical user packages, got ${userPackages.length}`);
+if (userPackages.length !== 37) fail(`expected 37 physical user packages, got ${userPackages.length}`);
 for (const record of userPackages) {
   const manifest = json(`packages/${record.id.replace('@kernlang/agon-mod-', 'mod-')}/agon.mod.json`);
   const entries = catalog.filter((entry) => entry.owner.id === manifest.id);

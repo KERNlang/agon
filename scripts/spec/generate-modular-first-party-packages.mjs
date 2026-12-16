@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const RELEASE_VERSION = '1.0.0';
@@ -179,13 +179,16 @@ function expectedFiles(packageRecord) {
   if (['conquer', 'goal', 'pipeline-delivery', 'pipeline-orchestration'].includes(short)) inferredPermissions.add('engine.dispatch');
   // These workflows dispatch through host services in separate modules.
   // The entrypoint scan cannot see these effects.
-  if (['brainstorm', 'forge', 'team-brainstorm', 'tribunal', 'campfire', 'think', 'synthesis', 'review'].includes(short)) inferredPermissions.add('engine.dispatch');
+  if (['brainstorm', 'forge', 'team-brainstorm', 'tribunal', 'campfire', 'think', 'synthesis', 'review', 'break'].includes(short)) inferredPermissions.add('engine.dispatch');
+  // Break remembers tested commits through a separate module.
+  if (short === 'break') for (const capability of ['state.read', 'state.write']) inferredPermissions.add(capability);
   // Jobs persists scheduler observations through its separate storage adapter.
   if (short === 'jobs') inferredPermissions.add('state.write');
   if (short === 'conquer') inferredPermissions.add('git.write');
   const policyEntries = short === 'research' ? researchPolicyEntries : short === 'naturalize' ? ['lexical-policy', 'workflow'] : short === 'sanitize' ? ['text-forensics'] : [];
   const physicalPackFiles = ['dist/implementation.d.ts', ...(policyEntries.length ? [...(short === 'research' ? ['dist/session-workflow.d.ts'] : []), ...policyEntries.flatMap((entry) => [`dist/${entry}.js`, `dist/${entry}.d.ts`])] : short === 'rag' ? ['dist/store.d.ts', 'dist/types.d.ts', 'dist/grounding.d.ts', 'dist/embedding.d.ts']
     : short === 'think' ? ['dist/thinking.d.ts', 'dist/runtime.d.ts', 'dist/host.d.ts', 'dist/presentation.d.ts', 'dist/session-workflow.d.ts']
+    : short === 'break' ? ['dist/harness.js', ...readdirSync(resolve(directory, 'src')).filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts') && !['index.ts', 'implementation.ts'].includes(file)).sort(compareAscii).map((file) => `dist/${file.replace(/\.ts$/, '.d.ts')}`)]
     : short === 'council' ? ['dist/runtime.d.ts', 'dist/host.d.ts', 'dist/presentation.d.ts', 'dist/command.d.ts', 'dist/session-workflow.d.ts']
     : short === 'review' ? ['dist/consensus.d.ts', 'dist/findings.d.ts']
     : short === 'provenance' ? ['dist/models.d.ts', 'dist/reports.d.ts']
@@ -233,6 +236,7 @@ function expectedFiles(packageRecord) {
   const dependencyVersions = Object.fromEntries(packageRecord.dependencies.map((dependency) => [dependency, packageVersion(dependency)]));
   if (short === 'research') dependencyVersions.undici = '^6.28.0';
   if (short === 'flow') dependencyVersions.zod = '^4.3.6';
+  if (short === 'break') Object.assign(dependencyVersions, { 'esbuild-wasm': '0.28.2', 'fast-check': '4.11.0' });
   const packageJson = {
     name: packageName,
     version: RELEASE_VERSION,
@@ -300,6 +304,14 @@ export * from './workspaces.js';
 export { agentGuideMarkdown, modeDocsMarkdown, renderModeDocsProjection, agonShim, codexSkillMarkdown, codexSkillOpenAiYaml } from './guide-content.js';
 ` : short === 'rooms' ? `export { roomAction } from './implementation.js';
 export * from './runtime/index.js';
+` : short === 'break' ? `export { runBreak } from './run-break.js';
+export type { BreakDependencies, BreakOptions } from './run-break.js';
+export type { EnginePort } from './engines.js';
+export { exitCodeOf } from './report.js';
+export { formatReport } from './format-report.js';
+export type { BreakReport, Comparison, Outcome, RuleReport, RunStatus } from './report.js';
+export { replaySavedRun } from './replay.js';
+export type { ReplayResult } from './replay.js';
 ` : short === 'flow' ? `export { runFlow } from './implementation.js';
 ` : short === 'memory' ? `export { saveMemory } from './implementation.js';
 ` : short === 'ratings' ? `export { runRatings, loadRatings } from './implementation.js';
@@ -590,12 +602,12 @@ export type { CouncilSessionHost, CouncilSessionContext, CouncilSessionCommandRe
     [resolve(directory, 'src/index.ts'), indexSource],
     [resolve(directory, 'LICENSE'), readFileSync(resolve(root, 'LICENSE'), 'utf8')],
     [resolve(directory, 'tsconfig.json'), json(tsconfig)],
-    [resolve(directory, 'tsup.config.ts'), `import { defineConfig } from 'tsup';\n\nexport default defineConfig({ entry: [${['src/index.ts', ...policyEntries.map((entry) => `src/${entry}.ts`)].map((entry) => `'${entry}'`).join(', ')}], ${policyEntries.length ? `external: [${policyEntries.map((entry) => `'./${entry}.js'`).join(', ')}], ` : ''}format: ['esm'], dts: false, sourcemap: false, clean: true, target: 'es2022' });\n`],
+    [resolve(directory, 'tsup.config.ts'), `import { defineConfig } from 'tsup';\n\nexport default defineConfig({ entry: [${['src/index.ts', ...(short === 'break' ? ['src/harness.ts'] : []), ...policyEntries.map((entry) => `src/${entry}.ts`)].map((entry) => `'${entry}'`).join(', ')}], ${policyEntries.length ? `external: [${policyEntries.map((entry) => `'./${entry}.js'`).join(', ')}], ` : ''}format: ['esm'], dts: false, sourcemap: false, clean: true, ${short === 'break' ? 'splitting: false, ' : ''}target: 'es2022' });\n`],
   ]);
 }
 
 const mods = packageMap.packages.filter((entry) => entry.class === 'user-toggleable-mod-package');
-if (mods.length !== 36) throw new Error(`expected 36 first-party mods, got ${mods.length}`);
+if (mods.length !== 37) throw new Error(`expected 37 first-party mods, got ${mods.length}`);
 const generated = new Map();
 for (const mod of mods) for (const [path, source] of expectedFiles(mod)) generated.set(path, source);
 const settings = [...legacySettings].sort(([left], [right]) => compareAscii(left, right));

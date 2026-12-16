@@ -50,7 +50,7 @@ describe('generated surface cutover', () => {
   });
 
   it('keeps TUI slash metadata equal to the generated catalog', () => {
-    const expected = FIRST_PARTY_SURFACE_CATALOG.filter(({ category }) => category === 'tuiSlashCommands').map(({ publicId }) => publicId);
+    const expected = FIRST_PARTY_SURFACE_CATALOG.filter(({ category }) => ['tuiSlashCommands', 'physicalTuiCommands'].includes(category)).map(({ publicId }) => publicId);
     const kernelManagement = KERNEL_MANAGEMENT_SURFACE_CATALOG.filter(({ surface }) => surface === 'tui').map(({ publicId }) => publicId);
     expect(names(SLASH_COMMANDS.map(({ cmd }) => cmd))).toEqual(names([...expected, ...kernelManagement]));
   });

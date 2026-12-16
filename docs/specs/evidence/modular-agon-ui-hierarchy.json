@@ -65,7 +65,8 @@
       "children": [
         "mutate",
         "naturalize",
-        "sanitize"
+        "sanitize",
+        "break"
       ]
     },
     {

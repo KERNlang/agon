@@ -6,8 +6,8 @@ const now = '2026-08-23T00:00:00.000Z';
 describe('release setup selection', () => {
   it('keeps full compatibility as the default complete profile', () => {
     const selected = createReleaseSetupSelection({ profile: 'full-compat', now });
-    expect(selected.effectiveModIds).toHaveLength(36);
-    expect(selected.effectivePackageIds).toHaveLength(48);
+    expect(selected.effectiveModIds).toHaveLength(37);
+    expect(selected.effectivePackageIds).toHaveLength(49);
     expect(selected.effectiveModIds).toContain('agon.think');
   });
 

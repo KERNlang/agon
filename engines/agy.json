@@ -40,6 +40,20 @@
     "maxTokens": 8192
   },
 
+  "lockdown": {
+    "args": [
+      "--print-timeout", "{timeout}s", "--dangerously-skip-permissions", "--disable-slash-commands",
+      "--settings", "{\"permissions\":{\"deny\":[\"read_file(*)\",\"write_file(*)\",\"command(*)\",\"read_url(*)\"]}}",
+      "--print=", "--input-format", "stream-json", "--output-format", "stream-json"
+    ],
+    "envelope": "event-stream",
+    "modelFlag": "--model",
+    "login": { "folder": "~/.gemini/antigravity-cli", "read": ["antigravity-oauth-token"] },
+    "hosts": ["daily-cloudcode-pa.googleapis.com", "cloudcode-pa.googleapis.com", "oauth2.googleapis.com", "www.googleapis.com"],
+    "machServices": ["com.apple.trustd.agent"],
+    "localServer": true
+  },
+
   "sessionBudget": {
     "contextWindow": 1000000
   },

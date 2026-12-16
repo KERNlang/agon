@@ -10,13 +10,13 @@ import {
 const NOW = '2026-08-23T20:00:00.000Z';
 
 describe('full first-party activation matrix', () => {
-  it('enables every one of 36 mods with exactly its transitive package closure', () => {
+  it('enables every one of 37 mods with exactly its transitive package closure', () => {
     const catalog = createFirstPartyModCatalog();
     const empty = parseDesiredState({
       schemaVersion: 1, revision: 0, previousHash: null, updatedAt: NOW,
       selected: [], disabled: [], constraints: {}, profile: null,
     });
-    expect(catalog.mods).toHaveLength(36);
+    expect(catalog.mods).toHaveLength(37);
     for (const mod of catalog.mods) {
       const plan = planDesiredStateChange(catalog, empty, { kind: 'enable', id: mod.modId }, NOW);
       expect(plan.nextState.selected, mod.modId).toEqual([mod.modId]);
@@ -71,8 +71,8 @@ describe('full first-party activation matrix', () => {
     const catalog = createFirstPartyModCatalog();
     const full = createFullCompatDesiredState(catalog, NOW);
     const plan = planDesiredStateChange(catalog, full, { kind: 'enable', id: 'agon.ask' }, NOW);
-    expect(plan.effective).toHaveLength(36);
-    expect(plan.effectivePackages).toHaveLength(48);
+    expect(plan.effective).toHaveLength(37);
+    expect(plan.effectivePackages).toHaveLength(49);
     expect((catalog.modsById as Map<string, unknown>).set).toBeUndefined();
     expect((catalog.packagesById as Map<string, unknown>).clear).toBeUndefined();
   });

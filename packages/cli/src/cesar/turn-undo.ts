@@ -20,7 +20,7 @@ const DEFAULT_MAX_AGE_HOURS = 168;
 const BINARY_SNIFF_BYTES = 8192;
 const RETAINED_COMMAND_CHARS = 200;
 const FILE_MUTATION_TOOLS = new Set(['Edit', 'MultiEdit', 'Write']);
-const JOBS_THAT_DO_NOT_EDIT = new Set(['brainstorm', 'team-brainstorm', 'tribunal', 'team-tribunal', 'review', 'council', 'campfire', 'think', 'synthesis', 'speculate', 'research', 'nero', 'mutate', 'chrome']);
+const JOBS_THAT_DO_NOT_EDIT = new Set(['brainstorm', 'team-brainstorm', 'tribunal', 'team-tribunal', 'review', 'council', 'campfire', 'think', 'synthesis', 'speculate', 'research', 'nero', 'mutate', 'break', 'chrome']);
 
 interface TrackedFile {
   path: string;

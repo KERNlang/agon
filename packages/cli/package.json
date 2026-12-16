@@ -85,6 +85,7 @@
     "@kernlang/agon-mod-agent": "1.0.0",
     "@kernlang/agon-mod-ask": "1.0.0",
     "@kernlang/agon-mod-brainstorm": "1.0.0",
+    "@kernlang/agon-mod-break": "1.0.0",
     "@kernlang/agon-mod-browser": "1.0.0",
     "@kernlang/agon-mod-campfire": "1.0.0",
     "@kernlang/agon-mod-conquer": "1.0.0",

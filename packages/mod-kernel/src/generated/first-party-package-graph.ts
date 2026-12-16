@@ -494,6 +494,18 @@ export const FIRST_PARTY_PACKAGE_GRAPH = {
         "@kernlang/agon-support-engine-runtime",
         "@kernlang/agon-support-persistence"
       ]
+    },
+    {
+      "id": "@kernlang/agon-mod-break",
+      "class": "user-toggleable-mod-package",
+      "defaultEnabled": true,
+      "dependencies": [
+        "@kernlang/agon-mod-api",
+        "@kernlang/agon-support-engine-runtime",
+        "@kernlang/agon-support-persistence",
+        "@kernlang/agon-support-verification",
+        "@kernlang/agon-support-worktree"
+      ]
     }
   ],
   "dependencyEdges": [
@@ -1285,6 +1297,31 @@ export const FIRST_PARTY_PACKAGE_GRAPH = {
     {
       "from": "@kernlang/agon-mod-routing-docs",
       "to": "@kernlang/agon-support-persistence",
+      "kind": "hard"
+    },
+    {
+      "from": "@kernlang/agon-mod-break",
+      "to": "@kernlang/agon-mod-api",
+      "kind": "hard"
+    },
+    {
+      "from": "@kernlang/agon-mod-break",
+      "to": "@kernlang/agon-support-engine-runtime",
+      "kind": "hard"
+    },
+    {
+      "from": "@kernlang/agon-mod-break",
+      "to": "@kernlang/agon-support-persistence",
+      "kind": "hard"
+    },
+    {
+      "from": "@kernlang/agon-mod-break",
+      "to": "@kernlang/agon-support-verification",
+      "kind": "hard"
+    },
+    {
+      "from": "@kernlang/agon-mod-break",
+      "to": "@kernlang/agon-support-worktree",
       "kind": "hard"
     }
   ]

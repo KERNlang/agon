@@ -4078,6 +4078,29 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
   {
     "surface": "cli",
     "kind": "cli-command",
+    "registryId": "physicalCliCommands:break",
+    "publicId": "break",
+    "category": "physicalCliCommands",
+    "group": "user-toggleable-mod-package",
+    "source": "packages/mod-break/src/implementation.ts",
+    "aliases": [],
+    "owner": {
+      "id": "agon.break",
+      "version": "1.0.0",
+      "contentHash": "sha256:7953065e23bef92d3c753707b4b9169dbe298b431b1eb2bd5da5c3fba3e4064c"
+    },
+    "ownerClass": "user-toggleable-mod-package",
+    "description": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+    "accessibility": {
+      "label": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+      "fallbackText": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+      "keyboardAccessible": true,
+      "colorIndependent": true
+    }
+  },
+  {
+    "surface": "cli",
+    "kind": "cli-command",
     "registryId": "physicalCliCommands:flow",
     "publicId": "flow",
     "category": "physicalCliCommands",
@@ -7763,6 +7786,29 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "accessibility": {
       "label": "new|list|rm|prune|rehydrate <branch> — isolated per-session git worktrees",
       "fallbackText": "new|list|rm|prune|rehydrate <branch> — isolated per-session git worktrees",
+      "keyboardAccessible": true,
+      "colorIndependent": true
+    }
+  },
+  {
+    "surface": "tui",
+    "kind": "tui-action",
+    "registryId": "physicalTuiCommands:break",
+    "publicId": "/break",
+    "category": "physicalTuiCommands",
+    "group": "user-toggleable-mod-package",
+    "source": "packages/mod-break/src/implementation.ts",
+    "aliases": [],
+    "owner": {
+      "id": "agon.break",
+      "version": "1.0.0",
+      "contentHash": "sha256:7953065e23bef92d3c753707b4b9169dbe298b431b1eb2bd5da5c3fba3e4064c"
+    },
+    "ownerClass": "user-toggleable-mod-package",
+    "description": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+    "accessibility": {
+      "label": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+      "fallbackText": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
       "keyboardAccessible": true,
       "colorIndependent": true
     }

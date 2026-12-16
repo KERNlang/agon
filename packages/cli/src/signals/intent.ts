@@ -17,11 +17,11 @@ export interface Intent {
 }
 
 export function createTuiSurfaceIds(entries: readonly { category: string; publicId: string; aliases: readonly string[] }[] = FALLBACK_TUI_CATALOG): ReadonlySet<string> {
-  return new Set(entries.filter((entry) => ['tuiSlashCommands', 'intentVariants', 'builtinCommandMetadata', 'kernelModManagement', 'external:tuiActions'].includes(entry.category))
+  return new Set(entries.filter((entry) => ['tuiSlashCommands', 'physicalTuiCommands', 'intentVariants', 'builtinCommandMetadata', 'kernelModManagement', 'external:tuiActions'].includes(entry.category))
     .flatMap((entry) => [entry.publicId, ...entry.aliases]).map((name) => name.startsWith('/') ? name.slice(1) : name));
 }
 export function createSlashCommands(available: ReadonlySet<string> = processSurfaceNames('tui')): SlashCommand[] {
-  return processSurfaceCatalog('tui').filter((entry) => ['tuiSlashCommands', 'kernelModManagement', 'external:tuiActions'].includes(entry.category)
+  return processSurfaceCatalog('tui').filter((entry) => ['tuiSlashCommands', 'physicalTuiCommands', 'kernelModManagement', 'external:tuiActions'].includes(entry.category)
     && entry.kind === 'tui-action' && available.has(entry.publicId)).map((entry) => ({ cmd: entry.publicId, desc: entry.description }));
 }
 

@@ -1,0 +1,1 @@
+{ "name": "break-undo-fixture", "private": true, "type": "module", "workspaces": ["packages/*"] }

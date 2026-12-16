@@ -111,4 +111,15 @@ describe('mod-review fuzzy clustering', () => {
     ]);
     expect(report.findings.map((f) => f.engines)).toEqual([['a', 'b'], ['c']]);
   });
+
+  it('gives a repeated finding one cluster after its exact key went to a group too far away', () => {
+    const problem = 'SQL injection user controlled name enters SQL statement';
+    const report = buildConsensus([
+      seat('a', at('src/q.ts', '8', problem)),
+      seat('b', at('src/q.ts', '10', problem)),
+      seat('c', at('src/q.ts', '18', problem), at('src/q.ts', '18', problem), at('src/q.ts', '18', problem)),
+      seat('d', at('src/q.ts', '18', problem)),
+    ]);
+    expect(report.findings.map((f) => [f.lines, f.engines])).toEqual([['8', ['a', 'b']], ['18', ['c', 'd']]]);
+  });
 });

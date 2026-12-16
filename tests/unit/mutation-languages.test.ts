@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { discoverGate } from '@kernlang/agon-core';
 import {
   JS_PROFILE, LANGUAGE_PROFILES, compileCheckFor, compileChecksFor, discoverLanguageGate, discoverMutationGate,
@@ -25,7 +26,10 @@ const dirs: string[] = [];
 function repo(files: Record<string, string>): string {
   const dir = mkdtempSync(join(tmpdir(), 'agon-mutation-languages-'));
   dirs.push(dir);
-  for (const [name, content] of Object.entries(files)) writeFileSync(join(dir, name), content);
+  for (const [name, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true });
+    writeFileSync(join(dir, name), content, { mode: name.endsWith('gradlew') ? 0o755 : 0o644 });
+  }
   return dir;
 }
 afterEach(() => { while (dirs.length) rmSync(dirs.pop() as string, { recursive: true, force: true }); });
@@ -257,6 +261,43 @@ describe('AC-3 no mutants in comments, docstrings or strings', () => {
   });
 });
 
+describe('C++ syntax that shares tokens with operators', () => {
+  it.each([
+    'void f(A&& x);', 'void f(A &&x) {', 'f(a&& b)', 'void f(int n, ns::A&& x, B&& y);', 'void f(std::vector<int>&& v);', 'void f(std::map<K, V>&& m) {',
+    'void f(A&&);', 'void f(A&& /* unused */, int n);', 'static_cast<T&&>(x);', 'void f(A&& = {});', 'void f(T&&... xs);', 'void f(T &&...xs);',
+    'void f() && noexcept;', 'auto f() && -> int;', 'A&& take() && {', 'A& operator=(A&& o);', 'A&& B::take();', 'A&& x = make();',
+    'for (auto && x : xs) {', 'auto&& [k, v] = pair;', 'void f(int n = 1, A&& x);', 'each(xs, [&](A&& x) { use(x); });',
+    'template <class T, class = void> void f(T&& x);', 'void f(int n,\n       A&& x,\n       B&& y);', '#include <a>\nFoo(Foo&& o);',
+    'public:\n  Foo(Foo&& o) = default;',
+  ])('does not turn the rvalue reference in `%s` into `||`, which never compiles', src => {
+    expect(afters('c', src)).toEqual([]);
+  });
+
+  it.each([
+    'f(a && b);', 'f(a&&b);', 'return (a&& b);', 'return a &&b;', 'return f(a&& b);', 'if (a&& b) {', 'if (f(a&& b)) {', 'if (x) f(y, a&& b);',
+    'for (; a&& b; ) {', 'for (i = 0;\n     a&& b; ) {', 'while (a &&b) {', 'ASSERT_TRUE(a&& b);', 'x = (a&& b);', 'x = a&& b;', 'x = f(a&& b);', 'x = c > d || f(a&& b);',
+    'static_cast<bool>(a&& b);', 'p->f(a&& b);', 'f(g(a&& b));', 'Foo() : ok(a&& b) {}', 'f(a&& b == c);', 'f(a&& g(x));', 'f(!a&& b);',
+    'if (x ||\n    a&& b)', 'x = f(y,\n      a&& b);', 'if (a &&\n    b)', 'return is_a<T> && b;', 'return is_a<T>&& b;',
+    'a && noexcept(f());', 'return f() && noexcept(g());', 'if (f() && final) {', 'return (xs && ...);', 'return (xs&&...);', 'return (xs &&...);',
+    'f(a && "x");', 'f(a && /* why */ b);', 'x = p() && !q;',
+  ])('keeps the mutant for the logical and in `%s`', src => {
+    expect(afters('c', src)).toContain(src.split('\n').find(line => line.includes('&&'))!.replace('&&', '||'));
+  });
+
+  it('still mutates a logical and after an rvalue reference on the same line', () => {
+    expect(afters('c', 'bool f(A&& x) { return a && b; }')).toEqual(['bool f(A&& x) { return a || b; }']);
+  });
+
+  it('does not mutate the text of a C++ raw string', () => {
+    expect(afters('c', 'auto s = R"(say "A + A)" + t;')).toEqual(['auto s = R"(say "A + A)" - t;']);
+    for (const open of ['R"x(', 'LR"x(', 'uR"x(', 'UR"x(', 'u8R"x(']) {
+      expect(gen('c', `auto s = ${open}"a + b)" && c\n// d + e\n)x" + t;\nint y = a + b;`).map(m => [m.line, m.after]))
+        .toEqual([[3, ')x" - t;'], [4, 'int y = a - b;']]);
+    }
+    expect(afters('c', 'auto s = FOOR"(a" + b;')).toEqual(['auto s = FOOR"(a" - b;']);
+  });
+});
+
 describe('AC-4 multi-language test paths', () => {
   it.each([
     'test_x.py', 'pkg/x_test.py', 'conftest.py', 'x_test.go', 'src/XTest.java', 'XTests.cs', 'spec/x_spec.rb',
@@ -340,6 +381,11 @@ describe('AC-5/AC-11 compile-only check per profile', () => {
     expect(compileCheckFor('cs', repo({}))).toBe('dotnet build');
   });
 
+  it('keeps the compile check of a module outside the repository from using wrappers above it', () => {
+    const root = repo({ gradlew: '', 'module/build.gradle': '', 'repo/README': '' });
+    expect(compileCheckFor('java', join(root, 'module'), join(root, 'repo'))).toBe('gradle testClasses');
+  });
+
   it('AC-11 python checks the mutated file with py_compile', () => {
     expect(compileCheckFor('py', repo({}))).toBe('python3 -m py_compile {file}');
   });
@@ -365,6 +411,19 @@ describe('AC-5/AC-11 compile-only check per profile', () => {
       expect(isMutableSource(path)).toBe(false);
     }
     expect(isMutableSource('src/Build.kts')).toBe(true);
+  });
+
+  it('compiles a nested Gradle module with the nearest wrapper above it, not the global `gradle`', () => {
+    const wrapper = '#!/bin/sh\necho "$0 $* in $(pwd -P)"\n';
+    const root = realpathSync(repo({
+      gradlew: wrapper, 'build.gradle': '', 'my libs/it\'s core/build.gradle.kts': '', 'own build/gradlew': wrapper, 'own build/app/build.gradle': '',
+    }));
+    const files = ['my libs/it\'s core/src/A.java', 'own build/app/src/B.kt', 'src/C.java'];
+    const checks = compileChecksFor(files, root);
+    const run = (cmd: string): string => execFileSync('/bin/sh', ['-c', cmd], { cwd: root, encoding: 'utf8' }).trim();
+    expect(run(checks[files[0]])).toBe(`../../gradlew testClasses in ${root}/my libs/it's core`);
+    expect(run(checks[files[1]])).toBe(`../gradlew testClasses in ${root}/own build/app`);
+    expect(checks.java).toBe('./gradlew testClasses');
   });
 
   it('AC-5 checks are keyed by the profile of each target file', () => {

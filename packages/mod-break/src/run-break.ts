@@ -47,12 +47,12 @@ export interface BreakDependencies {
   readonly sandboxHost?: SandboxHost;
 }
 
-const DEFAULTS = { rules: 3, runs: 200, minutes: 10, memoryMb: 2048, processSeconds: 60, engineTokens: 48_000 } as const;
+const DEFAULTS = { rules: 3, runs: 200, minutes: 10, memoryMb: 2048, processSeconds: 60, engineTokens: 64_000 } as const;
 const MAX_INTENT_CHARS = 4000;
-const MAX_ENGINE_SECONDS = 360;
+const MAX_ENGINE_SECONDS = 450;
 const MIN_ENGINE_SECONDS = 20;
 /** Kept free while rules are proposed, so that they can still be run and judged. */
-const TESTING_RESERVE_SECONDS = 120;
+const TESTING_RESERVE_SECONDS = 150;
 /** Share of the time after the proposals that running the rules leaves for the judges. */
 const JUDGING_SHARE = 1 / 3;
 
@@ -91,7 +91,7 @@ async function runInWorkspace(
   };
   const maxRules = options.rules ?? DEFAULTS.rules;
   const proposal = await proposeRules(
-    engines, toolFree, target, sources, intent, maxRules, sandbox.gitProblem === null, callersOf(tree, modulePaths, sources.values()), context, engineLimits(TESTING_RESERVE_SECONDS)(),
+    engines, toolFree, target, sources, intent, maxRules, sandbox.gitProblem === null, callersOf(tree, modulePaths, sources.values()), progress.seed, context, engineLimits(TESTING_RESERVE_SECONDS)(),
   );
   const save = (name: string, value: unknown): void => writeFileSync(join(options.runDir, name), `${JSON.stringify(value, null, 2)}\n`);
   save('answers.json', Object.fromEntries(proposal.answers));

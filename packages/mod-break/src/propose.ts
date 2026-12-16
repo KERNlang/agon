@@ -14,6 +14,13 @@ const WHOLE_FILE_CHARS = 40_000;
 const CONTEXT_LINES = 20;
 const FAST_CHECK_FUNCTIONS = Object.entries(fc).flatMap(([name, value]) => typeof value === 'function' && /^[a-z]/.test(name) ? [name] : []).join(', ');
 
+/** One per engine: a single question is answered in time, a long checklist is not. */
+const FOCUSES = [
+  'calls that are refused, fail or return early. What did the change make them alter, lose or reset although they should leave everything as it was?',
+  'what the code returns or tells its user, such as a name, a count, a limit or an advised next step. Is it true, and does it work when it is used in the next call? Try values at and next to each limit and unusual characters',
+  'input that is similar to what the change is for but must be treated as before, and callers that the message does not name. What does the new code now catch, skip or alter by mistake?',
+] as const;
+
 export interface Proposal {
   readonly proposers: readonly string[];
   readonly rules: readonly Rule[];
@@ -22,7 +29,7 @@ export interface Proposal {
   readonly ideas: ReadonlyMap<string, readonly ProposedIdea[] | null>;
   readonly notes: readonly string[];
   /** Per engine, word for word. */
-  readonly answers: ReadonlyMap<string, string>;
+  readonly answers: ReadonlyMap<string, { readonly seconds: number; readonly answer: string }>;
 }
 
 export function readModules(checkout: string, target: BreakTarget): Map<string, string> {
@@ -35,21 +42,15 @@ function numbered(source: string, changed: readonly number[]): string {
   return lines.flatMap((text, index) => near(index + 1) ? [`${index + 1}\t${text}`] : near(index) ? ['...'] : []).join('\n');
 }
 
-function buildPrompt(target: BreakTarget, sources: ReadonlyMap<string, string>, intent: string, maxRules: number, git: boolean, callers: string): string {
+function buildPrompt(target: BreakTarget, sources: ReadonlyMap<string, string>, intent: string, maxRules: number, git: boolean, callers: string, focus: string): string {
   return `You look for real bugs in a code change with property-based and stateful testing.
 ${UNTRUSTED_NOTICE}
 
 Propose at most ${maxRules} rules that must ALWAYS hold for the changed code below. A program runs each rule with random values and random step orders, and shrinks any failure.
-The author already checked what the commit message says, and tests usually cover it. The bugs that are left are in what the message does NOT mention. So before you choose, compare the old and the new behaviour of every changed function and look for:
-- effects beyond the stated goal: what else does this change do, for callers and inputs that the message does not name?
-- both directions: what the change should now catch, and what is similar but must stay as it was
-- paths that refuse, fail or return early: is everything still as it was before the call?
-- boundary values: exactly at, just below and just above each limit, empty, one, many, and unusual characters in names and paths
-- whether what the code returns or tells its user is true and works when it is used in the next call
-At most one rule may check what the commit message states. Each other rule must cover a different one of these points. Take expected values from what a user needs, not from what the new code does: a comment or message in the diff that describes the new behaviour does not prove that it is right.
+The author already checked what the commit message says, so look where it is silent. Your focus: ${focus}. Start there; your first rule must be about it. At most one rule may be about what the commit message states.
 Choose rules that a real user of the code would agree with, that the changed lines could break, and that are not just a copy of the implementation. Prefer sequences of several calls and unusual but legal input: repeated ids, empty or long text, the same call twice, interleaved operations. Do not call documented or clearly intended behaviour a failure.
 Prefer rules whose failure shows the problem by itself, through what the code returns, throws or writes. Avoid rules that are only right if another program, service or platform behaves in a way that the rule does not observe.
-Decide quickly: one strong rule with short code is better than several elaborate ones.
+Decide quickly: take the first promising idea and write it down. One strong rule with short code is better than several elaborate ones.
 
 Answer with one JSON object and nothing else:
 {"rules":[{
@@ -89,27 +90,28 @@ ${[...sources].map(([path, source]) => untrusted(`${path} with line numbers`, nu
 
 const USABLE_ANSWERS_WANTED = 2;
 
-interface Answered { readonly engine: string; readonly answer: string; readonly parsed: ParsedAnswer }
+interface Answered { readonly engine: string; readonly answer: string; readonly seconds: number; readonly parsed: ParsedAnswer }
 
 async function collectAnswers(
-  engines: EnginePort, candidates: readonly string[], prompt: string, read: (engine: string, answer: string) => ParsedAnswer,
+  engines: EnginePort, candidates: readonly string[], promptFor: (index: number) => string, read: (engine: string, answer: string) => ParsedAnswer,
   context: InvocationContext, limits: EngineLimits, notes: string[],
 ): Promise<Answered[]> {
   const stop = new AbortController();
   const signal = AbortSignal.any([context.signal, stop.signal]);
   const answered: Answered[] = [];
   const waiting = new Set(candidates);
+  const started = Date.now();
   await new Promise<void>((resolve) => {
     const finish = (): void => { clearTimeout(timer); context.signal.removeEventListener('abort', finish); resolve(); };
     const timer = setTimeout(finish, limits.timeoutSeconds * 1000);
     context.signal.addEventListener('abort', finish, { once: true });
-    for (const engine of candidates) {
+    for (const [index, engine] of candidates.entries()) {
       void (async () => {
         let note: string | null = null;
         try {
-          const answer = await ask(engines, engine, prompt, { ...context, signal }, limits);
+          const answer = await ask(engines, engine, promptFor(index), { ...context, signal }, limits);
           if (!waiting.has(engine)) return;
-          if (answer.trim()) answered.push({ engine, answer, parsed: read(engine, answer) });
+          if (answer.trim()) answered.push({ engine, answer, seconds: Math.round((Date.now() - started) / 1000), parsed: read(engine, answer) });
           else note = `${engine} gave no answer`;
         } catch (error) { note = `${engine} failed: ${error instanceof Error ? error.message : String(error)}`; }
         if (!waiting.delete(engine)) return;
@@ -128,11 +130,12 @@ async function collectAnswers(
 
 export async function proposeRules(
   engines: EnginePort, candidates: readonly string[], target: BreakTarget, sources: ReadonlyMap<string, string>,
-  intent: string, maxRules: number, git: boolean, callers: string, context: InvocationContext, limits: EngineLimits | null,
+  intent: string, maxRules: number, git: boolean, callers: string, seed: number, context: InvocationContext, limits: EngineLimits | null,
 ): Promise<Proposal> {
   const notes: string[] = [];
   if (!limits) return { proposers: [], rules: [], nothingSuitable: null, ideas: new Map(), answers: new Map(), notes: ['no engine was asked: out of time'] };
-  const answered = await collectAnswers(engines, candidates, buildPrompt(target, sources, intent, maxRules, git, callers),
+  const answered = await collectAnswers(engines, candidates,
+    (index) => buildPrompt(target, sources, intent, maxRules, git, callers, FOCUSES[(seed + index) % FOCUSES.length]!),
     (engine, answer) => parseAnswer(answer, engine, sources, maxRules), context, limits, notes);
   const ideas = new Map<string, readonly ProposedIdea[] | null>();
   for (const { engine, parsed } of answered) {
@@ -153,7 +156,7 @@ export async function proposeRules(
     }
   }
   return {
-    answers: new Map(answered.map(({ engine, answer }) => [engine, answer])),
+    answers: new Map(answered.map(({ engine, answer, seconds }) => [engine, { seconds, answer }])),
     proposers: usable.map(({ engine }) => engine), rules, ideas, notes,
     nothingSuitable: usable.length > 0 && rules.length === 0
       ? usable.map(({ engine, parsed }) => `${engine}: ${parsed.reason || 'no reason given'}`).join('; ') : null,

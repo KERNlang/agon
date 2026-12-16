@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { formatReport, replaySavedRun } from '../../packages/mod-break/src/index.js';
 import { BUG_LINE, CORRECT_LINE, CORRECT_UNDO_LINE, EDITOR, undoRule } from '../fixtures/break-undo/rules.js';
@@ -39,7 +39,20 @@ describe('agon break on the undo fixture', () => {
 
     fixture.useEditor('correct');
     const signal = new AbortController().signal;
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const locked = join(fixture.root, 'locked');
+    mkdirSync(locked);
+    const lock = setInterval(() => {
+      if (readdirSync(fixture.tmp).some((name) => name.startsWith('agon-sandbox-'))) process.env.TMPDIR = locked;
+      if (readdirSync(locked).length > 0) chmodSync(locked, 0o500);
+    }, 5);
     await expect(replaySavedRun(bug!.replay!, { signal })).resolves.toEqual({ steps: bug!.executed, failure: bug!.failure });
+    clearInterval(lock);
+    process.env.TMPDIR = fixture.tmp;
+    chmodSync(locked, 0o700);
+    expect(readdirSync(locked)).toEqual([expect.stringContaining('agon-break-replay-')]);
+    expect(warned.mock.calls.join()).toContain(join(locked, readdirSync(locked)[0]!));
+    warned.mockRestore();
     const saved = join(bug!.replay!, 'replay.json');
     writeFileSync(saved, readFileSync(saved, 'utf8').replace('"clear()"', '"clear( )"'));
     await expect(replaySavedRun(bug!.replay!, { signal })).rejects.toThrow(/does not match the saved run/);

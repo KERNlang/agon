@@ -57,6 +57,8 @@ async function testSince(
 
 export interface TestRun { readonly report: BreakReport; readonly runDir: string }
 
+const messageOf = (error: unknown): string => error instanceof Error ? error.message : String(error);
+
 /** A cancelled run is recorded too, so the record uses a signal of its own. */
 async function finishRun(
   services: ModServices, run: RunRecordHandle, context: InvocationContext, result: { readonly label?: string; readonly engines: string[]; readonly ok: boolean; readonly summary: string },
@@ -74,7 +76,8 @@ export async function testChange(command: Command, services: ModServices, contex
     ? testSince(command, project, engineIds, repoRoot, services, context, run.path, onProgress)
     : runTarget(command, command.target, project, engineIds, services, context, run.path, onProgress);
   const report = await test.catch(async (error: unknown) => {
-    await finishRun(services, run, context, { engines: [], ok: false, summary: error instanceof Error ? error.message : String(error) });
+    await finishRun(services, run, context, { engines: [], ok: false, summary: messageOf(error) })
+      .catch((unrecorded: unknown) => { console.warn(`[agon] break: could not record the failed run: ${messageOf(unrecorded)}`); });
     throw error;
   });
   await finishRun(services, run, context, {

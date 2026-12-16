@@ -81,6 +81,9 @@ describe('the agon break command', () => {
     finishedRuns = [];
     expect(await agonBreak({ since: 'soon' })).toMatchObject({ exitCode: 1 });
     expect(finishedRuns).toMatchObject([{ ok: false, summary: expect.stringContaining('soon') }]);
+    finishedRuns = Object.freeze([]) as unknown as unknown[];
+    expect(await agonBreak({ since: 'soon' }), 'a run record that cannot be written').toMatchObject({ exitCode: 1, stderr: expect.stringContaining('soon') });
+    finishedRuns = [];
 
     writeFileSync(join(fixture.repo, '.gitattributes'), '*.ts -diff\n');
     fixture.commit('hide the next change');

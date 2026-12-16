@@ -90,6 +90,6 @@ export async function replaySavedRun(
     return { steps: result.executed, failure: result.failure! };
   } finally {
     available.sandbox.close();
-    removeTree(root);
+    if (!removeTree(root)) console.warn(`[agon] break: could not remove ${root}`);
   }
 }

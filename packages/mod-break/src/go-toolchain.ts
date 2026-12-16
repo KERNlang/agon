@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, sep } from 'node:path';
+import { basename, dirname, join, sep } from 'node:path';
 
 import { runProgramSandboxed } from '@kernlang/agon-support-worktree';
 import type { SandboxRunResult } from '@kernlang/agon-support-worktree';
@@ -48,7 +48,7 @@ export function moduleFolder(tree: SourceTree, path: string): string | null {
 /** Why the build failed, in the words of the toolchain. */
 function problemOf({ stopped, stderr, stdout, exitCode }: SandboxRunResult): string {
   if (stopped) return `the Go build was stopped: ${STOP_REASONS[stopped]}`;
-  const lines = `${stderr}\n${stdout}`.split('\n').map((line) => line.trim()).filter((line) => line && !line.startsWith('#') && !/^FAIL\b/.test(line));
+  const lines = `${stderr}\n${stdout}`.split('\n').map((line) => line.trim().replace(/\S*\/overlay-box-\d+\/\d+\//g, '')).filter((line) => line && !line.startsWith('#') && !/^FAIL\b/.test(line));
   const hint = lines.some((line) => /build constraints exclude all Go files|cgo/i.test(line)) ? ' (cgo is off)' : '';
   return `${lines.slice(0, MAX_ERROR_LINES).join('; ').slice(0, 800) || `the Go build ended with code ${exitCode}`}${hint}`;
 }
@@ -98,7 +98,8 @@ export async function buildTestBinary(
   for (const name of readdirSync(join(tree.root, folder))) if (name.endsWith('_test.go')) replace[join(tree.root, folder, name)] = '';
   const contents = [...Object.entries(added).map(([name, content]) => [join(folder, name), content] as const), ...replaced];
   for (const [index, [path, content]] of contents.entries()) {
-    const file = join(overlayFolder, `${index}.go`);
+    const file = join(overlayFolder, String(index), basename(path));
+    mkdirSync(dirname(file));
     writeFileSync(file, content);
     replace[join(tree.root, path)] = file;
   }

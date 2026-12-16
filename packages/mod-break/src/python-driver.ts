@@ -131,7 +131,10 @@ def compiled(name, code, parameters, names, is_condition=False):
 
 
 class Example:
+    current = None
+
     def __init__(self):
+        Example.current = self
         self.state = State()
         self.tmp = os.path.join(BOX, "tmp", "example")
         shutil.rmtree(self.tmp, ignore_errors=True)
@@ -201,6 +204,7 @@ def load():
     sys.addaudithook(watch)
     sys.modules["agon_rule"] = types.ModuleType("agon_rule")
     names = sys.modules["agon_rule"].__dict__
+    names["fail"] = lambda *arguments, **named: Example.current.fail(*arguments, **named)
     for module in rule["modules"]:
         names[module["as"]] = importlib.import_module(module["name"])
         origin = getattr(names[module["as"]], "__file__", None) or ""

@@ -6,7 +6,7 @@ export const CORRECT_LINE = 's.free, s.held[order] = s.free-amount, s.held[order
 export function stockRule(quote: string, changes: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     kind: 'invariant', statement: 'every piece is free or held', file: STOCK, line: 27, quote, imports: ['strings'],
-    declarations: 'type breakState struct { stock *Stock }\n\nfunc (s *breakState) total() int {\n\tsum := s.stock.free\n\tfor _, amount := range s.stock.held {\n\t\tsum += amount\n\t}\n\treturn sum\n}',
+    declarations: 'type stockState struct { stock *Stock }\n\nfunc checkTotal(state *stockState) {\n\tif state.total() != 20 {\n\t\tfail("pieces", 20, state.total())\n\t}\n}\n\nfunc (s *stockState) total() int {\n\tsum := s.stock.free\n\tfor _, amount := range s.stock.held {\n\t\tsum += amount\n\t}\n\treturn sum\n}',
     setup: 'state.stock = New(20)',
     steps: [
       {
@@ -15,7 +15,7 @@ export function stockRule(quote: string, changes: Record<string, unknown> = {}):
       },
       { name: 'release', input: { type: 'result', of: 'hold' }, run: 'state.stock.Release(value.(string))' },
     ],
-    check: 'if state.total() != 20 {\n\tfail("pieces", 20, state.total())\n}',
+    check: 'checkTotal(state)',
     ...changes,
   };
 }
@@ -53,6 +53,11 @@ if err := state.stock.Hold("a", 1); err != nil { fail("refused", nil, err) }
 state.stock.Release("a")`,
   }],
 });
+
+const noCrash = (statement: string, run: string) => (quote: string): Record<string, unknown> => stockRule(quote, { kind: 'no-crash', statement, check: '', steps: [{ name: 'go', run }] });
+
+export const crashRule = noCrash('the tested code panics', 'var none *Stock\nnone.Release("a")');
+export const brokenRule = noCrash('the rule itself panics', 'var none map[string]int\nnone["a"] = 1');
 
 export const hangRule = (quote: string): Record<string, unknown> => stockRule(quote, {
   imports: ['os/signal'], steps: [{ name: 'hang', run: 'signal.Ignore()\nfor {\n}' }],

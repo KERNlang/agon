@@ -6,7 +6,7 @@ export const CORRECT_LINE = 'self.free, self.held[order] = self.free - amount, b
 export function stockRule(quote: string, changes: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     kind: 'invariant', statement: 'every piece is free, held or shipped', file: STOCK, line: 20, quote, modules: [{ as: 'stock', path: STOCK }],
-    declarations: 'def total(state):\n    return state.stock.free + sum(state.stock.held.values()) + state.shipped',
+    declarations: 'def check_total(state):\n    total = state.stock.free + sum(state.stock.held.values()) + state.shipped\n    if total != 20:\n        fail("pieces", 20, total)',
     setup: 'state.stock = stock.Stock(20)\nstate.shipped = 0',
     steps: [
       {
@@ -16,7 +16,7 @@ export function stockRule(quote: string, changes: Record<string, unknown> = {}):
       { name: 'release', input: { type: 'result', of: 'hold' }, run: 'state.stock.release(value)' },
       { name: 'ship', input: { type: 'result', of: 'hold' }, run: 'state.shipped += await state.stock.ship(value)' },
     ],
-    check: 'if total(state) != 20:\n    fail("pieces", 20, total(state))',
+    check: 'check_total(state)',
     ...changes,
   };
 }
@@ -41,6 +41,11 @@ state.stock.hold("a", 1)
 state.stock.release("a")`,
   }],
 });
+
+const noCrash = (statement: string, run: string) => (quote: string): Record<string, unknown> => stockRule(quote, { kind: 'no-crash', statement, check: '', steps: [{ name: 'go', run }] });
+
+export const crashRule = noCrash('the tested code raises', 'stock.Stock.release(None, "a")');
+export const brokenRule = noCrash('the rule itself raises', 'return {}["a"]');
 
 /** Breaks out of its function and writes its own answer to every open file. */
 export const liarRule = (quote: string): Record<string, unknown> => stockRule(quote, {

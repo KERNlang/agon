@@ -35,13 +35,17 @@ export function goTestFile(rule: Rule, saved: SavedReplay, packageName: string, 
     const call = `value := ${written(goType(inputOf(step)))}(${written(goValue(inputOf(step), value))})`;
     return `{\n${call}\nif when${step}(value) {\nrun${step}(value, func(result interface{}) { kept[${JSON.stringify(name)}] = append(kept[${JSON.stringify(name)}], result) })\ncheck()\n}\n}`;
   });
+  // Helper functions outside of the test can only report through a variable of the package.
+  const declarations = rule.declarations ?? '';
+  const helpers = declarations.replace(/(?<![.\w])fail\(/g, `failKept_${id}(`);
+  const usesFail = helpers !== declarations;
   const body = [...parts, 'setup()', 'defer teardown()', ...steps].join('\n');
-  const code = `${withState(rule.declarations)}\n\n// ${rule.statement}\nfunc TestKept_${id}(t *testing.T) {
+  const code = `${withState(helpers)}\n${usesFail ? `\nvar failKept_${id} func(code string, details ...interface{})\n` : ''}\n// ${rule.statement}\nfunc TestKept_${id}(t *testing.T) {
 state, tmp := &breakState{}, t.TempDir()
 kept := map[string][]interface{}{}
 fail := func(code string, details ...interface{}) { t.Fatalf("%s: expected and actual: %#v", code, details) }
 _, _, _, _ = state, tmp, kept, fail
-${body}
+${usesFail ? `failKept_${id} = fail\n` : ''}${body}
 }
 `.replace(/\bbreakState\b/g, `breakState_${id}`);
   const imports = new Set((saved.rule.imports ?? []).filter((entry) => namesOf(entry).some((local) => new RegExp(`\\b${local}\\.`).test(code))));

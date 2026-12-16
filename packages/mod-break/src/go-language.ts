@@ -19,7 +19,7 @@ import type { BuildResult, Examined, LanguageSupport } from './language.js';
 import { plantBugs } from './prove.js';
 
 const PROGRAM_FILE = 'rule.test';
-const MAX_IMPORT_CORRECTIONS = 3;
+const MAX_CORRECTIONS = 3;
 
 const RULE_FORMAT = `{
   "kind": "invariant" or "no-crash",
@@ -37,7 +37,7 @@ const instructions = (): string => `- All code is Go and is compiled into the pa
 - ${INPUT_INSTRUCTIONS}
 - The type of \`value\`: integer is int, or uint64 or *big.Int when the range needs it; float is float64; text is string; bytes is []byte; choice is string, int, float64 or bool when all its values are that, otherwise interface{}; list is a slice; record is a struct with exactly the given field names, such as value.name; optional is a pointer, nil for nothing; result is interface{} and needs a type assertion. Field names cannot be Go keywords.
 - Report a broken rule only with fail("short-code", expected, actual). In an "invariant" rule a panic means the rule itself is wrong. In a "no-crash" rule a panic that the tested code raises in a step is the failure. A panic in another goroutine, a deadlock or os.Exit ends the process and cannot be judged.
-- Available everywhere: state, fail, tmp (the path of an empty folder, new for every example). Unused variables do not compile.
+- Available in all function bodies: state, fail, tmp (the path of an empty folder, new for every example). Helper functions in "declarations" can call fail too. Unused variables do not compile.
 - Package-level state survives between examples, so reset it in "setup". Environment variables are restored by themselves.
 - There is no network, no new process can start, cgo is off, and there is no file access outside tmp and the home folder of the test. Code that needs more cannot be tested.
 - Do not use the clock, random numbers, pointers, goroutine timing or the order of map iteration in compared values. A failure must repeat exactly.`;
@@ -60,13 +60,17 @@ async function buildRule(tree: SourceTree, file: string, rule: GoRule, runner: R
   const packageName = packageNameOf(readFileSync(join(tree.root, file), 'utf8'));
   if (!packageName) return { ok: false, reason: `${file} names no package` };
   let imports = rule.imports ?? [];
+  let globalFail = false;
   for (let attempt = 0; ; attempt += 1) {
-    const added = { 'agon_driver_test.go': goDriver(packageName), 'agon_rule_test.go': goRuleFile(packageName, rule, imports) };
+    const added = { 'agon_driver_test.go': goDriver(packageName), 'agon_rule_test.go': goRuleFile(packageName, rule, imports, globalFail) };
     const built = await buildTestBinary(toolchain, tree, runner, dirname(file), added, replaced);
     if (built.ok) return { ok: true, program: { [PROGRAM_FILE]: built.program }, imports };
-    const corrected = attempt < MAX_IMPORT_CORRECTIONS ? correctedImports(imports, built.errors) : null;
-    if (!corrected) return { ok: false, reason: built.reason };
-    imports = corrected;
+    const corrected = correctedImports(imports, built.errors);
+    // A helper function of the rule has no parameter with this name, but the package under test could have a function with it.
+    const needsFail: boolean = !globalFail && /undefined: fail$/m.test(built.errors);
+    if (attempt >= MAX_CORRECTIONS || (!corrected && !needsFail)) return { ok: false, reason: built.reason };
+    imports = corrected ?? imports;
+    globalFail ||= needsFail;
   }
 }
 

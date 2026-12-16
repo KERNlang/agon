@@ -9,7 +9,7 @@ import { findPython } from '../../packages/mod-break/src/python-runtime.js';
 import { readReplay } from '../../packages/mod-break/src/replay.js';
 import type { Rule } from '../../packages/mod-break/src/rules.js';
 import { detectSandbox, runProgramSandboxed } from '../../packages/support-worktree/src/index.js';
-import { BUG_LINE, CORRECT_LINE, hiddenProgramRule, liarRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-python/rules.js';
+import { brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hiddenProgramRule, liarRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-python/rules.js';
 import { contextFor, createPythonFixture, processesMentioning, repositoryState, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture } from '../helpers/break-fixture.js';
 
@@ -58,6 +58,15 @@ describe('agon break on Python code', () => {
     rmSync(fixture.repo, { recursive: true });
     await expect(replaySavedRun(bug!.replay!, { signal: new AbortController().signal })).resolves.toEqual({ steps: bug!.executed, failure: bug!.failure });
   }, 120_000);
+
+  it('mistake of the rule is reported as a crash of the Python code', async () => {
+    fixture.useEditor('bug');
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [crashRule(BUG_LINE), brokenRule(BUG_LINE)] }, judge: { reach: REACH } }));
+    expect(report.rules).toMatchObject([
+      { outcome: 'BUG', failure: { code: 'crash', actual: "AttributeError: 'NoneType' object has no attribute 'free'" } },
+      { outcome: 'SKIPPED', reason: expect.stringContaining('its own code threw') },
+    ]);
+  }, 240_000);
 
   it('correct Python code is blamed, or values change on their way to Python', async () => {
     fixture.useEditor('correct');

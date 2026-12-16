@@ -50,14 +50,19 @@ const COMMON = 'state *breakState, fail func(code string, details ...interface{}
 
 export const goCondition = (code: string): string => !code.trim() ? 'return true' : /\breturn\b/.test(code) ? code : `return (${code.trim().replace(/;$/, '')})`;
 
-export const withState = (declarations = ''): string => /\btype\s+(?:\(\s*)?breakState\b/.test(declarations) ? declarations : `${declarations}\n\ntype breakState struct{}`;
+/** Engines sometimes give the state type a name of their own. With one candidate it is clear what they meant. */
+export function withState(declarations = ''): string {
+  if (/\btype\s+(?:\(\s*)?breakState\b/.test(declarations)) return declarations;
+  const candidates = [...declarations.matchAll(/^type\s+(\w*State)\s+struct\b/gmi)];
+  return `${declarations}\n\ntype breakState ${candidates.length === 1 ? `= ${candidates[0]![1]!}` : 'struct{}'}`;
+}
 
 function importLine(entry: string): string {
   const [first, second] = entry.split(' ');
   return second === undefined ? JSON.stringify(first) : `${first} ${JSON.stringify(second)}`;
 }
 
-export function goRuleFile(packageName: string, rule: GoRule, imports: readonly string[]): string {
+export function goRuleFile(packageName: string, rule: GoRule, imports: readonly string[], globalFail: boolean): string {
   const typed = rule.steps.map(({ input = { type: 'none' } }) => input as InputSpec);
   return `package ${packageName}
 
@@ -71,7 +76,7 @@ var _ agonjson.Number
 var _ agonbig.Int
 
 ${withState(rule.declarations)}
-
+${globalFail ? '\nfunc fail(code string, details ...interface{}) { agonFail(code, details...) }\n' : ''}
 func agonSetup(${COMMON}) {
 ${rule.setup}
 }

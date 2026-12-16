@@ -84,7 +84,7 @@ export async function replaySavedRun(
     const { result } = run;
     if (result.blocked.length > 0) throw new Error(`The replay was blocked by the sandbox, so it shows nothing: ${result.blocked.join('; ')}`);
     if (result.status !== 'failed' || !isDeepStrictEqual(result.executed, saved.steps)) {
-      throw new Error(`The replay does not match the saved run.\nSaved steps: ${saved.steps.join(', ')}\nReplayed:    ${result.executed.join(', ') || `(status ${result.status})`}`);
+      throw new Error(`The replay does not match the saved run.\nSaved steps: ${saved.steps.join(', ')}\nReplayed:    ${result.executed.join(', ')} (${result.status})`);
     }
     if (!isDeepStrictEqual(result.failure, saved.failure)) throw new Error('The replay took the saved steps but failed in another way.');
     return { steps: result.executed, failure: result.failure! };

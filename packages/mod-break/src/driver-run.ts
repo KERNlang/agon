@@ -74,6 +74,7 @@ class Execution {
       catch (error) { if (!example.failure && example.problem === null) throw error; }
     }
     this.steps += example.calls.length;
+    if (this.onlyFirst) this.executed = example.executed;
     const end = await this.ask({ do: 'end' });
     if (end.is === 'error') example.problem ??= `teardown threw ${this.text(end.message)}`;
     const { failure } = example;
@@ -140,11 +141,11 @@ async function explore(rule: DriverRule, execution: Execution, parameters: Omit<
     },
   );
   if (execution.lost) throw execution.lost;
-  const common = { ...emptyResult(execution), runs: execution.examples, steps: execution.steps, notApplicable: execution.notApplicable };
+  const common = { ...emptyResult(execution), runs: execution.examples, steps: execution.steps, executed: execution.executed, notApplicable: execution.notApplicable };
   if (details.failed && !details.interrupted && !execution.failure) execution.error ??= `the rule could not be run: ${execution.text(String(details.errorInstance))}`;
   if (execution.error !== null) return { ...common, status: 'error', message: execution.error };
   if (execution.failure) {
-    return { ...common, status: 'failed', failure: execution.failure, executed: execution.executed, calls: execution.calls,
+    return { ...common, status: 'failed', failure: execution.failure, calls: execution.calls,
       path: details.counterexamplePath ?? '', replayPath: replayPathOf(details.counterexample?.[0]) };
   }
   const message = execution.steps > 0 ? '' : rule.steps.map(({ name }) => `the condition of "${name}" was never true`).join('; ');

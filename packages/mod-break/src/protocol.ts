@@ -28,6 +28,7 @@ export interface HarnessResult {
   readonly path: string;
   readonly replayPath: string;
   readonly failure: RuleFailure | null;
+  /** Steps of the failure, or of the only run when saved steps are repeated. */
   readonly executed: readonly string[];
   readonly blocked: readonly string[];
   readonly message: string;

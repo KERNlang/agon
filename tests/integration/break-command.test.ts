@@ -132,12 +132,15 @@ describe('the agon break command', () => {
     const lockable = { ...rule, steps: rule.steps!.map((step) => step.name === 'undo' ? {
       ...step, when: "state.past.length > 0 && !state.editor.locked && 'return'", run: `try { ${step.run} } catch {}`,
     } : step) };
+    const otherText = { ...rule, statement: 'undo works for the text of this version', steps: rule.steps!.map((step) => step.name === 'insert' ? {
+      ...step, values: "fc.string({ maxLength: 4 }).map((text) => editor.Editor.prototype.locked ? '' : text)",
+    } : step) };
     const unsure = report(await agonBreak({ json: true }, { maker: { rules: [undoRule(BUG_LINE)] }, judge: { assumes: 'x' } }));
     const idOf = (result: Record<string, any>) => `${result.runDir.split('/').at(-1)}/R1`;
     expect(await agonBreak({ keep: idOf(unsure) })).toMatchObject({ exitCode: 1, stderr: expect.stringContaining('Only a confirmed BUG') });
 
-    const found = report(await agonBreak({ json: true }, { maker: { rules: [lockable] }, judge: {} }));
-    expect(found.rules[0].comparison).toBe('not comparable');
+    const found = report(await agonBreak({ json: true }, { maker: { rules: [lockable, otherText] }, judge: {} }));
+    expect(found.rules).toMatchObject([{ id: 'R1', comparison: 'not comparable' }, { id: 'R2', comparison: 'not comparable' }]);
     const bug = idOf(found);
     const kept = report(await agonBreak({ keep: bug, json: true }));
     expect(kept.missing).toEqual(['fast-check']);
@@ -174,7 +177,7 @@ describe('the agon break command', () => {
       expect(await agonBreak({ keep: bug })).toMatchObject({ exitCode: 1, stderr: expect.stringContaining('does not show the saved failure') });
       expect(existsSync(join(fixture.repo, kept.path))).toBe(false);
       fixture.git('checkout', '--', EDITOR);
-      expect(await agonBreak({ replay: bug, current: true })).toMatchObject({ exitCode: 3 });
+      for (const saved of [bug, bug.replace('R1', 'R2')]) expect(await agonBreak({ replay: saved, current: true }), saved).toMatchObject({ exitCode: 3 });
     } finally { available.sandbox.close(); }
   }, 120_000);
 

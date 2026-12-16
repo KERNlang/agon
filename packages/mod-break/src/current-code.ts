@@ -70,10 +70,10 @@ export async function runOnCurrentCode({ directory, rule }: SavedFailure, cwd: s
         ? { state: 'still-fails', text: `Today's code still fails: ${describe(same)}` }
         : { state: 'fails-differently', text: `Today's code fails in another way: ${describe(same)}` };
     }
-    const tookAllSteps = same.status === 'passed' && same.steps === saved.steps.length;
+    const tookSameSteps = same.status === 'passed' && isDeepStrictEqual(same.executed, saved.steps);
     const random = usable(await execute({ seed: saved.seed, runs: DEFAULT_LIMITS.runs }));
-    if (random.status === 'failed') return { state: 'fails-differently', text: `${tookAllSteps ? 'The saved steps pass now' : 'The saved steps can no longer run in this order'}, but other steps break the same rule: ${describe(random)}` };
-    if (!tookAllSteps || random.status !== 'passed') return { state: 'unknown', text: 'The saved steps can no longer run in this order, so this does not show whether the bug is fixed' };
+    if (random.status === 'failed') return { state: 'fails-differently', text: `${tookSameSteps ? 'The saved steps pass now' : 'The saved steps can no longer run in this order'}, but other steps break the same rule: ${describe(random)}` };
+    if (!tookSameSteps || random.status !== 'passed') return { state: 'unknown', text: 'The saved steps can no longer run in this order, so this does not show whether the bug is fixed' };
     return { state: 'passes', text: `The saved steps pass now, and so do ${random.runs} random runs. This is not proof of no bugs` };
   });
 }

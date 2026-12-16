@@ -107,6 +107,7 @@ class Execution {
       else problem = `step ${example.crash.step} threw ${example.crash.actual}`;
     }
     this.steps += example.executed.length;
+    if (this.onlyFirst) this.executed = example.executed;
     try { await this.rule.teardown(example.context); }
     catch (error) { problem ??= `teardown threw ${describeError(error)}`; }
     // While a failure is being shrunk, a smaller case with an error is only another case that does not fail.
@@ -199,12 +200,12 @@ export async function runHarness(rule: ExecutableRule): Promise<void> {
   if (details?.failed && !details.interrupted && !execution.failure) execution.error ??= `the rule could not be run: ${describeError(details.errorInstance)}`;
   await new Promise((resolve) => setImmediate(resolve));
 
-  const common = { runs: execution.examples, steps: execution.steps };
+  const common = { runs: execution.examples, steps: execution.steps, executed: execution.executed };
   const error = execution.error ?? (stray.length > 0 ? `error outside a step: ${stray[0]}` : null);
   if (error !== null) writeResult({ ...common, status: 'error', message: error });
   else if (execution.failure) {
     writeResult({
-      ...common, status: 'failed', failure: execution.failure, executed: execution.executed,
+      ...common, status: 'failed', failure: execution.failure,
       path: details?.counterexamplePath ?? '', replayPath: replayPathOf(details?.counterexample?.[0]),
     });
   } else {

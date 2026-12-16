@@ -66,10 +66,10 @@ const isSameFailure = (left: HarnessResult, right: HarnessResult): boolean =>
 
 const resultOf = (run: RunOutcome): HarnessResult | null => run.kind === 'result' && run.result.blocked.length === 0 ? run.result : null;
 
-/** A pass says something about a failure only when the code took all of its steps. */
-function passesAllSteps(run: RunOutcome, failed: HarnessResult): boolean {
+/** A pass says something about a failure only when the code took the same steps. */
+function passesSameSteps(run: RunOutcome, failed: HarnessResult): boolean {
   const result = resultOf(run);
-  return result?.status === 'passed' && result.steps === failed.executed.length;
+  return result?.status === 'passed' && isDeepStrictEqual(result.executed, failed.executed);
 }
 
 async function prove(bench: TestBench, rule: Rule, execute: Execute, green: HarnessResult): Promise<string> {
@@ -88,7 +88,7 @@ async function prove(bench: TestBench, rule: Rule, execute: Execute, green: Harn
     if (caught?.status !== 'failed') continue;
     const replay = replayOf(caught, bench.seed);
     const repeated = resultOf(await executePlanted(replay));
-    if (repeated && isSameFailure(caught, repeated) && passesAllSteps(await execute(replay), caught)) {
+    if (repeated && isSameFailure(caught, repeated) && passesSameSteps(await execute(replay), caught)) {
       return `no failure in ${green.runs} runs and ${green.steps} steps, and the rule caught a planted bug (${bug.description}). This is not proof of no bugs`;
     }
   }
@@ -106,7 +106,7 @@ async function compareWithBase(bench: TestBench, rule: Rule, failed: HarnessResu
   const built = await language.build(base, { ...rule, modules }, bench.runner);
   if (!built.ok) return 'not comparable';
   const run = await language.prepare(bench.runner, built.program, rule)(replayOf(failed, bench.seed));
-  if (passesAllSteps(run, failed)) return 'new in this change';
+  if (passesSameSteps(run, failed)) return 'new in this change';
   const result = resultOf(run);
   return result && isSameFailure(failed, result) ? 'already there' : 'not comparable';
 }

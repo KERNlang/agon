@@ -99,6 +99,12 @@ describe('shared Review target contract', () => {
     try { resolveReviewTarget('uncommitted', root, undefined, 1000); } catch (error) { message = (error as Error).message; }
     expect(message).toContain('see: big b/x.txt.');
     expect(message).not.toContain('base.txt');
+    git('checkout', '--', 'base.txt');
+    git('mv', 'base.txt', 'big b/moved.txt');
+    expect(() => resolveReviewTarget('uncommitted', root, undefined, 10)).toThrow(/see: big b\/moved\.txt, big b\/x\.txt\./);
+    git('commit', '-qm', 'move');
+    git('mv', 'big b/moved.txt', 'back.txt');
+    expect(() => resolveReviewTarget('uncommitted', root, undefined, 10)).toThrow(/see: back\.txt, big b\/x\.txt\./);
   });
 
   it.each(['main..feature..other', 'main...feature...other'])('rejects extra range endpoints in %s', range => {

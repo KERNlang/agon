@@ -1,11 +1,25 @@
 import { basename } from 'node:path';
 
-const ENV_SECRET_PATTERN = /\b((?:[A-Z][A-Z0-9_]*)?(?:TOKEN|SECRET|PASSWORD|API_KEY|PRIVATE_KEY))\s*[:=]+\s*['"]?([^\s'"]{12,})['"]?/g;
+const SECRET_KEYWORD = '(?:TOKEN|SECRET|PASSWORD|API_KEY|PRIVATE_KEY)';
+const OPENING_QUOTE = String.raw`(?:['"](?:\n[+-]|\s)*)?`;
+/** A value that ends in another secret's name has consumed that name, so the secret that follows it must go too. */
+const NEXT_SECRET = String.raw`(?:(?<=${SECRET_KEYWORD}[:=]+)|(?<=${SECRET_KEYWORD})['"]?\s*[:=]+)\s*${OPENING_QUOTE}[^\s'"]+`;
+const ENV_SECRET_PATTERN = new RegExp(String.raw`\b((?:[A-Z][A-Z0-9_]*)?${SECRET_KEYWORD})\s*[:=]+\s*${OPENING_QUOTE}([^\s'"]{12,})((?:${NEXT_SECRET})*)['"]?`, 'g');
 
-function isCodeCall(match: string, offset: number, content: string): boolean {
-  const prefix = content.slice(content.lastIndexOf('\n', offset - 1) + 1, offset);
-  return /^\s*(?:export\s+)?(?:const|let|var)\s+$/.test(prefix)
-    && /^[A-Z][A-Z0-9_]*\s*=\s*[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*\([^'"`]*\);?$/.test(match);
+const DECLARATION_BEFORE = /(?<=(?:^|\n)[^\S\n]*(?:export[^\S\n]+)?(?:const|let|var)[^\S\n]+)/y;
+const CALL = /^[A-Z][A-Z0-9_]*\s*=\s*[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*\([^'"`]*\);?$/;
+const CALLEE = /^[A-Z][A-Z0-9_]*[ \t]*=[ \t]*[A-Za-z_$]+(?:\.[A-Za-z_$]+)*$/;
+/** Only a name without digits and empty parentheses: `abc123def456 ()` and `abcdefghijkl (old)` may be secrets, so they stay redacted. */
+const SPACED_CALL_AFTER = /[ \t]+\([ \t]*\)[ \t]*(?:;|\r?\n|$)/y;
+
+function matchesAt(pattern: RegExp, content: string, index: number): boolean {
+  pattern.lastIndex = index;
+  return pattern.test(content);
+}
+
+function isCodeCall(match: string, nextSecret: unknown, offset: number, content: string): boolean {
+  return !nextSecret && matchesAt(DECLARATION_BEFORE, content, offset)
+    && (CALL.test(match) || (CALLEE.test(match) && matchesAt(SPACED_CALL_AFTER, content, offset + match.length)));
 }
 
 export const SECRET_PATTERNS: RegExp[] = [
@@ -66,7 +80,7 @@ export function redactSecrets(content: string): string {
   let out = content;
   for (const re of SECRET_PATTERNS) {
     out = out.replace(re, (match, ...groups) =>
-      re === ENV_SECRET_PATTERN && isCodeCall(match, Number(groups[2]), String(groups[3])) ? match : '[REDACTED-SECRET]');
+      re === ENV_SECRET_PATTERN && isCodeCall(match, groups[2], Number(groups[3]), String(groups[4])) ? match : '[REDACTED-SECRET]');
   }
   return out;
 }
@@ -78,7 +92,7 @@ export function redactSecretsPreservingLines(content: string): string {
   let out = content;
   for (const re of SECRET_PATTERNS) {
     out = out.replace(re, (match, ...groups) =>
-      re === ENV_SECRET_PATTERN && (ENV_REFERENCE.test(String(groups[1])) || isCodeCall(match, Number(groups[2]), String(groups[3]))) ? match : '[REDACTED-SECRET]' + '\n'.repeat(match.split('\n').length - 1));
+      re === ENV_SECRET_PATTERN && ((!groups[2] && ENV_REFERENCE.test(String(groups[1]))) || isCodeCall(match, groups[2], Number(groups[3]), String(groups[4]))) ? match : '[REDACTED-SECRET]' + '\n'.repeat(match.split('\n').length - 1));
   }
   return out;
 }

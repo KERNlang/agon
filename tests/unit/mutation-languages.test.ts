@@ -262,17 +262,30 @@ describe('AC-3 no mutants in comments, docstrings or strings', () => {
 });
 
 describe('C++ syntax that shares tokens with operators', () => {
-  it('does not turn an rvalue reference into `||`, which never compiles', () => {
-    for (const src of [
-      'void f(A&& x);', 'void f(A &&x) {', 'void f(int n, ns::A&& x, B&& y);', 'void f(A&&);', 'void f(const A && x);',
-      'for (auto && x : xs) {', 'auto&& [k, v] = pair;', 'template <class... T> void f(T&&... xs);', 'T y = static_cast<T&&>(x);',
-      'A&& take() &&;', 'A& operator=(A&& o) && noexcept;', 'A&& x = make();', '  A&& first, // a',
-    ]) expect(afters('c', src), src).toEqual([]);
+  it.each([
+    'void f(A&& x);', 'void f(A &&x) {', 'f(a&& b)', 'void f(int n, ns::A&& x, B&& y);', 'void f(std::vector<int>&& v);', 'void f(std::map<K, V>&& m) {',
+    'void f(A&&);', 'void f(A&& /* unused */, int n);', 'static_cast<T&&>(x);', 'void f(A&& = {});', 'void f(T&&... xs);', 'void f(T &&...xs);',
+    'void f() && noexcept;', 'auto f() && -> int;', 'A&& take() && {', 'A& operator=(A&& o);', 'A&& B::take();', 'A&& x = make();',
+    'for (auto && x : xs) {', 'auto&& [k, v] = pair;', 'void f(int n = 1, A&& x);', 'each(xs, [&](A&& x) { use(x); });',
+    'template <class T, class = void> void f(T&& x);', 'void f(int n,\n       A&& x,\n       B&& y);', '#include <a>\nFoo(Foo&& o);',
+    'public:\n  Foo(Foo&& o) = default;',
+  ])('does not turn the rvalue reference in `%s` into `||`, which never compiles', src => {
+    expect(afters('c', src)).toEqual([]);
+  });
+
+  it.each([
+    'f(a && b);', 'f(a&&b);', 'return (a&& b);', 'return a &&b;', 'return f(a&& b);', 'if (a&& b) {', 'if (f(a&& b)) {', 'if (x) f(y, a&& b);',
+    'for (; a&& b; ) {', 'for (i = 0;\n     a&& b; ) {', 'while (a &&b) {', 'ASSERT_TRUE(a&& b);', 'x = (a&& b);', 'x = a&& b;', 'x = f(a&& b);', 'x = c > d || f(a&& b);',
+    'static_cast<bool>(a&& b);', 'p->f(a&& b);', 'f(g(a&& b));', 'Foo() : ok(a&& b) {}', 'f(a&& b == c);', 'f(a&& g(x));', 'f(!a&& b);',
+    'if (x ||\n    a&& b)', 'x = f(y,\n      a&& b);', 'if (a &&\n    b)', 'return is_a<T> && b;', 'return is_a<T>&& b;',
+    'a && noexcept(f());', 'return f() && noexcept(g());', 'if (f() && final) {', 'return (xs && ...);', 'return (xs&&...);', 'return (xs &&...);',
+    'f(a && "x");', 'f(a && /* why */ b);', 'x = p() && !q;',
+  ])('keeps the mutant for the logical and in `%s`', src => {
+    expect(afters('c', src)).toContain(src.split('\n').find(line => line.includes('&&'))!.replace('&&', '||'));
+  });
+
+  it('still mutates a logical and after an rvalue reference on the same line', () => {
     expect(afters('c', 'bool f(A&& x) { return a && b; }')).toEqual(['bool f(A&& x) { return a || b; }']);
-    for (const src of [
-      'if (a && b) {', 'if (a&&b) {', 'if (a&& b) {', 'while (a &&b) {', 'ok = a&& b;', 'return a &&b;', 'f(a && b);',
-      'if (a &&', 'return (xs && ...);', 'const bool ok = a && b;', 'x = p() && !q;', 'g(a.ok&& b);',
-    ]) expect(afters('c', src), src).toEqual([src.replace('&&', '||')]);
   });
 
   it('does not mutate the text of a C++ raw string', () => {

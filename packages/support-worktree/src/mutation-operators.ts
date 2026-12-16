@@ -1,11 +1,14 @@
+import { isRvalueReference } from './rvalue-reference.js';
+
 /**
- * One type-safe single-token swap. `find` is matched (first occurrence, no flags) against a line whose non-code characters are masked to NUL, so it can only ever hit real code; the matched text is replaced by `replace`.
+ * One type-safe single-token swap. `find` (no flags) is matched against a line whose non-code characters are masked to NUL, so it can only ever hit real code; the first match that `skip` does not reject is replaced by `replace`. `skip` gets the masked code from the start of the statement to the end of the line, the position of the match in it, and the same text unmasked.
  */
 export interface OperatorSpec {
   readonly name: string;
   readonly class: 'high-signal' | 'equiv-prone';
   readonly find: RegExp;
   readonly replace: string;
+  readonly skip?: (code: string, at: number, original: string) => boolean;
 }
 
 const op = (name: string, cls: OperatorSpec['class'], find: RegExp, replace: string): OperatorSpec =>
@@ -37,36 +40,26 @@ const booleans = (p: string, t: string, f: string): OperatorSpec[] => [
   op(`${p}:${f}→${t}`, 'high-signal', new RegExp(String.raw`\b${f}\b`), t),
 ];
 
-// C++ spells an rvalue reference and a logical and with the same token. A
-// reference is assumed when no operand can follow, when a type word precedes,
-// or when a plain type and a declared name have `&&` attached to only one of
-// them. `f(A && x)` could be either and is mutated.
-const NO_OPERAND_AFTER = String.raw`(?=\s*(?:[),;>{=]|->|(?:const|noexcept|override|final)\b|\.\.\.\s*[A-Za-z_])|\.\.\.)`;
-const TYPE_WORD_BEFORE = String.raw`(?<=\b(?:auto|void|bool|char|short|int|long|float|double|signed|unsigned|const|volatile|(?:const|constexpr|inline|static|volatile|typename|struct|class|enum)\s+[\w:\s]*\w)\s*)`;
-const TYPE_BEFORE = String.raw`(?<=(?:^|(?<!\b(?:if|while|switch|constexpr|assert)\s*)\(|[,;{}])(?!\s*(?:return|co_return|co_yield|throw|case|else)\b)[\w:\s<>,*]*`;
-const DECLARED_NAME = String.raw`[A-Za-z_][\w:]*[\s\0]*(?:[,)(;:{\[]|=(?!=)|$))`;
-const RVALUE_REFERENCE = [
-  `&&${NO_OPERAND_AFTER}`,
-  `${TYPE_WORD_BEFORE}&&`,
-  String.raw`${TYPE_BEFORE}\w)&&(?=\s+${DECLARED_NAME}`,
-  String.raw`${TYPE_BEFORE}\w\s+)&&(?=${DECLARED_NAME}`,
-].join('|');
+const logicalAnd = (p: string, find: RegExp): OperatorSpec => op(`${p}:&&→||`, 'high-signal', find, '||');
 
-export function cLikeOperators(p: string): OperatorSpec[] {
+// The leading lookahead keeps the operand lookbehind from running at every
+// column, which is quadratic on long runs of whitespace.
+export function cLikeOperators(p: string, and: OperatorSpec = logicalAnd(p, new RegExp(String.raw`(?=&&)${OPERAND_BEFORE}&&`))): OperatorSpec[] {
   return [
-    op(`${p}:+→-`, 'high-signal', new RegExp(String.raw`${OPERAND_BEFORE}\+(?![+=])`), '-'),
-    op(`${p}:-→+`, 'high-signal', new RegExp(String.raw`${SPACED_OPERAND_BEFORE}-(?=\s)`), '+'),
+    op(`${p}:+→-`, 'high-signal', new RegExp(String.raw`(?=\+)${OPERAND_BEFORE}\+(?![+=])`), '-'),
+    op(`${p}:-→+`, 'high-signal', new RegExp(String.raw`(?=-)${SPACED_OPERAND_BEFORE}-(?=\s)`), '+'),
     ...equality(p),
-    op(`${p}:&&→||`, 'high-signal', new RegExp(String.raw`${OPERAND_BEFORE}&&`), '||'),
-    op(`${p}:||→&&`, 'high-signal', new RegExp(String.raw`${OPERAND_BEFORE}(?<!\bmove\s*)\|\|`), '&&'),
+    and,
+    op(`${p}:||→&&`, 'high-signal', new RegExp(String.raw`(?=\|\|)${OPERAND_BEFORE}(?<!\bmove\s*)\|\|`), '&&'),
     ...relational(p),
     ...booleans(p, 'true', 'false'),
   ];
 }
 
-export const C_OPERATORS: readonly OperatorSpec[] = cLikeOperators('c').map(spec => spec.name === 'c:&&→||'
-  ? { ...spec, find: new RegExp(`(?=&&)(?!${RVALUE_REFERENCE})${spec.find.source}`) }
-  : spec);
+export const C_OPERATORS: readonly OperatorSpec[] = cLikeOperators('c', {
+  ...logicalAnd('c', /(?=&&)(?<=[\w)\]>\0]\s*)&&/),
+  skip: isRvalueReference,
+});
 
 export const PYTHON_OPERATORS: readonly OperatorSpec[] = [
   op('py:+→-', 'high-signal', /(?<!\+)\+(?![+=])/, '-'),

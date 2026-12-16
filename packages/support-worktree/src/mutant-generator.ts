@@ -1,7 +1,7 @@
 import { JS_PROFILE } from './mutation-languages.js';
 import type { LanguageProfile } from './mutation-languages.js';
 import { lexSource, maskToCode } from './mutation-lexer.js';
-import type { LexerSyntax } from './mutation-lexer.js';
+import type { LexedLine, LexerSyntax } from './mutation-lexer.js';
 import type { OperatorSpec } from './mutation-operators.js';
 
 /**
@@ -130,6 +130,35 @@ export function generateMutants(source: string, changedLines: number[], file?: s
   return mutants;
 }
 
+const MAX_STATEMENT_LINES = 40;
+
+interface SourceText { readonly code: string; readonly original: string }
+
+/**
+ * The lines before `idx` that can belong to its statement, ending in a newline, masked and unmasked.
+ */
+function statementStart(lines: readonly string[], lexed: readonly LexedLine[], idx: number): SourceText {
+  let code = '';
+  let original = '';
+  for (let n = idx - 1; n >= 0 && idx - n <= MAX_STATEMENT_LINES; n -= 1) {
+    const masked = maskToCode(lines[n], lexed[n].code);
+    if (/^\s*#/.test(masked) || /[{}][\s\0]*$/.test(masked)) break;
+    code = `${masked}\n${code}`;
+    original = `${lines[n]}\n${original}`;
+  }
+  return { code, original };
+}
+
+function findMutable(op: OperatorSpec, masked: string, original: string, start: () => SourceText): RegExpExecArray | undefined {
+  if (!op.skip) return op.find.exec(masked) ?? undefined;
+  let context: SourceText | undefined;
+  for (const match of masked.matchAll(new RegExp(op.find.source, 'g'))) {
+    context ??= start();
+    if (!op.skip(context.code + masked, context.code.length + match.index, context.original + original)) return match;
+  }
+  return undefined;
+}
+
 function generateProfiledMutants(source: string, changedLines: number[], file: string | undefined, syntax: LexerSyntax, operators: readonly OperatorSpec[]): Mutant[] {
   const lines = source.split('\n');
   const lexed = lexSource(source, syntax);
@@ -142,7 +171,7 @@ function generateProfiledMutants(source: string, changedLines: number[], file: s
     const original = lines[idx];
     const masked = maskToCode(original, code);
     for (const op of operators) {
-      const match = op.find.exec(masked);
+      const match = findMutable(op, masked, original, () => statementStart(lines, lexed, idx));
       if (!match) continue;
       const mutated = original.slice(0, match.index) + op.replace + original.slice(match.index + match[0].length);
       if (mutated === original) continue;

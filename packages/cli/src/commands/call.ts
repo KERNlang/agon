@@ -375,7 +375,7 @@ export function buildCallCommands(opts: CallCommandOptions): BuiltCallCommands {
       ...engines,
     ]);
   } else if (workflow === 'break') {
-    commands.push(['break', ...(opts.input?.trim() ? [opts.input.trim()] : []), ...callBreakArguments(opts), ...engines]);
+    commands.push(['break', ...(opts.input?.trim() ? [opts.input.trim()] : []), ...callBreakArguments(opts, opts.engineTimeout), ...engines]);
   } else if (workflow === 'doctor') {
     // Passthrough so external CLIs that standardize on `agon call <workflow>`
     // can reach the top-level doctor. `agon call doctor` -> `agon doctor`,
@@ -687,10 +687,10 @@ export const callCommand: any = defineCommand({
       exitWithFailure('Unable to resolve current Agon CLI entry script.');
     }
 
-    if (!args.jsonl) {
-      info(`Agon call: ${built.commands.map((cmd) => cmd[0]).join(' -> ')}`);
-    } else {
+    if (args.jsonl) {
       writeJsonl({ type: 'agon.call.start', commands: built.commands, cwd: built.cwd, workflow: built.workflowMeta });
+    } else if (!args.json) {
+      info(`Agon call: ${built.commands.map((cmd) => cmd[0]).join(' -> ')}`);
     }
 
     let workflowRun: WorkflowRun | null = null;

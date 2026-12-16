@@ -12,6 +12,7 @@ import (
 	agonruntime "runtime"
 	agonstrconv "strconv"
 	agonstrings "strings"
+	agonsync "sync"
 	agontesting "testing"
 )
 
@@ -208,6 +209,16 @@ func agonAsError(prefix string, answer *agonAnswer) *agonAnswer {
 		return &agonAnswer{Is: "error", Message: prefix + answer.Message}
 	}
 	return answer
+}
+
+var agonReached agonsync.Map
+
+func agonReach(name string) {
+	if _, known := agonReached.LoadOrStore(name, true); !known {
+		if file, problem := agonos.Create(name); problem == nil {
+			_ = file.Close()
+		}
+	}
 }
 
 func agonReset(environment []string) {

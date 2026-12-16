@@ -86,6 +86,7 @@ struct Shared {
 
 thread_local! {
     static SHARED: RefCell<Shared> = RefCell::new(Shared::default());
+    static REACHED: RefCell<Vec<&'static str>> = RefCell::new(Vec::new());
 }
 
 fn shared<T>(action: impl FnOnce(&mut Shared) -> T) -> T {
@@ -99,6 +100,15 @@ pub(crate) fn fail(code: &str, expected: impl Debug, actual: impl Debug) -> ! {
         shared.failure.get_or_insert(answer);
     });
     panic_any(Stop)
+}
+
+pub fn agon_reach(name: &'static str) {
+    REACHED.with(|reached| {
+        if !reached.borrow().contains(&name) {
+            reached.borrow_mut().push(name);
+            let _ = std::fs::write(name, "");
+        }
+    });
 }
 
 pub(crate) fn keep<T: 'static>(value: T) {

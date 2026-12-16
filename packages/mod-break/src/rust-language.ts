@@ -12,7 +12,7 @@ import type { Runner } from './execute.js';
 import { writeProgram } from './go-toolchain.js';
 import { INPUT_INSTRUCTIONS } from './inputs.js';
 import type { BuildResult, Examined, LanguageSupport } from './language.js';
-import { plantBugs } from './prove.js';
+import { REACH_PREFIX } from './prove.js';
 import { packageFolder, PROGRAM_NAME, readPackage, readProgram, runCargo } from './rust-build.js';
 import type { CargoTarget, RustPackage } from './rust-build.js';
 import { rustDriver } from './rust-driver.js';
@@ -218,6 +218,6 @@ export const RUST_SUPPORT: LanguageSupport = {
   build: (tree, rule, runner, replaced) => buildRule(tree, rule.modules[0]!.path, rule, runner, replaced),
   buildTarget: (tree, rule, runner) => buildRule(tree, rule.modules[0]!.path, EMPTY_RULE, runner),
   prepare,
-  plantBugs: (rule, source, changedLines, limit) => plantBugs(rule, source, changedLines, limit, rustFunctionAt),
+  planting: { functionAt: rustFunctionAt, reach: (line) => `crate::agon_driver::agon_reach("${REACH_PREFIX}${line}");`, crash: 'if true { panic!("planted"); }' },
   testFile: (rule, saved, _repoRoot, _folder, suffix) => rustTestFile(rule, saved, suffix),
 };

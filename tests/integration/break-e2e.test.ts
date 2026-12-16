@@ -81,14 +81,19 @@ describe('agon break on the undo fixture', () => {
   it('AC-3 useless rule reported as HELD', async () => {
     fixture.useEditor('correct');
     fixture.commit('rewrite undo');
-    // Of the two bugs planted in undo(), one does not compile and the other makes undo() throw.
-    const onlyCrashes = undoRule(CORRECT_UNDO_LINE, {
-      steps: [{ name: 'undo', run: 'state.editor.undo();' }], check: 'if (false) fail("never");',
+    const [insert] = undoRule(CORRECT_UNDO_LINE).steps!;
+    const neverFails = undoRule(CORRECT_UNDO_LINE, { statement: 'a', steps: [insert!, { name: 'undo', run: 'state.editor.undo();' }] });
+    const failsOnAnyCrash = undoRule(CORRECT_UNDO_LINE, {
+      statement: 'b', steps: [insert!, { name: 'undo', run: 'try { state.editor.undo(); } catch (error) { fail("text", "", String(error)); }' }],
     });
 
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [onlyCrashes] } }), { target: 'commit:HEAD' });
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [neverFails, failsOnAnyCrash] } }), { target: 'commit:HEAD', rules: 2 });
 
-    expect(report.rules[0]).toMatchObject({ outcome: 'UNPROVEN', reason: 'the rule caught none of 1 planted bugs' });
+    // Two of the six planted bugs do not compile.
+    expect(report.rules).toMatchObject([
+      { outcome: 'UNPROVEN', reason: 'the rule caught none of 4 planted bugs', planted: { made: 6, compiled: 4, ran: 4 } },
+      { outcome: 'UNPROVEN', reason: expect.stringContaining('only because the code crashed') },
+    ]);
     expect(report.exitCode).toBe(3);
   }, 120_000);
 

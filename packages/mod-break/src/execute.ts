@@ -21,7 +21,7 @@ export interface Runner {
 }
 
 export type RunOutcome =
-  | { readonly kind: 'result'; readonly result: HarnessResult }
+  | { readonly kind: 'result'; readonly result: HarnessResult; readonly boxDir: string }
   | { readonly kind: 'no-result'; readonly reason: string; readonly outOfTime: boolean };
 
 export class OutOfTime extends Error {
@@ -77,7 +77,7 @@ export async function execute(runner: Runner, script: string, parameters: Omit<H
   if (run.stopped) return { kind: 'no-result', reason: STOP_REASONS[run.stopped], outOfTime: run.stopped === 'timeout' };
   try {
     const result = readResult(boxDir);
-    if (result.status !== 'started') return { kind: 'result', result };
+    if (result.status !== 'started') return { kind: 'result', result, boxDir };
     return { kind: 'no-result', outOfTime: false, reason: result.blocked.length > 0
       ? `blocked by the sandbox (${result.blocked.join('; ')})` : `the process ended while the rule was running: ${lastLines(run.stderr, run.exitCode)}` };
   } catch (error) {

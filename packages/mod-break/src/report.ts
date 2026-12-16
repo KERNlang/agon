@@ -7,6 +7,17 @@ import type { Untested } from './target.js';
 export type Outcome = 'BUG' | 'LIKELY' | 'THEORETICAL' | 'HELD' | 'UNPROVEN' | 'SKIPPED';
 export type Comparison = 'new in this change' | 'already there' | 'not comparable';
 
+/** Bugs that were planted to see whether the rule can fail. The search ends with the first one that it catches. */
+export interface PlantedCounts {
+  readonly made: number;
+  readonly compiled: number;
+  /** Surely run by the steps of the rule, and to the end. */
+  readonly ran: number;
+  readonly notFinished: number;
+  /** Caught only because the code crashed, which shows nothing about the value that the rule is about. */
+  readonly crashed: number;
+}
+
 export interface RuleReport {
   readonly id: string;
   readonly proposer: string;
@@ -27,6 +38,7 @@ export interface RuleReport {
   readonly otherJudge?: Judgement;
   readonly replay?: string;
   readonly outOfTime?: true;
+  readonly planted?: PlantedCounts;
 }
 
 export type RunStatus = 'completed' | 'nothing-to-test' | 'could-not-run' | 'cancelled';

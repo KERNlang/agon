@@ -21,7 +21,7 @@ import { nextBoxName } from './execute.js';
 import type { Runner } from './execute.js';
 import { INPUT_INSTRUCTIONS } from './inputs.js';
 import type { BuildResult, Examined, LanguageSupport } from './language.js';
-import { plantBugs } from './prove.js';
+import { REACH_PREFIX } from './prove.js';
 
 const RULE_FILE = `${RULE_PROGRAM}.dll`;
 const CONFIG_FILE = `${RULE_PROGRAM}.runtimeconfig.json`;
@@ -164,6 +164,8 @@ async function examine(tree: SourceTree, paths: readonly string[], runner: Runne
 
 const indentOf = (line: string): number => line.length - line.trimStart().length;
 const CONTROL = /^\s*(?:\}\s*)?(?:if|else|for|foreach|while|do|switch|case|default|try|catch|finally|using|lock|fixed|checked|unchecked|unsafe|get|set|init|add|remove|return|await|var)\b/;
+/** A name with a type or a modifier before it, and a list of parameters. */
+const MEMBER = /^[^(=]*[\w>\])?]\s+\w[\w.]*(?:<[^(]*>)?\s*\(/;
 const TYPE = /\b(?:class|struct|interface|record|enum|namespace)\s+\w/;
 
 /** The closest member around a line, found by indentation. The opening brace can be on a line of its own. */
@@ -175,7 +177,7 @@ export function csharpFunctionAt(source: string, line: number): readonly [number
     if (!text.trim() || /^\s*[{})\]#[]/.test(text) || indentOf(text) >= indent) continue;
     indent = indentOf(text);
     if (TYPE.test(text)) break;
-    if (CONTROL.test(text) || !/\(/.test(text) || /^\s*(?:\w+\.)*\w+\(.*\);?\s*$/.test(text)) continue;
+    if (CONTROL.test(text) || !MEMBER.test(text) || (/;\s*$/.test(text) && !text.includes('=>'))) continue;
     const end = lines.findIndex((entry, index) => index > start && indentOf(entry) === indent && /^\s*\}/.test(entry));
     if (end + 1 >= line) return [start + 1, end + 1];
     if (start === line - 1) return [line, line];
@@ -206,6 +208,9 @@ export const CSHARP_SUPPORT: LanguageSupport = {
   build: (tree, rule, runner, replaced) => buildRule(tree, rule.modules[0]!.path, rule, runner, replaced),
   buildTarget: (tree, rule, runner) => buildRule(tree, rule.modules[0]!.path, EMPTY_RULE, runner),
   prepare,
-  plantBugs: (rule, source, changedLines, limit) => plantBugs(rule, source, changedLines, limit, csharpFunctionAt),
+  planting: {
+    functionAt: csharpFunctionAt, crash: 'if (true) throw new global::System.Exception("planted");',
+    reach: (line) => `if (global::System.AppDomain.CurrentDomain.GetData("${REACH_PREFIX}${line}") == null) { global::System.AppDomain.CurrentDomain.SetData("${REACH_PREFIX}${line}", ""); global::System.IO.File.WriteAllText("${REACH_PREFIX}${line}", ""); }`,
+  },
   testFile: (rule, saved, repoRoot, folder, suffix) => csharpTestFile(rule, saved, repoRoot, folder, suffix),
 };

@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { discoverGate } from '@kernlang/agon-core';
 import {
   JS_PROFILE, LANGUAGE_PROFILES, compileCheckFor, compileChecksFor, discoverLanguageGate, discoverMutationGate,
@@ -25,7 +26,10 @@ const dirs: string[] = [];
 function repo(files: Record<string, string>): string {
   const dir = mkdtempSync(join(tmpdir(), 'agon-mutation-languages-'));
   dirs.push(dir);
-  for (const [name, content] of Object.entries(files)) writeFileSync(join(dir, name), content);
+  for (const [name, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true });
+    writeFileSync(join(dir, name), content, { mode: 0o755 });
+  }
   return dir;
 }
 afterEach(() => { while (dirs.length) rmSync(dirs.pop() as string, { recursive: true, force: true }); });
@@ -365,6 +369,19 @@ describe('AC-5/AC-11 compile-only check per profile', () => {
       expect(isMutableSource(path)).toBe(false);
     }
     expect(isMutableSource('src/Build.kts')).toBe(true);
+  });
+
+  it('compiles a nested Gradle module with the nearest wrapper above it, not the global `gradle`', () => {
+    const wrapper = '#!/bin/sh\necho "$0 $* in $(pwd -P)"\n';
+    const root = realpathSync(repo({
+      gradlew: wrapper, 'build.gradle': '', 'my libs/it\'s core/build.gradle.kts': '', 'own build/gradlew': wrapper, 'own build/app/build.gradle': '',
+    }));
+    const files = ['my libs/it\'s core/src/A.java', 'own build/app/src/B.kt', 'src/C.java'];
+    const checks = compileChecksFor(files, root);
+    const run = (cmd: string): string => execFileSync('/bin/sh', ['-c', cmd], { cwd: root, encoding: 'utf8' }).trim();
+    expect(run(checks[files[0]])).toBe(`../../gradlew testClasses in ${root}/my libs/it's core`);
+    expect(run(checks[files[1]])).toBe(`../gradlew testClasses in ${root}/own build/app`);
+    expect(checks.java).toBe('./gradlew testClasses');
   });
 
   it('AC-5 checks are keyed by the profile of each target file', () => {

@@ -1,3 +1,5 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
@@ -187,9 +189,14 @@ describe('sandbox for generated code', () => {
     expect(existsSync(outside!)).toBe(false);
   }, 60_000);
 
-  it('build passes its memory limit or leaves a process behind because only its first process is watched', async () => {
-    const [box, script] = [join(fixture.root, 'box'), join(fixture.root, 'build.mjs')];
+  it('build passes its memory limit, leaves a process behind, or takes down a process that it did not start', async () => {
+    const [box, script, root] = [join(fixture.root, 'box'), join(fixture.root, 'build.mjs'), realpathSync(fixture.root)];
     mkdirSync(box);
+    mkdirSync(join(root, 'second-box'));
+    const strangers = process.platform !== 'darwin' ? [] : [`(regex #"^${root}/.+")`, `(subpath "${root}/second-box")`].map((writable) => spawn('/usr/bin/sandbox-exec', [
+      '-p', `(version 1)(allow default)(deny file-write*)(allow file-write* ${writable})`, '/bin/sleep', '60',
+    ], { stdio: 'ignore' }));
+    const ends = strangers.map((stranger) => once(stranger, 'exit'));
     writeFileSync(script, `
 import { spawn } from 'node:child_process';
 const hold = 'const owner = ${JSON.stringify(fixture.root)}; const held = Buffer.alloc(150 * 1024 * 1024, 1); setInterval(() => held, 1000);';
@@ -205,6 +212,8 @@ setInterval(() => {}, 1000);`);
     available.sandbox.close();
     expect(run.stopped).toBe('memory');
     expect(processesMentioning(`const owner = ${JSON.stringify(fixture.root)}`)).toEqual([]);
+    for (const stranger of strangers) stranger.kill('SIGTERM');
+    expect(await Promise.all(ends)).toEqual(strangers.map(() => [null, 'SIGTERM']));
   }, 60_000);
 
   it('AC-6 engine called although the run cannot be safe', async () => {

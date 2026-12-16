@@ -139,7 +139,10 @@ const prepare: LanguageSupport['prepare'] = (runner, program, rule) => {
   const folder = join(runner.root, `program-${nextBoxName()}`);
   mkdirSync(folder, { mode: 0o700 });
   for (const [name, content] of Object.entries(program)) writeFileSync(join(folder, name), content);
-  return (parameters) => runDriver(runner, rule, (boxDir) => ({ program: dotnet.program, args: ['exec', join(folder, RULE_FILE)], boxDir, read: [dotnet.root, folder], env: { ...DOTNET_ENV, DOTNET_ROOT: dotnet.root } }), parameters);
+  return (parameters) => runDriver(runner, rule, {
+    program: (boxDir) => ({ program: dotnet.program, args: ['exec', join(folder, RULE_FILE)], boxDir, read: [dotnet.root, folder], env: { ...DOTNET_ENV, DOTNET_ROOT: dotnet.root } }),
+    refusalsInText: false,
+  }, parameters);
 };
 
 async function problemWith(tree: SourceTree, path: string, runner: Runner): Promise<string | null> {

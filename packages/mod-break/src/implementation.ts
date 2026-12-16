@@ -39,7 +39,7 @@ async function runCommand(command: Command, services: ModServices, context: Invo
     return output(0, { forgotten: commit }, `${commit.slice(0, 12)} is no longer listed as not tested. It was not tested`);
   }
   if (command.action === 'keep') {
-    const { path, missing, hint } = keepAsTest(findFailure(command.value), context.cwd);
+    const { path, missing, hint } = await keepAsTest(findFailure(command.value), context.cwd, context.signal);
     return output(0, { path, missing: [...missing], ...hint ? { hint } : {} }, [
       `Wrote ${path}. Nothing was committed. It fails until the bug is fixed.`,
       'Read it before you run it: an engine wrote parts of it, and your test runner does not lock it in a sandbox.',

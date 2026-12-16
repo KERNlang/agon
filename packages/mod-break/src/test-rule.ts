@@ -5,7 +5,8 @@ import type { SourceTree } from './bundle.js';
 import type { RunOutcome, Runner } from './execute.js';
 import { supportOf } from './languages.js';
 import type { Execute } from './language.js';
-import { isSameFailure, proveByPlanting, replayOf } from './planted-proof.js';
+import { isSameFailure, proveByPlanting, replayOf, resultOf } from './planted-proof.js';
+import { passesSteps } from './protocol.js';
 import type { HarnessResult } from './protocol.js';
 import { saveReplay } from './replay.js';
 import type { Comparison, Outcome, RuleReport } from './report.js';
@@ -57,6 +58,12 @@ function usable(run: RunOutcome): HarnessResult {
   return run.result;
 }
 
+/** A pass says something about a failure only when the code took the same steps. */
+function passesSameSteps(run: RunOutcome, failed: HarnessResult): boolean {
+  const result = resultOf(run);
+  return result !== null && passesSteps(result, failed.executed);
+}
+
 async function prove(bench: TestBench, rule: Rule, execute: Execute, green: HarnessResult): Promise<Finished> {
   const { caught, counts, outOfTime } = await proveByPlanting(bench, {
     rule, execute, language: supportOf(rule.file), source: bench.sources.get(rule.file)!, changedLines: bench.changedLines[rule.file] ?? [],
@@ -79,9 +86,9 @@ async function compareWithBase(bench: TestBench, rule: Rule, failed: HarnessResu
   const built = await language.build(base, { ...rule, modules }, bench.runner);
   if (!built.ok) return 'not comparable';
   const run = await language.prepare(bench.runner, built.program, rule)(replayOf(failed, bench.seed));
-  if (run.kind === 'no-result' || run.result.blocked.length > 0) return 'not comparable';
-  if (run.result.status === 'passed' && run.result.steps > 0) return 'new in this change';
-  return isSameFailure(failed, run.result) ? 'already there' : 'not comparable';
+  if (passesSameSteps(run, failed)) return 'new in this change';
+  const result = resultOf(run);
+  return result && isSameFailure(failed, result) ? 'already there' : 'not comparable';
 }
 
 export interface ConfirmedFailure { readonly failed: HarnessResult; readonly facts: Partial<RuleReport> }
@@ -109,9 +116,12 @@ async function run(bench: TestBench, rule: Rule): Promise<ConfirmedFailure> {
     const replayed = usable(await execute(replayOf(result, bench.seed)));
     if (!isSameFailure(result, replayed)) throw skipped('flaky: the failure did not repeat exactly', failure);
   }
-  const comparison = await compareWithBase(bench, rule, result);
   const replay = join(bench.runDir, rule.id);
   saveReplay(replay, language.id, built.program, { ...rule, ...built.imports ? { imports: built.imports } : {} }, bench.seed, result, bench.runner.memoryMb);
+  const comparison = await compareWithBase(bench, rule, result).catch((error: unknown): Comparison => {
+    if (bench.runner.signal.aborted) throw error;
+    return 'not comparable';
+  });
   return { failed: result, facts: { ...failure, comparison, replay } };
 }
 

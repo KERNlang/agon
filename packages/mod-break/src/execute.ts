@@ -2,7 +2,7 @@ import { closeSync, constants, fstatSync, mkdirSync, openSync, readSync, writeFi
 import { join } from 'node:path';
 
 import { runSandboxed } from '@kernlang/agon-support-worktree';
-import type { OsSandbox } from '@kernlang/agon-support-worktree';
+import type { OsSandbox, SandboxRunResult } from '@kernlang/agon-support-worktree';
 
 import { parseHarnessResult, RESULT_FILE } from './protocol.js';
 import type { HarnessParameters, HarnessResult } from './protocol.js';
@@ -85,6 +85,21 @@ export async function execute(runner: Runner, script: string, parameters: Omit<H
     return { kind: 'no-result', outOfTime: false,
       reason: missing ? lastLines(run.stderr, run.exitCode) : `unusable result: ${error instanceof Error ? error.message : String(error)}` };
   }
+}
+
+export interface TestRun {
+  /** What the test runner says about the failing test, without what the code printed before. Empty when the test passed. */
+  readonly failure: string;
+  readonly output: string;
+}
+
+/** `marks` match the place in each stream from which the test runner describes a failure. */
+export function testRunOf({ exitCode, stdout, stderr }: SandboxRunResult, marks: { readonly stdout?: RegExp; readonly stderr?: RegExp }): TestRun {
+  const from = (text: string, mark?: RegExp): string => {
+    const start = mark ? text.search(mark) : -1;
+    return start < 0 ? '' : text.slice(start);
+  };
+  return { output: `${stdout}\n${stderr}`, failure: exitCode === 0 ? '' : `${from(stdout, marks.stdout)}\n${from(stderr, marks.stderr)}` };
 }
 
 export function lastLines(stderr: string, exitCode: number): string {

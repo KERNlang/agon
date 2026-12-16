@@ -51,7 +51,12 @@ export function parseSlashInput(text: string): Record<string, Json> {
     const name = option[2] ? 'engines' : option[1]!;
     const field = (FIELDS as Record<string, Field>)[name];
     if (!field || !Object.hasOwn(FIELDS, name)) return { problem: `Unknown option --${name}` };
-    const value = field.type === 'boolean' ? true : option[3] ?? words.shift();
+    if (field.type === 'boolean') {
+      if (option[3] !== undefined && !['true', 'false'].includes(option[3])) return { problem: `--${name} takes no value` };
+      input[name] = option[3] !== 'false';
+      continue;
+    }
+    const value = option[3] ?? words.shift();
     if (value === undefined) return { problem: `--${name} needs a value` };
     input[name] = value;
   }
@@ -77,10 +82,14 @@ export interface Command {
   readonly label?: string;
 }
 
-const list = (value: string): string[] => value.split(',').map((entry) => entry.trim()).filter(Boolean);
+function list(name: string, value: string): string[] {
+  const entries = value.split(',').map((entry) => entry.trim()).filter(Boolean);
+  if (entries.length === 0) throw new Error(`--${name} is empty`);
+  return entries;
+}
 
 function parseModels(value: string): Record<string, string> {
-  return Object.fromEntries(list(value).map((entry) => {
+  return Object.fromEntries(list('models', value).map((entry) => {
     const separator = entry.indexOf('=');
     if (separator < 1 || separator === entry.length - 1) throw new Error(`--models needs engine=model, not ${JSON.stringify(entry)}`);
     return [entry.slice(0, separator).trim(), entry.slice(separator + 1).trim()];
@@ -105,7 +114,8 @@ export function readCommand(raw: Json): Command {
     }
     return parsed;
   };
-  const extra = Array.isArray(input._) ? input._.filter((word) => word !== input.target) : [];
+  const words = Array.isArray(input._) ? input._ : [];
+  const extra = words.filter((_, index) => index !== words.indexOf(input.target ?? null));
   if (extra.length > 0) throw new Error(`Only one target can be tested at a time, so ${JSON.stringify(extra[0])} is unexpected`);
 
   const actions = (['since', 'forget', 'replay', 'keep'] as const).filter((name) => input[name] !== undefined);
@@ -123,7 +133,7 @@ export function readCommand(raw: Json): Command {
   const limits = Object.fromEntries(Object.entries(chosen).filter(([, value]) => value !== undefined)) as Partial<Limits>;
   const optional = {
     target, base, label: text('label'), seed: number('seed', 0, 2 ** 31 - 2), maxDiffChars: number('max-diff-chars', 1000, 10_000_000),
-    engineIds: input.engines === undefined ? undefined : list(text('engines')!),
+    engineIds: input.engines === undefined ? undefined : list('engines', text('engines')!),
     models: input.models === undefined ? undefined : parseModels(text('models')!),
   };
   return {

@@ -4,6 +4,7 @@ import dns from 'node:dns';
 import { syncBuiltinESMExports } from 'node:module';
 import net from 'node:net';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import workerThreads from 'node:worker_threads';
 
@@ -33,7 +34,8 @@ const sandboxHasGit = process.env.GIT_CONFIG_NOSYSTEM === '1';
 function isPlainGit([program, ...rest]: readonly unknown[]): boolean {
   if (!sandboxHasGit || program !== 'git') return false;
   const options = rest.find((value) => typeof value === 'object' && value !== null && !Array.isArray(value)) as childProcess.SpawnOptions | undefined;
-  return !options?.shell && `${path.resolve(String(options?.cwd ?? process.cwd()))}${path.sep}`.startsWith(box + path.sep);
+  const cwd = options?.cwd ?? process.cwd();
+  return !options?.shell && `${path.resolve(typeof cwd === 'string' ? cwd : fileURLToPath(cwd))}${path.sep}`.startsWith(box + path.sep);
 }
 
 for (const name of ['exec', 'execSync', 'fork']) replace(childProcess, name, `process: child_process.${name}`);

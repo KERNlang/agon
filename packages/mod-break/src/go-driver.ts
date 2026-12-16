@@ -1,5 +1,8 @@
-/** The same protocol as every driver. All names start with `agon`, because it is compiled into the package under test. Generics are avoided for modules with an old Go version. */
-export const goDriver = (packageName: string): string => String.raw`package ${packageName}
+export const GO_DRIVER_FILE = 'agon_driver_test.go';
+export const GO_RULE_FILE = 'agon_rule_test.go';
+
+/** The same protocol as every driver. A panic below `modulePath` is one of the tested code. All names start with `agon`, because it is compiled into the package under test. Generics are avoided for modules with an old Go version. */
+export const goDriver = (packageName: string, modulePath: string): string => String.raw`package ${packageName}
 
 import (
 	agonbufio "bufio"
@@ -17,6 +20,7 @@ import (
 )
 
 const agonMaxText = 4000
+const agonModule = ${JSON.stringify(`${modulePath}/`)}
 
 type agonStep struct {
 	name string
@@ -143,6 +147,12 @@ func agonAny(raw interface{}) interface{} {
 		if _, ok := known["$float"]; ok && len(known) == 1 {
 			return agonFloat(known)
 		}
+		if _, ok := known["$int"]; ok && len(known) == 1 {
+			return agonBig(known)
+		}
+		if _, ok := known["$bytes"]; ok && len(known) == 1 {
+			return agonBytes(known)
+		}
 		fields := map[string]interface{}{}
 		for name, entry := range known {
 			fields[name] = agonAny(entry)
@@ -174,12 +184,13 @@ func agonRaisedByRule() bool {
 	panicking := false
 	for {
 		frame, more := frames.Next()
-		if panicking && !agonstrings.HasPrefix(frame.Function, "runtime.") {
-			return agonpath.Base(frame.File) == "agon_rule_test.go"
+		if panicking && agonstrings.HasPrefix(frame.File, agonModule) {
+			file := agonpath.Base(frame.File)
+			return file == "${GO_DRIVER_FILE}" || file == "${GO_RULE_FILE}"
 		}
 		panicking = panicking || frame.Function == "runtime.gopanic"
 		if !more {
-			return false
+			return true
 		}
 	}
 }
@@ -221,7 +232,8 @@ func agonReach(name string) {
 	}
 }
 
-func agonReset(environment []string) {
+func agonReset(box string, environment []string) {
+	agonos.Chdir(box)
 	agonos.Clearenv()
 	for _, entry := range environment {
 		parts := agonstrings.SplitN(entry, "=", 2)
@@ -229,7 +241,7 @@ func agonReset(environment []string) {
 	}
 	agonState, agonKept, agonFailure = &breakState{}, map[string][]interface{}{}, nil
 	agonos.RemoveAll(agonTmp)
-	if err := agonos.Mkdir(agonTmp, 0o700); err != nil {
+	if err := agonos.MkdirAll(agonTmp, 0700); err != nil {
 		panic(err)
 	}
 	agonSetup(agonState, agonFail, agonTmp)
@@ -238,7 +250,7 @@ func agonReset(environment []string) {
 func agonHandle(request agonRequest, box string, environment []string) *agonAnswer {
 	switch request.Do {
 	case "reset":
-		return agonAsError("", agonTry(func() { agonReset(environment) }))
+		return agonAsError("", agonTry(func() { agonReset(box, environment) }))
 	case "when":
 		holds := false
 		if answer := agonAsError("", agonTry(func() { holds = agonSteps[request.Step].when(request.Value) })); answer != nil {

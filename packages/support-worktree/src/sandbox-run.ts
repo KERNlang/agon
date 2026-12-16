@@ -43,10 +43,10 @@ function linuxTreeRssMb(root: number): number {
     } catch { /* the process ended while we were listing */ }
   }
   let kilobytes = 0;
-  const pending = [root];
-  while (pending.length > 0) {
-    const pid = pending.pop()!;
-    pending.push(...children.get(pid) ?? []);
+  // A set, because a process id that is used again while /proc is read can make a circle.
+  const tree = new Set([root]);
+  for (const pid of tree) {
+    for (const child of children.get(pid) ?? []) tree.add(child);
     try {
       kilobytes += Number(/^VmRSS:\s+(\d+) kB/m.exec(readFileSync(`/proc/${pid}/status`, 'utf8'))?.[1] ?? 0);
     } catch { /* the process ended */ }
@@ -117,6 +117,7 @@ export async function runProgramSandboxed(sandbox: OsSandbox, invocation: Progra
   let check = programLocks.get(sandbox);
   if (!check) programLocks.set(sandbox, check = checkProgramLock(sandbox));
   const problem = await check;
+  if (problem !== null) programLocks.delete(sandbox);
   if (problem !== null) throw new Error(`The sandbox for programs of other languages cannot be used: ${problem}`);
   options.signal.throwIfAborted();
   boxFolders(invocation.boxDir);

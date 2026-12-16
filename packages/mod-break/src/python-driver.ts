@@ -4,7 +4,7 @@ export const SOURCE_FOLDER = 'source';
 
 /** What the host decides once per build. */
 export interface PythonRuleFile {
-  readonly modules: readonly { readonly as: string; readonly name: string }[];
+  readonly modules: readonly { readonly as: string; readonly name: string; readonly path: string }[];
   /** Below the source folder. */
   readonly importRoots: readonly string[];
   readonly declarations: string;
@@ -33,11 +33,19 @@ for standard in (0, 1, 2):
 
 blocked = []
 looking = False
-allowed = (BOX + os.sep, FOLDER + os.sep, "/dev/", "/usr/lib/", "/usr/share/", "/System/", *[path + os.sep for path in sys.path[1:] + SITE_PACKAGES])
+writable = (BOX + os.sep, "/dev/")
+allowed = (*writable, FOLDER + os.sep, "/usr/lib/", "/usr/share/", "/System/", *[path + os.sep for path in sys.path[1:] + SITE_PACKAGES])
 NEVER = {
     "subprocess.Popen": "start a program", "os.system": "start a program", "os.exec": "start a program", "os.posix_spawn": "start a program",
     "os.fork": "start a process", "os.forkpty": "start a process",
     "socket.connect": "use the network", "socket.bind": "use the network", "socket.sendto": "use the network", "socket.getaddrinfo": "use the network",
+}
+
+# The path that is changed, the folder descriptor that it can be relative to, and whether it must exist for the call to work.
+CHANGES = {
+    "os.mkdir": [(0, 2, False)], "os.symlink": [(1, 2, False)], "os.link": [(1, 3, False)], "os.rename": [(0, 2, True), (1, 3, None)],
+    "os.remove": [(0, 1, True)], "os.rmdir": [(0, 1, True)], "os.truncate": [(0, None, True)], "os.utime": [(0, 3, True)],
+    "os.chmod": [(0, 2, True)], "os.chown": [(0, 3, True)], "os.chflags": [(0, None, True)],
 }
 
 
@@ -52,22 +60,30 @@ def watch(event, arguments):
         note(NEVER[event] + (" " + repr(arguments[0]) if event.startswith(("subprocess", "os.s", "os.e", "os.p")) else ""))
     elif event in ("open", "os.listdir", "os.scandir") and not looking and arguments and isinstance(arguments[0], (str, bytes)):
         path = os.path.abspath(os.fsdecode(arguments[0]))
-        if path.startswith(allowed):
+        flags = arguments[2] if event == "open" and isinstance(arguments[2], int) else 0
+        writes = flags & (os.O_WRONLY | os.O_RDWR)
+        if path.startswith(writable if writes else allowed):
             return
         looking = True
         try:
             if event == "open":
-                writes = arguments[2] & (os.O_WRONLY | os.O_RDWR) if isinstance(arguments[2], int) else 0
                 os.close(os.open(path, writes | os.O_NONBLOCK))
             else:
                 os.listdir(path)
         except OSError as error:
-            if error.errno in (errno.EPERM, errno.EROFS):
+            if error.errno in (errno.EPERM, errno.EROFS, errno.EACCES) or (error.errno == errno.ENOENT and flags & os.O_CREAT):
                 note("open " + path)
         except ValueError:
             pass
         finally:
             looking = False
+    elif event in CHANGES:
+        for place, folder, exists in CHANGES[event]:
+            if not isinstance(arguments[place], (str, bytes, os.PathLike)) or (folder is not None and arguments[folder] >= 0):
+                continue
+            path = os.path.abspath(os.fsdecode(arguments[place]))
+            if not (path + os.sep).startswith(writable) and exists in (None, os.path.lexists(path)):
+                note(event[3:] + " " + path)
 
 
 class Failed(BaseException):
@@ -190,10 +206,12 @@ class Example:
 
 
 def raised_by_rule(error):
-    trace = error.__traceback__
-    while trace is not None and trace.tb_next is not None:
+    trace, tested = error.__traceback__, False
+    while trace is not None:
+        file = trace.tb_frame.f_code.co_filename
+        tested = file.startswith(SOURCE + os.sep) or (tested and not file.startswith(RULE_CODE))
         trace = trace.tb_next
-    return trace is not None and trace.tb_frame.f_code.co_filename.startswith(RULE_CODE)
+    return not tested
 
 
 def load():
@@ -208,7 +226,7 @@ def load():
     for module in rule["modules"]:
         names[module["as"]] = importlib.import_module(module["name"])
         origin = getattr(names[module["as"]], "__file__", None) or ""
-        if not origin.startswith(SOURCE + os.sep):
+        if origin != os.path.join(SOURCE, module["path"]):
             raise ImportError("the name " + module["name"] + " belongs to another module: " + (origin or "a built-in one"))
     if rule["declarations"].strip():
         exec(compile(textwrap.dedent(rule["declarations"]), RULE_CODE + "declarations>", "exec"), names)

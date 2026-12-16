@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import { bundle, withBundler } from './bundle.js';
 import { callersOf } from './callers.js';
 import { execute, writeBundle } from './execute.js';
-import { testFile } from './js-test-file.js';
+import { testFile, tryTestFile } from './js-test-file.js';
 import type { BuildResult, LanguageSupport } from './language.js';
 import { enclosingFunction, REACH_PREFIX } from './prove.js';
 import { RULE_ENTRY, ruleSource, targetEntry } from './rule-source.js';
@@ -20,7 +20,7 @@ function instructions(git: boolean): string {
 - Functions of this fast-check version, and no others: ${FAST_CHECK_FUNCTIONS}.
 - Module-level state survives between examples, so reset it in "setup".
 - There is no network and no file access outside tmp and the home folder of the test. ${git
-    ? 'The only program that can start is git, called by name without a shell; repositories must be created inside tmp, and git hooks and aliases cannot start programs.'
+    ? 'The only program that can start is git, called by name without a shell; repositories must be created inside tmp, and git hooks and aliases do not work.'
     : 'No new process can start.'} Code that needs more cannot be tested.
 - Do not use the clock, random numbers, or file times in compared values. A failure must repeat exactly.`;
 }
@@ -41,10 +41,10 @@ const built = (result: Awaited<ReturnType<typeof bundle>>): BuildResult =>
 
 export const JS_SUPPORT: LanguageSupport = {
   id: 'js', usesDriver: false, namesModules: true, ruleFormat: RULE_FORMAT,
-  reservedNames: new Set(['state', 'value', 'fail', 'fc', 'fs', 'os', 'path', 'tmp', 'rule']),
+  reservedNames: new Set(['state', 'value', 'fail', 'fc', 'fs', 'os', 'path', 'tmp', 'rule', 'test']),
   guarantees: (sandbox) => sandbox.guarantees,
   isTestOf: (path, source, changed) => /\.[cm]?[jt]sx?$/.test(path) && changed.some((file) => source.includes(`/${withoutExtension(file)}`)),
-  instructions, callersOf, session: withBundler, testFile,
+  instructions, callersOf, session: withBundler, testFile, tryTestFile,
   planting: {
     functionAt: enclosingFunction, crash: "throw new Error('planted');",
     reach: (line) => `(globalThis.agonReached ??= new Set()).has(${line}) || (globalThis.agonReached.add(${line}), globalThis.process.getBuiltinModule('node:fs').writeFileSync('${REACH_PREFIX}${line}', ''));`,

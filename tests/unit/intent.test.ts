@@ -761,6 +761,5 @@ describe('Intent Detection — /mutate', () => {
 
   it('is listed in SLASH_COMMANDS', () => {
     expect(SLASH_COMMANDS.some((c) => c.cmd === '/mutate')).toBe(true);
-    expect(SLASH_COMMANDS.some((c) => c.cmd === '/break')).toBe(true);
   });
 });

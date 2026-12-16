@@ -251,7 +251,7 @@ and per-surface ownership are frozen in the generated package/ownership ledgers.
 | `rooms` | event store, locks, jobs | Cross-session collaboration. |
 | `ratings` | persistence | Leaderboard is its visible surface. |
 
-The complete v1 map has 49 physical packages: 2 kernel/API, 11 hidden shared
+The complete v1 map has 49 physical packages: 2 kernel/API, 10 hidden shared
 support packages, and 37 toggleable mods. It additionally assigns Agent, Jobs,
 History, Provenance, Flow, Worktrees, Skill Authoring, Git Actions, Routing Docs,
 Memory, Naturalize, and Team child packages that the shorter family table omits.

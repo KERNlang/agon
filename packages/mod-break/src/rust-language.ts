@@ -147,7 +147,7 @@ async function buildRule(tree: SourceTree, path: string, rule: RustRule, runner:
 
 const prepare: LanguageSupport['prepare'] = (runner, program, rule) => {
   const path = writeProgram(runner, program[PROGRAM_FILE]!);
-  return (parameters) => runDriver(runner, rule, (boxDir) => ({ program: path, args: [], boxDir, read: [] }), parameters);
+  return (parameters) => runDriver(runner, rule, { program: (boxDir) => ({ program: path, args: [], boxDir, read: [] }), refusalsInText: true }, parameters);
 };
 
 async function problemWith(tree: SourceTree, path: string, runner: Runner): Promise<string | null> {

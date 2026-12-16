@@ -1,15 +1,15 @@
 import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { formatReport, replaySavedRun } from '../../packages/mod-break/src/index.js';
-import { supportById } from '../../packages/mod-break/src/languages.js';
+import { parseInput, showValue } from '../../packages/mod-break/src/inputs.js';
+import { keepAsTest } from '../../packages/mod-break/src/keep.js';
 import { findPython } from '../../packages/mod-break/src/python-runtime.js';
-import { readReplay } from '../../packages/mod-break/src/replay.js';
 import type { Rule } from '../../packages/mod-break/src/rules.js';
 import { detectSandbox, runProgramSandboxed } from '../../packages/support-worktree/src/index.js';
-import { brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hiddenProgramRule, liarRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-python/rules.js';
+import { brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hiddenProgramRule, hiddenWriteRule, liarRule, onceRule, REFUSED_CHANGES, refusedChangeRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-python/rules.js';
 import { contextFor, createPythonFixture, processesMentioning, repositoryState, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture } from '../helpers/break-fixture.js';
 
@@ -17,8 +17,14 @@ const REACH = { reachKind: 'documented', reachFile: STOCK, reachLine: 11, reachQ
 
 describe('agon break on Python code', () => {
   let fixture: BreakFixture;
-  beforeEach(() => { fixture = createPythonFixture(); });
-  afterEach(() => fixture.cleanup());
+  beforeEach(() => {
+    vi.stubEnv('VIRTUAL_ENV', undefined);
+    fixture = createPythonFixture();
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    fixture.cleanup();
+  });
 
   async function runUnittest(name: string): Promise<string> {
     const python = findPython(fixture.repo, []);
@@ -49,11 +55,14 @@ describe('agon break on Python code', () => {
       executed: ['hold({order: "b", amount: 1})', 'hold({order: "b", amount: 1})'],
     });
 
-    const kept = supportById('py').testFile(savedRule(), readReplay(bug!.replay!), fixture.repo, 'shop', 'kept');
-    writeFileSync(join(fixture.repo, kept.name), kept.source);
-    expect(await runUnittest(kept.name)).toMatch(/pieces: expected 20, got 19/);
+    const keep = () => keepAsTest({ directory: bug!.replay!, runId: 'break-x', rule: savedRule(), outcome: 'BUG' }, fixture.repo, new AbortController().signal);
+    const kept = await keep();
+    expect(await runUnittest(kept.path)).toMatch(/pieces: expected 20, got 19/);
     fixture.useEditor('correct');
-    expect(await runUnittest(kept.name)).toMatch(/^OK$/m);
+    expect(await runUnittest(kept.path)).toMatch(/^OK$/m);
+    rmSync(join(fixture.repo, kept.path));
+    appendFileSync(join(fixture.repo, STOCK), '\nimport sys\nprint("pieces: expected", file=sys.stderr)\nStock.hold = None\n');
+    await expect(keep()).rejects.toThrow('does not show the saved failure');
 
     rmSync(fixture.repo, { recursive: true });
     await expect(replaySavedRun(bug!.replay!, { signal: new AbortController().signal })).resolves.toEqual({ steps: bug!.executed, failure: bug!.failure });
@@ -61,9 +70,10 @@ describe('agon break on Python code', () => {
 
   it('mistake of the rule is reported as a crash of the Python code', async () => {
     fixture.useEditor('bug');
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [crashRule(BUG_LINE), brokenRule(BUG_LINE)] }, judge: { reach: REACH } }));
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [crashRule(BUG_LINE), brokenRule(BUG_LINE), onceRule(BUG_LINE)] }, judge: { reach: REACH } }));
     expect(report.rules).toMatchObject([
       { outcome: 'BUG', failure: { code: 'crash', actual: "AttributeError: 'NoneType' object has no attribute 'free'" } },
+      { outcome: 'BUG', failure: { code: 'once' } },
       { outcome: 'SKIPPED', reason: expect.stringContaining('its own code threw') },
     ]);
   }, 240_000);
@@ -73,14 +83,27 @@ describe('agon break on Python code', () => {
     const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(CORRECT_LINE), valuesRule(CORRECT_LINE)] } }));
     expect(report.rules).toMatchObject([{ outcome: 'HELD' }, { outcome: 'HELD' }]);
     expect(report.counts.HELD).toBe(2);
+    expect(showValue({ constructor: 'a' })).toBe('{constructor: "a"}');
+    const nested = (of: object, depth: number): object => depth === 0 ? of : { type: 'list', max: 100, of: nested(of, depth - 1) };
+    expect(() => parseInput(nested({ type: 'integer' }, 3), new Set())).toThrow('at most 50000');
   }, 120_000);
 
   it('answer that the tested Python code made up, or a hidden refusal, counts as a result', async () => {
     fixture.useEditor('correct');
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [liarRule(CORRECT_LINE), hiddenProgramRule(CORRECT_LINE)] } }));
-    expect(report.rules).toMatchObject([
+    for (const folder of ['one', 'two']) {
+      mkdirSync(join(fixture.repo, folder));
+      writeFileSync(join(fixture.repo, folder, 'same.py'), 'x = 1\n');
+    }
+    appendFileSync(join(fixture.repo, STOCK), REFUSED_CHANGES);
+    const sameName = stockRule(CORRECT_LINE, { statement: 'two files with one name', modules: [{ as: 'stock', path: STOCK }, { as: 'one', path: 'one/same.py' }, { as: 'two', path: 'two/same.py' }] });
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [liarRule(CORRECT_LINE), hiddenProgramRule(CORRECT_LINE), hiddenWriteRule(CORRECT_LINE)] }, other: { rules: [sameName, refusedChangeRule(CORRECT_LINE)] } }), { rules: 5 });
+    const refused = report.rules.find((rule) => rule.statement === 'a refused change is no crash');
+    expect(refused).toMatchObject({ outcome: 'SKIPPED', reason: expect.stringMatching(/blocked by the sandbox: mkdir .*; remove .*; rename .*; symlink .*; chmod /) });
+    expect(report.rules.filter((rule) => rule !== refused).sort((left, right) => left.id.localeCompare(right.id))).toMatchObject([
       { outcome: 'SKIPPED', reason: expect.stringMatching(/^could not run: the driver sent an answer/) },
+      { outcome: 'SKIPPED', reason: expect.stringContaining('the name same belongs to another module') },
       { outcome: 'SKIPPED', reason: expect.stringContaining('blocked by the sandbox: start a program') },
+      { outcome: 'SKIPPED', reason: expect.stringContaining('blocked by the sandbox: open ') },
     ]);
   }, 120_000);
 
@@ -109,6 +132,13 @@ describe('agon break on Python code', () => {
     writeFileSync(join(packages, 'not_installed_anywhere.py'), '');
     symlinkSync(python.executable, join(venv, 'bin/python'));
     expect((await runFixture(fixture, engines)).rules).toMatchObject([{ outcome: 'HELD' }]);
+
+    const system = join(fixture.root, 'usr');
+    for (const folder of ['bin', 'lib/python3.11', 'lib/python3/dist-packages']) mkdirSync(join(system, folder), { recursive: true });
+    for (const file of ['bin/python3.11', 'lib/python3.11/os.py']) writeFileSync(join(system, file), '');
+    symlinkSync('python3.11', join(system, 'bin/python3'));
+    process.env.PATH = join(system, 'bin');
+    try { expect(findPython(fixture.root, [])).toMatchObject({ sitePackages: [join(system, 'lib/python3/dist-packages')] }); } finally { process.env.PATH = previousPath; }
 
     rmSync(join(venv, 'bin/python'));
     writeFileSync(join(venv, 'bin/python'), '#!/bin/sh\n', { mode: 0o755 });

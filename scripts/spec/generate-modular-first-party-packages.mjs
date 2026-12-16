@@ -188,7 +188,7 @@ function expectedFiles(packageRecord) {
   const policyEntries = short === 'research' ? researchPolicyEntries : short === 'naturalize' ? ['lexical-policy', 'workflow'] : short === 'sanitize' ? ['text-forensics'] : [];
   const physicalPackFiles = ['dist/implementation.d.ts', ...(policyEntries.length ? [...(short === 'research' ? ['dist/session-workflow.d.ts'] : []), ...policyEntries.flatMap((entry) => [`dist/${entry}.js`, `dist/${entry}.d.ts`])] : short === 'rag' ? ['dist/store.d.ts', 'dist/types.d.ts', 'dist/grounding.d.ts', 'dist/embedding.d.ts']
     : short === 'think' ? ['dist/thinking.d.ts', 'dist/runtime.d.ts', 'dist/host.d.ts', 'dist/presentation.d.ts', 'dist/session-workflow.d.ts']
-    : short === 'break' ? ['dist/harness.js', ...readdirSync(resolve(directory, 'src')).filter((file) => file.endsWith('.ts') && !['index.ts', 'implementation.ts'].includes(file)).sort(compareAscii).map((file) => `dist/${file.replace(/\.ts$/, '.d.ts')}`)]
+    : short === 'break' ? ['dist/harness.js', ...readdirSync(resolve(directory, 'src')).filter((file) => file.endsWith('.ts') && !file.endsWith('.test.ts') && !['index.ts', 'implementation.ts'].includes(file)).sort(compareAscii).map((file) => `dist/${file.replace(/\.ts$/, '.d.ts')}`)]
     : short === 'council' ? ['dist/runtime.d.ts', 'dist/host.d.ts', 'dist/presentation.d.ts', 'dist/command.d.ts', 'dist/session-workflow.d.ts']
     : short === 'review' ? ['dist/consensus.d.ts', 'dist/findings.d.ts']
     : short === 'provenance' ? ['dist/models.d.ts', 'dist/reports.d.ts']

@@ -23,6 +23,8 @@ const OLDEST_MINOR = 8;
 
 type Installation = Pick<PythonRuntime, 'executable' | 'program' | 'version' | 'read'> & { readonly library: string };
 
+const PACKAGE_FOLDER = /\/lib\/python(3(?:\.\d+)?)\/(?:site|dist)-packages$/;
+
 const isFolder = (path: string): boolean => { try { return statSync(path).isDirectory(); } catch { return false; } };
 
 /** A folder counts only under its own name, so that a link cannot open another folder to the sandbox. */
@@ -69,9 +71,10 @@ function systemCandidates(): string[] {
 
 /** Checks a saved choice again, because a replay folder can come from somewhere else. */
 export function restorePython({ executable, sitePackages }: Pick<PythonRuntime, 'executable' | 'sitePackages'>): PythonRuntime {
+  if (typeof executable !== 'string' || !Array.isArray(sitePackages) || sitePackages.some((folder) => typeof folder !== 'string')) throw new Error('The saved program does not say which Python it needs.');
   const found = installationOf(executable);
   if (typeof found === 'string') throw new Error(`The Python of this rule is gone: ${found}`);
-  const unknown = sitePackages.find((folder) => !folder.endsWith(`/lib/python${found.version}/site-packages`) || !isRealFolder(folder));
+  const unknown = sitePackages.find((folder) => !['3', found.version].includes(PACKAGE_FOLDER.exec(folder)?.[1] ?? '') || !isRealFolder(folder));
   if (unknown !== undefined) throw new Error(`${unknown} is not a folder with packages for Python ${found.version}`);
   return { ...found, read: [...found.read, ...sitePackages], sitePackages, source: executable };
 }
@@ -88,8 +91,8 @@ export function findPython(repoRoot: string, folders: readonly string[]): Python
   for (const candidate of systemCandidates()) {
     const found = installationOf(candidate);
     if (typeof found === 'string') { problems.push(found); continue; }
-    const site = join(found.library, 'site-packages');
-    const sitePackages = isRealFolder(site) ? [site] : [];
+    // Debian keeps the packages of all versions in one folder, under another name.
+    const sitePackages = [join(found.library, 'site-packages'), join(found.library, 'dist-packages'), join(dirname(found.library), 'python3/dist-packages')].filter(isRealFolder);
     return { ...found, read: [...found.read, ...sitePackages], sitePackages, source: `${candidate}, because the project has no virtual environment in ${VENV_FOLDERS.join(', ')}` };
   }
   return `no usable Python 3 was found${problems.length > 0 ? `: ${problems.join('; ')}` : ' on the PATH'}`;

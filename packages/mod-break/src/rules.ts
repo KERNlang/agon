@@ -1,3 +1,4 @@
+import { hasReturn } from './code-text.js';
 import { parseJsonAnswer } from './engines.js';
 import { parseInput } from './inputs.js';
 import type { InputSpec } from './inputs.js';
@@ -74,10 +75,20 @@ function text(fields: Fields, key: string, fallback?: string): string {
 function condition(code: string): string {
   const bare = code.trim().replace(/;+$/, '');
   if (!bare) return 'return true;';
-  return /\breturn\b/.test(bare) ? code : `return (${bare}\n);`;
+  return hasReturn(bare, '//') ? code : `return (${bare}\n);`;
 }
 
-const stepName = (value: Fields): string => text(value, 'name').replace(/[^\w .-]/g, ' ').slice(0, 60);
+function stepName(value: Fields): string {
+  const name = text(value, 'name').replace(/[^\w .-]/g, ' ').slice(0, 60);
+  if (!name.trim()) throw new Error('a step has no usable name');
+  return name;
+}
+
+function parseSteps(values: readonly unknown[]): RuleStep[] {
+  const steps = values.map(parseStep);
+  if (new Set(steps.map(({ name }) => name)).size !== steps.length) throw new Error('two steps have the same name');
+  return steps;
+}
 
 function parseStep(value: unknown): RuleStep {
   if (!isFields(value)) throw new Error('a step is not an object');
@@ -151,7 +162,7 @@ function parseRule(fields: Fields, proposer: string, sources: ReadonlyMap<string
     proposer, kind: fields.kind, statement: text(fields, 'statement').replace(/\s+/g, ' ').trim(),
     file, line: findQuote(source, fields.line as number, quote), quote: quote.trim(),
     modules: language.namesModules ? parseModules(fields.modules, new Set([...sources.keys()].filter((path) => supportOf(path) === language)), language.reservedNames) : [{ as: 'target', path: file }],
-    setup: text(fields, 'setup', ''), ...language.usesDriver ? { ...parseDriverSteps(fields.steps), ...parseDriverParts(fields) } : { steps: fields.steps.map(parseStep) },
+    setup: text(fields, 'setup', ''), ...language.usesDriver ? { ...parseDriverSteps(fields.steps), ...parseDriverParts(fields) } : { steps: parseSteps(fields.steps) },
     check: text(fields, 'check', ''), teardown: text(fields, 'teardown', ''),
   };
 }

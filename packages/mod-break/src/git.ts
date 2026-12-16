@@ -28,11 +28,17 @@ export async function gitUninterrupted(cwd: string, args: readonly string[]): Pr
   if (result.exitCode !== 0) throw new Error(`git ${args[0]} failed: ${result.stderr.trim().slice(0, 500)}`);
 }
 
-/** Reused helpers call plain `git diff`, which may rewrite the index and start a repository-configured monitor. */
+/** Settings under which a diff looks like this code expects it. */
+const QUIET_CONFIG = [
+  ['diff.autoRefreshIndex', 'false'], ['core.fsmonitor', 'false'], ['color.ui', 'false'], ['color.diff', 'false'],
+  ['diff.noprefix', 'false'], ['diff.mnemonicPrefix', 'false'], ['diff.srcPrefix', 'a/'], ['diff.dstPrefix', 'b/'],
+] as const;
+
+/** Reused helpers call plain `git diff`, which may rewrite the index, start a configured monitor or use a form that cannot be parsed. */
 export function withQuietGit<T>(action: () => T): T {
   const overrides: Record<string, string> = {
-    GIT_CONFIG_COUNT: '2', GIT_CONFIG_KEY_0: 'diff.autoRefreshIndex', GIT_CONFIG_VALUE_0: 'false',
-    GIT_CONFIG_KEY_1: 'core.fsmonitor', GIT_CONFIG_VALUE_1: 'false', GIT_OPTIONAL_LOCKS: '0',
+    GIT_CONFIG_COUNT: String(QUIET_CONFIG.length), GIT_OPTIONAL_LOCKS: '0',
+    ...Object.fromEntries(QUIET_CONFIG.flatMap(([key, value], index) => [[`GIT_CONFIG_KEY_${index}`, key], [`GIT_CONFIG_VALUE_${index}`, value]])),
   };
   const previous = Object.fromEntries(Object.keys(overrides).map((key) => [key, process.env[key]]));
   Object.assign(process.env, overrides);

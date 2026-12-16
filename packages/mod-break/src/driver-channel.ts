@@ -67,7 +67,7 @@ export class DriverChannel {
     this.buffer += text;
     const end = this.buffer.indexOf('\n');
     if (end < 0 && this.buffer.length <= MAX_LINE_CHARS) return;
-    if (end < 0) { this.fail(new DriverLost('the driver sent an answer that is too long', true)); return; }
+    if (this.buffer.length > MAX_LINE_CHARS) { this.fail(new DriverLost('the driver sent an answer that is too long', true)); return; }
     const { waiting, buffer: line } = this;
     if (!waiting || end !== line.length - 1) { this.fail(new DriverLost('the driver sent an answer that nobody asked for', true)); return; }
     this.buffer = '';

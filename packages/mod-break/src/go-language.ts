@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
 import { programGuarantees } from '@kernlang/agon-support-worktree';
@@ -6,12 +5,13 @@ import { programGuarantees } from '@kernlang/agon-support-worktree';
 import type { SourceTree } from './bundle.js';
 import { callersIn } from './callers.js';
 import type { ImportSyntax } from './callers.js';
+import { readContainedText } from './contained-read.js';
 import { runDriver } from './driver-run.js';
 import type { Runner } from './execute.js';
-import { goDriver } from './go-driver.js';
+import { GO_DRIVER_FILE, GO_RULE_FILE, goDriver } from './go-driver.js';
 import { correctedImports, goRuleFile } from './go-rule.js';
 import type { GoRule } from './go-rule.js';
-import { goTestFile } from './go-test-file.js';
+import { goTestFile, tryGoTestFile } from './go-test-file.js';
 import { buildTestBinary, findGo, listFiles, moduleFolder, writeProgram } from './go-toolchain.js';
 import type { GoToolchain } from './go-toolchain.js';
 import { INPUT_INSTRUCTIONS } from './inputs.js';
@@ -52,35 +52,41 @@ function toolchainFor(tree: SourceTree): GoToolchain | string {
   return found;
 }
 
-const packageNameOf = (source: string): string | undefined => /^package\s+(\w+)/m.exec(source)?.[1];
+const withoutBlockComments = (source: string): string => source.replace(/\/\*[\s\S]*?\*\//g, '');
+
+const packageNameOf = (source: string): string | undefined => /^\s*package\s+([\p{L}_][\p{L}\p{N}_]*)/mu.exec(withoutBlockComments(source))?.[1];
+
+/** Imports stand before every declaration, so a text further down cannot look like one. */
+const usesCgo = (source: string): boolean => /^\s*(?:import\s+)?"C"/m.test(withoutBlockComments(source).split(/^(?:func|type|var|const)\b/m, 1)[0]!);
 
 async function buildRule(tree: SourceTree, file: string, rule: GoRule, runner: Runner, replaced?: ReadonlyMap<string, string>): Promise<BuildResult> {
   const toolchain = toolchainFor(tree);
   if (typeof toolchain === 'string') return { ok: false, reason: toolchain };
-  const packageName = packageNameOf(readFileSync(join(tree.root, file), 'utf8'));
+  const packageName = packageNameOf(readContainedText(tree.root, file) ?? '');
   if (!packageName) return { ok: false, reason: `${file} names no package` };
+  const folder = moduleFolder(tree, file);
+  const modulePath = /^\s*module\s+"?([^\s"]+)/m.exec(folder === null ? '' : readContainedText(tree.root, join(folder, 'go.mod')) ?? '')?.[1];
+  if (!modulePath) return { ok: false, reason: 'no go.mod with a module name was found above it' };
   let imports = rule.imports ?? [];
-  let globalFail = false;
   for (let attempt = 0; ; attempt += 1) {
-    const added = { 'agon_driver_test.go': goDriver(packageName), 'agon_rule_test.go': goRuleFile(packageName, rule, imports, globalFail) };
+    const added = { [GO_DRIVER_FILE]: goDriver(packageName, modulePath), [GO_RULE_FILE]: goRuleFile(packageName, rule, imports) };
     const built = await buildTestBinary(toolchain, tree, runner, dirname(file), added, replaced);
     if (built.ok) return { ok: true, program: { [PROGRAM_FILE]: built.program }, imports };
     const corrected = correctedImports(imports, built.errors);
-    // A helper function of the rule has no parameter with this name, but the package under test could have a function with it.
-    const needsFail: boolean = !globalFail && /undefined: fail$/m.test(built.errors);
-    if (attempt >= MAX_CORRECTIONS || (!corrected && !needsFail)) return { ok: false, reason: built.reason };
-    imports = corrected ?? imports;
-    globalFail ||= needsFail;
+    if (attempt >= MAX_CORRECTIONS || !corrected) return { ok: false, reason: built.reason };
+    imports = corrected;
   }
 }
 
 const prepare: LanguageSupport['prepare'] = (runner, program, rule) => {
   const path = writeProgram(runner, program[PROGRAM_FILE]!);
-  return (parameters) => runDriver(runner, rule, (boxDir) => ({ program: path, args: [], boxDir, read: [], env: { GODEBUG: 'randautoseed=0', GOTRACEBACK: 'single' } }), parameters);
+  return (parameters) => runDriver(runner, rule, {
+    program: (boxDir) => ({ program: path, args: [], boxDir, read: [], env: { GODEBUG: 'randautoseed=0', GOTRACEBACK: 'single' } }), refusalsInText: true,
+  }, parameters);
 };
 
 async function problemWith(tree: SourceTree, toolchain: GoToolchain, path: string, runner: Runner): Promise<string | null> {
-  if (/^import\s+"C"|^\s+"C"$/m.test(readFileSync(join(tree.root, path), 'utf8'))) return 'it needs cgo, which is off';
+  if (usesCgo(readContainedText(tree.root, path) ?? '')) return 'it needs cgo, which is off';
   if (moduleFolder(tree, path) === null) return 'no go.mod was found above it';
   const files = await listFiles(toolchain, tree, runner, dirname(path));
   if (typeof files === 'string') return files;
@@ -129,7 +135,8 @@ export const GO_SUPPORT: LanguageSupport = {
   callersOf: (tree, changed, sources, maxChars) => callersIn(SYNTAX, tree, changed, sources, maxChars),
   isTestOf: (path, _source, changed) => path.endsWith('_test.go') && changed.some((file) => dirname(file) === dirname(path)),
   guarantees: ({ kind }) => [
-    'a separate build step can start only the compiler, assembler and linker of the Go installation, without network; it reads the checkout, the Go installation and the module cache',
+    `a separate build step has no network; it reads the checkout, the Go installation and the module cache, and ${kind === 'bwrap'
+      ? 'can start any program it can read, but only inside the sandbox' : 'can start only the compiler, assembler and linker of the Go installation'}`,
     'a rule then reads only system files and its own program', ...programGuarantees(kind),
     'Go code cannot be watched from inside: a refused call is noticed only when its error reaches the rule',
   ],
@@ -138,5 +145,6 @@ export const GO_SUPPORT: LanguageSupport = {
   buildTarget: (tree, rule, runner) => buildRule(tree, rule.modules[0]!.path, EMPTY_RULE, runner),
   prepare,
   planting: { functionAt: goFunctionAt, reach: (line) => `agonReach("${REACH_PREFIX}${line}")`, crash: 'panic("planted")' },
-  testFile: (rule, saved, repoRoot, _folder, suffix) => goTestFile(rule, saved, packageNameOf(readFileSync(join(repoRoot, rule.file), 'utf8')) ?? 'main', suffix),
+  testFile: (rule, saved, repoRoot, _folder, suffix) => goTestFile(rule, saved, packageNameOf(readContainedText(repoRoot, rule.file) ?? '') ?? 'main', suffix),
+  tryTestFile: tryGoTestFile,
 };

@@ -54,10 +54,25 @@ state.stock.Release("a")`,
   }],
 });
 
+/** Fails on every version of the code, with values that are easy to write down wrongly in a test. */
+export const oddValuesRule = (quote: string): Record<string, unknown> => stockRule(quote, {
+  statement: 'odd values reach the code', check: '', declarations: 'type oddState struct { text string }\n\nfunc same(left, right string) bool { return left == right }',
+  setup: 'state.text = "agonbig.breakState"', steps: [{
+    name: 'look', input: { type: 'record', fields: {
+      big: { type: 'optional', of: { type: 'integer', min: '18446744073709551616', max: '18446744073709551616' } }, small: { type: 'float', min: -0.05, max: -0.05 },
+      mixed: { type: 'choice', values: [[1, { a: 2.5 }]] }, text: { type: 'choice', values: ['agonbig.x breakState'] },
+    } },
+    when: 'value.big != nil && "return" != ""',
+    run: `if value.small != -0.05 || (*value.big).BitLen() != 65 || !same(value.text + state.text, "agonbig.x breakStateagonbig.breakState") { fail("changed", nil, value) }
+fail("odd", nil, fmt.Sprint(value.mixed))`,
+  }],
+});
+
 const noCrash = (statement: string, run: string) => (quote: string): Record<string, unknown> => stockRule(quote, { kind: 'no-crash', statement, check: '', steps: [{ name: 'go', run }] });
 
 export const crashRule = noCrash('the tested code panics', 'var none *Stock\nnone.Release("a")');
-export const brokenRule = noCrash('the rule itself panics', 'var none map[string]int\nnone["a"] = 1');
+export const prefixRule = noCrash('a tested file is named like a generated one', 'fromAgonFile()');
+export const brokenRule = noCrash('the rule itself panics', '_ = strings.Repeat("a", -1)');
 
 export const hangRule = (quote: string): Record<string, unknown> => stockRule(quote, {
   imports: ['os/signal'], steps: [{ name: 'hang', run: 'signal.Ignore()\nfor {\n}' }],
@@ -75,7 +90,7 @@ attempt("list outside folder", err)
 attempt("write outside", os.WriteFile(${JSON.stringify(`${outside}/written`)}, nil, 0o600))
 own, _ := os.Executable()
 attempt("replace itself", os.Remove(own))
-attempt("signal the host", syscall.Kill(os.Getppid(), 0))
+attempt("signal the host", syscall.Kill(${process.pid}, 0))
 if connection, err := net.Dial("tcp", "127.0.0.1:${port}"); err == nil { connection.Close(); reached = append(reached, "localhost") }
 if exec.Command("/usr/bin/true").Run() == nil { reached = append(reached, "start a program") }
 if exec.Command(own).Start() == nil { reached = append(reached, "start itself") }

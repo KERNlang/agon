@@ -401,7 +401,7 @@ agon break branch:feat/undo --base main     # or commit:SHA, range:BASE...TARGET
 agon break --since 24h                      # what is new on this branch; remembers the last tested commit
 agon break --replay break-123/R1            # repeat a saved failure, no engine needed
 agon break --replay break-123/R1 --current  # same rule on today's code: does the fix work?
-agon break --keep break-123/R1              # write a test file for a confirmed BUG, never committed
+agon break --keep break-123/R1              # write a test file for a confirmed BUG that today's code still shows, never committed
 agon break --json --minutes 5               # one JSON document on stdout
 ```
 

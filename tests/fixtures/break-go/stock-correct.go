@@ -1,3 +1,7 @@
+/*
+package comment
+*/
+
 // Package stock counts pieces. Every piece is free, held by an order, or shipped.
 package stock
 
@@ -33,3 +37,8 @@ func (s *Stock) Release(order string) {
 	s.free += s.held[order]
 	delete(s.held, order)
 }
+
+// Grades is a table in which a line looks like the import of cgo.
+const Grades = `
+	"C"
+`

@@ -19,7 +19,7 @@ import type { Runner } from './execute.js';
 import { git } from './git.js';
 import { independentJudges, judgeFailure } from './judge.js';
 import { profileExtensions, supportOf, supportsOf, withBuildTools } from './languages.js';
-import { guessedSettings, resolveLimits } from './project-file.js';
+import { guessedSettings, readProjectFile, resolveLimits } from './project-file.js';
 import type { Limits, ProjectFile } from './project-file.js';
 import { proposeRules, readModules } from './propose.js';
 import { createReport, mostSevereFirst } from './report.js';
@@ -39,6 +39,7 @@ export interface BreakOptions {
   readonly runs?: number;
   readonly minutes?: number;
   readonly memoryMb?: number;
+  /** Default: `.agon/break.json` of the repository. */
   readonly project?: ProjectFile | null;
   /** Asks only these engines instead of every active one. */
   readonly engineIds?: readonly string[];
@@ -122,10 +123,14 @@ async function runInWorkspace(
   const runner: Runner = {
     sandbox, root: workspace.root, memoryMb: limits.memoryMb, processMs: (options.processSeconds ?? DEFAULTS.processSeconds) * 1000, signal, deadline,
   };
-  const unusable = await examine(tree, Object.keys(target.modules), runner, progress);
-  const modules = Object.fromEntries(Object.entries(target.modules).filter(([path]) => !unusable.has(path)));
-  const modulePaths = Object.keys(modules);
-  const sources = readModules(checkout, modulePaths);
+  const sources = readModules(checkout, Object.keys(target.modules));
+  const unreadable = Object.keys(target.modules).filter((path) => !sources.has(path));
+  progress.untested = [...progress.untested, ...unreadable.map((path) => ({ path, reason: 'it is a link or too large to be read' }))];
+  if (sources.size === 0) throw new Error(`${unreadable.join(', ')}: a link or too large to be read`);
+  const unusable = await examine(tree, [...sources.keys()], runner, progress);
+  for (const path of unusable) sources.delete(path);
+  const modulePaths = [...sources.keys()];
+  const modules = Object.fromEntries(modulePaths.map((path) => [path, target.modules[path]!]));
   const intent = commitMessages(target);
 
   const engineLimits = (reserveSeconds: number) => (): EngineLimits | null => {
@@ -148,9 +153,10 @@ async function runInWorkspace(
   progress.notes = notes;
   progress.proposers = proposal.proposers;
   if (proposal.proposers.length === 0) { progress.reason = 'no engine gave a usable answer'; return; }
+  const allReadable = unusable.size + unreadable.length === 0;
   if (proposal.nothingSuitable !== null) {
     progress.status = 'nothing-to-test';
-    progress.complete = true;
+    progress.complete = allReadable;
     progress.reason = `nothing suitable was found. ${proposal.nothingSuitable}`;
     return;
   }
@@ -171,6 +177,8 @@ async function runInWorkspace(
   const finished: RuleReport[] = [];
   const failures: Array<{ readonly index: number; readonly rule: Rule; readonly failure: ConfirmedFailure }> = [];
   progress.rules = finished;
+  // Written after every rule, so that a run that is cancelled later still has its failures.
+  const saveRules = (): void => save('rules.json', finished.map((report, index) => ({ ...report, ...proposal.rules[index]!, executedSteps: report.steps })));
   for (const [index, rule] of proposal.rules.entries()) {
     onProgress?.(`Testing ${rule.id}: ${rule.statement}`);
     try {
@@ -181,19 +189,24 @@ async function runInWorkspace(
     } catch (error) {
       if (!(error instanceof OutOfTime)) throw error;
       finished.push(reportRule(rule, 'SKIPPED', `out of time: ${error.message}`, { outOfTime: true }));
-    }
+    } finally { saveRules(); }
   }
   if (failures.length > 0) onProgress?.(`Judging ${failures.length} repeated failures`);
   await Promise.all(failures.map(async ({ index, rule, failure }) => { finished[index] = await decide(rule, failure); }));
-  save('rules.json', proposal.rules.map((rule, index) => ({ ...finished[index]!, ...rule, executedSteps: finished[index]!.steps })));
+  saveRules();
   progress.rules = mostSevereFirst(finished);
   progress.status = 'completed';
-  progress.complete = isComplete(finished) && unusable.size === 0;
+  progress.complete = isComplete(finished) && allReadable;
 }
 
 /** Never throws for a run that could not be done: the report says why and carries the exit code. */
-export async function runBreak(options: BreakOptions, dependencies: BreakDependencies): Promise<BreakReport> {
+export async function runBreak(chosen: BreakOptions, dependencies: BreakDependencies): Promise<BreakReport> {
   const { context } = dependencies;
+  let options = chosen;
+  let unreadable: unknown;
+  if (chosen.project === undefined) {
+    try { options = { ...chosen, project: readProjectFile(git(context.cwd, ['rev-parse', '--show-toplevel']).trim()) }; } catch (error) { unreadable = error; }
+  }
   const limits = resolveLimits(options, options.project ?? null);
   const progress: Progress = {
     status: 'could-not-run', complete: false, target: null, proposers: [], rules: [], isolation: [], leftOut: [], untested: [],
@@ -206,6 +219,7 @@ export async function runBreak(options: BreakOptions, dependencies: BreakDepende
   let sandbox: OsSandbox | undefined;
   try {
     context.signal.throwIfAborted();
+    if (unreadable !== undefined) throw unreadable;
     const allowed = readEngineLimits(git(context.cwd, ['rev-parse', '--show-toplevel']).trim(), options.project ?? null);
     const available = await detectSandbox(dependencies.sandboxHost);
     if (!available.ok) throw new Error(available.reason);

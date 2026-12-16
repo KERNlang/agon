@@ -114,7 +114,7 @@ function within(root: string, path: string): string {
 }
 
 export function hydrateAmbientChanges(repoRoot: string, candidateRoot: string, targets: readonly string[]): void {
-  const patch = execFileSync('git', ['diff', '--binary', 'HEAD'], { cwd: repoRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const patch = execFileSync('git', ['diff', '--binary', '--no-ext-diff', '--no-textconv', 'HEAD'], { cwd: repoRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
   if (patch.trim()) execFileSync('git', ['apply', '--binary', '--whitespace=nowarn', '-'], {
     cwd: candidateRoot, input: patch, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024,
   });

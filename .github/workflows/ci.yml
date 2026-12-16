@@ -31,7 +31,8 @@ jobs:
 
       - name: Install system dependencies
         run: |
-          sudo apt-get update && sudo apt-get install -y ripgrep bubblewrap
+          sudo apt-get update
+          sudo apt-get install -y ripgrep bubblewrap
           # Ubuntu 24.04 blocks the user namespaces that bubblewrap needs. Remove when the runner allows bwrap in AppArmor.
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 

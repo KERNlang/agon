@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 const OSASCRIPT = '/usr/bin/osascript';
 const LIMIT_MS = 10_000;
@@ -30,17 +32,23 @@ function run([inside, outside, limit]) {
       if (pid <= 1 || pid === own || others.has(pid)) continue;
       if (check(pid, refused) === 1 && check(pid, allowed) === 0) { $.kill(pid, 9); found = true; } else others.add(pid);
     }
-    clean = found ? 0 : clean + 1;
+    clean = found || count <= 0 ? 0 : clean + 1;
     if (pass % 50 === 0) others = new Set();
     if (!found) $.usleep(2000);
   }
   return 'clean';
 }`;
 
-/** macOS only. Ends every process whose sandbox lets it write to `inside` but not to `outside`. */
-export function reapSandbox(inside: string, outside: string): void {
-  const answer = execFileSync(OSASCRIPT, ['-l', 'JavaScript', '-e', REAPER, inside, outside, String(LIMIT_MS)], {
-    encoding: 'utf8', timeout: 2 * LIMIT_MS, stdio: ['ignore', 'pipe', 'pipe'], env: {},
-  });
-  if (answer.trim() !== 'clean') throw new Error('The sandbox could not stop all processes of a build.');
+/**
+ * macOS only. Ends every process whose sandbox lets it write to this box but not to a new folder next to it.
+ * The box's parent would not do: another app's sandbox can allow everything below a folder, but not the folder itself.
+ */
+export function reapSandbox(box: string): void {
+  const outside = mkdtempSync(join(dirname(box), 'not-the-box-'));
+  try {
+    const answer = execFileSync(OSASCRIPT, ['-l', 'JavaScript', '-e', REAPER, mkdtempSync(join(box, 'end-')), outside, String(LIMIT_MS)], {
+      encoding: 'utf8', timeout: 2 * LIMIT_MS, stdio: ['ignore', 'pipe', 'pipe'], env: {},
+    });
+    if (answer.trim() !== 'clean') throw new Error('The sandbox could not stop all processes of a build.');
+  } finally { rmSync(outside, { recursive: true, force: true }); }
 }

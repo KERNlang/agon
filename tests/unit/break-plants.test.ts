@@ -31,7 +31,7 @@ describe('planted bugs', () => {
     const run = (value: HarnessResult): Execute => async () => ({ kind: 'result', result: value, boxDir: '' });
     const failed = run(result({ status: 'failed', steps: 1, executed: ['hold(1)'], failure: { code: 'pieces', step: 'hold' } as HarnessResult['failure'] }));
     const language = { build: async () => ({ ok: true, program: '' }), prepare: () => failed } as unknown as LanguageSupport;
-    const subject = { language, rule: { kind: 'no-crash', file: 'a.js', steps: [] } as unknown as Rule, source: '', changedLines: [], execute: run(result({})) };
+    const subject = { language, rule: { kind: 'no-crash', file: 'a.js', steps: [] } as unknown as Rule, source: '', changedLines: [], execute: run(result({ executed: ['hold(1)', 'hold(2)', 'hold(3)'] })) };
     const plant = { description: '', source: '', kind: 'guard', changed: true, start: null } as const;
     expect(await tryPlant({ seed: 1, runs: 1 } as ProofBench, subject, plant)).toBe('caught');
   });

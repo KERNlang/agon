@@ -1,9 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
 import { isMutationTestFile } from '@kernlang/agon-support-worktree';
 
 import type { SourceTree } from './bundle.js';
+import { readContainedText } from './contained-read.js';
+import { isLikelySecret } from './secrets.js';
 
 const KINDS = ['documented', 'user-input', 'file-content', 'caller'] as const;
 
@@ -31,7 +30,9 @@ export function checkReach(tree: SourceTree, claim: Readonly<Record<string, unkn
   if (isMutationTestFile(file)) return `the judge says that this input comes from ${place}, but that is a test`;
   const wanted = squeezed(quote);
   if (wanted.length < MIN_QUOTE_CHARS) return `the judge does not quote ${place}`;
-  const lines = readFileSync(join(tree.root, file), 'utf8').split('\n').map(squeezed);
+  const source = isLikelySecret(file) ? null : readContainedText(tree.root, file);
+  if (source === null) return `the judge says that this input comes from ${place}, but that file cannot be read inside the repository`;
+  const lines = source.split('\n').map(squeezed);
   const found = lines.flatMap((text, index) => text.includes(wanted) && Math.abs(index + 1 - line) <= LINE_TOLERANCE ? [index + 1] : [])
     .sort((left, right) => Math.abs(left - line) - Math.abs(right - line))[0];
   return found === undefined ? `the judge says that this input comes from ${place}, but that line does not say what the judge quotes`

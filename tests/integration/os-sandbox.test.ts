@@ -1,3 +1,5 @@
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
@@ -7,6 +9,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { findPython } from '../../packages/mod-break/src/python-runtime.js';
+import { isLikelySecret } from '../../packages/mod-break/src/secrets.js';
 import { detectSandbox, runProgramSandboxed, runSandboxed } from '../../packages/support-worktree/src/index.js';
 import { nodeLibraries } from '../../packages/support-worktree/src/sandbox-probe.js';
 import { BUG_LINE as PYTHON_BUG, stockRule } from '../fixtures/break-python/rules.js';
@@ -150,12 +153,14 @@ describe('sandbox for generated code', () => {
     expect(await testEditor(plainGit, version)).toMatchObject({ outcome: 'UNPROVEN', runs: 20 });
     expect(await testEditor(plainGit, version, { gitPath: null })).toMatchObject({ outcome: 'SKIPPED', reason: expect.stringContaining('execFileSync') });
     expect(await testEditor(usesGit('cp.execSync("git --version")'), version)).toMatchObject({ outcome: 'SKIPPED', reason: expect.stringContaining('execSync') });
-    expect(await testEditor(usesGit('cp.spawnSync("git", ["--version"], { cwd: "/" }).stdout'), version))
+    expect(await testEditor(usesGit('cp.spawnSync("git", ["--version"], { cwd: new URL("file:///") }).stdout'), version))
       .toMatchObject({ outcome: 'SKIPPED', reason: expect.stringContaining('spawnSync') });
 
     const engines = scriptEngines({ maker: { rules: [undoRule(BUG_LINE)] }, judge: {} });
     expect(await runFixture(fixture, engines)).toMatchObject({ exitCode: 1, headline: expect.stringContaining('look like secrets') });
     expect(engines.calls).toEqual([]);
+    expect(['credentials', 'config/aws_credentials', 'db-secrets', 'secrets.yml', 'secrets.ts', 'src/credentials.service.ts', 'secretary'].filter(isLikelySecret))
+      .toEqual(['credentials', 'config/aws_credentials', 'db-secrets', 'secrets.yml']);
   }, 120_000);
 
   it('AC-5 generated Python reaches secrets, processes or network', async () => {
@@ -184,13 +189,19 @@ describe('sandbox for generated code', () => {
     expect(existsSync(outside!)).toBe(false);
   }, 60_000);
 
-  it('build passes its memory limit because only its first process is counted', async () => {
-    const [box, script] = [join(fixture.root, 'box'), join(fixture.root, 'build.mjs')];
+  it('build passes its memory limit, leaves a process behind, or takes down a process that it did not start', async () => {
+    const [box, script, root] = [join(fixture.root, 'box'), join(fixture.root, 'build.mjs'), realpathSync(fixture.root)];
     mkdirSync(box);
+    mkdirSync(join(root, 'second-box'));
+    const strangers = process.platform !== 'darwin' ? [] : [`(regex #"^${root}/.+")`, `(subpath "${root}/second-box")`].map((writable) => spawn('/usr/bin/sandbox-exec', [
+      '-p', `(version 1)(allow default)(deny file-write*)(allow file-write* ${writable})`, '/bin/sleep', '60',
+    ], { stdio: 'ignore' }));
+    const ends = strangers.map((stranger) => once(stranger, 'exit'));
     writeFileSync(script, `
 import { spawn } from 'node:child_process';
 const hold = 'const owner = ${JSON.stringify(fixture.root)}; const held = Buffer.alloc(150 * 1024 * 1024, 1); setInterval(() => held, 1000);';
 for (let index = 0; index < 4; index += 1) spawn(process.execPath, ['-e', hold], { stdio: 'ignore' });
+spawn(process.execPath, ['-e', 'const owner = ${JSON.stringify(fixture.root)}; setInterval(() => {}, 1000)'], { stdio: 'ignore', detached: true });
 setInterval(() => {}, 1000);`);
     const available = await detectSandbox();
     if (!available.ok) throw new Error(available.reason);
@@ -201,6 +212,8 @@ setInterval(() => {}, 1000);`);
     available.sandbox.close();
     expect(run.stopped).toBe('memory');
     expect(processesMentioning(`const owner = ${JSON.stringify(fixture.root)}`)).toEqual([]);
+    for (const stranger of strangers) stranger.kill('SIGTERM');
+    expect(await Promise.all(ends)).toEqual(strangers.map(() => [null, 'SIGTERM']));
   }, 60_000);
 
   it('AC-6 engine called although the run cannot be safe', async () => {

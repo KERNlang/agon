@@ -28,6 +28,7 @@ export interface HarnessResult {
   readonly path: string;
   readonly replayPath: string;
   readonly failure: RuleFailure | null;
+  /** Steps of the failure, or of the only run when saved steps are repeated. */
   readonly executed: readonly string[];
   readonly blocked: readonly string[];
   readonly message: string;
@@ -38,6 +39,11 @@ export interface HarnessResult {
 }
 
 export interface DriverCall { readonly step: number; readonly value: Encoded }
+
+/** A failing run stops at the failing step, so a run that passes the same steps may go on with more. */
+export function passesSteps(result: HarnessResult, steps: readonly string[]): boolean {
+  return result.status === 'passed' && steps.every((step, index) => result.executed[index] === step);
+}
 
 /** Shrinking must stay on the failure that was found first. A smaller case that fails differently is another problem. */
 export function sameProblem(left: RuleFailure, right: RuleFailure): boolean {

@@ -1,11 +1,15 @@
+import { readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { readContainedText } from '../../packages/mod-break/src/contained-read.js';
 import { formatReport } from '../../packages/mod-break/src/format-report.js';
 import { mostSevereFirst } from '../../packages/mod-break/src/report.js';
 import type { BreakOptions } from '../../packages/mod-break/src/index.js';
 import type { RuleReport } from '../../packages/mod-break/src/report.js';
 import { BUG_LINE, undoRule } from '../fixtures/break-undo/rules.js';
-import { createBreakFixture, REAL_REACH, runFixture, scriptEngines } from '../helpers/break-fixture.js';
+import { contextFor, createBreakFixture, REAL_REACH, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture, ScriptedEngine } from '../helpers/break-fixture.js';
 
 describe('who and what may call a failure a BUG', () => {
@@ -15,6 +19,29 @@ describe('who and what may call a failure a BUG', () => {
     fixture.useEditor('bug');
   });
   afterEach(() => fixture.cleanup());
+
+  it('file outside the repository shown to an engine, or an unread one counted as tested', async () => {
+    const outside = join(fixture.root, 'outside.ts');
+    writeFileSync(outside, "import { Editor } from './index.js';\nexport const hidden = () => new Editor(); // OUTSIDE-CANARY\n");
+    const folder = join(fixture.repo, 'packages/editor/src');
+    for (const name of ['menu.ts', 'index.test.ts']) symlinkSync(outside, join(folder, name));
+    fixture.git('add', `${folder}/menu.ts`, `${folder}/index.test.ts`);
+    fixture.git('commit', '-q', '-m', 'add links');
+    symlinkSync(outside, join(folder, 'changed.ts'));
+    fixture.git('add', `${folder}/changed.ts`);
+    const engines = scriptEngines({
+      maker: { rules: [undoRule(BUG_LINE)] },
+      judge: { reach: { ...REAL_REACH, reachFile: 'packages/editor/src/menu.ts', reachLine: 2, reachQuote: 'export const hidden = () => new Editor();' } },
+    });
+
+    const report = await runFixture(fixture, engines);
+
+    expect(report).toMatchObject({ rules: [{ outcome: 'THEORETICAL' }], untested: [{ path: 'packages/editor/src/changed.ts', reason: expect.stringContaining('link') }] });
+    expect(engines.calls.map((call) => call.kind)).toEqual(expect.arrayContaining(['propose', 'judge']));
+    expect(engines.calls.filter((call) => call.prompt.includes('OUTSIDE-CANARY'))).toEqual([]);
+    expect(readContainedText(fixture.repo, '../outside.ts')).toBeNull();
+    expect(await runFixture(fixture, scriptEngines({ maker: { answer: JSON.stringify({ rules: [], reason: 'only text changed' }) } }))).toMatchObject({ status: 'nothing-to-test', complete: false });
+  }, 120_000);
 
   it('AC-8 flaky, blocked or self-judged failure reported as BUG', async () => {
     const rule = undoRule(BUG_LINE);
@@ -85,9 +112,11 @@ describe('who and what may call a failure a BUG', () => {
     expect(unchecked.report).toMatchObject({ rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no judge gave a usable answer') }] });
     const unrelated = await run({ maker: { rules: [needsRedo] }, judge: { missingSteps: ['undo'] } });
     expect(unrelated.report).toMatchObject({ exitCode: 10, rules: [{ outcome: 'BUG' }] });
+    const unknownStep = await run({ maker: { rules: [needsRedo] }, judge: { missingSteps: ['redo()'] } });
+    expect(unknownStep.report).toMatchObject({ rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no judge gave a usable answer') }] });
     const silent = await run({ maker: { rules: [rule] }, judge: { assumes: null } });
     expect(silent.report).toMatchObject({ exitCode: 3, rules: [{ outcome: 'UNPROVEN', reason: expect.stringContaining('no judge gave a usable answer') }] });
-  }, 120_000);
+  }, 240_000);
 
   it('AC-13 good rule lost to a slow engine or left out silently', async () => {
     const held = undoRule(BUG_LINE, { statement: 'the text is a string', steps: [{ name: 'insert', values: 'fc.string()', run: 'state.editor.insert(value); if (typeof state.editor.text !== "string") fail("type");' }] });
@@ -116,6 +145,15 @@ describe('who and what may call a failure a BUG', () => {
     expect(await runFixture(fixture, stuck, { minutes: 0.75 })).toMatchObject({ rules: [{ outcome: 'BUG', judge: { engine: 'judge' } }] });
     expect(stuck.cancelled).toEqual(['stuck']);
 
+    const abort = new AbortController();
+    const unheard = scriptEngines({ maker: { rules: [bug] }, deaf: { deafAsJudge: true } });
+    const cancelled = await runFixture(fixture, unheard, { engineIds: ['maker', 'deaf', 'maker', 'deaf'] }, {
+      context: contextFor(fixture.repo, abort.signal), onProgress: (message) => { if (message.startsWith('Judging')) setTimeout(() => abort.abort(), 100); },
+    });
+    expect(cancelled).toMatchObject({ exitCode: 130, status: 'cancelled' });
+    expect(unheard.calls.map((call) => `${call.engine} ${call.kind}`)).toEqual(['maker propose', 'deaf propose', 'deaf judge']);
+    expect(JSON.parse(readFileSync(join(fixture.runDir, 'rules.json'), 'utf8'))).toMatchObject([{ id: 'R1', outcome: 'UNPROVEN', replay: join(fixture.runDir, 'R1') }]);
+
     const failure = { code: 'c', step: 's', expected: '1', actual: '2' };
     const results = [['SKIPPED'], ['HELD'], ['UNPROVEN'], ['UNPROVEN', failure], ['LIKELY', failure], ['BUG', failure], ['BUG', failure], ['UNPROVEN', undefined, 0]]
       .map(([outcome, found, steps = 9], index) => ({ ...report.rules[0]!, id: `R${index}`, outcome, failure: found, steps }) as RuleReport);
@@ -125,5 +163,5 @@ describe('who and what may call a failure a BUG', () => {
     expect(await runFixture(fixture, scriptEngines({ first: nothing, second: { rules: [bug] }, slow: { hangs: true } })))
       .toMatchObject({ exitCode: 10, rules: [{ outcome: 'BUG' }] });
     expect(await runFixture(fixture, scriptEngines({ first: nothing, second: nothing }))).toMatchObject({ exitCode: 0, status: 'nothing-to-test' });
-  }, 120_000);
+  }, 240_000);
 });

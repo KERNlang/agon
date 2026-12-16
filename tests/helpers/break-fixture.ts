@@ -112,7 +112,7 @@ export function scriptEngines(engines: Record<string, ScriptedEngine>): Scripted
         const { answer, rules = [], verdict = 'real-bug', assumes = '', missingSteps = [], reach = REAL_REACH, hangs, hangsAsJudge, deafAsJudge, delayMs = 0 } = engines[id]!;
         if (kind === 'judge' && deafAsJudge) return new Promise(() => {});
         if (kind === 'propose' ? hangs : hangsAsJudge) {
-          await new Promise<void>((resolve) => { context.signal.addEventListener('abort', () => resolve(), { once: true }); });
+          if (!context.signal.aborted) await new Promise<void>((resolve) => { context.signal.addEventListener('abort', () => resolve(), { once: true }); });
           cancelled.push(id);
           throw new Error('cancelled');
         }

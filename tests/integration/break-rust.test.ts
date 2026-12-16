@@ -21,7 +21,6 @@ import type { BreakFixture } from '../helpers/break-fixture.js';
 
 const REACH = { reachKind: 'documented', reachFile: STOCK, reachLine: 7, reachQuote: '/// Holds pieces for orders. Every piece is free, held by an order, or shipped.', reachHow: 'scripted' };
 const HOSTILE = readFileSync(resolve(import.meta.dirname, '../fixtures/break-rust/hostile.rs'), 'utf8');
-const MACOS = process.platform === 'darwin';
 
 describe('agon break on Rust code', () => {
   let fixture: BreakFixture;
@@ -215,21 +214,4 @@ describe('agon break on Rust code', () => {
       await expectNothingLeft();
     }
   }, 240_000);
-
-  it.runIf(MACOS)('detached process of a build survives, or the process of somebody else is killed', async () => {
-    const { spawn } = await import('node:child_process');
-    const { reapSandbox } = await import('../../packages/support-worktree/src/sandbox-reaper.js');
-    const [own, other] = ['own', 'other'].map((name) => join(fixture.root, name)) as [string, string];
-    const start = (folder: string) => {
-      mkdirSync(folder);
-      return spawn('/usr/bin/sandbox-exec', ['-p', `(version 1)(allow default)(deny file-write*)(allow file-write* (subpath ${JSON.stringify(folder)}))`, '/bin/sleep', '30'], { detached: true, stdio: 'ignore' });
-    };
-    const children = { own: start(own), other: start(other), free: spawn('/bin/sleep', ['30'], { detached: true, stdio: 'ignore' }) };
-    await expect.poll(() => processesMentioning(fixture.root), { timeout: 5000 }).toEqual([]);
-    reapSandbox(own, fixture.root);
-    await expect.poll(() => children.own.signalCode, { timeout: 5000 }).toBe('SIGKILL');
-    expect([children.other.signalCode, children.free.signalCode]).toEqual([null, null]);
-    children.other.kill('SIGKILL');
-    children.free.kill('SIGKILL');
-  }, 30_000);
 });

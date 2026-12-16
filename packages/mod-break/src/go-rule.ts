@@ -1,3 +1,4 @@
+import { hasReturn, outsideTexts } from './code-text.js';
 import type { Encoded, InputSpec } from './inputs.js';
 import type { Rule } from './rules.js';
 
@@ -48,7 +49,7 @@ function decoded(spec: InputSpec, raw: string): string {
 
 const COMMON = 'state *breakState, fail func(code string, details ...interface{}), tmp string';
 
-export const goCondition = (code: string): string => !code.trim() ? 'return true' : /\breturn\b/.test(code) ? code : `return (${code.trim().replace(/;$/, '')})`;
+export const goCondition = (code: string): string => !code.trim() ? 'return true' : hasReturn(code, '//') ? code : `return (${code.trim().replace(/;$/, '')})`;
 
 /** Engines sometimes give the state type a name of their own. With one candidate it is clear what they meant. */
 export function withState(declarations = ''): string {
@@ -57,12 +58,27 @@ export function withState(declarations = ''): string {
   return `${declarations}\n\ntype breakState ${candidates.length === 1 ? `= ${candidates[0]![1]!}` : 'struct{}'}`;
 }
 
+/** Names that the helper code adds to the package. Methods belong to their type and cannot clash. */
+export function declaredNames(declarations: string): string[] {
+  const names = new Set<string>();
+  outsideTexts(declarations, '//', (code) => {
+    for (const [, name] of code.matchAll(/^(?:func|type|var|const)\s+(\w+)/gm)) names.add(name!);
+    for (const [, group] of code.matchAll(/^(?:type|var|const)\s*\(([\s\S]*?)^\)/gm)) for (const [, name] of group!.matchAll(/^\s*(\w+)\b/gm)) names.add(name!);
+    return code;
+  });
+  return [...names].filter((name) => name !== 'init');
+}
+
+/** Helper functions are outside of the function that gets `fail`, so they call `name` instead. Fields, parameters and methods named `fail` stay. */
+export const withFail = (declarations: string, name: string): string => declaredNames(declarations).includes('fail') ? declarations
+  : outsideTexts(declarations, '//', (part) => part.replace(/(?<![.\w]|^func[ \t]*\([^)]*\)[ \t]*)fail\b(?!\s*:(?!=)|[ \t]+[\w*[])/gm, name));
+
 function importLine(entry: string): string {
   const [first, second] = entry.split(' ');
   return second === undefined ? JSON.stringify(first) : `${first} ${JSON.stringify(second)}`;
 }
 
-export function goRuleFile(packageName: string, rule: GoRule, imports: readonly string[], globalFail: boolean): string {
+export function goRuleFile(packageName: string, rule: GoRule, imports: readonly string[]): string {
   const typed = rule.steps.map(({ input = { type: 'none' } }) => input as InputSpec);
   return `package ${packageName}
 
@@ -75,8 +91,8 @@ ${imports.map((entry) => `\t${importLine(entry)}`).join('\n')}
 var _ agonjson.Number
 var _ agonbig.Int
 
-${withState(rule.declarations)}
-${globalFail ? '\nfunc fail(code string, details ...interface{}) { agonFail(code, details...) }\n' : ''}
+${withFail(withState(rule.declarations), 'agonFail')}
+
 func agonSetup(${COMMON}) {
 ${rule.setup}
 }
@@ -127,18 +143,19 @@ export function goValue(spec: InputSpec, value: Encoded): string {
   }
   if (spec.type === 'list') return `${type}{${(value as readonly Encoded[]).map((entry) => goValue(spec.of, entry)).join(', ')}}`;
   if (spec.type === 'record') return `${type}{${Object.entries(spec.fields).map(([name, of]) => `${name}: ${goValue(of, tagged[name]!)}`).join(', ')}}`;
-  if (spec.type === 'optional') return `func() ${type} { some := ${goType(spec.of)}(${goValue(spec.of, value)}); return &some }()`;
+  if (spec.type === 'optional') return `func() ${type} { var some ${goType(spec.of)} = ${goValue(spec.of, value)}; return &some }()`;
   if ('$bytes' in tagged) return `[]byte(${goText(Buffer.from(String(tagged.$bytes), 'base64'))})`;
   if ('$float' in tagged) {
     const text = String(tagged.$float);
     if (text === 'NaN') return 'math.NaN()';
     if (text.endsWith('Infinity')) return `math.Inf(${text.startsWith('-') ? -1 : 1})`;
-    return text.startsWith('-0.0') ? 'math.Copysign(0, -1)' : `float64(${text})`;
+    return text === '-0.0' ? 'math.Copysign(0, -1)' : `float64(${text})`;
   }
   if ('$int' in tagged) return type === 'uint64' ? `uint64(${String(tagged.$int)})` : type === 'int' ? String(tagged.$int) : `func() *big.Int { whole, _ := new(big.Int).SetString("${String(tagged.$int)}", 10); return whole }()`;
   if (type === '*agonbig.Int') return `big.NewInt(${String(value)})`;
   if (typeof value === 'string') return goText(Buffer.from(value));
-  return typeof value === 'object' ? 'nil' : String(value);
+  if (Array.isArray(value)) return `[]interface{}{${(value as readonly Encoded[]).map((entry) => goValue(spec, entry)).join(', ')}}`;
+  return typeof value === 'object' ? `map[string]interface{}{${Object.entries(tagged).map(([name, entry]) => `${JSON.stringify(name)}: ${goValue(spec, entry)}`).join(', ')}}` : String(value);
 }
 
 /** Plain characters stay readable, all others are written as bytes. */

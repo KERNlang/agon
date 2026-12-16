@@ -60,7 +60,8 @@ export function identifyEngine(registry: EngineRegistry, engine: EngineDefinitio
  */
 export function withDispatchIdentity<T>(dispatch: (options: DispatchOptions) => Promise<T>, identify: (engine: EngineDefinition, cwd?: string) => Promise<string | null>): (options: DispatchOptions) => Promise<T & { identity: string | null }> {
   return async (options) => {
-    const identity = identify(options.engine, options.cwd);
+    // Asking a program for its version starts it without a lock.
+    const identity = options.lockdown && options.engine.binary ? Promise.resolve(null) : identify(options.engine, options.cwd);
     const result = await dispatch(options);
     return { ...result, identity: await identity };
   };

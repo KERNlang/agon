@@ -136,7 +136,7 @@ export function resolveReviewTarget(target: string|undefined, cwd: string, base?
     try {
       // Use git diff HEAD to get a single consistent diff against HEAD
       // (covers both staged and unstaged changes against the same base)
-      diff = execFileSync('git', ['diff', resolveCommit(baseRef || 'HEAD', cwd), '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
+      diff = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', resolveCommit(baseRef || 'HEAD', cwd), '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
 
       // Also include untracked files so new files aren't silently omitted.
       // FU-6: read each untracked file directly and synthesize a git-style
@@ -218,7 +218,7 @@ export function resolveReviewTarget(target: string|undefined, cwd: string, base?
     }
     label = `range ${from}${sep}${to}`;
     try {
-      diff = execFileSync('git', ['diff', `${resolveCommit(from, cwd)}${sep}${resolveCommit(to, cwd)}`, '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
+      diff = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', `${resolveCommit(from, cwd)}${sep}${resolveCommit(to, cwd)}`, '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
     } catch (err) {
       throw new Error(`Failed to diff ${from}${sep}${to}: ${err instanceof Error ? err.message : String(err)}`);
     }
@@ -231,7 +231,7 @@ export function resolveReviewTarget(target: string|undefined, cwd: string, base?
       // what is currently checked out. No self-diff guard — an empty diff with
       // deliberate refs is a real answer, surfaced by the no-diff warning.
       try {
-        diff = execFileSync('git', ['diff', `${resolveCommit(baseRef, cwd)}...${resolveCommit(branch, cwd)}`, '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
+        diff = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', `${resolveCommit(baseRef, cwd)}...${resolveCommit(branch, cwd)}`, '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
       } catch (err) {
         throw new Error(`Failed to diff ${baseRef}...${branch}: ${err instanceof Error ? err.message : String(err)}`);
       }
@@ -264,13 +264,13 @@ export function resolveReviewTarget(target: string|undefined, cwd: string, base?
         }
         label = `branch ${branch} vs ${autoBase} (auto-base)`;
         try {
-          diff = execFileSync('git', ['diff', `${resolveCommit(autoBase, cwd)}...${branchSha}`, '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
+          diff = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', `${resolveCommit(autoBase, cwd)}...${branchSha}`, '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
         } catch (err) {
           throw new Error(`Failed to diff ${autoBase}...${branch}: ${err instanceof Error ? err.message : String(err)}`);
         }
       } else {
         try {
-          diff = execFileSync('git', ['diff', `${branchSha}...${headSha}`, '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
+          diff = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', `${branchSha}...${headSha}`, '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
         } catch (err) {
           throw new Error(`Failed to get branch diff for ${branch}: ${err instanceof Error ? err.message : String(err)}`);
         }
@@ -281,7 +281,7 @@ export function resolveReviewTarget(target: string|undefined, cwd: string, base?
     assertSafeRef(sha);
     label = `commit ${sha.slice(0, 8)}`;
     try {
-      diff = execFileSync('git', ['show', resolveCommit(sha, cwd), '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
+      diff = execFileSync('git', ['show', '--no-ext-diff', '--no-textconv', resolveCommit(sha, cwd), '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
     } catch (err) {
       throw new Error(`Failed to get commit ${sha}: ${err instanceof Error ? err.message : String(err)}`);
     }

@@ -19,7 +19,7 @@ export interface SafeEngines {
  */
 export async function listSafeEngines(engines: EnginePort, context: InvocationContext, wanted?: readonly string[], limits: readonly EngineLimit[] = []): Promise<SafeEngines> {
   if (!engines.listActive || !engines.describe) throw new Error('This host cannot list and describe its engines.');
-  const requested = wanted ?? await engines.listActive(context);
+  const requested = [...new Set(wanted ?? await engines.listActive(context))];
   const refusedBy = (id: string): EngineLimit | undefined => limits.find(({ allowed }) => !allowed.includes(id));
   const active = requested.filter((id) => !refusedBy(id));
   const described = new Map((await engines.describe(active, context)).map((engine) => [engine.id, engine]));
@@ -50,7 +50,7 @@ export function trackDispatches(engines: EnginePort): { readonly port: EnginePor
       ...engines.describe ? { describe: engines.describe.bind(engines) } : {},
       dispatch(...request) {
         const dispatched = Promise.resolve(engines.dispatch(...request));
-        const entry: Promise<unknown> = dispatched.catch(() => {}).finally(() => running.delete(entry));
+        const entry: Promise<unknown> = Promise.allSettled([dispatched]).then(() => running.delete(entry));
         running.add(entry);
         return dispatched;
       },
@@ -70,7 +70,7 @@ export interface EngineLimits {
   readonly models?: Readonly<Record<string, string>>;
 }
 
-/** Rejects on time even if the engine or the host keeps going, and cancels the engine then. */
+/** Rejects on time or when it is cancelled, even if the engine or the host keeps going, and cancels the engine then. */
 export async function ask(
   engines: EnginePort, engineId: string, prompt: string, context: InvocationContext, limits: EngineLimits,
 ): Promise<string> {
@@ -81,11 +81,16 @@ export async function ask(
   const timeout = new Promise<never>((_resolve, reject) => {
     timer = setTimeout(() => { reject(new Error(`no answer within ${timeoutSeconds} s`)); late.abort(); }, timeoutSeconds * 1000);
   });
+  const cancelled = new Promise<never>((_resolve, reject) => {
+    const onAbort = (): void => reject(new Error('cancelled'));
+    if (context.signal.aborted) onAbort();
+    else context.signal.addEventListener('abort', onAbort, { once: true, signal: late.signal });
+  });
   const answer = async (): Promise<Json> => engines.dispatch(
     engineId, prompt, { ...context, signal: AbortSignal.any([context.signal, late.signal]) },
     { mode: 'exec', textOnly: true, lockdown: true, timeoutSeconds, maxTokens, ...models?.[engineId] ? { model: models[engineId] } : {} },
   );
-  const response: Json = await Promise.race([answer(), timeout]).finally(() => clearTimeout(timer));
+  const response: Json = await Promise.race([cancelled, answer(), timeout]).finally(() => { clearTimeout(timer); late.abort(); });
   if (typeof response === 'string') return response;
   if (typeof response !== 'object' || response === null || Array.isArray(response)) return '';
   const { exitCode, stdout, engineFault, stderr } = response as { readonly [key: string]: Json };

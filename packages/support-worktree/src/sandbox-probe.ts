@@ -109,10 +109,10 @@ export async function checkProgramLock(sandbox: OsSandbox): Promise<string | nul
   const buildDir = join(buildRoot, 'target');
   mkdirSync(buildDir);
   try {
-    for (const access of [{}, { starts: ['/usr/bin/false'] }, { starts: [program], buildDir }]) {
+    for (const access of [{ starts: undefined }, { starts: ['/usr/bin/false'] }, { starts: [program] }, { starts: [program], buildDir }]) {
       const problem = await probe({
         start: (script, boxDir, args) => sandbox.startProgram({ program, args: [script, ...args], boxDir, read: [script, ...nodeLibraries(program)], ...access }),
-        variables: ['PATH', 'HOME', 'TMPDIR'], git: false, refused: macos ? ['/usr/bin/true', ...'starts' in access ? [] : [program]] : [], detach: macos && 'buildDir' in access,
+        variables: ['PATH', 'HOME', 'TMPDIR'], git: false, refused: macos ? ['/usr/bin/true', ...access.starts ? [] : [program]] : [], detach: macos && access.starts?.[0] === program,
       });
       if (problem !== null) return problem;
     }

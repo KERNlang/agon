@@ -1,4 +1,4 @@
-import { History } from '@fixture/history';
+import { History } from '@fixture/history/index';
 
 export class Editor {
   text = '';

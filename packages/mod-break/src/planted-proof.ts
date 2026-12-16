@@ -5,6 +5,7 @@ import type { SourceTree } from './bundle.js';
 import { OutOfTime } from './execute.js';
 import type { RunOutcome, Runner } from './execute.js';
 import type { Execute, LanguageSupport } from './language.js';
+import { passesSteps } from './protocol.js';
 import type { HarnessResult } from './protocol.js';
 import { insertAt, plantsFor, REACH_PREFIX } from './prove.js';
 import type { Plant } from './prove.js';
@@ -76,7 +77,7 @@ export async function tryPlant(bench: ProofBench, subject: Subject, plant: Plant
   const replay = replayOf(caught, bench.seed);
   const repeated = resultOf(await execute(replay));
   const unplanted = resultOf(await subject.execute(replay));
-  if (!repeated || !isSameFailure(caught, repeated) || unplanted?.status !== 'passed' || unplanted.steps < caught.executed.length) return 'missed';
+  if (!repeated || !isSameFailure(caught, repeated) || !unplanted || !passesSteps(unplanted, caught.executed)) return 'missed';
   return await anyCrashWouldDo(bench, subject, plant, caught) ? 'crash' : 'caught';
 }
 

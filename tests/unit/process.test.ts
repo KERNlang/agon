@@ -226,6 +226,18 @@ describe('spawnWithTimeout — Timeout', () => {
   });
 });
 
+describe('spawnWithTimeout — interact', () => {
+  it('rejects while the process still runs, so its folder is cleaned up too early', async () => {
+    let pid = 0;
+    const run = spawnWithTimeout({
+      command: 'node', args: ['-e', 'process.on("SIGTERM", () => setTimeout(process.exit, 300)); console.log("up"); setInterval(() => {}, 1000)'],
+      cwd: process.cwd(), timeout: 10_000, onSpawn: (id) => { pid = id; }, interact: () => { throw new Error('no channel'); },
+    });
+    await expect(run).rejects.toThrow('no channel');
+    expect(() => process.kill(pid, 0)).toThrow('ESRCH');
+  });
+});
+
 // ── Abort signal ────────────────────────────────────────────────────
 
 describe('spawnWithTimeout — AbortSignal', () => {

@@ -96,7 +96,7 @@ export async function spawnWithTimeout(opts: SpawnOptions & {
       ...(captureLimit === undefined ? {} : { aborted: true, outputTruncated: false }) };
   }
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const startTime = Date.now();
     let timedOut = false;
     let aborted = false;
@@ -111,6 +111,7 @@ export async function spawnWithTimeout(opts: SpawnOptions & {
     let stdout = '';
     let stderr = '';
     let settled = false;
+    let interactFailure: { readonly error: unknown } | null = null;
     let forceKillTimer: ReturnType<typeof setTimeout> | null = null;
     let forceFinishTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -121,6 +122,7 @@ export async function spawnWithTimeout(opts: SpawnOptions & {
       if (forceKillTimer) clearTimeout(forceKillTimer);
       if (forceFinishTimer) clearTimeout(forceFinishTimer);
       if (opts.signal) opts.signal.removeEventListener('abort', onAbort);
+      if (interactFailure) { reject(interactFailure.error); return; }
       const captured = captureLimit === undefined ? result : {
         ...result, aborted, outputTruncated: stdoutTruncated || stderrTruncated,
       };
@@ -219,14 +221,20 @@ export async function spawnWithTimeout(opts: SpawnOptions & {
       }
       appendCaptured(isError ? stderrDecoder.write(data) : stdoutDecoder.write(data), isError);
     }
-    if (opts.interact) opts.interact(child.stdin!, child.stdout!);
-    else child.stdout?.on('data', (data: Buffer) => collect(data, false));
+    if (opts.interact) {
+      try { opts.interact(child.stdin!, child.stdout!); } catch (error) {
+        interactFailure = { error };
+        // The stream has to be read to its end, or the child never counts as closed.
+        child.stdout?.resume();
+        killChild();
+      }
+    } else child.stdout?.on('data', (data: Buffer) => collect(data, false));
     child.stderr?.on('data', (data: Buffer) => collect(data, true));
 
     child.on('close', (code: number | null) => {
       appendCaptured(stdoutDecoder.end(), false);
       appendCaptured(stderrDecoder.end(), true);
-      if (aborted || timedOut || outputExceeded) terminateRemainingGroup(child.pid);
+      if (aborted || timedOut || outputExceeded || interactFailure) terminateRemainingGroup(child.pid);
       releaseOwnership();
       finish({
         exitCode: aborted ? 130 : timedOut ? 124 : code ?? 1,

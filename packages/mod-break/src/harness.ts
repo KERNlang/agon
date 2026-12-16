@@ -88,6 +88,7 @@ class Execution {
   async runExample(commands: Iterable<AsyncCommand<Example, Example>>): Promise<void> {
     if (this.error !== null || (this.onlyFirst && this.examples > 0)) return;
     this.examples += 1;
+    let problem: string | null = null;
     rmSync(exampleDir, { recursive: true, force: true });
     mkdirSync(exampleDir, { recursive: true });
     const example = new Example(this.rule);
@@ -97,18 +98,21 @@ class Execution {
       if (state !== undefined) example.context.state = state;
       await fc.asyncModelRun(() => ({ model: example, real: example }), commands);
     } catch (error) {
-      if (!example.failure && !example.crash) this.error = `setup or when threw ${describeError(error)}`;
+      if (!example.failure && !example.crash) problem = `setup or when threw ${describeError(error)}`;
       if (isSandboxError(error)) recordBlocked(`file: ${describeError(error)}`);
     }
     if (example.failure) failure = example.failure;
     else if (example.crash) {
       if (this.rule.kind === 'no-crash') failure = example.crash;
-      else this.error = `step ${example.crash.step} threw ${example.crash.actual}`;
+      else problem = `step ${example.crash.step} threw ${example.crash.actual}`;
     }
     this.steps += example.executed.length;
+    if (this.onlyFirst) this.executed = example.executed;
     try { await this.rule.teardown(example.context); }
-    catch (error) { this.error ??= `teardown threw ${describeError(error)}`; }
-    if (!failure || this.error !== null) return;
+    catch (error) { problem ??= `teardown threw ${describeError(error)}`; }
+    // While a failure is being shrunk, a smaller case with an error is only another case that does not fail.
+    if (problem !== null && !this.failure) this.error = problem;
+    if (!failure || problem !== null) return;
     if (this.failure && !sameProblem(this.failure, failure)) return;
     this.failure = failure;
     this.executed = example.executed;
@@ -193,20 +197,21 @@ export async function runHarness(rule: ExecutableRule): Promise<void> {
   } catch (error) {
     execution.error ??= `the rule could not be run: ${describeError(error)}`;
   }
+  if (details?.failed && !details.interrupted && !execution.failure) execution.error ??= `the rule could not be run: ${describeError(details.errorInstance)}`;
   await new Promise((resolve) => setImmediate(resolve));
 
-  const common = { runs: execution.examples, steps: execution.steps };
+  const common = { runs: execution.examples, steps: execution.steps, executed: execution.executed };
   const error = execution.error ?? (stray.length > 0 ? `error outside a step: ${stray[0]}` : null);
   if (error !== null) writeResult({ ...common, status: 'error', message: error });
   else if (execution.failure) {
     writeResult({
-      ...common, status: 'failed', failure: execution.failure, executed: execution.executed,
+      ...common, status: 'failed', failure: execution.failure,
       path: details?.counterexamplePath ?? '', replayPath: replayPathOf(details?.counterexample?.[0]),
     });
   } else {
     const message = execution.steps > 0 ? '' : rule.steps
       .map(({ name }) => `the condition of "${name}" ${silent.has(name) ? 'returned nothing' : 'was never true'}`).join('; ');
-    writeResult({ ...common, status: details?.interrupted || details?.failed ? 'interrupted' : 'passed', message });
+    writeResult({ ...common, status: details?.interrupted ? 'interrupted' : 'passed', message });
   }
   exit(0);
 }

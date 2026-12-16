@@ -1,5 +1,5 @@
 import { existsSync, realpathSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 
 import type { SandboxCommand, SandboxKind } from './os-sandbox.js';
 import { sandboxProfile } from './sandbox-profile.js';
@@ -12,7 +12,7 @@ export interface ProgramInvocation {
   readonly boxDir: string;
   /** Files and folders that the program can read, besides the system and itself. */
   readonly read: readonly string[];
-  /** A second folder that the program can write to. Nothing in it can be loaded as code. */
+  /** A second folder that the program can write to. On macOS nothing in it can be loaded as code. */
   readonly cacheDir?: string;
   /** Files and folders with the only other programs that can start. Without it, no new process can start. */
   readonly starts?: readonly string[];
@@ -58,7 +58,7 @@ export function lockedProgram(bwrapPath: string | null, invocation: ProgramInvoc
       fork: starts.length > 0, exec: ['(literal (param "PROGRAM"))', ...filters(startable)], read: filters(readable), write: filters(writable), build: filters(buildable),
     });
     return {
-      ...command, end: () => { for (const folder of build) reapSandbox(folder, dirname(folder)); },
+      ...command, ...starts.length > 0 ? { end: () => reapSandbox(box) } : {},
       args: ['-i', ...environment.map(([key, value]) => `${key}=${value}`), SANDBOX_EXEC, '-D', `PROGRAM=${program}`, '-D', `BOX=${box}`,
         ...[...readable, ...startable, ...writable, ...buildable].flatMap(({ name, path }) => ['-D', `${name}=${path}`]), '-p', profile, program, ...invocation.args],
     };

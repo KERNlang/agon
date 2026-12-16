@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -7,6 +7,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { detectSandbox } from '@kernlang/agon-support-worktree';
 import type { SandboxHost } from '@kernlang/agon-support-worktree';
 
+import { removeTree } from './checkout.js';
 import type { DriverRule } from './driver-run.js';
 import type { Program } from './language.js';
 import { supportById } from './languages.js';
@@ -56,7 +57,8 @@ export function readReplay(directory: string): SavedReplay {
 
 function readProgram(directory: string, saved: SavedReplay): Program {
   return Object.fromEntries(Object.entries(saved.program).map(([name, expected]) => {
-    const content = basename(name) === name ? readFileSync(join(directory, name)) : Buffer.alloc(0);
+    if (basename(name) !== name) throw new Error(`The saved program has a file with an unsafe name: ${JSON.stringify(name)}`);
+    const content = readFileSync(join(directory, name));
     if (sha256(content) !== expected) throw new Error('The saved program was changed after the run, so it cannot be replayed.');
     return [name, content];
   }));
@@ -80,13 +82,14 @@ export async function replaySavedRun(
     const run = await language.prepare(runner, program, saved.rule)({ seed: saved.seed, runs: 1, path: saved.path, replayPath: saved.replayPath });
     if (run.kind === 'no-result') throw new Error(`The replay did not finish: ${run.reason}`);
     const { result } = run;
+    if (result.blocked.length > 0) throw new Error(`The replay was blocked by the sandbox, so it shows nothing: ${result.blocked.join('; ')}`);
     if (result.status !== 'failed' || !isDeepStrictEqual(result.executed, saved.steps)) {
-      throw new Error(`The replay does not match the saved run.\nSaved steps: ${saved.steps.join(', ')}\nReplayed:    ${result.executed.join(', ') || `(status ${result.status})`}`);
+      throw new Error(`The replay does not match the saved run.\nSaved steps: ${saved.steps.join(', ')}\nReplayed:    ${result.executed.join(', ')} (${result.status})`);
     }
     if (!isDeepStrictEqual(result.failure, saved.failure)) throw new Error('The replay took the saved steps but failed in another way.');
     return { steps: result.executed, failure: result.failure! };
   } finally {
     available.sandbox.close();
-    rmSync(root, { recursive: true, force: true });
+    if (!removeTree(root)) console.warn(`[agon] break: could not remove ${root}`);
   }
 }

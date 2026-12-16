@@ -8,6 +8,11 @@ import { applyNonAgenticFraming, recordDispatchHealth, resolveEffort, resolveMod
 
 const refused = (stderr: string): DispatchResult => ({ exitCode: 1, stdout: '', stderr, durationMs: 0, timedOut: false });
 
+/** For dispatch methods that have no locked form. */
+export function refuseLockdown({ engine, lockdown }: DispatchOptions): void {
+  if (lockdown) throw new Error(`${engine.id} cannot run locked: only a dispatch for one text answer can`);
+}
+
 /** Also honours a configured model of an engine whose definition has no `model` section. */
 function modelFor(options: DispatchOptions): string | undefined {
   const { engineModels } = loadConfig(options.cwd) as { engineModels?: Record<string, string> };
@@ -21,11 +26,12 @@ function effortArguments(engine: EngineDefinition, cwd: string): string[] {
 }
 
 /** One text answer from a CLI that runs in an operating system sandbox. Never falls back to an unlocked run. */
-export async function dispatchLocked(options: DispatchOptions, program: string): Promise<DispatchResult> {
+export async function dispatchLocked(options: DispatchOptions, program: string | null): Promise<DispatchResult> {
   const { engine, systemPrompt } = options;
   const { lockdown } = engine;
   const state = await checkCliLockdown(lockdown, program);
-  if (!lockdown || !state.ok) return refused(`${engine.id} cannot run locked: ${state.ok ? 'no lockdown' : state.reason}`);
+  if (!lockdown || !state.ok || program === null) return refused(`${engine.id} cannot run locked: ${state.ok ? 'no lockdown' : state.reason}`);
+  if (options.images?.length || options.tools?.length || options.messages?.length) return refused(`${engine.id} cannot run locked with images, tools or earlier messages`);
   const before = runHooks('pre_dispatch', { AGON_ENGINE: engine.id, AGON_MODE: options.mode });
   if (hooksFailed(before)) return refused(`pre_dispatch hook blocked: ${before.find((hook) => !hook.ok)?.stderr ?? 'unknown'}`);
 

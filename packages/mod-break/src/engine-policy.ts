@@ -23,7 +23,11 @@ function specLimit(repoRoot: string): EngineLimit | null {
   const text = readSpec(repoRoot);
   if (text === null) return null;
   const lines = text.replace(/^﻿/, '').split(/\r?\n/).map((line) => line.replace(/#.*/, ''));
-  const valueOf = (key: string): string => lines.find((line) => line.startsWith(`${key}:`))?.slice(key.length + 1).trim() ?? '';
+  const valueOf = (key: string): string => {
+    const written = lines.filter((line) => new RegExp(`^\\s*["']?${key}["']?\\s*:`, 'i').test(line));
+    if (written.length > 1 || written.some((line) => !line.startsWith(key))) throw new Error(`${SPEC_FILE} must set "${key}" once, at the start of a line, so that nothing is read in another way than it was meant`);
+    return written[0]?.slice(written[0].indexOf(':') + 1).trim() ?? '';
+  };
   const setting = valueOf('agon') || (OPEN_PRESETS.has(valueOf('preset')) ? 'full' : 'ask');
   if (setting === 'full') return null;
   if (setting === 'off') throw new Error(`${SPEC_FILE} says "agon: off", so no engine may see the code of this repository`);

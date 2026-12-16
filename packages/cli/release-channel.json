@@ -411,10 +411,10 @@
         "agon.worktree"
       ],
       "sourceLocator": "@kernlang/agon-mod-review@1.0.0",
-      "integrity": "sha512-+1WTP+i1eWKrVt15XlCQR5W70dwxiW9E4M7vRyhDdYtgd2rLb4aHZzZrsZkuJVUw4/KS4qFYysxCb9T5Kq54/w==",
-      "contentHash": "sha256:4caeb098c5a13c9a332476602b9205cb069ed6d8d964db99e0268d931f2ffa1f",
+      "integrity": "sha512-SZq9xqrmwDZFhQAG4CHGiV9CpGpxdL88qMLXmDEp9yodZfQazRXWVDwivBg0S03gTj1ngEwuyqOPw8fiajq9cw==",
+      "contentHash": "sha256:86a1f3ec036d972c6e03f4e41276910c2744748d93fd434b979ed8e8bcffc2c7",
       "manifestHash": "sha256:9e9c8018dbbe35a3429eb74e7ba0ac73aa87932c88dd85288f77aeb740904f91",
-      "payloadHash": "sha256:d1b50db06b86320511703151cda713dc32b05807ffa68c862c74e466a6622244"
+      "payloadHash": "sha256:dd42d8075e5029d38516d73126ead4a0dcee9060b181ba8b8ba37bcadffd974d"
     },
     {
       "id": "@kernlang/agon-mod-pipeline-orchestration",
@@ -1713,7 +1713,7 @@
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-+1WTP+i1eWKrVt15XlCQR5W70dwxiW9E4M7vRyhDdYtgd2rLb4aHZzZrsZkuJVUw4/KS4qFYysxCb9T5Kq54/w==",
+        "integrity": "sha512-SZq9xqrmwDZFhQAG4CHGiV9CpGpxdL88qMLXmDEp9yodZfQazRXWVDwivBg0S03gTj1ngEwuyqOPw8fiajq9cw==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-review/-/agon-mod-review-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-rooms": {

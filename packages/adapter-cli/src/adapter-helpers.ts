@@ -342,7 +342,7 @@ export function buildCommand(engine: EngineDefinition, mode: EngineMode, prompt:
 
   if (model && engine.model?.flag) {
     const promptIdx = args.indexOf(effectivePrompt);
-    if (promptIdx > 0 && ['-p', '--prompt'].includes(args[promptIdx - 1])) {
+    if (promptIdx > 0 && ['-p', '--print', '--prompt'].includes(args[promptIdx - 1])) {
       args.splice(promptIdx - 1, 0, engine.model.flag, model);
     } else if (promptIdx >= 0) {
       args.splice(promptIdx, 0, engine.model.flag, model);

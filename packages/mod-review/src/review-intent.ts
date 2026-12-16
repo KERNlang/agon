@@ -30,15 +30,21 @@ function tokenize(text: string): string[] | { error: string } {
   return tokens;
 }
 
-/** Without a flag token the text is returned untouched, so bare `/review` keeps its own word and comma parsing. */
+/** Without a flag the text is returned untouched, so bare `/review` keeps its own word and comma parsing. With one, a comma separates words and flags but stays part of a flag's value. */
 function extractFlags(text: string): { rest: string; flags: Record<string, Json> } | { error: string } {
-  if (!/(^|\s)["']?-/.test(text)) return { rest: text, flags: {} };
-  const tokens = tokenize(text);
-  if (!Array.isArray(tokens)) return tokens;
+  if (!/(^|[\s,])["']?-/.test(text)) return { rest: text, flags: {} };
+  const tokenized = tokenize(text);
+  if (!Array.isArray(tokenized)) return tokenized;
+  const tokens = tokenized.filter(token => !/^,+$/.test(token));
   const flags: Record<string, Json> = {};
   const rest: string[] = [];
-  for (let index = 0; index < tokens.length; index += 1) {
-    const token = tokens[index]!;
+  while (tokens.length) {
+    const token = tokens.shift()!;
+    const comma = token.startsWith('-') ? token.search(/[,=]/) : token.indexOf(',');
+    if (token[comma] === ',') {
+      tokens.unshift(...[token.slice(0, comma), token.slice(comma).replace(/^,+/, '')].filter(Boolean));
+      continue;
+    }
     if (!token.startsWith('-')) { rest.push(token); continue; }
     const equals = token.indexOf('=');
     const name = equals < 0 ? token : token.slice(0, equals);
@@ -49,8 +55,8 @@ function extractFlags(text: string): { rest: string; flags: Record<string, Json>
       flags[flag.key] = true;
       continue;
     }
-    const value = equals < 0 ? tokens[++index] : token.slice(equals + 1);
-    if (!value) return { error: `/review ${name} needs a value. ${FLAG_USAGE}` };
+    const value = equals < 0 ? tokens.shift() : token.slice(equals + 1);
+    if (!value || (equals < 0 && value.startsWith('-'))) return { error: `/review ${name} needs a value; write one that starts with a dash as ${name}=VALUE. ${FLAG_USAGE}` };
     if (flag.kind === 'list') flags[flag.key] = [...((flags[flag.key] as string[] | undefined) ?? []), value];
     else flags[flag.key] = value;
   }

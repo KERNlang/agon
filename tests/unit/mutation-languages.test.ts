@@ -279,7 +279,7 @@ describe('C++ syntax that shares tokens with operators', () => {
     'static_cast<bool>(a&& b);', 'p->f(a&& b);', 'f(g(a&& b));', 'Foo() : ok(a&& b) {}', 'f(a&& b == c);', 'f(a&& g(x));', 'f(!a&& b);',
     'if (x ||\n    a&& b)', 'x = f(y,\n      a&& b);', 'if (a &&\n    b)', 'return is_a<T> && b;', 'return is_a<T>&& b;',
     'a && noexcept(f());', 'return f() && noexcept(g());', 'if (f() && final) {', 'return (xs && ...);', 'return (xs&&...);', 'return (xs &&...);',
-    'f(a && "x");', 'f(a && /* why */ b);', 'x = p() && !q;',
+    'f(a && "x");', 'f(a && /* why */ b);', 'x = p() && !q;', 'return audit(), a&& b;', 'audit(), a&& b;', '{ audit(), a&& b; }',
   ])('keeps the mutant for the logical and in `%s`', src => {
     expect(afters('c', src)).toContain(src.split('\n').find(line => line.includes('&&'))!.replace('&&', '||'));
   });
@@ -294,7 +294,7 @@ describe('C++ syntax that shares tokens with operators', () => {
       expect(gen('c', `auto s = ${open}"a + b)" && c\n// d + e\n)x" + t;\nint y = a + b;`).map(m => [m.line, m.after]))
         .toEqual([[3, ')x" - t;'], [4, 'int y = a - b;']]);
     }
-    expect(afters('c', 'auto s = FOOR"(a" + b;')).toEqual(['auto s = FOOR"(a" - b;']);
+    for (const name of ['FOO', 'π', '𝒳']) expect(afters('c', `auto s = ${name}R"(a" + b;`)).toEqual([`auto s = ${name}R"(a" - b;`]);
   });
 });
 

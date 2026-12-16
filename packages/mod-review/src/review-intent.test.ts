@@ -16,4 +16,10 @@ describe('/review flag parsing', () => {
       engineId: 'alpha', engineIds: ['alpha', 'beta'], 'all-worktrees': true, context: ['a,b.md', '-notes.md'],
     });
   });
+
+  it('takes the gap left by a stray comma as a flag value', () => {
+    for (const text of ['/review --context, a.md,, --all-worktrees,', '/review --context , a.md --all-worktrees', '/review ,--context,,a.md , --all-worktrees']) {
+      expect(parseReviewIntent(text), text).toMatchObject({ 'all-worktrees': true, context: [expect.stringMatching(/^a\.md/)] });
+    }
+  });
 });

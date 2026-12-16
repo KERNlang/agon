@@ -33,15 +33,16 @@ function tokenize(text: string): string[] | { error: string } {
 /** Without a flag the text is returned untouched, so bare `/review` keeps its own word and comma parsing. With one, a comma separates words and flags but stays part of a flag's value. */
 function extractFlags(text: string): { rest: string; flags: Record<string, Json> } | { error: string } {
   if (!/(^|[\s,])["']?-/.test(text)) return { rest: text, flags: {} };
-  const tokens = tokenize(text);
-  if (!Array.isArray(tokens)) return tokens;
+  const tokenized = tokenize(text);
+  if (!Array.isArray(tokenized)) return tokenized;
+  const tokens = tokenized.filter(token => !/^,+$/.test(token));
   const flags: Record<string, Json> = {};
   const rest: string[] = [];
   while (tokens.length) {
     const token = tokens.shift()!;
     const comma = token.startsWith('-') ? token.search(/[,=]/) : token.indexOf(',');
     if (token[comma] === ',') {
-      tokens.unshift(token.slice(0, comma), token.slice(comma + 1));
+      tokens.unshift(...[token.slice(0, comma), token.slice(comma).replace(/^,+/, '')].filter(Boolean));
       continue;
     }
     if (!token.startsWith('-')) { rest.push(token); continue; }

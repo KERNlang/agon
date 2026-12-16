@@ -91,7 +91,8 @@ const cli = Object.freeze({
     deadline: "Overall review deadline in seconds; seats still running when it expires are stopped",
   },
 });
-const MAX_DIFF_FLAG = '--max-diff-chars';
+const MAX_DIFF_FIELD = 'max-diff-chars';
+const MAX_DIFF_FLAG = `--${MAX_DIFF_FIELD}`;
 const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const cesarSchema = Object.freeze({
   type: "object",
@@ -184,7 +185,6 @@ export async function runReview(
   const deadline = { startedAtMs: Date.now(), ...(deadlineSeconds !== undefined ? { seconds: deadlineSeconds } : {}), now: () => Date.now(), seatCeilingsSeconds: [] };
   const shortfall = routed ? routingShortfallMessage(routed) : undefined;
   const refusal = routed?.identitiesVerifiable ? shortfall : undefined;
-  if (!refusal) await extra?.announce();
   const run = await services.runs?.start("review", text(input.label) || undefined, context);
   const manifestPath = routed ? await persistRoutingManifest(run, routed, context, services) : undefined;
   if (routed && refusal) {
@@ -208,6 +208,7 @@ export async function runReview(
   const diff = redactSecretsPreservingLines(target.diff);
   const seatTimeout = timeoutSeconds !== undefined && deadlineSeconds !== undefined
     ? Math.min(timeoutSeconds, deadlineSeconds) : timeoutSeconds;
+  await extra?.announce();
   const seats = await mapWithLimit(engines, maxParallel, (engineId) => runSeat({
       engineId,
       ...(roles.has(engineId) ? { role: roles.get(engineId) } : {}),
@@ -384,10 +385,22 @@ export const createMod: AgonModFactory = (services) =>
               const wasShown = new Promise<void>(resolve => { shown = resolve; });
               const extraContext = loadExtraContext(reviewInput, context, message => { announce(message); return wasShown; });
               if (extraContext && "error" in extraContext) { yield { type: "result", result: { exitCode: 1, stderr: `${extraContext.error}\n` } }; return; }
-              const review = runReview(reviewInput, context, services, { notify, ...(extraContext ? { extraContext } : {}) });
+              const closed = new AbortController();
+              const review = runReview(reviewInput, { ...context, signal: AbortSignal.any([context.signal, closed.signal]) }, services, { notify, ...(extraContext ? { extraContext } : {}) });
               const message = await Promise.race([announced, review.then(() => undefined)]);
-              if (message !== undefined) yield { type: "progress", message };
-              shown();
+              if (message !== undefined) {
+                let resumed = false;
+                try {
+                  yield { type: "progress", message };
+                  resumed = true;
+                } finally {
+                  if (!resumed) {
+                    closed.abort();
+                    review.catch(() => {});
+                  }
+                  shown();
+                }
+              }
               yield { type: "result", result: await review };
             })();
           },
@@ -406,7 +419,7 @@ export const createMod: AgonModFactory = (services) =>
           inputSchema: schema,
           effect: "process",
           run: async (input, context) =>
-            commandResultToToolResult(await runReview(input, context, services, { limitFlag: MAX_DIFF_FLAG })),
+            commandResultToToolResult(await runReview(input, context, services, { limitFlag: MAX_DIFF_FIELD })),
         }),
       );
       for (const id of [

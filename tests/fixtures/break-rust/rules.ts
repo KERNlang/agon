@@ -20,6 +20,15 @@ export function stockRule(quote: string, changes: Record<string, unknown> = {}):
   };
 }
 
+/** Correct, but its helpers have common names, and it catches its own failure. */
+export const trickyRule = (quote: string): Record<string, unknown> => {
+  const rule = stockRule(quote);
+  return {
+    ...rule, statement: 'no piece is\nlost', declarations: `${String(rule.declarations)}\n\nfn check(state: &BreakState) { check_total(state); }\nfn setup() -> Stock { Stock::new(20) }`,
+    setup: 'BreakState { stock: setup(), seen: HashMap::new() }', check: 'let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| check(state)));',
+  };
+};
+
 /** Holds for every version of the code and never looks at what the change can break. */
 export const uselessRule = (quote: string): Record<string, unknown> => stockRule(quote, {
   statement: 'a stock can be made', check: '', steps: [{ name: 'release', run: 'state.stock.release("a")' }],
@@ -60,6 +69,9 @@ export const crashRule = noCrash('the tested code panics', 'state.stock.free = i
 export const brokenRule = noCrash('the rule itself panics', 'let none: Vec<i64> = vec![];\nnone.iter().next().unwrap();');
 /** The panic is raised inside of the standard library, on behalf of the rule. */
 export const brokenInStdRule = noCrash('the rule sorts wrongly', 'std::cell::RefCell::new(1).replace(std::iter::repeat(i64::MAX).take(2).sum());');
+
+/** The panic is raised in a downloaded crate, which only the rule calls. */
+export const brokenInCrateRule = noCrash('the rule calls a crate wrongly', 'parse::number("x");');
 
 export const hangRule = (quote: string): Record<string, unknown> => stockRule(quote, { steps: [{ name: 'hang', run: 'loop {}' }] });
 

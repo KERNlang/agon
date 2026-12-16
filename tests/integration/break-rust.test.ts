@@ -15,7 +15,7 @@ import type { Rule } from '../../packages/mod-break/src/rules.js';
 import { readProgram, runCargo } from '../../packages/mod-break/src/rust-build.js';
 import { findRust } from '../../packages/mod-break/src/rust-toolchain.js';
 import { detectSandbox, runProgramSandboxed } from '../../packages/support-worktree/src/index.js';
-import { brokenInStdRule, brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hangRule, hostileRule, STOCK, stockRule, uselessRule, valuesRule } from '../fixtures/break-rust/rules.js';
+import { brokenInCrateRule, brokenInStdRule, brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hangRule, hostileRule, STOCK, stockRule, trickyRule, uselessRule, valuesRule } from '../fixtures/break-rust/rules.js';
 import { contextFor, createRustFixture, processesMentioning, repositoryState, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture } from '../helpers/break-fixture.js';
 
@@ -38,7 +38,7 @@ describe('agon break on Rust code', () => {
     return { port: (server.address() as AddressInfo).port, connections: () => connections, close: () => server.close() };
   }
 
-  async function runRustTest({ name, source }: TestFile): Promise<string> {
+  async function runRustTest(...files: readonly TestFile[]): Promise<string> {
     const tree = readSourceTree(fixture.repo, fixture.repo, 'HEAD', [], []);
     const toolchain = findRust(tree, 'shop');
     const available = await detectSandbox();
@@ -49,8 +49,8 @@ describe('agon break on Rust code', () => {
     const signal = new AbortController().signal;
     const runner = { sandbox: available.sandbox, root, memoryMb: 1024, processMs: 60_000, deadline: Date.now() + 60_000, signal };
     const copy = copyFor(runner, 'rust');
-    const tested = `${readFileSync(join(fixture.repo, STOCK), 'utf8')}\n#[cfg(test)]\n#[path = ${JSON.stringify(name)}]\nmod kept;\n`;
-    applyFiles(copy, tree, new Map([[STOCK, tested], [join(dirname(STOCK), name), source]]));
+    const tested = `${readFileSync(join(fixture.repo, STOCK), 'utf8')}\n${files.map(({ name }, index) => `#[cfg(test)]\n#[path = ${JSON.stringify(name)}]\nmod kept${index};\n`).join('')}`;
+    applyFiles(copy, tree, new Map([[STOCK, tested], ...files.map(({ name, source }) => [join(dirname(STOCK), name), source] as const)]));
     const built = await runCargo(toolchain, copy, fixture.repo, runner, 'shop', ['test', '--lib', '--no-run', '--message-format', 'json-render-diagnostics']);
     if (!built.ok) throw new Error(built.reason);
     const program = /"executable":"([^"]+)"/.exec(built.output)![1]!;
@@ -62,33 +62,44 @@ describe('agon break on Rust code', () => {
   it('Rust bug is missed, not shrunk, or not replayable without the repository', async () => {
     fixture.useEditor('bug');
     const before = repositoryState(fixture);
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(BUG_LINE), uselessRule(BUG_LINE)] }, judge: { reach: REACH } }));
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(BUG_LINE), uselessRule(BUG_LINE), trickyRule(BUG_LINE)] }, judge: { reach: REACH } }), { rules: 3 });
 
     expect(repositoryState(fixture)).toEqual(before);
-    const [bug, useless] = report.rules;
+    const [bug, useless, tricky] = ['R1', 'R2', 'R3'].map((id) => report.rules.find((rule) => rule.id === id));
     expect(useless).toMatchObject({ outcome: 'UNPROVEN' });
     expect(bug).toMatchObject({
       outcome: 'BUG', comparison: 'new in this change', failure: { code: 'pieces', step: 'hold', expected: '20', actual: '19' },
       executed: ['hold({order: "a", amount: 1})', 'hold({order: "a", amount: 1})'],
     });
 
-    const rule = (JSON.parse(readFileSync(join(fixture.runDir, 'rules.json'), 'utf8')) as Rule[])[0]!;
-    const kept = supportById('rs').testFile(rule, readReplay(bug!.replay!), fixture.repo, 'stock', 'kept');
-    expect(await runRustTest(kept)).toContain('pieces: expected 20, got 19');
+    const rules = JSON.parse(readFileSync(join(fixture.runDir, 'rules.json'), 'utf8')) as Rule[];
+    const kept = [bug!, tricky!].map(({ id, replay }) => supportById('rs').testFile(rules.find((rule) => rule.id === id)!, readReplay(replay!), fixture.repo, 'stock', id));
+    const failed = await runRustTest(...kept);
+    expect(failed).toContain('2 failed');
+    expect(failed).toContain('pieces: expected 20, got 19');
     fixture.useEditor('correct');
-    expect(await runRustTest(kept)).toContain('1 passed');
+    expect(await runRustTest(...kept)).toContain('2 passed');
 
     rmSync(fixture.repo, { recursive: true });
     await expect(replaySavedRun(bug!.replay!, { signal: new AbortController().signal })).resolves.toEqual({ steps: bug!.executed, failure: bug!.failure });
   }, 240_000);
 
   it('mistake of the rule is reported as a crash of the Rust code, or an overflow stays hidden', async () => {
+    const crate = join(fixture.repo, 'vendor/parse');
+    for (const folder of [join(crate, 'src'), join(fixture.repo, '.cargo')]) mkdirSync(folder, { recursive: true });
+    writeFileSync(join(fixture.repo, '.cargo/config.toml'), '[source.crates-io]\nreplace-with = "vendored-sources"\n\n[source.vendored-sources]\ndirectory = "vendor"\n');
+    writeFileSync(join(crate, 'Cargo.toml'), '[package]\nname = "parse"\nversion = "1.0.0"\nedition = "2021"\n');
+    writeFileSync(join(crate, 'src/lib.rs'), 'pub fn number(text: &str) -> i64 { text.parse().unwrap() }\n');
+    writeFileSync(join(crate, '.cargo-checksum.json'), `{"files":{},"package":"${'0'.repeat(64)}"}`);
+    const manifest = join(fixture.repo, 'shop/Cargo.toml');
+    writeFileSync(manifest, `${readFileSync(manifest, 'utf8')}parse = "1"\n`);
+    rmSync(join(fixture.repo, 'Cargo.lock'));
+    fixture.commit('a downloaded crate');
     fixture.useEditor('bug');
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [crashRule(BUG_LINE), brokenRule(BUG_LINE), brokenInStdRule(BUG_LINE)] }, judge: { reach: REACH } }));
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [crashRule(BUG_LINE), brokenRule(BUG_LINE), brokenInStdRule(BUG_LINE), brokenInCrateRule(BUG_LINE)] }, judge: { reach: REACH } }), { rules: 4 });
     expect(report.rules).toMatchObject([
       { outcome: 'BUG', failure: { code: 'crash', actual: 'panic: attempt to add with overflow' } },
-      { outcome: 'SKIPPED', reason: expect.stringContaining('its own code threw') },
-      { outcome: 'SKIPPED', reason: expect.stringContaining('its own code threw') },
+      ...Array.from({ length: 3 }, () => ({ outcome: 'SKIPPED', reason: expect.stringContaining('its own code threw') })),
     ]);
   }, 240_000);
 
@@ -101,7 +112,7 @@ describe('agon break on Rust code', () => {
     const sum = (file: string, quote: string, run: string) => stockRule(quote, { file, statement: file, imports: [], declarations: '', setup: '', check: '', steps: [{ name: 'sum', input: { type: 'integer' }, run }] });
     const report = await runFixture(fixture, scriptEngines({ maker: { rules: [
       stockRule(CORRECT_LINE), valuesRule(CORRECT_LINE),
-      sum('shop/src/main.rs', 'paid - price - 0', 'if change(value, value) != 0 { fail("change", 0, value); }'),
+      sum('shop/src/main.rs', 'paid - price - 0', 'if change(Json(value).0, value) != 0 { fail("change", 0, value); }'),
       sum('shop/src/extra.rs', 'amount + amount', 'if double(value) != value * 2 { fail("double", value * 2, double(value)); }'),
       { ...sum('orders/src/lib.rs', '0 < amount', 'if valid(value) != (value >= 1) { fail("valid", vec![value], valid(value)); }'), imports: ['std::vec', 'std::vec::Vec'] },
     ] } }), { rules: 5 });

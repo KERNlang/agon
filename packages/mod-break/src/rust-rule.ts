@@ -47,6 +47,10 @@ export function recordsOf(spec: InputSpec, path: string): string[] {
     ...fields.flatMap(([name, of]) => recordsOf(of, `${path}_${name}`))];
 }
 
+/** Only then the name is taken from the project, which could have a type with the same one. */
+export const usesAnyValue = (spec: InputSpec): boolean => spec.type === 'list' || spec.type === 'optional' ? usesAnyValue(spec.of)
+  : spec.type === 'record' ? Object.values(spec.fields).some(usesAnyValue) : spec.type === 'choice' && choiceType(spec.values) === 'AnyValue';
+
 /** Rust code that turns the decoded JSON in `raw` into the type of the input. */
 function decoded(spec: InputSpec, raw: string, path: string): string {
   switch (spec.type) {
@@ -59,7 +63,7 @@ function decoded(spec: InputSpec, raw: string, path: string): string {
     case 'bytes': return `${raw}.bytes()`;
     case 'choice': return `${raw}.${{ 'std::string::String': 'text()', bool: 'boolean()', i64: 'int::<i64>()', f64: 'float()' }[choiceType(spec.values)] ?? 'any()'}`;
     case 'list': return `${raw}.list().iter().map(|raw| ${decoded(spec.of, 'raw', path)}).collect::<std::vec::Vec<_>>()`;
-    case 'optional': return `(if *${raw} == Json::Null { None } else { Some(${decoded(spec.of, raw, path)}) })`;
+    case 'optional': return `(if *${raw} == crate::agon_driver::Json::Null { None } else { Some(${decoded(spec.of, raw, path)}) })`;
     case 'record': return `${recordName(path)} { ${Object.entries(spec.fields).map(([name, of]) => `${name}: ${decoded(of, `${raw}.field(${JSON.stringify(name)})`, `${path}_${name}`)}`).join(', ')} }`;
   }
 }
@@ -89,7 +93,7 @@ export function rustRuleFile(rule: RustRule, imports: readonly string[], noStd: 
 
 #[allow(unused_imports)]
 use super::*;
-use crate::agon_driver::{block_on, fail, keep, AnyValue, Json};
+use crate::agon_driver::{block_on, fail, keep${inputs.some(usesAnyValue) ? ', AnyValue' : ''}};
 ${useLines([...noStd ? ['crate::agon_driver::names::*'] : [], ...imports])}
 
 ${withState(rule.declarations)}
@@ -125,12 +129,12 @@ impl crate::agon_driver::Rule for crate::agon_driver::Tested {
     fn setup(tmp: &std::path::Path) -> std::boxed::Box<dyn std::any::Any> {
         std::boxed::Box::new(agon_setup(tmp))
     }
-    fn when(step: usize, raw: &Json, state: &mut dyn std::any::Any, tmp: &std::path::Path) -> bool {
+    fn when(step: usize, raw: &crate::agon_driver::Json, state: &mut dyn std::any::Any, tmp: &std::path::Path) -> bool {
         match step {
 ${arms((index) => `agon_when${index}(agon_state(state), ${decoded(inputs[index]!, 'raw', String(index))}, tmp)`)}
         }
     }
-    fn run(step: usize, raw: &Json, state: &mut dyn std::any::Any, tmp: &std::path::Path) {
+    fn run(step: usize, raw: &crate::agon_driver::Json, state: &mut dyn std::any::Any, tmp: &std::path::Path) {
         match step {
 ${arms((index) => `agon_run${index}(agon_state(state), ${decoded(inputs[index]!, 'raw', String(index))}, tmp)`)}
         }
@@ -171,7 +175,7 @@ export function rustValue(spec: InputSpec, value: Encoded, path: string): string
     case 'record': return `${recordName(path)} { ${Object.entries(spec.fields).map(([name, of]) => `${name}: ${rustValue(of, tagged[name]!, `${path}_${name}`)}`).join(', ')} }`;
     case 'result': {
       const [step, index] = tagged.$result as readonly [string, number];
-      return `earlier(${rustText(step)}, ${index})`;
+      return `agon_earlier(${rustText(step)}, ${index})`;
     }
     case 'choice': {
       const type = choiceType(spec.values);

@@ -328,22 +328,21 @@ impl Answer {
     }
 }
 
-/// The place of a panic inside of the standard library does not say who called it, so the first other function on the stack does.
+/// A panic inside of the standard library or a dependency does not say who called it, so the first function of this crate on the stack does.
 fn called_by_rule() -> bool {
     let trace = std::backtrace::Backtrace::force_capture().to_string();
     let names = trace.lines().filter_map(|line| line.trim().split_once(": ")).filter(|(number, _)| number.parse::<u32>().is_ok()).map(|(_, name)| name);
-    let library = |name: &str| {
-        let owner = name.trim_start_matches(['<', '&', '_']).split(" as ").next().unwrap();
-        !owner.contains("::") || ["std::", "core::", "alloc::"].iter().any(|start| owner.starts_with(start))
-    };
-    names.skip_while(|name| !name.contains("rust_begin_unwind")).skip(1).find(|name| !library(name)).is_some_and(|name| name.contains("agon_rule::"))
+    let tested = format!("{}::", module_path!().split("::").next().unwrap());
+    let mut own = names.skip_while(|name| !name.contains("rust_begin_unwind")).filter(|name| name.trim_start_matches(['<', '&', '_']).starts_with(&tested));
+    own.next().map_or(true, |name| name.contains("agon_rule::") || name.contains("agon_driver::"))
 }
 
 fn attempt<T>(action: impl FnOnce() -> T) -> Result<T, Answer> {
-    catch_unwind(AssertUnwindSafe(action)).map_err(|reason| {
-        if let Some(failure) = shared(|shared| shared.failure.clone()) {
-            return failure;
-        }
+    let ended = catch_unwind(AssertUnwindSafe(action));
+    if let Some(failure) = shared(|shared| shared.failure.clone()) {
+        return Err(failure);
+    }
+    ended.map_err(|reason| {
         if reason.is::<NotApplicable>() {
             return Answer::new("no", String::new());
         }
@@ -409,7 +408,7 @@ pub fn main() {
     }
     std::panic::set_hook(Box::new(|info| {
         let file = info.location().map_or("", |location| location.file());
-        let by_rule = file.ends_with("agon_rule.rs") || ((file.starts_with("/rustc/") || file.contains("/rustlib/src/")) && called_by_rule());
+        let by_rule = file.ends_with("agon_rule.rs") || (Path::new(file).is_absolute() && called_by_rule());
         let _ = SHARED.try_with(|shared| shared.try_borrow_mut().map(|mut shared| shared.raised_by_rule = by_rule));
     }));
     let mut driver = Driver::<Tested> { state: None, tmp: home.join("tmp").join("example"), home, rule: std::marker::PhantomData };

@@ -13,8 +13,8 @@ export function splitDiffByFile(diff: string): FileDiff[] {
   const headers = [...diff.matchAll(/^diff --(git|cc|combined) (.+)$/gm)];
   if (!headers.length) return [{ path: '(no file headers found)', text: diff }];
   return headers.map((header, index) => {
-    const text = diff.slice(index === 0 ? 0 : header.index, headers[index + 1]?.index ?? diff.length);
-    return { path: header[1] === 'git' ? gitHeaderPath(header[2]!, text) : header[2]!, text };
+    const section = diff.slice(header.index, headers[index + 1]?.index ?? diff.length);
+    return { path: header[1] === 'git' ? gitHeaderPath(header[2]!, section) : header[2]!, text: index === 0 ? diff.slice(0, header.index) + section : section };
   });
 }
 

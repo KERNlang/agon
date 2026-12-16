@@ -40,8 +40,8 @@ export function capAdvisoryDiff(diff: string, limit: number): { readonly diff: s
 }
 
 /** A renamed file's header line is ambiguous when a path contains " b/", so the section's own "rename to" line decides. */
-export function gitHeaderPath(paths: string, section: string): string {
-  return /\n(?:rename|copy) to "?([^\n]+?)"?(?:\n|$)/.exec(section)?.[1] ?? /^"?a\/(.+?)"? "?b\/\1"?$/.exec(paths)?.[1] ?? /.* "?b\/(.*?)"?$/.exec(paths)?.[1] ?? paths;
+export function gitHeaderPath(paths: string, section = ''): string {
+  return /\n(?:rename|copy) to "?([^\r\n]+?)"?(?:\r?\n|$)/.exec(section)?.[1] ?? /^"?a\/(.+?)"? "?b\/\1"?$/.exec(paths)?.[1] ?? /.* "?b\/(.*?)"?$/.exec(paths)?.[1] ?? paths;
 }
 
 function filesBeyond(diff: string, limit: number): string[] {

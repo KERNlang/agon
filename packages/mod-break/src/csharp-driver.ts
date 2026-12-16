@@ -194,7 +194,10 @@ public static class AgonDriver
         }
     }
 
-    static bool IsRefusal(Exception error) => error is UnauthorizedAccessException || error is Win32Exception { NativeErrorCode: 1 or 13 } || error is SocketException { SocketErrorCode: SocketError.AccessDenied };
+    /// <summary>EROFS, which is what a write outside of the box gets on Linux.</summary>
+    const int ReadOnlyFiles = 30;
+
+    static bool IsRefusal(Exception error) => error is UnauthorizedAccessException || error is IOException { HResult: ReadOnlyFiles } || error is Win32Exception { NativeErrorCode: 1 or 13 } || error is SocketException { SocketErrorCode: SocketError.AccessDenied };
 
     static void Note(object sender, FirstChanceExceptionEventArgs raised)
     {

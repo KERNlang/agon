@@ -93,13 +93,13 @@ export function csharpFunctionAt(source: string, line: number): readonly [number
 }
 
 const SYNTAX: ImportSyntax = {
-  file: /\.cs$/, importLine: /^\s*(?:global\s+)?using\s+[\w.=\s]+;/,
-  exportedNames: (source) => [...source.matchAll(/^\s*(?:(?:public|internal|static|sealed|abstract|partial|async|virtual|override|readonly)\s+)+(?:(?:class|struct|interface|record|enum)\s+(\w+)|[\w<>[\],.?]+\s+(\w+)\s*[(<{])/gm)].map(([, type, member]) => (type ?? member)!),
+  file: /\.cs$/, importLine: /^\s*(?:global\s+)?using\s+[\w.:=\s]+;/,
+  exportedNames: (source) => [...source.matchAll(/^\s*(?:(?:public|internal|static|sealed|abstract|partial|async|virtual|override|readonly)\s+)+(?:(?:class|struct|interface|record(?:\s+(?:struct|class))?|enum)\s+(\w+)|[\w<>[\],.?]+\s+(\w+)\s*[(<{])/gm)].map(([, type, member]) => (type ?? member)!),
   // Members are used without any import.
   importedNames: (source, _modules, exported) => [...exported].filter((name) => new RegExp(`\\b${name}\\b`).test(source)),
 };
 
-const withoutEnding = (path: string): string => basename(path, '.cs').replace(/Tests?$/, '');
+const withoutEnding = (path: string): string => basename(path, '.cs').replace(/(?<=\w)Tests?$/, '');
 
 export const CSHARP_SUPPORT: LanguageSupport = {
   id: 'cs', usesDriver: true, namesModules: false, reservedNames: new Set(), ruleFormat: RULE_FORMAT, instructions,

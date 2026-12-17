@@ -143,7 +143,7 @@ public static class AgonDriver
         foreach (var frame in new StackTrace(error).GetFrames())
         {
             var type = frame.GetMethod()?.DeclaringType;
-            if (type == null || (type.FullName ?? "").StartsWith(nameof(AgonDriver), StringComparison.Ordinal)) continue;
+            if (type == null || type == typeof(AgonDriver) || type.DeclaringType == typeof(AgonDriver)) continue;
             if (type.Assembly == own) return true;
             if (IsTested(type.Assembly)) return false;
         }
@@ -189,7 +189,7 @@ public static class AgonDriver
                 failure = null;
                 var ended = AsError(Attempt(() => rule.Teardown(tmp)));
                 Directory.SetCurrentDirectory(home);
-                Directory.Delete(tmp, true);
+                if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
                 return ended ?? Answer("done");
         }
     }
@@ -197,12 +197,22 @@ public static class AgonDriver
     /// <summary>EROFS, which is what a write outside of the box gets on Linux.</summary>
     const int ReadOnlyFiles = 30;
 
-    static bool IsRefusal(Exception error) => error is UnauthorizedAccessException || error is IOException { HResult: ReadOnlyFiles } || error is Win32Exception { NativeErrorCode: 1 or 13 } || error is SocketException { SocketErrorCode: SocketError.AccessDenied };
+    static bool IsRefusal(Exception error) => error is UnauthorizedAccessException || error is IOException { HResult: ReadOnlyFiles } || error is Win32Exception { NativeErrorCode: 1 or 13 } || error is SocketException { SocketErrorCode: SocketError.AccessDenied } || StartsProgram(error);
+
+    /// <summary>In the macOS sandbox Process.Start fails before it starts something, while it reads the groups of the user.</summary>
+    static bool StartsProgram(Exception error) => error is OverflowException && new StackTrace(error).GetFrame(0)?.GetMethod()?.Name == "GetGroups";
+
+    /// <summary>The tested code and the rule can throw such exceptions themselves. Only .NET raises one for a refused call.</summary>
+    static bool ThrownByProject(Exception error)
+    {
+        var assembly = new StackTrace(error).GetFrame(0)?.GetMethod()?.DeclaringType?.Assembly;
+        return assembly != null && (assembly == typeof(AgonDriver).Assembly || IsTested(assembly));
+    }
 
     static void Note(object sender, FirstChanceExceptionEventArgs raised)
     {
-        if (!IsRefusal(raised.Exception)) return;
-        lock (Blocked) { if (Blocked.Count < 20) Blocked.Add(Describe(raised.Exception)); }
+        if (!IsRefusal(raised.Exception) || ThrownByProject(raised.Exception)) return;
+        lock (Blocked) { if (Blocked.Count < 20) Blocked.Add(StartsProgram(raised.Exception) ? "start of a program" : Describe(raised.Exception)); }
     }
 
     public static void Serve(IRule rule)

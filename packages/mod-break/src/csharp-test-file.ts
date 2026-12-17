@@ -1,14 +1,15 @@
 import { mkdirSync, readdirSync } from 'node:fs';
-import { basename, dirname, join, relative } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 
 import { runProgramSandboxed } from '@kernlang/agon-support-worktree';
 
 import type { SourceTree } from './bundle.js';
 import { readContainedText } from './contained-read.js';
 import { buildProgram, startOf } from './csharp-place.js';
-import { call, csharpCondition, csharpText, csharpType, csharpValue, method, namespaceOf, recordsOf, usingLines, withState } from './csharp-rule.js';
+import { call, csharpCondition, csharpText, csharpType, csharpValue, method, namespaceOf, namespaceStart, recordsOf, usingLines, withState } from './csharp-rule.js';
 import { nextBoxName, processLimits, STOP_REASONS, testRunOf } from './execute.js';
 import type { Runner, TestRun } from './execute.js';
+import { resultStepsIn } from './inputs.js';
 import type { InputSpec } from './inputs.js';
 import type { TestFile } from './language.js';
 import type { SavedReplay } from './replay.js';
@@ -17,9 +18,9 @@ import type { Rule } from './rules.js';
 const MAX_DEPTH = 6;
 const FAILED = 'agon-kept-test: ';
 const FRAMEWORKS = [
-  { packages: /"xunit(?:\.v3)?"/i, using: 'Xunit', onClass: '', onMethod: '[Fact]' },
-  { packages: /"NUnit"/i, using: 'NUnit.Framework', onClass: '[TestFixture]\n', onMethod: '[Test]' },
-  { packages: /"MSTest(?:\.\w+)?"|MSTest\.Sdk/i, using: 'Microsoft.VisualStudio.TestTools.UnitTesting', onClass: '[TestClass]\n', onMethod: '[TestMethod]' },
+  { packages: /["']xunit(?:\.v3)?["']/i, using: 'Xunit', onClass: '', onMethod: '[Fact]' },
+  { packages: /["']NUnit["']/i, using: 'NUnit.Framework', onClass: '[TestFixture]\n', onMethod: '[Test]' },
+  { packages: /["']MSTest(?:\.\w+)?["']|MSTest\.Sdk/i, using: 'Microsoft.VisualStudio.TestTools.UnitTesting', onClass: '[TestClass]\n', onMethod: '[TestMethod]' },
 ] as const;
 
 function projectsBelow(folder: string, depth = 0): string[] {
@@ -30,6 +31,9 @@ function projectsBelow(folder: string, depth = 0): string[] {
   });
 }
 
+const uses = (project: string, text: string, tested: string): boolean => [...text.matchAll(/<ProjectReference\b[^>]*\bInclude\s*=\s*(["'])(.*?)\1/g)]
+  .some(([, , paths]) => paths!.replaceAll('\\', '/').split(';').some((path) => resolve(dirname(project), path.trim()) === tested));
+
 /** The test project that uses the project of the tested file, or else the only one. */
 function testProject(repoRoot: string, folder: string): { readonly path: string; readonly framework: (typeof FRAMEWORKS)[number] } {
   const projects = projectsBelow(repoRoot).map((path) => ({ path, text: readContainedText(repoRoot, relative(repoRoot, path)) ?? '' }));
@@ -38,7 +42,7 @@ function testProject(repoRoot: string, folder: string): { readonly path: string;
     const framework = FRAMEWORKS.find(({ packages }) => packages.test(text));
     return framework ? [{ path, text, framework }] : [];
   });
-  const found = candidates.find(({ text }) => tested && text.replaceAll('\\', '/').includes(`/${basename(tested.path)}"`)) ?? (candidates.length === 1 ? candidates[0] : undefined);
+  const found = candidates.find(({ path, text }) => tested && uses(path, text, tested.path)) ?? (candidates.length === 1 ? candidates[0] : undefined);
   if (!found) throw new Error('C# needs a project for tests (xUnit, NUnit or MSTest) that uses the tested project, and none was found');
   return found;
 }
@@ -55,7 +59,8 @@ export function csharpTestFile(rule: Rule, saved: SavedReplay, repoRoot: string,
   const steps = calls.map(({ step, value }) => {
     const { name, when, run } = rule.steps[step]!;
     const values = `state, ${csharpValue(inputOf(step), value, String(step))}, tmp`;
-    return `if (${call(`AgonWhen${step}`, values, csharpCondition(when))})
+    const earlier = resultStepsIn(value).map((of) => `agonKept.ContainsKey(${csharpText(of)}) && `).join('');
+    return `if (${earlier}${call(`AgonWhen${step}`, values, csharpCondition(when))})
 {
     agonStep = ${csharpText(name)};
     ${call(`AgonRun${step}`, values, run)};
@@ -102,6 +107,10 @@ ${methods.join('\n\n')}
     ${framework.onMethod}
     public async global::System.Threading.Tasks.Task Repeats()
     {
+        agonKept.Clear();
+        agonFailure = null;
+        agonStep = "";
+        global::System.Exception agonError = null;
         var state = new BreakState();
         var tmp = global::System.IO.Path.Combine(global::System.IO.Path.GetTempPath(), global::System.IO.Path.GetRandomFileName());
         global::System.IO.Directory.CreateDirectory(tmp);
@@ -110,16 +119,19 @@ ${methods.join('\n\n')}
             ${call('AgonSetup', 'state, tmp', rule.setup)};
 ${steps.join('\n').replace(/^/gm, ' '.repeat(12))}
         }
-        finally
+        catch (global::System.Exception error) { agonError = error; }
+        try
         {
             ${call('AgonTeardown', 'state, tmp', rule.teardown)};
-            global::System.IO.Directory.Delete(tmp, true);
-            await global::System.Threading.Tasks.Task.CompletedTask;
         }
+        catch (global::System.Exception error) { if (agonError == null) agonError = error; }
+        if (global::System.IO.Directory.Exists(tmp)) global::System.IO.Directory.Delete(tmp, true);
+        if (agonError != null) global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(agonError).Throw();
+        await global::System.Threading.Tasks.Task.CompletedTask;
     }
 }`;
   const name = relative(folder, join(dirname(path), `${basename(rule.file, '.cs')}_${id}Tests.cs`));
-  const text = `#nullable disable\n${usingLines([...saved.rule.imports ?? [], framework.using, `static ${namespace ? `${namespace}.` : ''}${helpers}`], source)}\n\n${namespace ? `namespace ${namespace}\n{\n${body}\n}` : body}\n`;
+  const text = `#nullable disable\n${usingLines([...saved.rule.imports ?? [], framework.using, `static ${namespace ? `${namespace}.` : ''}${helpers}`], source)}\n\n${namespace ? `${namespaceStart(source)}\n${body}\n}` : body}\n`;
   return { name, source: text, missing: [] };
 }
 

@@ -45,8 +45,8 @@ export function recordsOf(spec: InputSpec, path: string): string[] {
   if (spec.type === 'list' || spec.type === 'optional') return recordsOf(spec.of, path);
   if (spec.type !== 'record') return [];
   const fields = Object.entries(spec.fields);
-  return [`public sealed record ${recordName(path)}(${fields.map(([name, of]) => `${csharpType(of, `${path}_${name}`)} ${nameOf(name)}`).join(', ')});`,
-    ...fields.flatMap(([name, of]) => recordsOf(of, `${path}_${name}`))];
+  return [`public sealed record ${recordName(path)}(${fields.map(([name, of], index) => `${csharpType(of, `${path}_${index}`)} ${nameOf(name)}`).join(', ')});`,
+    ...fields.flatMap(([, of], index) => recordsOf(of, `${path}_${index}`))];
 }
 
 /** C# code that turns the decoded JSON in `raw` into the type of the input. */
@@ -54,9 +54,12 @@ function decoded(spec: InputSpec, raw: string, path: string): string {
   switch (spec.type) {
     case 'none': return 'null';
     case 'result': return `global::AgonDriver.Result(${raw})`;
-    case 'list': return `global::AgonDriver.Entries(${raw}).Select(entry${path} => ${decoded(spec.of, `entry${path}`, path)}).ToList()`;
+    case 'list': {
+      const entry = `entry${raw.replace(/\W/g, '_')}`;
+      return `global::AgonDriver.Entries(${raw}).Select(${entry} => ${decoded(spec.of, entry, path)}).ToList()`;
+    }
     case 'optional': return `(${raw}.ValueKind == global::System.Text.Json.JsonValueKind.Null ? null : (${csharpType(spec, path)})${decoded(spec.of, raw, path)})`;
-    case 'record': return `new ${recordName(path)}(${Object.entries(spec.fields).map(([name, of]) => decoded(of, `${raw}.GetProperty(${csharpText(name)})`, `${path}_${name}`)).join(', ')})`;
+    case 'record': return `new ${recordName(path)}(${Object.entries(spec.fields).map(([name, of], index) => decoded(of, `${raw}.GetProperty(${csharpText(name)})`, `${path}_${index}`)).join(', ')})`;
     default: {
       const type = csharpType(spec, path);
       return type === 'object' ? `global::AgonDriver.Any(${raw})` : `(${type})global::AgonDriver.${{ bool: 'Bool', long: 'Long', ulong: 'Ulong', double: 'Double', string: 'Text', 'byte[]': 'Bytes' }[type] ?? 'Big'}(${raw})`;
@@ -68,14 +71,17 @@ function decoded(spec: InputSpec, raw: string, path: string): string {
 export function withState(declarations = ''): string {
   if (/\b(?:class|struct|record)\s+BreakState\b/.test(declarations)) return declarations;
   const candidates = [...declarations.matchAll(/^\s*(?:(?:public|internal|private|sealed)\s+)*class\s+(\w*State)\b/gm)];
-  return `${declarations}\n\nclass BreakState${candidates.length === 1 ? ` : ${candidates[0]![1]!}` : ''} { }`;
+  const own = candidates.length === 1 ? declarations.replace(candidates[0]![0], candidates[0]![0].replace(/\bsealed\s+/, '')) : declarations;
+  return `${own}\n\nclass BreakState${candidates.length === 1 ? ` : ${candidates[0]![1]!}` : ''} { }`;
 }
+
+const codeOf = (text: string): string => scanStatements(text, 'rule.cs')!.code.join('\n');
 
 const STARTS_BODY = /^\s*(?:\{|(?:if|for|foreach|while|do|switch|try|lock|using|var)\b)/;
 
 /** True for statements. A `return` inside of a text, a comment or a lambda does not make an expression one of them. */
 function isBody(when: string): boolean {
-  let code = scanStatements(when, 'rule.cs')!.code.join('\n');
+  let code = codeOf(when);
   if (STARTS_BODY.test(code)) return true;
   for (let before = ''; before !== code;) { before = code; code = code.replace(/\([^()[\]{}]*\)|\[[^()[\]{}]*\]|\{[^()[\]{}]*\}/g, ''); }
   return /\breturn\b/.test(code);
@@ -88,26 +94,38 @@ export const csharpText = (text: string): string =>
   `"${[...text].map((character) => character === '"' || character === '\\' ? `\\${character}` : character >= ' ' && character <= '~' ? character : `\\U${character.codePointAt(0)!.toString(16).padStart(8, '0')}`).join('')}"`;
 
 const USUAL = ['System', 'System.Collections.Generic', 'System.IO', 'System.Linq', 'System.Threading', 'System.Threading.Tasks'];
-const USING = /^using\s+((?:static\s+)?[\w.]+|\w+\s*=\s*[^;]+);/gm;
+const USING = /^[ \t]*(?:global\s+)?using\s+((?:static\s+)?[\w.:]+|\w+\s*=\s*[^;]+);/gm;
+const NAMESPACE = /^\s*namespace\s+([\w.]+)/m;
+
+const linesOf = (names: readonly string[]): string => [...new Set(names)].map((name) => `using ${name};`).join('\n');
+const usingsIn = (source: string): string[] => [...source.matchAll(USING)].map(([, name]) => name!);
 
 /** The tested file and the rule mean the same with a short name, so its own list counts too. */
 export function usingLines(imports: readonly string[], source: string): string {
-  const own = [...source.matchAll(USING)].map(([, name]) => name!);
-  return [...new Set([...USUAL, ...own, ...imports.map((entry) => entry.replace(/^using\s+|\s*;$/g, ''))])].map((entry) => `using ${entry};`).join('\n');
+  return linesOf([...USUAL, ...usingsIn(source.split(NAMESPACE)[0]!), ...imports.map((entry) => entry.replace(/^(?:global\s+)?using\s+|\s*;$/g, ''))]);
 }
 
-export const namespaceOf = (source: string): string | undefined => /^\s*namespace\s+([\w.]+)/m.exec(source)?.[1];
+/** The start of the namespace of a file. Short names in the lists inside of it mean something else outside. */
+export const namespaceStart = (source: string): string => {
+  const name = namespaceOf(source);
+  return name === undefined ? '' : `namespace ${name}\n{\n${linesOf(usingsIn(source.slice(NAMESPACE.exec(source)!.index)))}`;
+};
+
+export const namespaceOf = (source: string): string | undefined => NAMESPACE.exec(source)?.[1];
 
 /** The project can have types with the usual short names, so the code around the rule uses none. */
 const TASK = 'global::System.Threading.Tasks.Task';
 
+/** A word in a text or a comment does not wait, one in a hole of an interpolated text does. */
+const waitsIn = (body: string): boolean => /\bawait\b/.test(codeOf(body)) || /\$@?"[^\n]*\{[^\n]*\bawait\b/.test(body);
+
 /** Only a body that waits is async, because an async one cannot use spans and references. */
 export const method = (returns: string, name: string, parameters: string, body: string): string => {
-  const waits = /\bawait\b/.test(body);
+  const waits = waitsIn(body);
   const type = !waits ? returns : returns === 'void' ? TASK : `${TASK}<${returns}>`;
   return `static ${waits ? 'async ' : ''}${type} ${name}(${parameters})\n{\n${body}\n}`;
 };
-export const call = (name: string, values: string, body: string): string => `${/\bawait\b/.test(body) ? 'await ' : ''}${name}(${values})`;
+export const call = (name: string, values: string, body: string): string => `${waitsIn(body) ? 'await ' : ''}${name}(${values})`;
 
 /** Part of the namespace of the tested file, so the rule reaches its internal types by their short names. */
 export function csharpRuleFile(rule: CsharpRule, source: string): string {
@@ -118,8 +136,8 @@ export function csharpRuleFile(rule: CsharpRule, source: string): string {
   return `${usingLines(rule.imports ?? [], source)}
 using static AgonDriver;
 
-${namespace ? `namespace ${namespace}\n{` : ''}
-public sealed class AgonRule : global::AgonDriver.IRule
+${namespaceStart(source)}
+internal sealed class AgonRule : global::AgonDriver.IRule
 {
 ${withState(rule.declarations)}
 
@@ -170,7 +188,7 @@ export function csharpValue(spec: InputSpec, value: Encoded, path: string): stri
     return `agonKept[${csharpText(step)}][${index} % agonKept[${csharpText(step)}].Count]`;
   }
   if (spec.type === 'list') return `new ${type} { ${(value as readonly Encoded[]).map((entry) => csharpValue(spec.of, entry, path)).join(', ')} }`;
-  if (spec.type === 'record') return `new ${type}(${Object.entries(spec.fields).map(([name, of]) => csharpValue(of, tagged[name]!, `${path}_${name}`)).join(', ')})`;
+  if (spec.type === 'record') return `new ${type}(${Object.entries(spec.fields).map(([name, of], index) => csharpValue(of, tagged[name]!, `${path}_${index}`)).join(', ')})`;
   if (type === 'object') return anyValue(value);
   if (type === 'double') return doubleText('$float' in tagged ? String(tagged.$float) : String(value));
   if ('$bytes' in tagged) return `global::System.Convert.FromBase64String(${csharpText(String(tagged.$bytes))})`;

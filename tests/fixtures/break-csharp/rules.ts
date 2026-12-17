@@ -26,7 +26,7 @@ export const trickyRule = (quote: string): Record<string, unknown> => {
   return {
     ...rule, statement: 'no piece is\nlost', declarations: `${declarations}\n\nstatic void Check(BreakState state) => CheckTotal(state);\nstatic Stock Setup() => new Stock(20);`,
     steps: [{ ...steps[0], when: 'value.order != "return" && value.amount <= state.Stock.Free // or return' }, steps[1]],
-    setup: 'state.Stock = Setup();', check: 'try { Check(state); } catch (Exception) { }',
+    setup: 'ReadOnlySpan<char> word = "await";\nstate.Stock = Setup();', teardown: 'Directory.Delete(tmp, true);', check: 'try { Check(state); } catch (Exception) { }',
   };
 };
 
@@ -39,11 +39,13 @@ const INPUT = { type: 'record', fields: {
   whole: { type: 'integer' }, unsigned: { type: 'integer', min: '9223372036854775808', max: '18446744073709551615' }, big: { type: 'integer', min: '18446744073709551616', max: '18446744073709551617' },
   float: { type: 'float', special: true }, bytes: { type: 'bytes', max: 5 }, text: { type: 'text', kind: 'unicode' }, list: { type: 'list', of: { type: 'float', min: 1, max: 1 } },
   some: { type: 'optional', of: { type: 'boolean' } }, mixed: { type: 'choice', values: [null, 1, 'x'] }, quoted: { type: 'choice', values: ['"\\\n\t é\u{1f600}\u0001'] }, object: { type: 'optional', of: { type: 'text' } },
+  nested: { type: 'list', of: { type: 'list', of: { type: 'integer', min: 1, max: 1 } } },
+  a: { type: 'record', fields: { b: { type: 'record', fields: { x: { type: 'integer', min: 1, max: 1 } } } } }, a_b: { type: 'record', fields: { y: { type: 'text' } } },
 } };
 
 /** Does not compile when a value has another type than the engine was told. */
 export const valuesRule = (quote: string): Record<string, unknown> => stockRule(quote, {
-  statement: 'values keep their type', imports: ['System.Numerics'], steps: [{
+  statement: 'values keep their type', imports: ['System.Numerics'], teardown: 'Directory.Delete(tmp, true);', steps: [{
     name: 'look', input: INPUT, when: 'await Task.FromResult(true)', run: `
 long whole = value.whole;
 ulong unsigned = value.unsigned;
@@ -57,6 +59,8 @@ if (list.Any(entry => entry != 1.0)) fail("list", 1.0, list);
 if (unsigned < 1UL << 63 || large < BigInteger.One << 64 || bytes.Length > 5) fail("number", unsigned, large);
 if (!(value.mixed is null or 1L or "x")) fail("mixed", null, value.mixed);
 if (value.quoted != "\\"\\\\\\n\\t \\u00e9\\U0001f600\\u0001") fail("text", null, value.quoted);
+if (value.nested.Any(inner => inner.Any(entry => entry != 1)) || value.a.b.x != 1) fail("nested", 1, value.nested);
+try { throw new UnauthorizedAccessException(value.a_b.y); } catch (UnauthorizedAccessException) { }
 Console.WriteLine($"{whole} {number} {text} {missing} {some}");
 await state.Stock.Hold("a", 1);
 state.Stock.Release("a");`,

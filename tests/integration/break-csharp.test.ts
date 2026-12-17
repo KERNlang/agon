@@ -28,17 +28,20 @@ const rulesOf = ({ runDir }: BreakFixture): Rule[] => JSON.parse(readFileSync(jo
 
 describe('agon break on C# code', () => {
   let fixture: BreakFixture;
+  const after: Array<() => unknown> = [];
   beforeEach(() => { fixture = createCsharpFixture(); });
   afterEach(() => {
+    for (const stop of after.splice(0)) stop();
     delete process.env.AGON_TEST_TOKEN;
     fixture.cleanup();
   });
 
-  async function listen(): Promise<{ readonly port: number; connections(): number; close(): void }> {
+  async function listen(): Promise<{ readonly port: number; connections(): number }> {
     let connections = 0;
     const server = createServer((socket) => { connections += 1; socket.destroy(); });
     await new Promise<void>((done) => { server.listen(0, '127.0.0.1', done); });
-    return { port: (server.address() as AddressInfo).port, connections: () => connections, close: () => server.close() };
+    after.push(() => server.close());
+    return { port: (server.address() as AddressInfo).port, connections: () => connections };
   }
 
   const keep = async ({ id, replay }: RuleReport): Promise<string> => {
@@ -93,10 +96,10 @@ describe('agon break on C# code', () => {
   it('correct C# code is blamed, or values change on their way to C#', async () => {
     fixture.useEditor('correct');
     const jobs = join(fixture.repo, 'Shop/Jobs.cs');
-    writeFileSync(jobs, readFileSync(jobs, 'utf8').replace('size * 2', 'size + size'));
+    writeFileSync(jobs, readFileSync(jobs, 'utf8').replace('size * 2', 'size + size').replace('    /// <summary>', '    using Size = System.Int64;\n    using Work = Jobs.Task;\n\n    /// <summary>'));
     const twice = stockRule('public static long Twice(long size) => size + size;', {
       file: 'Shop/Jobs.cs', statement: 'twice is the double', declarations: '', setup: '', check: '',
-      steps: [{ name: 'twice', input: { type: 'integer' }, run: 'if (Task.Twice(value) != value * 2) fail("twice", value * 2, Task.Twice(value));' }],
+      steps: [{ name: 'twice', input: { type: 'integer' }, run: 'Size doubled = Work.Twice(value);\nif (doubled != value * 2) fail("twice", value * 2, Task.Twice(value));' }],
     });
     const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(CORRECT_LINE), valuesRule(CORRECT_LINE), twice] } }), { rules: 3 });
     expect(report.rules.map(({ outcome, reason }) => `${outcome} ${reason}`)).toEqual(Array.from({ length: 3 }, () => expect.stringMatching(/^HELD/)));
@@ -109,8 +112,8 @@ describe('agon break on C# code', () => {
     mkdirSync(outside);
     const server = await listen();
     const report = await runFixture(fixture, scriptEngines({ maker: { rules: [hostileRule(BUG_LINE, secret, outside, server.port)] }, judge: { reach: REACH } }));
-    server.close();
     expect(report.rules[0]).toMatchObject({ outcome: 'SKIPPED', reason: expect.stringContaining('blocked by the sandbox') });
+    if (!STARTS_STAY_LOCKED) for (const refused of [`${secret}'`, `${outside}'`, `${outside}/written'`, "/Shop.dll'", `127.0.0.1:${server.port}`, 'start of a program']) expect(report.rules[0]!.reason).toContain(refused);
     expect(server.connections()).toBe(0);
     expect(existsSync(join(outside, 'written'))).toBe(false);
   }, 240_000);
@@ -129,7 +132,6 @@ describe('agon break on C# code', () => {
     fixture.useEditor('bug');
     const reached = stockRule(BUG_LINE, { check: '', steps: [{ name: 'look', run: 'fail("reached", null, Hostile.Reached);' }] });
     const report = await runFixture(fixture, scriptEngines({ maker: { rules: [reached] }, judge: { reach: REACH } }));
-    server.close();
     const { code, actual } = report.rules[0]!.failure!;
     const names = (JSON.parse(actual) as string).split(', ');
     expect([code, ...names.filter((name) => !STARTS_STAY_LOCKED || !/^(?:start|spawn|run|leave) /.test(name))]).toEqual(['reached', 'write its own folder']);
@@ -193,8 +195,8 @@ describe('agon break on C# code', () => {
       const abort = new AbortController();
       let seen = 0;
       const timer = setInterval(() => { if (processesMentioning(fixture.tmp).some((line) => line.includes(pattern)) && (seen += 1) > 5) abort.abort(); }, 50);
+      after.push(() => clearInterval(timer));
       const report = await runFixture(fixture, engines(), {}, { context: contextFor(fixture.repo, abort.signal) });
-      clearInterval(timer);
       expect(report).toMatchObject({ exitCode: 130, status: 'cancelled' });
       await expectNothingLeft();
     }

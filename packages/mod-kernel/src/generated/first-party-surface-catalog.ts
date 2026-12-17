@@ -382,7 +382,7 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "owner": {
       "id": "agon.pipeline-delivery",
       "version": "1.0.0",
-      "contentHash": "sha256:7b0abbc0c537cdfccf4f172af79c40d5b8abf63b51a671ea071863c4e2786fcc"
+      "contentHash": "sha256:e1eca7a0bd275e8e2d2c352466ad208081486176105056cd06001f062b784f20"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Pipeline",
@@ -1509,7 +1509,7 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "owner": {
       "id": "agon.pipeline-delivery",
       "version": "1.0.0",
-      "contentHash": "sha256:7b0abbc0c537cdfccf4f172af79c40d5b8abf63b51a671ea071863c4e2786fcc"
+      "contentHash": "sha256:e1eca7a0bd275e8e2d2c352466ad208081486176105056cd06001f062b784f20"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "pipeline",
@@ -1532,7 +1532,7 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "owner": {
       "id": "agon.pipeline-delivery",
       "version": "1.0.0",
-      "contentHash": "sha256:7b0abbc0c537cdfccf4f172af79c40d5b8abf63b51a671ea071863c4e2786fcc"
+      "contentHash": "sha256:e1eca7a0bd275e8e2d2c352466ad208081486176105056cd06001f062b784f20"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "pipeline",
@@ -6042,7 +6042,7 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "owner": {
       "id": "agon.pipeline-delivery",
       "version": "1.0.0",
-      "contentHash": "sha256:7b0abbc0c537cdfccf4f172af79c40d5b8abf63b51a671ea071863c4e2786fcc"
+      "contentHash": "sha256:e1eca7a0bd275e8e2d2c352466ad208081486176105056cd06001f062b784f20"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "pipeline",
@@ -7359,7 +7359,7 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "owner": {
       "id": "agon.pipeline-delivery",
       "version": "1.0.0",
-      "contentHash": "sha256:7b0abbc0c537cdfccf4f172af79c40d5b8abf63b51a671ea071863c4e2786fcc"
+      "contentHash": "sha256:e1eca7a0bd275e8e2d2c352466ad208081486176105056cd06001f062b784f20"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task> [test with <cmd>]  — build→review→fix loop",
@@ -9997,7 +9997,7 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "owner": {
       "id": "agon.pipeline-delivery",
       "version": "1.0.0",
-      "contentHash": "sha256:7b0abbc0c537cdfccf4f172af79c40d5b8abf63b51a671ea071863c4e2786fcc"
+      "contentHash": "sha256:e1eca7a0bd275e8e2d2c352466ad208081486176105056cd06001f062b784f20"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task> [test with <cmd>]  — build→review→fix loop",

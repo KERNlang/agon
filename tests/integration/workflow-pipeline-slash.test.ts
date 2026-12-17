@@ -1,8 +1,12 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
 
 import { getCoreWorkflowRegistry, compileWorkflowSpec, verifyWorkflowExecutionPlanFlow, appendWorkflowPhaseEvent as actualAppendWorkflowPhaseEvent } from '../../packages/core/src/index.js';
 
-const { dispatchAgentMock, dispatchMock, readOnlyDiffMock, diffLineCountMock, diffFileCountMock, spawnWithTimeoutMock, appendWorkflowPhaseEventMock } = vi.hoisted(() => ({
+const { workingDirMock, dispatchAgentMock, dispatchMock, readOnlyDiffMock, diffLineCountMock, diffFileCountMock, spawnWithTimeoutMock, appendWorkflowPhaseEventMock } = vi.hoisted(() => ({
+  workingDirMock: vi.fn(),
   dispatchAgentMock: vi.fn(),
   dispatchMock: vi.fn(),
   readOnlyDiffMock: vi.fn(),
@@ -17,7 +21,7 @@ vi.mock('@kernlang/agon-core', async (importOriginal) => {
   return {
     ...actual,
     ensureAgonHome: vi.fn(),
-    resolveWorkingDir: vi.fn().mockReturnValue('/tmp/project'),
+    resolveWorkingDir: workingDirMock,
     scanProjectContext: vi.fn().mockReturnValue(''),
     formatChatContextForPrompt: vi.fn().mockReturnValue(''),
     readOnlyDiff: readOnlyDiffMock,
@@ -39,7 +43,11 @@ vi.mock('node:fs', async (importOriginal) => {
 import { handlePipeline } from '../../packages/cli/src/handlers/pipeline.js';
 
 describe('workflow-pipeline-slash — agon.build-review-fix@v1 wiring', () => {
+  let project: string;
+  afterEach(() => rmSync(project, { recursive: true, force: true }));
   beforeEach(() => {
+    project = mkdtempSync(join(tmpdir(), 'pipeline-slash-'));
+    workingDirMock.mockReset().mockReturnValue(project);
     dispatchAgentMock.mockReset();
     dispatchMock.mockReset();
     readOnlyDiffMock.mockReset();
@@ -200,6 +208,24 @@ describe('workflow-pipeline-slash — agon.build-review-fix@v1 wiring', () => {
     expect(runCompleted).toBeDefined();
     expect(runCompleted.status).toBe('failed');
     expect(runCompleted.reason).toBe('no-agent-capable-engines');
+  });
+
+  it('/pipeline sends code to an engine that the repository does not allow', async () => {
+    readOnlyDiffMock.mockReturnValue('diff --git a/a.ts b/a.ts\n+changed');
+    const run = async (spec: string, reviewEngines?: string[]) => {
+      writeFileSync(join(project, '.spec'), spec);
+      const events: any[] = [];
+      const dispatch = dispatchMock.mockReset().mockResolvedValue({ stdout: '```json\n[]\n```', exitCode: 0 });
+      const ctx = {
+        registry: { agentCapableIds: () => ['claude', 'one', 'two'], get: (id: string) => ({ id, timeout: 60 }), resolveId: (id: string) => id },
+        config: {}, adapter: { dispatch }, chatSession: { messages: [] }, setActiveAbort: vi.fn(),
+      } as any;
+      await handlePipeline('fix the auth bug', (event: any) => events.push(event), ctx, undefined, reviewEngines ? { reviewEngines } : undefined);
+      return { asked: dispatch.mock.calls.map(([call]) => call.engine.id), errors: events.filter((event) => event.type === 'error').map((event) => event.message).join() };
+    };
+    expect(await run('agon: off')).toEqual({ asked: [], errors: expect.stringContaining('agon: off') });
+    expect(await run('agon: restricted\nagon_engines: one, two', ['claude'])).toEqual({ asked: [], errors: expect.stringContaining('Refusing to send this code to claude') });
+    expect(await run('agon: restricted\nagon_engines: one, two')).toEqual({ asked: ['one', 'two'], errors: '' });
   });
 
   it('handlePipeline emits phase failure and failed terminal status on build errors', async () => {

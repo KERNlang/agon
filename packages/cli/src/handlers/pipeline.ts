@@ -1,25 +1,31 @@
 import { join } from 'node:path';
-
 import { mkdirSync } from 'node:fs';
-
 import { overLimitReason, reviewMaxDiffChars } from '@kernlang/agon-support-verification';
 import { ensureAgonHome, RUNS_DIR, appendMessage, tracker, scanProjectContext, readOnlyDiff, diffLineCount, diffFileCount, buildCritiquePrompt, spawnWithTimeout, resolveWorkingDir, formatChatContextForPrompt, getCoreWorkflowRegistry, compileWorkflowSpec, verifyWorkflowExecutionPlanFlow, verifyWorkflowRunFlow, throwWorkflowConformance, createWorkflowRun, appendWorkflowPhaseEvent } from '@kernlang/agon-core';
-
 import type { WorkflowConformanceIssue, WorkflowPhaseEventType, WorkflowRun } from '@kernlang/agon-core';
-
 import { ENGINE_COLORS } from '../blocks/output-format.js';
-
 import type { Dispatch, HandlerContext } from './types.js';
-
 import { buildAgentApprovalCallback } from './agent.js';
-
+import { allowedEngines } from './engine-policy.js';
 import { asLiveTodos } from '../signals/todos.js';
 
 export async function handlePipeline(input: string, dispatch: Dispatch, ctx: HandlerContext, fitnessCmd?: string, opts?: {quiet?:boolean,reviewEngines?:string[]}): Promise<void> {
   const abort = new AbortController();
   try {
     ensureAgonHome();
-    
+    const cwd = resolveWorkingDir();
+    const requestedReviewEngines = Array.from(new Set((opts?.reviewEngines ?? []).map((id: string) => ctx.registry.resolveId(String(id ?? '').trim())).filter(Boolean)));
+    let agentIds: string[];
+    try {
+      allowedEngines({ cwd, engineIds: requestedReviewEngines, named: true });
+      const allowed = allowedEngines({ cwd, engineIds: ctx.registry.agentCapableIds(ctx.config as any), named: false });
+      agentIds = allowed.engines;
+      if (allowed.leftOut) dispatch({ type: 'warning', message: allowed.leftOut });
+    } catch (err) {
+      dispatch({ type: 'error', message: err instanceof Error ? err.message : String(err) });
+      return;
+    }
+
     // Resolve, compile, and verify the certified workflow spec.
     const registry = getCoreWorkflowRegistry();
     const spec = registry.require('agon.build-review-fix@v1');
@@ -80,7 +86,6 @@ export async function handlePipeline(input: string, dispatch: Dispatch, ctx: Han
     
     dispatch({ type: 'workflow-run-start', workflowId: spec.id, runId, planId: plan.logicalPlanId } as any);
     
-    const agentIds = ctx.registry.agentCapableIds(ctx.config as any);
     if (agentIds.length === 0) {
       dispatch({ type: 'error', message: 'No agent-capable engines available.' });
       terminalStatus = 'failed';
@@ -92,12 +97,8 @@ export async function handlePipeline(input: string, dispatch: Dispatch, ctx: Han
     }
     
     const config = ctx.config;
-    const cwd = resolveWorkingDir();
     const preferred = config.forgeFixedStarter ?? 'claude';
     const buildEngine = agentIds.includes(preferred) ? preferred : agentIds[0];
-    const requestedReviewEngines = Array.isArray(opts?.reviewEngines)
-      ? Array.from(new Set(opts!.reviewEngines!.map((id: string) => ctx.registry.resolveId(String(id ?? '').trim())).filter(Boolean)))
-      : [];
     const availableRequestedReviewEngines = requestedReviewEngines.filter((id: string) => agentIds.includes(id));
     const reviewEngines = availableRequestedReviewEngines.length > 0
       ? availableRequestedReviewEngines

@@ -115,7 +115,7 @@ receipt.passed = noContamination
   && exactCommit
   && reviewEvidence.passed
   && graph.duplicateEdges.length === 0
-  && graph.uniqueEdges === 163
+  && graph.uniqueEdges === 164
   && performance.budgets.planGreen === true
   && performance.budgets.groupedViewGreen === true
   && steps.length > 0

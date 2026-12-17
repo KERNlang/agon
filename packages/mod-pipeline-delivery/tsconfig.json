@@ -17,6 +17,9 @@
       ],
       "@kernlang/agon-mod-review": [
         "../mod-review/src/index.ts"
+      ],
+      "@kernlang/agon-support-verification": [
+        "../support-verification/src/index.ts"
       ]
     },
     "sourceMap": false,
@@ -35,6 +38,9 @@
     },
     {
       "path": "../mod-review"
+    },
+    {
+      "path": "../support-verification"
     }
   ],
   "include": [

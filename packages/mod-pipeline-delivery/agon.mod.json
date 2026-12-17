@@ -35,6 +35,10 @@
       {
         "id": "agon.review",
         "range": ">=0.0.0-0"
+      },
+      {
+        "id": "agon.verification",
+        "range": ">=0.0.0-0"
       }
     ],
     "optional": [],

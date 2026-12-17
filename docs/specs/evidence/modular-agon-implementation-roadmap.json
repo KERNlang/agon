@@ -2347,7 +2347,8 @@
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
         "@kernlang/agon-mod-agent",
-        "@kernlang/agon-mod-review"
+        "@kernlang/agon-mod-review",
+        "@kernlang/agon-support-verification"
       ],
       "publicBoundary": "manifest-declared contributions and lifecycle hooks through @kernlang/agon-mod-api",
       "privateBoundary": "package-internal implementation; consumers may not import legacy paths after cutover",

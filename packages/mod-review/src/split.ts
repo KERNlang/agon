@@ -138,7 +138,7 @@ export async function runSplitReview(
     let outcome: CommandResult;
     try {
       outcome = await runBatch(
-        { diff: text, label: `${target.label} (batch ${number}/${batches.length})`, maxDiffChars: limit },
+        { diff: text, label: `${target.label} (batch ${number}/${batches.length})`, maxDiffChars: limit, commits: target.commits },
         { ...input, split: false, format: 'json', quiet: false, risk: wholeDiffRisk, ...(remaining !== undefined ? { deadline: String(remaining) } : {}) },
       );
     } catch (error) {

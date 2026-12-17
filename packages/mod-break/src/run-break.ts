@@ -222,7 +222,7 @@ export async function runBreak(chosen: BreakOptions, dependencies: BreakDependen
     context.signal.throwIfAborted();
     if (unreadable !== undefined) throw unreadable;
     const target = resolveTarget(context.cwd, options.target ?? 'uncommitted', options.base, options.maxDiffChars, options.project ?? null);
-    const allowed = readEngineLimits(target.repoRoot, options.project ?? null, target.uncommitted ? undefined : target.commit);
+    const allowed = readEngineLimits(target.repoRoot, options.project ?? null, [target.commit, ...target.base ? [target.base] : []]);
     const available = await detectSandbox(dependencies.sandboxHost);
     if (!available.ok) throw new Error(available.reason);
     const started = sandbox = available.sandbox;

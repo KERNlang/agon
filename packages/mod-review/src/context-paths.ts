@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
-import { closeSync, openSync, readFileSync, readSync, realpathSync, statSync } from 'node:fs';
+import { closeSync, existsSync, openSync, readFileSync, readSync, realpathSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import type { InvocationContext, Json } from '@kernlang/agon-mod-api';
-import { isSecretPath, redactSecretsPreservingLines, repositoryEngineLimits, type EngineLimit } from '@kernlang/agon-support-verification';
+import { isSecretPath, mergeLimits, redactSecretsPreservingLines, repositoryEngineLimits, type EngineLimit } from '@kernlang/agon-support-verification';
 
 export interface ExtraContext {
   readonly text: string;
@@ -64,6 +64,14 @@ function trackedFiles(directory: string): { root: string; files: string[]; targe
     };
   } catch {
     return null;
+  }
+}
+
+/** One folder for all files of a repository, so that its settings are read once. */
+function settingsFolder(folder: string): string {
+  for (let current = folder; ; current = dirname(current)) {
+    if (existsSync(join(current, '.git'))) return current;
+    if (dirname(current) === current) return folder;
   }
 }
 
@@ -135,7 +143,7 @@ export function loadExtraContext(input: Record<string, Json>, context: Invocatio
   }
 
   const limits: EngineLimit[] = [];
-  for (const folder of new Set([...included.keys()].map(file => dirname(file)))) {
+  for (const folder of new Set([...included.keys()].map(file => settingsFolder(dirname(file))))) {
     try { limits.push(...repositoryEngineLimits(folder).map(limit => ({ ...limit, source: `${folder}: ${limit.source}` }))); }
     catch (error) { return { error: `Refusing --context files from ${folder}: ${error instanceof Error ? error.message : String(error)}. Nothing was sent.` }; }
   }
@@ -145,7 +153,7 @@ export function loadExtraContext(input: Record<string, Json>, context: Invocatio
   let announced: Promise<void> | undefined;
   return {
     files: list,
-    limits: limits.filter((limit, index) => limits.findIndex(other => other.allowed.join() === limit.allowed.join()) === index),
+    limits: mergeLimits(limits),
     skipped,
     announce: () => announced ??= Promise.resolve(notify(sending + leftOut)),
     text: files.map(file => `### ${JSON.stringify(file.path)}\n${fenced(redactSecretsPreservingLines(file.content ?? ''))}`).join('\n\n'),

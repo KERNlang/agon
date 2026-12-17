@@ -20,7 +20,7 @@ import type { DispatchResult } from '@kernlang/agon-core';
 
 import { filterDefaultOrchestrationEngines } from './engine-filter.js';
 
-import { assertEngineMaySee, enginesThatMaySee } from './engine-policy.js';
+import { allowedEngines, assertEngineMaySee } from './engine-policy.js';
 
 import { stripReasoning, stripTuiChrome } from '../blocks/engine-helpers.js';
 
@@ -33,14 +33,16 @@ export { resolveAutoReviewBase } from '@kernlang/agon-support-verification';
 
 // ── Module: ReviewEngineSelection ──
 
-export function selectReviewEngine(requestedEngine: string|undefined, ctx: HandlerContext): string {
+export function selectReviewEngine(requestedEngine: string|undefined, ctx: HandlerContext, cwd: string = resolveWorkingDir(), commits: readonly string[] = []): string {
   const allActive = ctx.activeEngines();
   
   if (requestedEngine) {
-    return selectReviewEngines([requestedEngine], ctx)[0];
+    const named = selectReviewEngines([requestedEngine], ctx)[0];
+    assertEngineMaySee(cwd, named, commits);
+    return named;
   }
   
-  const active = enginesThatMaySee(resolveWorkingDir(), filterDefaultOrchestrationEngines(allActive));
+  const active = allowedEngines({ cwd, commits, engineIds: filterDefaultOrchestrationEngines(allActive), named: false }).engines;
   
   // Preference order: explicit review default > ranked review-capable engine.
   // Deliberately do not inherit forgeFixedStarter: starter choice is for
@@ -200,7 +202,7 @@ export function shouldRetryReviewAttempt(kind: 'ok'|'timeout'|'error', remaining
 /**
  * Repair pass (B): re-ask the engine for ONLY a bare JSON array of the findings it already wrote in prose. Asking for a bare array (no sentinel, no prose, no fence) is the format LLMs comply with most reliably — far better than 'an HTML-comment marker followed by JSON', which engines routinely truncate to just the marker. The caller (runReviewCore) prepends the sentinel itself before parsing, so the anti-injection anchor is preserved. Best-effort: if this still doesn't parse, the fail-closed/unstructured result stands. cwdOverride must match the main dispatch's cwd so the repair engine runs in the SAME repo (goal worktree / process.cwd()), never the active workspace.
  */
-export async function runReviewRepair(priorReview: string, engineId: string, ctx: HandlerContext, signal?: AbortSignal, cwdOverride?: string): Promise<string> {
+export async function runReviewRepair(priorReview: string, engineId: string, ctx: HandlerContext, signal?: AbortSignal, cwdOverride?: string, commits: readonly string[] = []): Promise<string> {
   const config = ctx.config;
   const cwd = cwdOverride ?? resolveWorkingDir();
   const parts: string[] = [];
@@ -209,6 +211,7 @@ export async function runReviewRepair(priorReview: string, engineId: string, ctx
   parts.push(`Now convert the findings above into a JSON array — output ONLY the array, nothing else. Your entire response must be valid JSON: start with [ and end with ]. No prose, no explanation, no markdown, no code fence. Include every verified blocking finding, then at most the 8 highest-priority, best-verified non-blocking findings; omit duplicates and weak speculation.\n\nEach element: {"file":"path","lines":"10-12","severity":"blocking|important|nit","blocking":true,"confidence":0.0,"problem":"what is wrong","minimalFix":"smallest fix"}\n\nconfidence is your 0.00-1.00 certainty the issue is real and correctly diagnosed (1.0 = you verified it in the code; lower it when you are guessing).\n\nExample of a valid response:\n[{"file":"src/auth.ts","lines":"42","severity":"important","blocking":false,"confidence":0.7,"problem":"missing null check","minimalFix":"guard before deref"}]\n\nIf the review found no issues, your entire response must be exactly: []\nDerive the findings from the review above — do not re-analyze.`);
   const prompt = parts.join('\n\n');
   const engine = ctx.registry.get(engineId);
+  assertEngineMaySee(cwd, engine.id, commits);
   const outputDir = join(RUNS_DIR, `review-repair-${hostNowMs()}`);
   mkdirSync(outputDir, { recursive: true });
   // mode 'review' (not 'exec'): the engine's DECLARED review block is what carries
@@ -252,10 +255,10 @@ export async function runReviewRepair(priorReview: string, engineId: string, ctx
 /**
  * Core review flow with no ctx side effects. Used by both handleReview (with streaming dispatch) and the plan executor's review step (silent). Does NOT touch ctx.setActiveAbort, ctx.lastReviewResult, ctx.chatSession, or tracker. signal is optional: callers that don't have an abort controller can pass undefined. cwdOverride pins the working directory the review engine runs in AND the repo file-context is gathered from — goal passes the per-task worktree so review engines never operate in (and write to) the parent repo; defaults to resolveWorkingDir() for the interactive/CLI review paths. roleId is optional: when it resolves to a known role the engine reviews through that focused lens (a ## ROLE block + role-scoped INSTRUCTIONS lead) over the SAME diff, grounding, and machine-block contract; when undefined/unknown the generic prompt is used unchanged.
  */
-export async function runReviewCore(diff: string, label: string, engineId: string, ctx: HandlerContext, signal?: AbortSignal, onProgress?: (chunk:string)=>void, cwdOverride?: string, roleId?: string): Promise<ReviewCoreResult> {
+export async function runReviewCore(diff: string, label: string, engineId: string, ctx: HandlerContext, signal?: AbortSignal, onProgress?: (chunk:string)=>void, cwdOverride?: string, roleId?: string, commits: readonly string[] = []): Promise<ReviewCoreResult> {
   const cwd = cwdOverride ?? resolveWorkingDir();
   const engine = ctx.registry.get(engineId);
-  assertEngineMaySee(cwd, engine.id);
+  assertEngineMaySee(cwd, engine.id, commits);
   const config = ctx.config;
   const projectCtx = scanProjectContext(cwd, config.projectContext || undefined, config.contextFormat as any);
   // Repo grounding (default on): full current content of the changed source files, so reviewers verify findings against real code instead of guessing from hunks. Opt out with config.reviewFileContext=false to minimize prompt size / TTFT.
@@ -389,7 +392,7 @@ export async function runReviewCore(diff: string, label: string, engineId: strin
   let unstructured = false;
   // Repair pass (B): the engine reviewed but didn't emit a parseable findings block (the common case: it ends with the sentinel and no JSON). Re-ask for ONLY a bare JSON array — the format LLMs comply with most reliably — then prepend the sentinel OURSELVES so parseReviewBlocking's anti-injection anchor still holds. Append the reconstructed block so the result is parseable downstream. Failure leaves the fail-closed/unstructured result intact.
   if (parseFailed && response.length > 0 && !signal?.aborted) {
-    const repairResp = await runReviewRepair(response, engineId, ctx, signal, cwd);
+    const repairResp = await runReviewRepair(response, engineId, ctx, signal, cwd, commits);
     if (repairResp) {
       const repairBlock = `${REVIEW_SENTINEL}\n${repairResp}`;
       const parsed2 = parseReviewBlocking(repairBlock);
@@ -469,8 +472,9 @@ export async function handleReview(dispatch: Dispatch, ctx: HandlerContext, targ
     // 1. Resolve target diff
     let diff: string;
     let label: string;
+    let commits: readonly string[];
     try {
-      ({ diff, label } = resolveReviewTarget(target, cwd, undefined, reviewMaxDiffChars(ctx.config)));
+      ({ diff, label, commits } = resolveReviewTarget(target, cwd, undefined, reviewMaxDiffChars(ctx.config)));
     } catch (err) {
       dispatch({ type: 'error', message: err instanceof Error ? err.message : String(err) });
       return;
@@ -487,7 +491,7 @@ export async function handleReview(dispatch: Dispatch, ctx: HandlerContext, targ
     // 2. Select engine
     let engineId: string;
     try {
-      engineId = selectReviewEngine(requestedEngine, ctx);
+      engineId = selectReviewEngine(requestedEngine, ctx, cwd, commits);
     } catch (err) {
       dispatch({ type: 'error', message: err instanceof Error ? err.message : String(err) });
       return;
@@ -507,7 +511,7 @@ export async function handleReview(dispatch: Dispatch, ctx: HandlerContext, targ
       // screen. The spinner stays up while the engine works; when it finishes we
       // show only the compact consensus summary, and the full review goes to the
       // Ctrl+R results pager — not the transcript.
-      const result = await runReviewCore(diff, label, engineId, ctx, abort.signal);
+      const result = await runReviewCore(diff, label, engineId, ctx, abort.signal, undefined, cwd, undefined, commits);
       response = result.response;
       unstructured = result.unstructured;
     } catch (err) {
@@ -626,8 +630,9 @@ export async function handleReviewMany(dispatch: Dispatch, ctx: HandlerContext, 
     // Resolve the diff once — all engines review the same target.
     let diff: string;
     let label: string;
+    let commits: readonly string[];
     try {
-      ({ diff, label } = resolveReviewTarget(target, cwd, undefined, reviewMaxDiffChars(ctx.config)));
+      ({ diff, label, commits } = resolveReviewTarget(target, cwd, undefined, reviewMaxDiffChars(ctx.config)));
     } catch (err) {
       dispatch({ type: 'error', message: err instanceof Error ? err.message : String(err) });
       return;
@@ -641,6 +646,14 @@ export async function handleReviewMany(dispatch: Dispatch, ctx: HandlerContext, 
       return;
     }
     
+    try {
+      const allowed = allowedEngines({ cwd, engineIds, commits, named: requestedEngines !== undefined });
+      engineIds = allowed.engines;
+      if (allowed.leftOut) dispatch({ type: 'warning', message: allowed.leftOut });
+    } catch (err) {
+      dispatch({ type: 'error', message: err instanceof Error ? err.message : String(err) });
+      return;
+    }
     const config = ctx.config as any;
     const timeoutSec = config.reviewTimeout ?? config.agentTimeout ?? 420;
     dispatch({ type: 'info', message: `Reviewing with ${engineIds.join(', ')} in parallel (${timeoutSec}s timeout each)…` });
@@ -669,7 +682,7 @@ export async function handleReviewMany(dispatch: Dispatch, ctx: HandlerContext, 
             resolve(null);
           }, timeoutSec * 1000);
         });
-        const corePromise = runReviewCore(diff, label, engineId, ctx, controller.signal);
+        const corePromise = runReviewCore(diff, label, engineId, ctx, controller.signal, undefined, cwd, undefined, commits);
         corePromise.catch(() => undefined);
         const result = await Promise.race([corePromise, timeoutPromise]);
         if (result === null) {
@@ -777,8 +790,9 @@ export async function handleReviewRoles(dispatch: Dispatch, ctx: HandlerContext,
     // Resolve the diff once — every role reviews the same target.
     let diff: string;
     let label: string;
+    let commits: readonly string[];
     try {
-      ({ diff, label } = resolveReviewTarget(target, cwd, undefined, reviewMaxDiffChars(ctx.config)));
+      ({ diff, label, commits } = resolveReviewTarget(target, cwd, undefined, reviewMaxDiffChars(ctx.config)));
     } catch (err) {
       dispatch({ type: 'error', message: err instanceof Error ? err.message : String(err) });
       return;
@@ -789,6 +803,14 @@ export async function handleReviewRoles(dispatch: Dispatch, ctx: HandlerContext,
       return;
     }
     
+    try {
+      const allowed = allowedEngines({ cwd, engineIds, commits, named: requestedEngines !== undefined });
+      engineIds = allowed.engines;
+      if (allowed.leftOut) dispatch({ type: 'warning', message: allowed.leftOut });
+    } catch (err) {
+      dispatch({ type: 'error', message: err instanceof Error ? err.message : String(err) });
+      return;
+    }
     const roleByEngine = assignReviewRoles(engineIds, roleIds);
     dispatch({ type: 'info', message: `Roles: ${engineIds.map((id) => `${id}=${roleByEngine.get(id)?.id ?? 'overall'}`).join(' · ')}` });
     
@@ -815,7 +837,7 @@ export async function handleReviewRoles(dispatch: Dispatch, ctx: HandlerContext,
             resolve(null);
           }, timeoutSec * 1000);
         });
-        const corePromise = runReviewCore(diff, label, engineId, ctx, controller.signal, undefined, undefined, role?.id);
+        const corePromise = runReviewCore(diff, label, engineId, ctx, controller.signal, undefined, cwd, role?.id, commits);
         corePromise.catch(() => undefined);
         const result = await Promise.race([corePromise, timeoutPromise]);
         if (result === null || timedOut) {

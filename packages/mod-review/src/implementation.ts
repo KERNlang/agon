@@ -14,7 +14,7 @@ import type {
   Registrar,
 } from "@kernlang/agon-mod-api";
 import { join } from "node:path";
-import { guardEngines, redactSecretsDeep, redactSecretsPreservingLines, repositoryEngineLimits, resolveReviewTarget, type EngineLimit, reviewMaxDiffChars, type ReviewTarget } from "@kernlang/agon-support-verification";
+import { guardEngines, mergeLimits, redactSecretsDeep, redactSecretsPreservingLines, repositoryEngineLimits, resolveReviewTarget, type EngineLimit, reviewMaxDiffChars, type ReviewTarget } from "@kernlang/agon-support-verification";
 import { runMutationAssessment } from "@kernlang/agon-support-worktree";
 import { buildConsensus } from "./consensus.js";
 import { annotateExistingCode, existingCodeReader } from "./existing-code.js";
@@ -112,7 +112,7 @@ export async function runReview(
   raw: Json,
   context: Parameters<ModServices["engines"]["dispatch"]>[2],
   host: ModServices,
-  evidence: { readonly mutationEvidence?: string; readonly batch?: ReviewTarget; readonly limits?: readonly EngineLimit[]; readonly extraContext?: ExtraContext; readonly notify?: ReviewNotify; readonly limitFlag?: string } = {},
+  evidence: { readonly mutationEvidence?: string; readonly batch?: { readonly target: ReviewTarget; readonly limits: readonly EngineLimit[] }; readonly extraContext?: ExtraContext; readonly notify?: ReviewNotify; readonly limitFlag?: string } = {},
 ): Promise<CommandResult> {
   const input = raw as Record<string, Json>;
   const format = parseReviewFormat(input.format);
@@ -122,8 +122,8 @@ export async function runReview(
   if (extra && "error" in extra) return { exitCode: 1, stderr: `${extra.error}\n` };
   const maxDiffChars = seconds(input["max-diff-chars"]);
   if (maxDiffChars === null) return { exitCode: 1, stderr: 'Review max-diff-chars must be a positive integer.\n' };
-  let target = evidence.batch;
-  let limits = evidence.limits ?? [];
+  let target = evidence.batch?.target;
+  let limits = evidence.batch?.limits ?? [];
   if (!target) {
     try {
       const limit = maxDiffChars ?? reviewMaxDiffChars(context.config);
@@ -135,10 +135,16 @@ export async function runReview(
         split ? Number.POSITIVE_INFINITY : limit,
         evidence.limitFlag,
       );
-      limits = [...repositoryEngineLimits(context.cwd, resolved.commit), ...(extra?.limits ?? [])];
+      limits = mergeLimits(repositoryEngineLimits(context.cwd, resolved.commits), extra?.limits ?? []);
       if (split && resolved.diff.length > limit) {
+        const told = new Set<string>();
+        const notify: ReviewNotify = message => {
+          if (told.has(message)) return;
+          told.add(message);
+          return (evidence.notify ?? stderrNotify)(message);
+        };
         return await runSplitReview(resolved, limit, input, format, context, host,
-          (batch, batchInput) => runReview(batchInput, context, host, { ...evidence, ...(extra ? { extraContext: extra } : {}), batch, limits }), extra);
+          (batch, batchInput) => runReview(batchInput, context, host, { ...evidence, ...(extra ? { extraContext: extra } : {}), notify, batch: { target: batch, limits } }), extra);
       }
       target = { ...resolved, maxDiffChars: limit };
     } catch (error) {

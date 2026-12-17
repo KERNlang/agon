@@ -51,7 +51,7 @@ interface TreePlan extends Tree {
   base?: string;
   stackedOn?: string;
   diff?: string;
-  commit?: string;
+  commits?: readonly string[];
   status: 'pending' | 'ok' | 'failed' | 'skipped' | 'empty' | 'same';
   sameAs?: string;
   error?: string;
@@ -174,7 +174,7 @@ function resolveDiffs(plans: TreePlan[]): void {
   for (const plan of plans) {
     let diff: string;
     try {
-      ({ diff, commit: plan.commit } = resolveReviewTarget(plan.target ?? 'uncommitted', plan.path, plan.base, Number.POSITIVE_INFINITY));
+      ({ diff, commits: plan.commits } = resolveReviewTarget(plan.target ?? 'uncommitted', plan.path, plan.base, Number.POSITIVE_INFINITY));
     } catch (error) {
       plan.status = 'failed';
       plan.error = error instanceof Error ? error.message : String(error);
@@ -273,9 +273,9 @@ export async function runMultiTreeReview(
   if (reviewable.length > maxTrees) {
     return refuse(`Refusing to review ${reviewable.length} trees: over the limit of ${maxTrees}, and each tree spends a full panel. Trees: ${reviewable.map(plan => plan.path).join(', ')}. Raise the limit with --max-trees ${reviewable.length} or select fewer trees.`);
   }
-  for (const plan of reviewable) {
-    try { repositoryEngineLimits(plan.path, plan.commit); }
-    catch (error) { return refuse(`Refusing to review any of the ${plans.length} trees, because of ${plan.path}: ${error instanceof Error ? error.message : String(error)}`); }
+  for (const plan of plans.filter(({ status }) => status === 'pending' || status === 'same')) {
+    try { repositoryEngineLimits(plan.path, plan.commits); }
+    catch (error) { return refuse(`Refusing to review any of the ${reviewable.length} trees, because of ${plan.path}: ${error instanceof Error ? error.message : String(error)}`); }
   }
   const { conflicts, overlaps } = crossCheck(plans, warnings);
 

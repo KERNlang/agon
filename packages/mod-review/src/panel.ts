@@ -154,12 +154,14 @@ function routeRestricted(
   if (!allowed.length) return { error: `No active engine may review this code: ${limits}. Nothing was sent.` };
   const manifest = route(allowed);
   const { primary, shortfall } = manifest;
-  const independent = manifest.candidates.filter(candidate => candidate.engineId !== primary?.engineId && candidate.identityKey !== primary?.identityKey);
-  if (!independent.length) {
-    return { error: `No reviewer other than the author is left: ${limits}. Nothing was sent. To let the author review its own work, use --engines ${allowed.join(',')}` };
+  const others = manifest.candidates.filter(candidate => candidate.engineId !== primary?.engineId && candidate.identityKey !== primary?.identityKey);
+  const independent = others.filter((candidate, index) => candidate.identityConfidence === 'high' && others.findIndex(other => other.identityKey === candidate.identityKey) === index);
+  if (!others.length || (identitiesVerifiable && !independent.length)) {
+    const reason = others.length ? 'No reviewer with a program or address that can be verified is left' : 'No reviewer other than the author is left';
+    return { error: `${reason}: ${limits}. Nothing was sent. To ask the engines that are left anyway, use --engines ${allowed.join(',')}` };
   }
   const shortfallAllowed = shortfall !== null && route(active).shortfall === null;
-  const selected = shortfallAllowed && !manifest.selected.length ? independent.slice(0, shortfall.required) : manifest.selected;
+  const selected = shortfallAllowed && identitiesVerifiable ? independent : manifest.selected;
   const wanted = manifest.risk.final === 'high' ? 'high risk asks for every active engine' : `${manifest.risk.final} risk asks for ${manifest.risk.final === 'low' ? 'one independent reviewer' : 'two independent reviewers'}`;
   const breadth = shortfall || manifest.risk.final === 'high' ? 'policy shortfall' : 'repository policy';
   const warning = `${breadth}: ${wanted}; ${limits}, so ${selected.length} of ${active.length} active engines review this and these were left out: ${removed.join(', ')}`;

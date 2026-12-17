@@ -17,6 +17,7 @@ import type { EngineDefinition } from '@kernlang/agon-core';
 
 import { createCliAdapter } from '@kernlang/agon-adapter-cli';
 
+import { allowedEngines } from '../handlers/engine-policy.js';
 import { runReviewCore, selectReviewEngines } from '../handlers/review.js';
 
 import { header, table, info, success, fail, warn, green, red, yellow, dim, bold } from '../blocks/output-format.js';
@@ -551,7 +552,9 @@ export const doctorCommand: any = defineCommand({
       let reviewEngineIds: string[];
       try {
         const explicit = args.engines != null ? String(args.engines).split(',') : undefined;
-        reviewEngineIds = selectReviewEngines(explicit, ctx);
+        const allowed = allowedEngines({ cwd: resolveWorkingDir(), engineIds: selectReviewEngines(explicit, ctx), named: explicit !== undefined });
+        reviewEngineIds = allowed.engines;
+        if (allowed.leftOut) warn(allowed.leftOut);
       } catch (err) {
         fail(err instanceof Error ? err.message : String(err));
         process.exit(1);

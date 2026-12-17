@@ -242,7 +242,11 @@ describe('the agon break command', () => {
     writeFileSync(join(fixture.repo, '.spec'), 'agon: off');
     fixture.git('add', '.spec');
     const closed = fixture.commit('rewrite');
-    expect(await run(null, undefined, { target: `commit:${closed}` })).toMatchObject({ exitCode: 1, proposers: [], headline: expect.stringMatching(/\.spec in commit .* says "agon: off"/) });
+    expect(await run(null, undefined, { target: `commit:${closed}` })).toMatchObject({ exitCode: 1, proposers: [], headline: expect.stringMatching(/\.spec in the last commit .* says "agon: off"/) });
+    expect(await run('agon: full')).toMatchObject({ exitCode: 1, proposers: [], headline: expect.stringContaining('once it is committed') });
+    fixture.git('rm', '-q', '-f', '--ignore-unmatch', '.spec');
+    const reopened = fixture.commit('reopened');
+    expect(await run(null, undefined, { target: `range:${closed}...${reopened}` })).toMatchObject({ exitCode: 1, proposers: [], headline: expect.stringContaining('agon: off') });
     expect(calls).toEqual([]);
 
     const worktree = join(fixture.root, 'worktree');

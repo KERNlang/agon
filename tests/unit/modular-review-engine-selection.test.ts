@@ -1,5 +1,8 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { join } from 'node:path';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { tracker } from '@kernlang/agon-core';
 import type { IntentContribution, InvocationContext, ModServices, Registrar } from '@kernlang/agon-mod-api';
 
@@ -28,7 +31,7 @@ vi.mock('@kernlang/agon-core', async importOriginal => {
 vi.mock('@kernlang/agon-adapter-cli', () => ({ createCliAdapter: () => ({ dispatch: fixture.dispatch }) }));
 vi.mock('@kernlang/agon-support-verification', async importOriginal => ({
   ...await importOriginal<object>(),
-  resolveReviewTarget: () => ({ diff: fixture.diff, label: 'fixture' }),
+  resolveReviewTarget: () => ({ diff: fixture.diff, label: 'fixture', commits: [] }),
 }));
 vi.mock('../../packages/cli/src/patch-application-host.js', () => ({ patchApplicationHost: {} }));
 vi.mock('@kernlang/agon-mod-plan', async importOriginal => ({
@@ -44,6 +47,10 @@ import { createCliEngineServices } from '../../packages/cli/src/first-party-serv
 import { createMcpEngineServices } from '../../packages/mcp/src/first-party-services.js';
 import { createMod, runReview } from '../../packages/mod-review/src/implementation.js';
 
+const repository = mkdtempSync(join(tmpdir(), 'review-selection-'));
+execFileSync('git', ['init', '-q'], { cwd: repository });
+afterAll(() => rmSync(repository, { recursive: true, force: true }));
+
 beforeEach(() => {
   tracker.reset();
   fixture.config = { hiddenEngines: [], removedEngines: [] };
@@ -57,7 +64,7 @@ beforeEach(() => {
 describe.each([['CLI', createCliEngineServices], ['MCP', createMcpEngineServices]] as const)(
   '%s explicit Review selection through the real host and registry', (_surface, createEngines) => {
     const context: InvocationContext = {
-      invocationId: 'review-selection', cwd: tmpdir(), config: {},
+      invocationId: 'review-selection', cwd: repository, config: {},
       platform: 'darwin-arm64', signal: new AbortController().signal,
     };
     const services = (): ModServices => ({

@@ -296,6 +296,10 @@ describe('C++ syntax that shares tokens with operators', () => {
     }
     for (const name of ['FOO', 'π', '𝒳']) expect(afters('c', `auto s = ${name}R"(a" + b;`)).toEqual([`auto s = ${name}R"(a" - b;`]);
   });
+
+  it('does not hide Rust code after a non-ASCII name that ends in r', () => {
+    for (const name of ['foor', 'πr', '𝒳r', 'πbr']) expect(afters('rs', `m!(${name}"\\"", a == b);`)).toEqual([`m!(${name}"\\"", a != b);`]);
+  });
 });
 
 describe('AC-4 multi-language test paths', () => {

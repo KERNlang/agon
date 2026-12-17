@@ -1,5 +1,7 @@
-import { closeSync, constants, fstatSync, lstatSync, openSync, readSync } from 'node:fs';
+import { lstatSync } from 'node:fs';
 import { join } from 'node:path';
+
+import { readPlainFile } from '@kernlang/agon-support-verification';
 
 export const PROJECT_FILE = '.agon/break.json';
 
@@ -11,7 +13,6 @@ const LOWEST: Limits = { minutes: 1, memoryMb: 256, runs: 20, rules: 1 };
 /** Also for the user, so that a typing error cannot start a run that nobody wants. */
 export const HIGHEST: Limits = { minutes: 60, memoryMb: 16_384, runs: 10_000, rules: 10 };
 
-const MAX_FILE_BYTES = 64 * 1024;
 const MAX_ENTRIES = 50;
 const MAX_TEXT = 500;
 
@@ -24,23 +25,6 @@ export interface ProjectFile {
   /** Only these engines may see the code. `null` when the file does not say it. */
   readonly engines: readonly string[] | null;
   readonly notes: readonly string[];
-}
-
-/** `null` when there is no such file. Never follows a link to another file. */
-export function readPlainFile(folder: string, name: string): string | null {
-  let file: number;
-  try { file = openSync(join(folder, name), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK); }
-  catch (error) {
-    const { code } = error as NodeJS.ErrnoException;
-    if (code === 'ENOENT' || code === 'ENOTDIR') return null;
-    throw new Error(`${name} cannot be read: ${code}`);
-  }
-  try {
-    const stat = fstatSync(file);
-    if (!stat.isFile() || stat.size > MAX_FILE_BYTES) throw new Error(`${name} must be a regular file of at most ${MAX_FILE_BYTES} bytes`);
-    const buffer = Buffer.alloc(stat.size);
-    return buffer.toString('utf8', 0, readSync(file, buffer, 0, buffer.length, 0));
-  } finally { closeSync(file); }
 }
 
 function textList(value: unknown, key: string): string[] {

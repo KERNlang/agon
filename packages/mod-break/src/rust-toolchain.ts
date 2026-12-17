@@ -66,7 +66,12 @@ function macosLinker(): RustLinker | string {
   return { starts: [clang, ld], read: [tools, sdk], env: { SDKROOT: sdk, CC: clang } };
 }
 
-const linuxLinker = (): RustLinker | string => existsSync('/usr/bin/cc') ? { starts: ['/usr/bin/cc'], read: [], env: {} } : 'Rust needs a linker, and /usr/bin/cc was not found';
+/** Distributions make `cc` a link through /etc/alternatives, which the sandbox does not show. So Cargo and build scripts get the real programs. */
+function linuxLinker(): RustLinker | string {
+  if (!existsSync('/usr/bin/cc')) return 'Rust needs a linker, and /usr/bin/cc was not found';
+  const [cc, cxx] = ['/usr/bin/cc', '/usr/bin/c++'].map((path) => existsSync(path) ? realpathSync(path) : '');
+  return { starts: [cc!, cxx!].filter(Boolean), read: [], env: { CC: cc!, ...cxx ? { CXX: cxx } : {} } };
+}
 
 /** Finds an installed toolchain without rustup, which could download one. A text says why there is none. */
 export function findRust(tree: SourceTree, folder: string): RustToolchain | string {

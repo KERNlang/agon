@@ -14,6 +14,8 @@ import { header, success, fail, info, warn, bold, dim } from '../blocks/output-f
 
 import { renderMutationLines, formatMutateProgressLine, mutateSpendLine, mutateActualSpendLine, mutationScorePct, mutateLensLine, mutateLensImpliesSemanticLine } from '../blocks/mutate-render.js';
 
+import { allowedEngines } from '../handlers/engine-policy.js';
+
 import { resolveMutateDiff, parsePositiveInt, validateMutateFlags, resolveMutatePanel } from '../handlers/mutate.js';
 
 export const mutateCommand: any = defineCommand({
@@ -178,7 +180,16 @@ export const mutateCommand: any = defineCommand({
     if (panel.error) die(panel.error);
     if (panel.warning && !quiet) warn(panel.warning);
     const semantic = panel.semantic;
-    const pool = panel.engines;
+    let pool = panel.engines;
+    if (semantic) {
+      try {
+        const allowed = allowedEngines({ cwd, engineIds: pool, named: typeof args.engines === 'string' && args.engines.trim() !== '' });
+        pool = allowed.engines;
+        if (allowed.leftOut && !quiet) warn(allowed.leftOut);
+      } catch (err) {
+        die(err instanceof Error ? err.message : String(err));
+      }
+    }
 
     const startedAt = new Date().toISOString();
     const { path: outputDir } = createRunDir({ mode: 'mutate', label: args.label as string | undefined, announce: false });

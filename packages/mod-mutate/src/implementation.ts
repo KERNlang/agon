@@ -85,7 +85,7 @@ export async function generateSemanticMutants(
   context: InvocationContext,
   limit: number,
 ): Promise<MutationCandidate[]> {
-  const { engines, runtime } = await semanticEngines(context.cwd, [...await services.engines.listActive?.(context) ?? []], context, services.engines);
+  const { engines, runtime } = await semanticEngines(context.cwd, [], context, services.engines);
   const generated = await generateSemanticMutationCandidates(
     file,
     source,

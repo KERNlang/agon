@@ -11,7 +11,7 @@ import {
   compileChecksFor, discoverLanguageGate, explicitCheckNotice, filesNeedingExplicitCheck, isMutableSource, JS_PROFILE, profileFor,
 } from './mutation-languages.js';
 import { resolveWithinRoot } from './paths.js';
-import { semanticEngines } from './semantic-engines.js';
+import { discoverPanel, semanticEngines } from './semantic-engines.js';
 import type { SemanticEngines } from './semantic-engines.js';
 import { copyUntrackedWork } from './untracked-copy.js';
 
@@ -154,26 +154,7 @@ export async function generateSemanticMutationCandidates(
   deadline = Number.POSITIVE_INFINITY,
 ): Promise<{ mutants: MutationCandidate[]; calls: number }> {
   if (context.signal.aborted || Date.now() >= deadline) return { mutants: [], calls: 0 };
-  let active = engines;
-  if (!active.length && runtime.listActive) {
-    const discovery = new AbortController();
-    let stop!: () => void;
-    const stopped = new Promise<readonly string[]>(resolve => {
-      stop = () => { discovery.abort(); resolve([]); };
-    });
-    const timer = Number.isFinite(deadline) ? setTimeout(stop, Math.max(1, deadline - Date.now())) : undefined;
-    context.signal.addEventListener('abort', stop, { once: true });
-    try {
-      if (context.signal.aborted) stop();
-      active = discovery.signal.aborted ? [] : await Promise.race([
-        Promise.resolve(runtime.listActive({ ...context, signal: discovery.signal })), stopped,
-      ]);
-      active = active.slice(0, 3);
-    } finally {
-      clearTimeout(timer);
-      context.signal.removeEventListener('abort', stop);
-    }
-  }
+  const active = engines.length ? engines : await discoverPanel(runtime, context, deadline) ?? [];
   const lines = source.split('\n');
   const mutants: MutationCandidate[] = [];
   let calls = 0;
@@ -215,7 +196,7 @@ export async function runMutationAssessment(
   const repoRoot = resolve(options.repoRoot);
   let panel: SemanticEngines = { engines: [], runtime: services.engines };
   if (options.semantic) {
-    try { panel = await semanticEngines(repoRoot, options.engines ?? [], context, services.engines); }
+    try { panel = await semanticEngines(repoRoot, options.engines ?? [], context, services.engines, Date.now() + (options.totalBudgetSec ?? 600) * 1000); }
     catch (error) { return { ok: false, skipped: true, error: error instanceof Error ? error.message : String(error) }; }
   }
   const testCmd = options.testCmd?.trim() || discoverMutationGate(repoRoot);

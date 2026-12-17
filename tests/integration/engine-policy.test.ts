@@ -5,8 +5,10 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { InvocationContext, Json, ModServices } from '@kernlang/agon-mod-api';
 import { guardEngines } from '@kernlang/agon-support-verification';
-import { runMutate } from '../../packages/mod-mutate/src/implementation.js';
+import { runMutate as runReplMutate } from '../../packages/forge/src/mutate.js';
+import { generateSemanticMutants, runMutate } from '../../packages/mod-mutate/src/implementation.js';
 import { runReview } from '../../packages/mod-review/src/implementation.js';
+import { semanticEngines } from '../../packages/support-worktree/src/semantic-engines.js';
 
 const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const put = (folder: string, files: Record<string, string>) => {
@@ -49,7 +51,7 @@ function host(active: readonly string[]) {
     },
     engines: {
       listActive: async () => active,
-      describe: async (ids: readonly string[]) => ids.filter(id => active.includes(id)).map(id => ({ id, binary: `${id}-cli`, backend: 'cli' })),
+      describe: async (ids: readonly string[]) => ids.filter(id => active.includes(id)).map(id => ({ id, ...(id === 'nameless' ? {} : { binary: `${id === 'twin' ? 'one' : id}-cli` }), backend: 'cli' })),
       dispatch: async (id: string, prompt: string) => {
         asked.push(id);
         return { engineId: id, exitCode: 0, finishReason: 'stop', timedOut: false, stderr: '', stdout: prompt.includes('mutation-testing adversary') ? MUTANT : CLEAN };
@@ -90,6 +92,8 @@ describe('the engines a repository allows', () => {
     ['an unanswered question', 'agon: ask', {}, 'agon: ask'],
     ['a company preset alone', 'preset: enterprise', {}, 'does not say'],
     ['a setting written twice', 'agon: full\nagon: off', {}, 'once'],
+    ['an engine list without a value', 'agon: full\nagon_engines: # later', {}, '"agon_engines" without a value'],
+    ['an engine list on the next lines', 'agon: full\nagon_engines:\n  - one', {}, '"agon_engines" without a value'],
     ['an indented setting', 'preset: personal\n  agon: off', {}, 'start of a line'],
     ['a misspelt engine list', 'agon: full\nagon-engines: one', {}, 'agon_engines'],
     ['no engine in the list', 'agon: restricted', {}, 'names no engine'],
@@ -108,6 +112,8 @@ describe('the engines a repository allows', () => {
     expect((await review({ 'primary-engine': 'maker', risk: 'high' })).asked).toEqual(['one', 'two']);
     expect((await review({ engines: 'two' })).asked).toEqual(['two']);
     expect((await review({ 'primary-engine': 'maker', risk: 'high' }, { cwd: join(repo, 'src') })).asked).toEqual(['one', 'two']);
+    put(repo, { '.spec': 'agon: full\nagon_engines: two # ours\n' });
+    expect((await review({})).asked).toEqual(['two']);
     put(repo, { '.spec': 'preset: personal\n' });
     expect((await review({})).asked).toEqual(['maker', 'one', 'three', 'two']);
     rmSync(join(repo, '.spec'));
@@ -115,27 +121,42 @@ describe('the engines a repository allows', () => {
     expect(await review({})).toMatchObject({ exitCode: 1, asked: [] });
   });
 
-  it('a commit that closes its code is reviewed, or an older closed commit blocks it', async () => {
+  it('a change approves itself, or sends closed code that it removes', async () => {
     const base = git(repo, 'rev-parse', 'HEAD');
     git(repo, 'checkout', '-q', '-b', 'closed');
     put(repo, { '.spec': 'agon: off\n' });
     const closed = commit(repo, 'closed');
+    put(repo, { '.spec': 'agon: full\n' });
+    expect(await review({ target: 'uncommitted' })).toMatchObject({ exitCode: 1, asked: [], stderr: expect.stringMatching(/last commit.*once it is committed.*agon: off/) });
     put(repo, { '.spec': 'agon: full\npolicy: rules/policy.md\n', 'rules/policy.md': POLICY('agon_engines: one') });
     const narrowed = commit(repo, 'narrowed');
+    put(repo, { 'a.ts': 'export const a = 5;\n' });
+    expect((await review({})).asked).toEqual(['one']);
+    expect(await review({ base: closed })).toMatchObject({ exitCode: 1, asked: [] });
     rmSync(join(repo, '.spec'));
     symlinkSync('rules/policy.md', join(repo, '.spec'));
     const linked = commit(repo, 'linked');
     rmSync(join(repo, '.spec'));
     const open = commit(repo, 'open');
     git(repo, 'checkout', '-q', 'main');
-    for (const target of [`commit:${closed}`, `range:${base}...${closed}`, `range:${base}..${linked}`]) {
-      expect(await review({ target }), target).toMatchObject({ exitCode: 1, asked: [] });
+    for (const cwd of [repo, join(repo, 'src')]) {
+      for (const target of [`commit:${closed}`, `commit:${narrowed}`, `range:${base}...${closed}`, `range:${base}..${linked}`, `range:${closed}...${open}`]) {
+        expect(await review({ target }, { cwd }), target).toMatchObject({ exitCode: 1, asked: [] });
+      }
+      expect((await review({ target: `range:${base}...${narrowed}` }, { cwd })).asked).toEqual(['one']);
+      expect((await review({ target: 'branch:closed', base: 'main' }, { cwd })).asked).toHaveLength(4);
     }
-    expect((await review({ target: `range:${base}...${narrowed}` })).asked).toEqual(['one']);
-    expect((await review({ target: `range:${closed}...${open}` })).asked).toHaveLength(4);
-    expect((await review({ target: 'branch:closed', base: 'main' })).asked).toHaveLength(4);
     git(repo, 'branch', '-f', 'closed', closed);
     expect(await review({ target: 'branch:closed', base: 'main' })).toMatchObject({ exitCode: 1, asked: [] });
+    git(repo, 'checkout', '-q', '-b', 'later', closed);
+    rmSync(join(repo, '.spec'));
+    commit(repo, 'later');
+    expect(await review({ target: 'branch:later', base: closed })).toMatchObject({ exitCode: 1, asked: [] });
+    expect(await review({ target: 'branch:closed' })).toMatchObject({ exitCode: 1, asked: [] });
+    git(repo, 'checkout', '-q', '-b', 'fork', base);
+    put(repo, { 'a.ts': 'export const a = 6;\n' });
+    const fork = commit(repo, 'fork');
+    expect(await review({ target: `range:${closed}...${fork}` })).toMatchObject({ exitCode: 1, asked: [] });
   });
 
   it.each<[string, string, Record<string, Json>, readonly string[]]>([
@@ -143,14 +164,17 @@ describe('the engines a repository allows', () => {
     ['high risk, one reviewer left', 'one', { 'primary-engine': 'maker', risk: 'high' }, ['one']],
     ['high risk, author unknown', 'one', {}, ['one']],
     ['high risk, enough for the router', 'one, two, onne', {}, ['one', 'two']],
+    ['high risk, two names for one program', 'one, twin', {}, ['twin']],
+    ['medium risk, nobody whose program is known', 'nameless', { 'primary-engine': 'maker', risk: 'medium' }, []],
+    ['high risk, nobody whose program is known', 'maker, nameless', { 'primary-engine': 'maker', risk: 'high' }, []],
     ['medium risk, only the author left', 'maker', { 'primary-engine': 'maker', risk: 'medium' }, []],
     ['high risk, only the author left', 'maker', { 'primary-engine': 'maker', risk: 'high' }, []],
   ])('a restricted review hides that reviewers are missing: %s', async (_name, allowed, input, expected) => {
     put(repo, { '.spec': `agon: restricted\nagon_engines: ${allowed}\n` });
-    const done = await review({ ...input, quiet: true });
+    const done = await review({ ...input, quiet: true }, { active: ['maker', 'one', 'two', 'three', 'twin', 'nameless'] });
     expect(done.asked).toEqual(expected);
     if (expected.length === 0) {
-      expect(done).toMatchObject({ exitCode: 1, stderr: expect.stringContaining('--engines maker') });
+      expect(done).toMatchObject({ exitCode: 1, stderr: expect.stringContaining(`--engines ${allowed.replaceAll(' ', '')}`) });
       return;
     }
     const warning = expect.stringMatching(/policy shortfall: .*\.spec allows only one.*three/);
@@ -180,12 +204,15 @@ describe('the engines a repository allows', () => {
     }
     expect((await review({ context: [join(root, 'free.md')] })).asked).toHaveLength(4);
     put(closed, { '.spec': 'agon: restricted\nagon_engines: two\n' });
+    commit(closed, 'opened for two');
     expect((await review({ context: [join(closed, 'secret-plan.md')] })).asked).toEqual(['two']);
 
     const tree = join(root, 'tree');
     git(repo, 'worktree', 'add', '-q', '--detach', tree);
     writeFileSync(join(tree, 'a.ts'), 'export const a = 4;\n');
     put(repo, { '.spec': 'agon: off\n' });
+    expect(await review({}, { cwd: tree })).toMatchObject({ exitCode: 1, asked: [] });
+    put(tree, { '.spec': 'agon: full\n' });
     expect(await review({}, { cwd: tree })).toMatchObject({ exitCode: 1, asked: [] });
   });
 
@@ -198,8 +225,28 @@ describe('the engines a repository allows', () => {
     put(repo, { '.spec': 'agon: restricted\nagon_engines: four, two\n' });
     expect((await mutate({ semantic: true })).asked.sort()).toEqual(['four', 'two']);
     expect(await mutate({ semantic: true, engines: 'one,two' })).toMatchObject({ exitCode: 1, asked: [], stderr: expect.stringContaining('one') });
+    const propose = async () => {
+      const { asked, services } = host(['one', 'two', 'three', 'four']);
+      await generateSemanticMutants('module.exports = n => n === 2;\n', 'value.cjs', '', services, context(repo), 9);
+      return asked;
+    };
+    const repl = async () => {
+      const dispatch = vi.fn();
+      const run = await runReplMutate({ repoRoot: repo, files: ['value.cjs'], testCmd: 'node test.cjs', semantic: true, engines: ['one'], registry: { get: (id: string) => ({ id }) } as never,
+        adapter: { dispatch } as never, maxMutants: 1, perMutantTimeoutSec: 30, totalBudgetSec: 60, outputDir: join(root, 'out') });
+      return { calls: dispatch.mock.calls.length, error: run.error };
+    };
+    expect(await propose()).toEqual(['two', 'four']);
+    const silent = { listActive: () => new Promise<string[]>(() => undefined), dispatch: vi.fn() };
+    await expect(semanticEngines(repo, [], context(repo), silent, Date.now() + 50)).rejects.toThrow('could not be listed in time');
+    expect(await repl()).toEqual({ calls: 0, error: expect.stringContaining('allows only four, two') });
     rmSync(join(repo, '.spec'));
+    expect(await propose()).toEqual(['one', 'two', 'three']);
     expect((await mutate({ semantic: true })).asked).toEqual(['one', 'two', 'three']);
+    put(repo, { '.spec': 'agon: off' });
+    commit(repo, 'closed');
+    put(repo, { '.spec': 'agon: full' });
+    expect(await mutate({ semantic: true })).toMatchObject({ exitCode: 1, asked: [] });
   }, 60_000);
 
   it.each<[string, string, string | null, readonly string[]]>([
@@ -215,7 +262,11 @@ describe('the engines a repository allows', () => {
     ['a path outside', 'agon: full\npolicy: ../repo/p.md', POLICY(), []],
     ['an absolute path', 'agon: full\npolicy: /p.md', POLICY(), []],
     ['a home path', 'agon: full\npolicy: ~/p.md', POLICY(), []],
-    ['no policy file', 'agon: full\npolicy:', null, ['maker', 'one', 'three', 'two']],
+    ['a path without a value', 'agon: full\npolicy:', null, []],
+    ['a path on the next line', 'agon: full\npolicy:\n  p.md', POLICY(), []],
+    ['a list on the next lines', 'agon: full\npolicy: p.md', POLICY('agon_engines:', '  - one'), []],
+    ['a ceiling without a value', 'agon: full\npolicy: p.md', POLICY('agon.max:'), []],
+    ['a comment after the ceiling', 'agon: full\npolicy: p.md', POLICY('agon.max: restricted # for now', 'agon_engines: one # ours'), ['one']],
     ['policy: none', 'agon: full\npolicy: none', null, ['maker', 'one', 'three', 'two']],
   ])('a policy file is ignored or loosens .spec: %s', async (_name, spec, policy, expected) => {
     put(repo, { '.spec': spec, ...(policy === null ? {} : { 'p.md': policy }) });
@@ -230,6 +281,13 @@ describe('the engines a repository allows', () => {
     expect(engines.dispatch('one')).toBe('one');
     for (const id of ['two', 'three', 'One', '']) expect(() => engines.dispatch(id), id).toThrow('was not asked');
     expect(dispatch.mock.calls).toEqual([['one']]);
+    class Host {
+      #active = ['one'];
+      listActive() { return this.#active; }
+      dispatch(engineId: string) { return this.#active.includes(engineId); }
+    }
+    const real = guardEngines(new Host(), [{ source: '.spec', allowed: ['one'] }]);
+    expect([real.listActive(), real.dispatch('one')]).toEqual([['one'], true]);
   });
 
   it('a linked policy file is read from outside the repository', async () => {

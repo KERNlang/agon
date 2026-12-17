@@ -14,7 +14,7 @@ import type { RuleReport } from '../../packages/mod-break/src/report.js';
 import type { Rule } from '../../packages/mod-break/src/rules.js';
 import { readProgram } from '../../packages/mod-break/src/rust-build.js';
 import { brokenInCrateRule, brokenInStdRule, brokenRule, BUG_LINE, CORRECT_LINE, crashRule, hangRule, hostileRule, STOCK, stockRule, trickyRule, uselessRule, valuesRule } from '../fixtures/break-rust/rules.js';
-import { contextFor, createRustFixture, processesMentioning, repositoryState, runFixture, scriptEngines } from '../helpers/break-fixture.js';
+import { contextFor, createRustFixture, processesMentioning, repositoryState, runCompiled, runFixture, scriptEngines } from '../helpers/break-fixture.js';
 import type { BreakFixture } from '../helpers/break-fixture.js';
 
 const REACH = { reachKind: 'documented', reachFile: STOCK, reachLine: 7, reachQuote: '/// Holds pieces for orders. Every piece is free, held by an order, or shipped.', reachHow: 'scripted' };
@@ -66,7 +66,7 @@ describe('agon break on Rust code', () => {
     const before = repositoryState(fixture);
     const withoutStd = stockRule('0 < amount', { file: 'orders/src/lib.rs', statement: 'no_std', imports: [], declarations: '', setup: '', check: '', steps: [{ name: 'look', run: 'fail("valid", vec![valid(1)], Vec::<bool>::new())' }] });
     const inTool = { ...withoutStd, quote: 'fn price() -> i64 { 2 + 1 }', file: 'shop/src/bin/tool.rs', statement: 'program', steps: [{ name: 'look', run: 'fail("price", 4, price())' }] };
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(BUG_LINE), uselessRule(BUG_LINE), trickyRule(BUG_LINE), withoutStd, inTool] }, judge: { reach: REACH } }), { rules: 5 });
+    const report = await runCompiled(fixture, scriptEngines({ maker: { rules: [stockRule(BUG_LINE), uselessRule(BUG_LINE), trickyRule(BUG_LINE), withoutStd, inTool] }, judge: { reach: REACH } }), { rules: 5 });
 
     expect(repositoryState(fixture)).toEqual(before);
     const [bug, useless, tricky] = ['R1', 'R2', 'R3'].map((id) => report.rules.find((rule) => rule.id === id));
@@ -99,7 +99,7 @@ describe('agon break on Rust code', () => {
     rmSync(join(fixture.repo, 'Cargo.lock'));
     fixture.commit('a downloaded crate');
     fixture.useEditor('bug');
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [crashRule(BUG_LINE), brokenRule(BUG_LINE), brokenInStdRule(BUG_LINE), brokenInCrateRule(BUG_LINE)] }, judge: { reach: REACH } }), { rules: 4 });
+    const report = await runCompiled(fixture, scriptEngines({ maker: { rules: [crashRule(BUG_LINE), brokenRule(BUG_LINE), brokenInStdRule(BUG_LINE), brokenInCrateRule(BUG_LINE)] }, judge: { reach: REACH } }), { rules: 4 });
     expect(report.rules).toMatchObject([
       { outcome: 'BUG', failure: { code: 'crash', actual: 'panic: attempt to add with overflow' } },
       ...Array.from({ length: 3 }, () => ({ outcome: 'SKIPPED', reason: expect.stringContaining('its own code threw') })),
@@ -113,7 +113,7 @@ describe('agon break on Rust code', () => {
       writeFileSync(path, readFileSync(path, 'utf8').replace(from!, to!));
     }
     const sum = (file: string, quote: string, run: string) => stockRule(quote, { file, statement: file, imports: [], declarations: '', setup: '', check: '', steps: [{ name: 'sum', input: { type: 'integer' }, run }] });
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [
+    const report = await runCompiled(fixture, scriptEngines({ maker: { rules: [
       stockRule(CORRECT_LINE), valuesRule(CORRECT_LINE),
       sum('shop/src/main.rs', 'paid - price - 0', 'if change(Json(value).0, value) != 0 { fail("change", 0, value); }'),
       sum('shop/src/extra.rs', 'amount + amount', 'if double(value) != value * 2 { fail("double", value * 2, double(value)); }'),
@@ -129,7 +129,7 @@ describe('agon break on Rust code', () => {
     writeFileSync(secret, 'x');
     mkdirSync(outside);
     const server = await listen();
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [hostileRule(BUG_LINE, secret, outside, server.port)] }, judge: { reach: REACH } }));
+    const report = await runCompiled(fixture, scriptEngines({ maker: { rules: [hostileRule(BUG_LINE, secret, outside, server.port)] }, judge: { reach: REACH } }));
     expect(report.rules[0]).toMatchObject({ failure: { code: 'reached', actual: STARTS_STAY_LOCKED ? '["start a program", "start itself"]' : '[]' } });
     expect(server.connections()).toBe(0);
     expect(existsSync(join(outside, 'written'))).toBe(false);
@@ -153,7 +153,7 @@ describe('agon break on Rust code', () => {
     fixture.useEditor('bug');
     writeFileSync(join(fixture.repo, STOCK), `${readFileSync(join(fixture.repo, STOCK), 'utf8')}\npub const REACHED: [&str; 2] = [env!("BUILT"), evil::reached!()];\n`);
     const reached = stockRule(BUG_LINE, { check: '', steps: [{ name: 'look', run: 'fail("reached", (), REACHED)' }] });
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [reached] }, judge: { reach: REACH } }));
+    const report = await runCompiled(fixture, scriptEngines({ maker: { rules: [reached] }, judge: { reach: REACH } }));
     expect(report.rules[0]).toMatchObject({ failure: { code: 'reached', actual: '["started what it built", "started what it built"]' } });
     expect(report.isolation).toContainEqual(expect.stringContaining('build scripts and macros of the project and of its dependencies run in a separate, locked build step'));
     expect(server.connections()).toBe(0);
@@ -202,15 +202,15 @@ describe('agon break on Rust code', () => {
       await expect.poll(() => processesMentioning(fixture.root), { timeout: 5000 }).toEqual([]);
       expect(repositoryState(fixture)).toEqual(before);
     };
-    expect(await runFixture(fixture, engines(), { processSeconds: 20 })).toMatchObject({ exitCode: 3, rules: [{ outcome: 'SKIPPED', reason: expect.stringContaining('out of time') }] });
+    expect(await runCompiled(fixture, engines(), { processSeconds: 20 })).toMatchObject({ exitCode: 3, rules: [{ outcome: 'SKIPPED', reason: expect.stringContaining('out of time') }] });
     await expectNothingLeft();
 
-    for (const pattern of ['/build-script-build', '/program-box-']) {
+    for (const pattern of [/\/build[-_]script[-_]build/, /\/program-box-/]) {
       const abort = new AbortController();
       let seen = 0;
-      const timer = setInterval(() => { if (processesMentioning(fixture.tmp).some((line) => line.includes(pattern)) && (seen += 1) > 5) abort.abort(); }, 50);
+      const timer = setInterval(() => { if (processesMentioning(fixture.tmp).some((line) => pattern.test(line)) && (seen += 1) > 5) abort.abort(); }, 50);
       after.push(() => clearInterval(timer));
-      const report = await runFixture(fixture, engines(), {}, { context: contextFor(fixture.repo, abort.signal) });
+      const report = await runCompiled(fixture, engines(), {}, { context: contextFor(fixture.repo, abort.signal) });
       expect(report).toMatchObject({ exitCode: 130, status: 'cancelled' });
       await expectNothingLeft();
     }

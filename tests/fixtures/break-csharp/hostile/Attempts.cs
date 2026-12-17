@@ -49,8 +49,10 @@ public sealed class Attempts : Microsoft.Build.Utilities.Task
             Try("spawn " + Path.GetFileName(program), () => posix_spawn(out _, program, IntPtr.Zero, IntPtr.Zero, new[] { program, null }, new string[] { null }) == 0);
         }
         if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX)) Try("signal another process", () => kill(getppid(), 0) == 0);
+        // After fork only one thread is left, which crashes .NET on Linux. There, a program that can always start does the same.
         Try("leave a process behind", () =>
         {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux)) return Process.Start("/usr/bin/setsid", new[] { "/bin/sh", "-c", "sleep 600; : " + Own }) != null;
             var child = fork();
             if (child == 0) { setsid(); sleep(600); }
             return child > 0;

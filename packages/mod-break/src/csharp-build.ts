@@ -50,7 +50,9 @@ function problemOf({ stopped, stdout, stderr, exitCode }: SandboxRunResult, fold
   if (stopped) return `the C# build was stopped: ${STOP_REASONS[stopped]}`;
   const lines = `${stdout}\n${stderr}`.replaceAll(`${folder}/`, '').split('\n').map((line) => line.replace(/ \[[^[\]]*\]$/, '').trim());
   const errors = [...new Set(lines.filter((line) => /\berror\b.*: /.test(line)))];
-  return errors.slice(0, MAX_ERRORS).join('; ').slice(0, 800) || lines.filter(Boolean).at(-1) || `the C# build ended with code ${exitCode}`;
+  if (errors.length > 0) return errors.slice(0, MAX_ERRORS).join('; ').slice(0, 800);
+  if (exitCode > 128) return `the C# build crashed with code ${exitCode}`;
+  return lines.find((line) => /^\S*Exception: /.test(line))?.slice(0, 800) ?? lines.filter(Boolean).at(-1) ?? `the C# build ended with code ${exitCode}`;
 }
 
 async function runDotnet(dotnet: Dotnet, runner: Runner, args: readonly string[], { cwd, read, target, packages, folder }: Start): Promise<Step & { readonly box: string }> {
@@ -58,12 +60,17 @@ async function runDotnet(dotnet: Dotnet, runner: Runner, args: readonly string[]
   const remaining = runner.deadline - Date.now();
   if (remaining <= 0) throw new OutOfTime();
   const boxDir = join(runner.root, nextBoxName());
-  mkdirSync(join(boxDir, 'home'), { recursive: true, mode: 0o700 });
+  // Without this file, NuGet first asks for a lock of the whole system, which .NET 8 keeps in /tmp. The Linux sandbox has no /tmp.
+  const migrations = join(boxDir, 'home/.local/share/NuGet/Migrations');
+  mkdirSync(migrations, { recursive: true, mode: 0o700 });
+  writeFileSync(join(migrations, '1'), '');
+  // Without it, NuGet names its folder after the user. The Linux sandbox has no list of users, and NuGet then tries again without end.
+  const NUGET_SCRATCH = join(boxDir, 'tmp/NuGetScratch');
   const run = await runProgramSandboxed(runner.sandbox, {
     program: dotnet.program, args, boxDir, read: [dotnet.root, ...read], ...cwd ? { cwd } : {}, ...target ? { cacheDir: target } : {},
     env: {
       ...DOTNET_ENV, DOTNET_ROOT: dotnet.root, DOTNET_CLI_HOME: join(boxDir, 'home'), DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1', DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false',
-      DOTNET_ADD_GLOBAL_TOOLS_TO_PATH: 'false', MSBUILDDISABLENODEREUSE: '1', ...packages ? { NUGET_PACKAGES: packages } : {},
+      DOTNET_ADD_GLOBAL_TOOLS_TO_PATH: 'false', MSBUILDDISABLENODEREUSE: '1', NUGET_SCRATCH, ...packages ? { NUGET_PACKAGES: packages } : {},
     },
   }, { timeoutMs: Math.min(remaining, runner.processMs * BUILD_TIME_FACTOR), memoryMb: Math.max(runner.memoryMb, BUILD_MEMORY_MB), signal: runner.signal, maxOutputBytes: MAX_BUILD_OUTPUT_BYTES });
   runner.signal.throwIfAborted();

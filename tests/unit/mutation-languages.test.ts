@@ -386,6 +386,12 @@ describe('AC-5/AC-11 compile-only check per profile', () => {
     expect(compileCheckFor('java', join(root, 'module'), join(root, 'repo'))).toBe('gradle testClasses');
   });
 
+  it('does not run a directory named gradlew as the wrapper', () => {
+    const root = repo({ gradlew: '', 'libs/gradlew/notes.txt': '', 'libs/core/build.gradle': '' });
+    expect(compileCheckFor('java', join(root, 'libs/core'), root)).toBe('../../gradlew testClasses');
+    expect(discoverLanguageGate(repo({ 'build.gradle': '', 'gradlew/notes.txt': '' }))).toBe('gradle test');
+  });
+
   it('AC-11 python checks the mutated file with py_compile', () => {
     expect(compileCheckFor('py', repo({}))).toBe('python3 -m py_compile {file}');
   });

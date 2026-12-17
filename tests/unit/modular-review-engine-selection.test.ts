@@ -1,3 +1,4 @@
+import { tmpdir } from 'node:os';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { tracker } from '@kernlang/agon-core';
 import type { IntentContribution, InvocationContext, ModServices, Registrar } from '@kernlang/agon-mod-api';
@@ -56,7 +57,7 @@ beforeEach(() => {
 describe.each([['CLI', createCliEngineServices], ['MCP', createMcpEngineServices]] as const)(
   '%s explicit Review selection through the real host and registry', (_surface, createEngines) => {
     const context: InvocationContext = {
-      invocationId: 'review-selection', cwd: '/fixture', config: {},
+      invocationId: 'review-selection', cwd: tmpdir(), config: {},
       platform: 'darwin-arm64', signal: new AbortController().signal,
     };
     const services = (): ModServices => ({

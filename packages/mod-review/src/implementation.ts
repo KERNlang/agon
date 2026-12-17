@@ -14,7 +14,7 @@ import type {
   Registrar,
 } from "@kernlang/agon-mod-api";
 import { join } from "node:path";
-import { redactSecretsDeep, redactSecretsPreservingLines, resolveReviewTarget, reviewMaxDiffChars, type ReviewTarget } from "@kernlang/agon-support-verification";
+import { guardEngines, redactSecretsDeep, redactSecretsPreservingLines, repositoryEngineLimits, resolveReviewTarget, type EngineLimit, reviewMaxDiffChars, type ReviewTarget } from "@kernlang/agon-support-verification";
 import { runMutationAssessment } from "@kernlang/agon-support-worktree";
 import { buildConsensus } from "./consensus.js";
 import { annotateExistingCode, existingCodeReader } from "./existing-code.js";
@@ -27,7 +27,7 @@ import {
 import { assignSeatRoles, buildSeatPrompt, gatherReviewPromptContext } from "./prompt.js";
 import { runSeat } from "./seat.js";
 import { runSplitReview } from "./split.js";
-import { extraContextReport, loadExtraContext, type ExtraContext, type ReviewNotify } from "./context-paths.js";
+import { extraContextReport, loadExtraContext, stderrNotify, type ExtraContext, type ReviewNotify } from "./context-paths.js";
 import { parseReviewIntent, reviewIntentInput } from "./review-intent.js";
 import { isMultiTreeInput, runMultiTreeReview, TREE_DESCRIPTIONS, TREE_INPUT_PROPERTIES, TREE_REPEATED_OPTIONS } from "./trees.js";
 const schema = Object.freeze({
@@ -111,18 +111,19 @@ const seconds = (raw: Json | undefined): number | null | undefined => {
 export async function runReview(
   raw: Json,
   context: Parameters<ModServices["engines"]["dispatch"]>[2],
-  services: ModServices,
-  evidence: { readonly mutationEvidence?: string; readonly batch?: ReviewTarget; readonly extraContext?: ExtraContext; readonly notify?: ReviewNotify; readonly limitFlag?: string } = {},
+  host: ModServices,
+  evidence: { readonly mutationEvidence?: string; readonly batch?: ReviewTarget; readonly limits?: readonly EngineLimit[]; readonly extraContext?: ExtraContext; readonly notify?: ReviewNotify; readonly limitFlag?: string } = {},
 ): Promise<CommandResult> {
   const input = raw as Record<string, Json>;
   const format = parseReviewFormat(input.format);
   if (!format) return { exitCode: 1, stderr: 'Unknown review format. Use json, text, or sarif.\n' };
-  if (isMultiTreeInput(input)) return runMultiTreeReview(input, format, context, services, (treeInput, treeContext, extraContext) => runReview(treeInput, treeContext, services, { ...evidence, ...(extraContext ? { extraContext } : {}) }), { ...(evidence.notify ? { notify: evidence.notify } : {}), ...(evidence.limitFlag ? { limitFlag: evidence.limitFlag } : {}), ...(evidence.extraContext ? { extraContext: evidence.extraContext } : {}) });
+  if (isMultiTreeInput(input)) return runMultiTreeReview(input, format, context, host, (treeInput, treeContext, extraContext) => runReview(treeInput, treeContext, host, { ...evidence, ...(extraContext ? { extraContext } : {}) }), { ...(evidence.notify ? { notify: evidence.notify } : {}), ...(evidence.limitFlag ? { limitFlag: evidence.limitFlag } : {}), ...(evidence.extraContext ? { extraContext: evidence.extraContext } : {}) });
   const extra = evidence.extraContext ?? loadExtraContext(input, context, evidence.notify);
   if (extra && "error" in extra) return { exitCode: 1, stderr: `${extra.error}\n` };
   const maxDiffChars = seconds(input["max-diff-chars"]);
   if (maxDiffChars === null) return { exitCode: 1, stderr: 'Review max-diff-chars must be a positive integer.\n' };
   let target = evidence.batch;
+  let limits = evidence.limits ?? [];
   if (!target) {
     try {
       const limit = maxDiffChars ?? reviewMaxDiffChars(context.config);
@@ -134,9 +135,10 @@ export async function runReview(
         split ? Number.POSITIVE_INFINITY : limit,
         evidence.limitFlag,
       );
+      limits = [...repositoryEngineLimits(context.cwd, resolved.commit), ...(extra?.limits ?? [])];
       if (split && resolved.diff.length > limit) {
-        return await runSplitReview(resolved, limit, input, format, context, services,
-          (batch, batchInput) => runReview(batchInput, context, services, { ...evidence, ...(extra ? { extraContext: extra } : {}), batch }), extra);
+        return await runSplitReview(resolved, limit, input, format, context, host,
+          (batch, batchInput) => runReview(batchInput, context, host, { ...evidence, ...(extra ? { extraContext: extra } : {}), batch, limits }), extra);
       }
       target = { ...resolved, maxDiffChars: limit };
     } catch (error) {
@@ -146,10 +148,11 @@ export async function runReview(
       };
     }
   }
+  const services = { ...host, engines: guardEngines(host.engines, limits) };
   const explicit = isExplicitPanel(input);
   let engines: string[] = [];
   if (explicit) {
-    const resolved = await resolveExplicitPanel(input, context, services);
+    const resolved = await resolveExplicitPanel(input, context, services, limits);
     if (!Array.isArray(resolved)) return { exitCode: 1, stderr: `${resolved.error}\n` };
     engines = resolved;
   }
@@ -163,7 +166,7 @@ export async function runReview(
   }
   let routed: RoutedPanel | undefined;
   if (!explicit) {
-    const panel = await routeReviewPanel(input, target.diff, context, services);
+    const panel = await routeReviewPanel(input, target.diff, context, services, limits);
     if (!("engines" in panel)) return { exitCode: 1, stderr: `${panel.error}\n` };
     routed = panel;
     engines = panel.engines;
@@ -184,7 +187,7 @@ export async function runReview(
   }
   const deadline = { startedAtMs: Date.now(), ...(deadlineSeconds !== undefined ? { seconds: deadlineSeconds } : {}), now: () => Date.now(), seatCeilingsSeconds: [] };
   const shortfall = routed ? routingShortfallMessage(routed) : undefined;
-  const refusal = routed?.identitiesVerifiable ? shortfall : undefined;
+  const refusal = routed?.identitiesVerifiable && !routed.shortfallAllowed ? shortfall : undefined;
   const run = await services.runs?.start("review", text(input.label) || undefined, context);
   const manifestPath = routed ? await persistRoutingManifest(run, routed, context, services) : undefined;
   if (routed && refusal) {
@@ -208,6 +211,7 @@ export async function runReview(
   const diff = redactSecretsPreservingLines(target.diff);
   const seatTimeout = timeoutSeconds !== undefined && deadlineSeconds !== undefined
     ? Math.min(timeoutSeconds, deadlineSeconds) : timeoutSeconds;
+  if (routed?.manifest.policy) await (evidence.notify ?? stderrNotify)(`agon review: ${routed.manifest.policy.warning}\n`);
   await extra?.announce();
   const seats = await mapWithLimit(engines, maxParallel, (engineId) => runSeat({
       engineId,

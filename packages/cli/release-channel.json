@@ -10,10 +10,10 @@
         "@kernlang/agon-mod-api"
       ],
       "sourceLocator": "@kernlang/agon-kernel@1.0.0",
-      "integrity": "sha512-LvUawrp8hFLWxo8iRRRixWlFDVxmv4s4v4rIWyuLC1KC6+HhJvDteLj2VjP4sF2E9jcwecVpX+XYtuqGvtgkiw==",
-      "contentHash": "sha256:f24465e610351767dd813dd3d7ae80ae656468424bd7598dc1a86464f915d377",
+      "integrity": "sha512-lBYsCOCo0SykWebNqv4j1XJSTaFpIW6mSIdTfttnxLT2CroRsgMgBt2nvekOtUV/OJRUOJeTkWRA8+4kC9H7Uw==",
+      "contentHash": "sha256:2cf111e51032eee4903a7cedfffd4e15860b599c1dc28b3b8c36590245df9c56",
       "manifestHash": "sha256:9ee85c1b0a5350661d5d135524b31ac05261d6108e6707a1745a1302aaaef56b",
-      "payloadHash": "sha256:fc9b656ca2b60b17610c01861b8efca86d318b0e275d3a1d7e246291df710588"
+      "payloadHash": "sha256:825f4abf22816bd8242cb4fb6366b2bf738c05f775d0ad7127500d276fa40a90"
     },
     {
       "id": "@kernlang/agon-mod-api",
@@ -72,10 +72,10 @@
         "@kernlang/agon-support-engine-runtime"
       ],
       "sourceLocator": "@kernlang/agon-support-verification@1.0.0",
-      "integrity": "sha512-IYMNRx80ZkcMAhTAjmgo2CRjBxe1+RsGNKOfypBmQ1oAeAGJibEGHks9YE3yZ2HJsEwrmCaDotwP6uBzJjE5/Q==",
-      "contentHash": "sha256:905fd5ac8a84b7b87126bcff980c4c2632bf356dfdf0c3d5b08e1526fb5ca885",
+      "integrity": "sha512-kEqgdLXwDvBzxmjMB9698hQm8m3dVb2ofGfb6HhgQ+yuyZRr9jNBNKzZhgv4EI+vvP6BohEFBHs7BsJMeDvvkQ==",
+      "contentHash": "sha256:06f4f53b79c88e8fd8f98cf79aacaefb4e6de90b1009a4598805af30013f6dfc",
       "manifestHash": "sha256:7425501ef9e93c65a0b4497e52c448126d5b013a2470a7f1462ccecce0119502",
-      "payloadHash": "sha256:a3b684b120d64c76ffd04d73ec4ee94200ece919bb35687cad0b67741b9a90cc"
+      "payloadHash": "sha256:86c7f6edcf3d514351a165854ccd05b41d95e9c76daea6a62b4e7c6c7aa7092d"
     },
     {
       "id": "@kernlang/agon-support-worktree",
@@ -86,10 +86,10 @@
         "@kernlang/agon-support-engine-runtime"
       ],
       "sourceLocator": "@kernlang/agon-support-worktree@1.0.0",
-      "integrity": "sha512-LpEUBhU4wG+WsCAqjOFd8ly6meTqPFX3Epr0QXWVtQFE8hV5WXKTXk31nVbC/S8UX2nRUtNo/PbkaP64F+MJDw==",
-      "contentHash": "sha256:b4aef8e2d2ce6a6eb76fe6fce537e4285770813b28793b6838e34593a9e51e23",
+      "integrity": "sha512-6muncy/EGYj4nW7nOQCv6zTHfoyqJniZZ3E0yicR60Is+ESFksjYl6SIpnA5A20m7ymujsKxETn8yep4pO4lVg==",
+      "contentHash": "sha256:698b7e19782350b4988dedeae5dbf859e6758d7231270d138177537df3ad4572",
       "manifestHash": "sha256:aadf423ed0b93fd854f3c33c6018b948455a2c863cf6f703844df2b518df9386",
-      "payloadHash": "sha256:e9bbb13a83bdb531685057c95470f6f604384c5d394f77ad08a9128d1e34cce1"
+      "payloadHash": "sha256:9b9314b27822998715f294208cb7701aff1194eac4dbe343845c7fe7ed6b5abc"
     },
     {
       "id": "@kernlang/agon-support-panel",
@@ -411,10 +411,10 @@
         "agon.worktree"
       ],
       "sourceLocator": "@kernlang/agon-mod-review@1.0.0",
-      "integrity": "sha512-7+l8x0vOIArEn4F2lMbrWw0dwN9t5Xr55uj3029/zRXgj4NyAfvfOAOFNRmxi+m1dXq5psbk+Gi2EVqb/+Pb2w==",
-      "contentHash": "sha256:ff3ee3eef49878bc82c6003d5f6517d1dd4f84ab195b02ea5175765d58d38aa6",
+      "integrity": "sha512-WgEqc2pPWJYAmu/7g5fFN03Tk6GCVyw/2TjnKA4vrs3SODkHEsG78BarLvB5dC16fnssLVPI7GvfadoILm3uIQ==",
+      "contentHash": "sha256:e9bb3ad5d0639013c923c599d19f3cc7bfd9c0f985d751d816b0eb8ec94d3853",
       "manifestHash": "sha256:9e9c8018dbbe35a3429eb74e7ba0ac73aa87932c88dd85288f77aeb740904f91",
-      "payloadHash": "sha256:5941bbe89fe398c9ceb78bf37e9761b32dbaa70b624a58d4413060c8d28fa520"
+      "payloadHash": "sha256:c654b12895b58f83ffb536bdc209108c484b6bc32b44e8a7d84abb7d5cb45bee"
     },
     {
       "id": "@kernlang/agon-mod-pipeline-orchestration",
@@ -447,20 +447,22 @@
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
         "@kernlang/agon-mod-agent",
-        "@kernlang/agon-mod-review"
+        "@kernlang/agon-mod-review",
+        "@kernlang/agon-support-verification"
       ],
       "modId": "agon.pipeline-delivery",
       "manifestDependencies": [
         "agon.agent",
         "agon.api",
         "agon.engine-runtime",
-        "agon.review"
+        "agon.review",
+        "agon.verification"
       ],
       "sourceLocator": "@kernlang/agon-mod-pipeline-delivery@1.0.0",
-      "integrity": "sha512-43qw+gxq/spf1GMHKtpf0Mn7BaUXXzE+pzWWqVtTYaPohLyy/NfOJIymi3CN3J5Wo+UyspH1FBl3GcZAZNWqVw==",
-      "contentHash": "sha256:d32251df827307a78519b0bb4648ff21f343164b22b770fddcdaafea91a0d4d3",
-      "manifestHash": "sha256:a9e2157b100f5ebb4d91b0aa6ce0ee91dbe4273c0f8bc32253c2e75dea86c37a",
-      "payloadHash": "sha256:4979dabdb04ad81fa5f02da85ee545db343d1e0406568d012e3395de26a6baf0"
+      "integrity": "sha512-V1++G0W2n6E1xiE4wrgSZ2s/1auRu5k0qPG0hIBEiDY0MkOIHmj6aXRdYZaWJHNrL9dOkux26yMBXkowKAgwPA==",
+      "contentHash": "sha256:af836d500bbe5bcd9103de25a09b8ff27a33fd4f9fe35015ca19a350f8723e60",
+      "manifestHash": "sha256:ef0c2f00633e6a666ffe8effe760e460e27a1af5649a173863e671986670fdfd",
+      "payloadHash": "sha256:2d777eab60906f0167c02bde60b3c17fb51f263eadc7823ec340fecb01e2d79c"
     },
     {
       "id": "@kernlang/agon-mod-agent",
@@ -511,10 +513,10 @@
         "agon.worktree"
       ],
       "sourceLocator": "@kernlang/agon-mod-goal@1.0.0",
-      "integrity": "sha512-R7LtMmmFhkKvbObzymWf0Qe7U8m7hWc+5ad8g2kH54pbcYFrixYTIli9+AQ266h30HgODftsZaoH7ioe1M+USw==",
-      "contentHash": "sha256:eac1ff626ee66e0bf7d668d1ea4d7ea13cc956d5cdd9bccc93469b300588ddb5",
+      "integrity": "sha512-drstnmX2X9o8/p1CuKLB231bVMcLhloP8+u0g74Yen7byGrHsvF72vNiQbIwdf5thnw/dLeAIAZXAZ/x8XgFYw==",
+      "contentHash": "sha256:b790dc3920bdb9026488b9b5339c0577d33791176de450bc93994ca3a33e9796",
       "manifestHash": "sha256:8c113b8a44d42a8652f5770fc33a64e8bf2b963b57fd4b8215b1c7647d8a4c6b",
-      "payloadHash": "sha256:85bac1a7a9d65cd82c607ac598dfd06ba851032084c0d45d2e164c8dea0e8996"
+      "payloadHash": "sha256:d262a8007874ef2cdf0ac910f99950d212bdb782f1cd65eef10532a40463e077"
     },
     {
       "id": "@kernlang/agon-mod-conquer",
@@ -649,10 +651,10 @@
         "agon.worktree"
       ],
       "sourceLocator": "@kernlang/agon-mod-mutate@1.0.0",
-      "integrity": "sha512-U7YRbeqwZRJqhoop1SwVEwVEJJxdvmm8VNSzeVLVU6CU8fwrhr9QcX/30tw3CC0AiEnon8bkgrcRjxeLR4M8mA==",
-      "contentHash": "sha256:483ac87d0ce92612b94f334a0fbe26922c53470aba35c23e6fe72437bfbe196d",
+      "integrity": "sha512-wgOgxEr6S/xC7RKdcG+HaHYzHxW9DNKfRA2L9Gtij8ynGBGx/6m45ONnsxUsd8Al0gpXQTsgFnPajYUpQTBCbw==",
+      "contentHash": "sha256:e18d918bb9b9dee491d2ac3aef875ba417183ffa2deb9189a3fa150e8ead0c42",
       "manifestHash": "sha256:ac415b59c0062f2fb54755dc4b87c4f0d438698b1a40d6c4ba905996271d6976",
-      "payloadHash": "sha256:63ff364c07b1d663304571c2fe71c3452f765c83662ccf3dcb90ef1f8b4f85f7"
+      "payloadHash": "sha256:ad322fac9de8980430e91bdce01e9b862431dbcb1bbad7171ffa85cc04763dea"
     },
     {
       "id": "@kernlang/agon-mod-naturalize",
@@ -953,10 +955,10 @@
         "agon.worktree"
       ],
       "sourceLocator": "@kernlang/agon-mod-break@1.0.0",
-      "integrity": "sha512-4H4KG3ITazvNzbCKg/Jd4X+EtRzwYHlQNslQXRGPHXzXzqzP6HRK65SkDD2TcO1iX6P8wzQYL2Geq45Gt8TDqQ==",
-      "contentHash": "sha256:3d03903eb314d59979be8ca8df51a8b962e6541c9f0efc7f17a566ef6f1c0831",
+      "integrity": "sha512-HN2uTVfDDuXgDkNc1CI0rnYKpXvFDwnX529dJ1CGS4LQYdBxXdPqzZbFUTmPxCPJ61714hbBHnivcgCGoDCeSw==",
+      "contentHash": "sha256:1364dc93697bfcadc26ce9d335abcb12fa01e60311f243d6fcfc77fabafe0240",
       "manifestHash": "sha256:8073eaadc7fe09457fe8e72214076f50667c0ff431fbcaa01a756066d5e5d5bd",
-      "payloadHash": "sha256:3cd3e2c56aaeb99a77483d499404a78c41ff74d181afb672de4a816798e094f8"
+      "payloadHash": "sha256:a7bade30be406ff605bf2cd2fa934679b9be9ed453445e0714149a5668a32d42"
     }
   ],
   "launcherFiles": [
@@ -964,8 +966,8 @@
     "README.md",
     "dist/agon-orchestration-3FHZ62KI.js",
     "dist/agon-orchestration-3FHZ62KI.js.map",
-    "dist/app-NASM3Y2U.js",
-    "dist/app-NASM3Y2U.js.map",
+    "dist/app-DUZKIQPW.js",
+    "dist/app-DUZKIQPW.js.map",
     "dist/attach-6SSKNP7S.js",
     "dist/attach-6SSKNP7S.js.map",
     "dist/browser-host.js",
@@ -976,8 +978,12 @@
     "dist/chunk-37LCQRNC.js.map",
     "dist/chunk-3G43QNFV.js",
     "dist/chunk-3G43QNFV.js.map",
-    "dist/chunk-3JWW7BK3.js",
-    "dist/chunk-3JWW7BK3.js.map",
+    "dist/chunk-3SFKRCJV.js",
+    "dist/chunk-3SFKRCJV.js.map",
+    "dist/chunk-4C63YPXH.js",
+    "dist/chunk-4C63YPXH.js.map",
+    "dist/chunk-6V5TM2EL.js",
+    "dist/chunk-6V5TM2EL.js.map",
     "dist/chunk-AIMUU52B.js",
     "dist/chunk-AIMUU52B.js.map",
     "dist/chunk-AQ3E3YAX.js",
@@ -988,6 +994,12 @@
     "dist/chunk-CXMRO3WZ.js.map",
     "dist/chunk-D5XB3WNT.js",
     "dist/chunk-D5XB3WNT.js.map",
+    "dist/chunk-EYLEKRD7.js",
+    "dist/chunk-EYLEKRD7.js.map",
+    "dist/chunk-FNXPME7C.js",
+    "dist/chunk-FNXPME7C.js.map",
+    "dist/chunk-FT4VTRBN.js",
+    "dist/chunk-FT4VTRBN.js.map",
     "dist/chunk-G6STHHRI.js",
     "dist/chunk-G6STHHRI.js.map",
     "dist/chunk-HZQJ6MNN.js",
@@ -996,110 +1008,100 @@
     "dist/chunk-IFVA4ZJ4.js.map",
     "dist/chunk-IUXC7V6V.js",
     "dist/chunk-IUXC7V6V.js.map",
+    "dist/chunk-J2TQP2OP.js",
+    "dist/chunk-J2TQP2OP.js.map",
     "dist/chunk-J5VPET4G.js",
     "dist/chunk-J5VPET4G.js.map",
-    "dist/chunk-KIFYJ5NF.js",
-    "dist/chunk-KIFYJ5NF.js.map",
-    "dist/chunk-KKV5KYXC.js",
-    "dist/chunk-KKV5KYXC.js.map",
+    "dist/chunk-K4KIBXE4.js",
+    "dist/chunk-K4KIBXE4.js.map",
+    "dist/chunk-KYGUEVY5.js",
+    "dist/chunk-KYGUEVY5.js.map",
+    "dist/chunk-KYYCKUEA.js",
+    "dist/chunk-KYYCKUEA.js.map",
+    "dist/chunk-LF6JGY7F.js",
+    "dist/chunk-LF6JGY7F.js.map",
     "dist/chunk-LRUN32H4.js",
     "dist/chunk-LRUN32H4.js.map",
-    "dist/chunk-NEOPDKKB.js",
-    "dist/chunk-NEOPDKKB.js.map",
+    "dist/chunk-N5ITGHBH.js",
+    "dist/chunk-N5ITGHBH.js.map",
     "dist/chunk-NUONYFBR.js",
     "dist/chunk-NUONYFBR.js.map",
-    "dist/chunk-OH3HU2EN.js",
-    "dist/chunk-OH3HU2EN.js.map",
-    "dist/chunk-OUIA7WAB.js",
-    "dist/chunk-OUIA7WAB.js.map",
     "dist/chunk-P5AQDCKT.js",
     "dist/chunk-P5AQDCKT.js.map",
-    "dist/chunk-PIOD6YVR.js",
-    "dist/chunk-PIOD6YVR.js.map",
-    "dist/chunk-PPDEEWOD.js",
-    "dist/chunk-PPDEEWOD.js.map",
     "dist/chunk-QBSUTLTV.js",
     "dist/chunk-QBSUTLTV.js.map",
-    "dist/chunk-QIVTRQVM.js",
-    "dist/chunk-QIVTRQVM.js.map",
+    "dist/chunk-RHEVXZB3.js",
+    "dist/chunk-RHEVXZB3.js.map",
     "dist/chunk-RIWO7QOE.js",
     "dist/chunk-RIWO7QOE.js.map",
+    "dist/chunk-RTAE5ZUP.js",
+    "dist/chunk-RTAE5ZUP.js.map",
     "dist/chunk-RYB6FVPK.js",
     "dist/chunk-RYB6FVPK.js.map",
-    "dist/chunk-S4UD55EH.js",
-    "dist/chunk-S4UD55EH.js.map",
-    "dist/chunk-SMG3B4ZG.js",
-    "dist/chunk-SMG3B4ZG.js.map",
-    "dist/chunk-T5SLSOPL.js",
-    "dist/chunk-T5SLSOPL.js.map",
+    "dist/chunk-SMSD2A52.js",
+    "dist/chunk-SMSD2A52.js.map",
     "dist/chunk-TEFXOBLO.js",
     "dist/chunk-TEFXOBLO.js.map",
     "dist/chunk-TO3SELXU.js",
     "dist/chunk-TO3SELXU.js.map",
-    "dist/chunk-V7ISUNRZ.js",
-    "dist/chunk-V7ISUNRZ.js.map",
-    "dist/chunk-XOPIRXNA.js",
-    "dist/chunk-XOPIRXNA.js.map",
-    "dist/chunk-YK5UGLIA.js",
-    "dist/chunk-YK5UGLIA.js.map",
-    "dist/chunk-ZKXH22FN.js",
-    "dist/chunk-ZKXH22FN.js.map",
-    "dist/cli-host-5QXLXS4A.js",
-    "dist/cli-host-5QXLXS4A.js.map",
+    "dist/chunk-UBC7NCV6.js",
+    "dist/chunk-UBC7NCV6.js.map",
+    "dist/cli-host-K57P2NC3.js",
+    "dist/cli-host-K57P2NC3.js.map",
     "dist/config-V4APLNIN.js",
     "dist/config-V4APLNIN.js.map",
-    "dist/daemon-E42N7M5Z.js",
-    "dist/daemon-E42N7M5Z.js.map",
+    "dist/daemon-TLTW47RY.js",
+    "dist/daemon-TLTW47RY.js.map",
     "dist/dispatch-IPS7SH4A.js",
     "dist/dispatch-IPS7SH4A.js.map",
+    "dist/dist-6VC5DOU6.js",
+    "dist/dist-6VC5DOU6.js.map",
     "dist/dist-72KTFEHJ.js",
     "dist/dist-72KTFEHJ.js.map",
     "dist/dist-7IRBBZQF.js",
     "dist/dist-7IRBBZQF.js.map",
-    "dist/dist-F4QW4NXB.js",
-    "dist/dist-F4QW4NXB.js.map",
     "dist/dist-JCFURNBO.js",
     "dist/dist-JCFURNBO.js.map",
-    "dist/doctor-5T5ZNILK.js",
-    "dist/doctor-5T5ZNILK.js.map",
+    "dist/doctor-DTM2KHZP.js",
+    "dist/doctor-DTM2KHZP.js.map",
     "dist/engine-NETKBL3D.js",
     "dist/engine-NETKBL3D.js.map",
-    "dist/first-party-services-4VZRVXSY.js",
-    "dist/first-party-services-4VZRVXSY.js.map",
     "dist/first-party-services-66PHHFTZ.js",
     "dist/first-party-services-66PHHFTZ.js.map",
-    "dist/forge-PH6HPUGR.js",
-    "dist/forge-PH6HPUGR.js.map",
+    "dist/first-party-services-H5WH5GVH.js",
+    "dist/first-party-services-H5WH5GVH.js.map",
+    "dist/forge-2IMCXIBJ.js",
+    "dist/forge-2IMCXIBJ.js.map",
     "dist/index.js",
     "dist/index.js.map",
-    "dist/intent-skills-KG2QWT6B.js",
-    "dist/intent-skills-KG2QWT6B.js.map",
-    "dist/lazy-commands-STKUKQFX.js",
-    "dist/lazy-commands-STKUKQFX.js.map",
+    "dist/intent-skills-TNSH2QUS.js",
+    "dist/intent-skills-TNSH2QUS.js.map",
+    "dist/lazy-commands-WUNBLI6A.js",
+    "dist/lazy-commands-WUNBLI6A.js.map",
     "dist/login-NJEBKZPA.js",
     "dist/login-NJEBKZPA.js.map",
     "dist/mcp/index.js",
     "dist/mcp/index.js.map",
-    "dist/mod-BRNWAMYA.js",
-    "dist/mod-BRNWAMYA.js.map",
+    "dist/mod-5EAZYQIV.js",
+    "dist/mod-5EAZYQIV.js.map",
     "dist/models-N5GI7TZ2.js",
     "dist/models-N5GI7TZ2.js.map",
     "dist/onboarding-643FYCGH.js",
     "dist/onboarding-643FYCGH.js.map",
-    "dist/plan-mode-SE6JHRIN.js",
-    "dist/plan-mode-SE6JHRIN.js.map",
+    "dist/plan-mode-TBEHXGAQ.js",
+    "dist/plan-mode-TBEHXGAQ.js.map",
     "dist/provider-VSIQYWPU.js",
     "dist/provider-VSIQYWPU.js.map",
     "dist/release-channel.json",
-    "dist/setup-RWGG7KM7.js",
-    "dist/setup-RWGG7KM7.js.map",
+    "dist/setup-JX6KPZ5A.js",
+    "dist/setup-JX6KPZ5A.js.map",
     "dist/src-2G5KQWM2.js",
     "dist/src-2G5KQWM2.js.map",
     "dist/stable-launcher.js",
-    "dist/surface-authority-runtime-JPUMYKVY.js",
-    "dist/surface-authority-runtime-JPUMYKVY.js.map",
-    "dist/update-4JEIE7LV.js",
-    "dist/update-4JEIE7LV.js.map",
+    "dist/surface-authority-runtime-XHIYB426.js",
+    "dist/surface-authority-runtime-XHIYB426.js.map",
+    "dist/update-WRU3ZTC4.js",
+    "dist/update-WRU3ZTC4.js.map",
     "package.json",
     "py/agon-model-probe-wrapper.py",
     "py/agon-tui-probe.py",
@@ -1323,7 +1325,7 @@
           "@kernlang/agon-mod-api": "1.0.0",
           "semver": "^7.7.4"
         },
-        "integrity": "sha512-LvUawrp8hFLWxo8iRRRixWlFDVxmv4s4v4rIWyuLC1KC6+HhJvDteLj2VjP4sF2E9jcwecVpX+XYtuqGvtgkiw==",
+        "integrity": "sha512-lBYsCOCo0SykWebNqv4j1XJSTaFpIW6mSIdTfttnxLT2CroRsgMgBt2nvekOtUV/OJRUOJeTkWRA8+4kC9H7Uw==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-kernel/-/agon-kernel-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-agent": {
@@ -1398,7 +1400,7 @@
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-4H4KG3ITazvNzbCKg/Jd4X+EtRzwYHlQNslQXRGPHXzXzqzP6HRK65SkDD2TcO1iX6P8wzQYL2Geq45Gt8TDqQ==",
+        "integrity": "sha512-HN2uTVfDDuXgDkNc1CI0rnYKpXvFDwnX529dJ1CGS4LQYdBxXdPqzZbFUTmPxCPJ61714hbBHnivcgCGoDCeSw==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-break/-/agon-mod-break-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-browser": {
@@ -1537,7 +1539,7 @@
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-R7LtMmmFhkKvbObzymWf0Qe7U8m7hWc+5ad8g2kH54pbcYFrixYTIli9+AQ266h30HgODftsZaoH7ioe1M+USw==",
+        "integrity": "sha512-drstnmX2X9o8/p1CuKLB231bVMcLhloP8+u0g74Yen7byGrHsvF72vNiQbIwdf5thnw/dLeAIAZXAZ/x8XgFYw==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-goal/-/agon-mod-goal-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-history": {
@@ -1599,7 +1601,7 @@
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-U7YRbeqwZRJqhoop1SwVEwVEJJxdvmm8VNSzeVLVU6CU8fwrhr9QcX/30tw3CC0AiEnon8bkgrcRjxeLR4M8mA==",
+        "integrity": "sha512-wgOgxEr6S/xC7RKdcG+HaHYzHxW9DNKfRA2L9Gtij8ynGBGx/6m45ONnsxUsd8Al0gpXQTsgFnPajYUpQTBCbw==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-mutate/-/agon-mod-mutate-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-naturalize": {
@@ -1640,12 +1642,13 @@
           "@kernlang/agon-mod-agent": "1.0.0",
           "@kernlang/agon-mod-api": "1.0.0",
           "@kernlang/agon-mod-review": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0"
+          "@kernlang/agon-support-engine-runtime": "1.0.0",
+          "@kernlang/agon-support-verification": "1.0.0"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-43qw+gxq/spf1GMHKtpf0Mn7BaUXXzE+pzWWqVtTYaPohLyy/NfOJIymi3CN3J5Wo+UyspH1FBl3GcZAZNWqVw==",
+        "integrity": "sha512-V1++G0W2n6E1xiE4wrgSZ2s/1auRu5k0qPG0hIBEiDY0MkOIHmj6aXRdYZaWJHNrL9dOkux26yMBXkowKAgwPA==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-pipeline-delivery/-/agon-mod-pipeline-delivery-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-pipeline-orchestration": {
@@ -1757,7 +1760,7 @@
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-7+l8x0vOIArEn4F2lMbrWw0dwN9t5Xr55uj3029/zRXgj4NyAfvfOAOFNRmxi+m1dXq5psbk+Gi2EVqb/+Pb2w==",
+        "integrity": "sha512-WgEqc2pPWJYAmu/7g5fFN03Tk6GCVyw/2TjnKA4vrs3SODkHEsG78BarLvB5dC16fnssLVPI7GvfadoILm3uIQ==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-review/-/agon-mod-review-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-mod-rooms": {
@@ -2043,7 +2046,7 @@
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-IYMNRx80ZkcMAhTAjmgo2CRjBxe1+RsGNKOfypBmQ1oAeAGJibEGHks9YE3yZ2HJsEwrmCaDotwP6uBzJjE5/Q==",
+        "integrity": "sha512-kEqgdLXwDvBzxmjMB9698hQm8m3dVb2ofGfb6HhgQ+yuyZRr9jNBNKzZhgv4EI+vvP6BohEFBHs7BsJMeDvvkQ==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-support-verification/-/agon-support-verification-1.0.0.tgz"
       },
       "node_modules/@kernlang/agon-support-worktree": {
@@ -2057,7 +2060,7 @@
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=1.0.0 <2"
         },
-        "integrity": "sha512-LpEUBhU4wG+WsCAqjOFd8ly6meTqPFX3Epr0QXWVtQFE8hV5WXKTXk31nVbC/S8UX2nRUtNo/PbkaP64F+MJDw==",
+        "integrity": "sha512-6muncy/EGYj4nW7nOQCv6zTHfoyqJniZZ3E0yicR60Is+ESFksjYl6SIpnA5A20m7ymujsKxETn8yep4pO4lVg==",
         "resolved": "https://registry.npmjs.org/@kernlang/agon-support-worktree/-/agon-support-worktree-1.0.0.tgz"
       },
       "node_modules/@kernlang/protocol": {

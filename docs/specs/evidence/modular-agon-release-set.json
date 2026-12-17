@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "packageCount": 49,
   "artifactCount": 51,
-  "dependencyEdgeCount": 163,
+  "dependencyEdgeCount": 164,
   "launcher": {
     "id": "@kernlang/agon",
     "version": "1.0.0",
@@ -247,8 +247,8 @@
         "range": "^19.2.0"
       }
     ],
-    "packedBytes": 1576938,
-    "unpackedBytes": 7319540,
+    "packedBytes": 1578729,
+    "unpackedBytes": 7326916,
     "fileCount": 144,
     "files": [
       {
@@ -260,11 +260,11 @@
         "size": 51
       },
       {
-        "path": "dist/app-NASM3Y2U.js",
+        "path": "dist/app-DUZKIQPW.js",
         "size": 383839
       },
       {
-        "path": "dist/app-NASM3Y2U.js.map",
+        "path": "dist/app-DUZKIQPW.js.map",
         "size": 256938
       },
       {
@@ -308,12 +308,28 @@
         "size": 51
       },
       {
-        "path": "dist/chunk-3JWW7BK3.js",
-        "size": 46752
+        "path": "dist/chunk-3SFKRCJV.js",
+        "size": 14986
       },
       {
-        "path": "dist/chunk-3JWW7BK3.js.map",
-        "size": 28851
+        "path": "dist/chunk-3SFKRCJV.js.map",
+        "size": 9394
+      },
+      {
+        "path": "dist/chunk-4C63YPXH.js",
+        "size": 24322
+      },
+      {
+        "path": "dist/chunk-4C63YPXH.js.map",
+        "size": 15137
+      },
+      {
+        "path": "dist/chunk-6V5TM2EL.js",
+        "size": 828527
+      },
+      {
+        "path": "dist/chunk-6V5TM2EL.js.map",
+        "size": 496596
       },
       {
         "path": "dist/chunk-AIMUU52B.js",
@@ -356,6 +372,30 @@
         "size": 51545
       },
       {
+        "path": "dist/chunk-EYLEKRD7.js",
+        "size": 111472
+      },
+      {
+        "path": "dist/chunk-EYLEKRD7.js.map",
+        "size": 74423
+      },
+      {
+        "path": "dist/chunk-FNXPME7C.js",
+        "size": 35957
+      },
+      {
+        "path": "dist/chunk-FNXPME7C.js.map",
+        "size": 23370
+      },
+      {
+        "path": "dist/chunk-FT4VTRBN.js",
+        "size": 2574
+      },
+      {
+        "path": "dist/chunk-FT4VTRBN.js.map",
+        "size": 1366
+      },
+      {
         "path": "dist/chunk-G6STHHRI.js",
         "size": 55316
       },
@@ -388,6 +428,14 @@
         "size": 475
       },
       {
+        "path": "dist/chunk-J2TQP2OP.js",
+        "size": 46752
+      },
+      {
+        "path": "dist/chunk-J2TQP2OP.js.map",
+        "size": 28851
+      },
+      {
         "path": "dist/chunk-J5VPET4G.js",
         "size": 25465
       },
@@ -396,20 +444,36 @@
         "size": 16640
       },
       {
-        "path": "dist/chunk-KIFYJ5NF.js",
+        "path": "dist/chunk-K4KIBXE4.js",
         "size": 105025
       },
       {
-        "path": "dist/chunk-KIFYJ5NF.js.map",
+        "path": "dist/chunk-K4KIBXE4.js.map",
         "size": 58399
       },
       {
-        "path": "dist/chunk-KKV5KYXC.js",
-        "size": 302802
+        "path": "dist/chunk-KYGUEVY5.js",
+        "size": 15247
       },
       {
-        "path": "dist/chunk-KKV5KYXC.js.map",
-        "size": 196853
+        "path": "dist/chunk-KYGUEVY5.js.map",
+        "size": 8786
+      },
+      {
+        "path": "dist/chunk-KYYCKUEA.js",
+        "size": 171564
+      },
+      {
+        "path": "dist/chunk-KYYCKUEA.js.map",
+        "size": 101676
+      },
+      {
+        "path": "dist/chunk-LF6JGY7F.js",
+        "size": 303605
+      },
+      {
+        "path": "dist/chunk-LF6JGY7F.js.map",
+        "size": 197427
       },
       {
         "path": "dist/chunk-LRUN32H4.js",
@@ -420,12 +484,12 @@
         "size": 10167
       },
       {
-        "path": "dist/chunk-NEOPDKKB.js",
-        "size": 58756
+        "path": "dist/chunk-N5ITGHBH.js",
+        "size": 26113
       },
       {
-        "path": "dist/chunk-NEOPDKKB.js.map",
-        "size": 33572
+        "path": "dist/chunk-N5ITGHBH.js.map",
+        "size": 16366
       },
       {
         "path": "dist/chunk-NUONYFBR.js",
@@ -436,44 +500,12 @@
         "size": 10118
       },
       {
-        "path": "dist/chunk-OH3HU2EN.js",
-        "size": 827990
-      },
-      {
-        "path": "dist/chunk-OH3HU2EN.js.map",
-        "size": 496244
-      },
-      {
-        "path": "dist/chunk-OUIA7WAB.js",
-        "size": 24126
-      },
-      {
-        "path": "dist/chunk-OUIA7WAB.js.map",
-        "size": 15022
-      },
-      {
         "path": "dist/chunk-P5AQDCKT.js",
         "size": 161628
       },
       {
         "path": "dist/chunk-P5AQDCKT.js.map",
         "size": 95444
-      },
-      {
-        "path": "dist/chunk-PIOD6YVR.js",
-        "size": 15228
-      },
-      {
-        "path": "dist/chunk-PIOD6YVR.js.map",
-        "size": 9984
-      },
-      {
-        "path": "dist/chunk-PPDEEWOD.js",
-        "size": 15247
-      },
-      {
-        "path": "dist/chunk-PPDEEWOD.js.map",
-        "size": 8786
       },
       {
         "path": "dist/chunk-QBSUTLTV.js",
@@ -484,12 +516,12 @@
         "size": 96819
       },
       {
-        "path": "dist/chunk-QIVTRQVM.js",
-        "size": 110589
+        "path": "dist/chunk-RHEVXZB3.js",
+        "size": 54194
       },
       {
-        "path": "dist/chunk-QIVTRQVM.js.map",
-        "size": 73941
+        "path": "dist/chunk-RHEVXZB3.js.map",
+        "size": 31823
       },
       {
         "path": "dist/chunk-RIWO7QOE.js",
@@ -500,6 +532,14 @@
         "size": 100403
       },
       {
+        "path": "dist/chunk-RTAE5ZUP.js",
+        "size": 21076
+      },
+      {
+        "path": "dist/chunk-RTAE5ZUP.js.map",
+        "size": 14380
+      },
+      {
         "path": "dist/chunk-RYB6FVPK.js",
         "size": 4793
       },
@@ -508,28 +548,12 @@
         "size": 2830
       },
       {
-        "path": "dist/chunk-S4UD55EH.js",
-        "size": 21076
+        "path": "dist/chunk-SMSD2A52.js",
+        "size": 58756
       },
       {
-        "path": "dist/chunk-S4UD55EH.js.map",
-        "size": 14380
-      },
-      {
-        "path": "dist/chunk-SMG3B4ZG.js",
-        "size": 170655
-      },
-      {
-        "path": "dist/chunk-SMG3B4ZG.js.map",
-        "size": 101215
-      },
-      {
-        "path": "dist/chunk-T5SLSOPL.js",
-        "size": 35957
-      },
-      {
-        "path": "dist/chunk-T5SLSOPL.js.map",
-        "size": 23370
+        "path": "dist/chunk-SMSD2A52.js.map",
+        "size": 33572
       },
       {
         "path": "dist/chunk-TEFXOBLO.js",
@@ -548,43 +572,19 @@
         "size": 472209
       },
       {
-        "path": "dist/chunk-V7ISUNRZ.js",
-        "size": 14986
+        "path": "dist/chunk-UBC7NCV6.js",
+        "size": 15228
       },
       {
-        "path": "dist/chunk-V7ISUNRZ.js.map",
-        "size": 9394
+        "path": "dist/chunk-UBC7NCV6.js.map",
+        "size": 9984
       },
       {
-        "path": "dist/chunk-XOPIRXNA.js",
-        "size": 54176
-      },
-      {
-        "path": "dist/chunk-XOPIRXNA.js.map",
-        "size": 31808
-      },
-      {
-        "path": "dist/chunk-YK5UGLIA.js",
-        "size": 25110
-      },
-      {
-        "path": "dist/chunk-YK5UGLIA.js.map",
-        "size": 15606
-      },
-      {
-        "path": "dist/chunk-ZKXH22FN.js",
-        "size": 2574
-      },
-      {
-        "path": "dist/chunk-ZKXH22FN.js.map",
-        "size": 1366
-      },
-      {
-        "path": "dist/cli-host-5QXLXS4A.js",
+        "path": "dist/cli-host-K57P2NC3.js",
         "size": 1565
       },
       {
-        "path": "dist/cli-host-5QXLXS4A.js.map",
+        "path": "dist/cli-host-K57P2NC3.js.map",
         "size": 813
       },
       {
@@ -596,11 +596,11 @@
         "size": 1697
       },
       {
-        "path": "dist/daemon-E42N7M5Z.js",
+        "path": "dist/daemon-TLTW47RY.js",
         "size": 1196
       },
       {
-        "path": "dist/daemon-E42N7M5Z.js.map",
+        "path": "dist/daemon-TLTW47RY.js.map",
         "size": 51
       },
       {
@@ -610,6 +610,14 @@
       {
         "path": "dist/dispatch-IPS7SH4A.js.map",
         "size": 14734
+      },
+      {
+        "path": "dist/dist-6VC5DOU6.js",
+        "size": 1848
+      },
+      {
+        "path": "dist/dist-6VC5DOU6.js.map",
+        "size": 51
       },
       {
         "path": "dist/dist-72KTFEHJ.js",
@@ -628,14 +636,6 @@
         "size": 51
       },
       {
-        "path": "dist/dist-F4QW4NXB.js",
-        "size": 1848
-      },
-      {
-        "path": "dist/dist-F4QW4NXB.js.map",
-        "size": 51
-      },
-      {
         "path": "dist/dist-JCFURNBO.js",
         "size": 2204
       },
@@ -644,11 +644,11 @@
         "size": 51
       },
       {
-        "path": "dist/doctor-5T5ZNILK.js",
+        "path": "dist/doctor-DTM2KHZP.js",
         "size": 1258
       },
       {
-        "path": "dist/doctor-5T5ZNILK.js.map",
+        "path": "dist/doctor-DTM2KHZP.js.map",
         "size": 51
       },
       {
@@ -660,14 +660,6 @@
         "size": 4260
       },
       {
-        "path": "dist/first-party-services-4VZRVXSY.js",
-        "size": 52529
-      },
-      {
-        "path": "dist/first-party-services-4VZRVXSY.js.map",
-        "size": 31666
-      },
-      {
         "path": "dist/first-party-services-66PHHFTZ.js",
         "size": 14745
       },
@@ -676,11 +668,19 @@
         "size": 8611
       },
       {
-        "path": "dist/forge-PH6HPUGR.js",
+        "path": "dist/first-party-services-H5WH5GVH.js",
+        "size": 52529
+      },
+      {
+        "path": "dist/first-party-services-H5WH5GVH.js.map",
+        "size": 31666
+      },
+      {
+        "path": "dist/forge-2IMCXIBJ.js",
         "size": 1447
       },
       {
-        "path": "dist/forge-PH6HPUGR.js.map",
+        "path": "dist/forge-2IMCXIBJ.js.map",
         "size": 51
       },
       {
@@ -692,19 +692,19 @@
         "size": 4203
       },
       {
-        "path": "dist/intent-skills-KG2QWT6B.js",
+        "path": "dist/intent-skills-TNSH2QUS.js",
         "size": 981
       },
       {
-        "path": "dist/intent-skills-KG2QWT6B.js.map",
+        "path": "dist/intent-skills-TNSH2QUS.js.map",
         "size": 51
       },
       {
-        "path": "dist/lazy-commands-STKUKQFX.js",
+        "path": "dist/lazy-commands-WUNBLI6A.js",
         "size": 433
       },
       {
-        "path": "dist/lazy-commands-STKUKQFX.js.map",
+        "path": "dist/lazy-commands-WUNBLI6A.js.map",
         "size": 51
       },
       {
@@ -724,11 +724,11 @@
         "size": 153
       },
       {
-        "path": "dist/mod-BRNWAMYA.js",
+        "path": "dist/mod-5EAZYQIV.js",
         "size": 42651
       },
       {
-        "path": "dist/mod-BRNWAMYA.js.map",
+        "path": "dist/mod-5EAZYQIV.js.map",
         "size": 25577
       },
       {
@@ -748,11 +748,11 @@
         "size": 3696
       },
       {
-        "path": "dist/plan-mode-SE6JHRIN.js",
+        "path": "dist/plan-mode-TBEHXGAQ.js",
         "size": 815
       },
       {
-        "path": "dist/plan-mode-SE6JHRIN.js.map",
+        "path": "dist/plan-mode-TBEHXGAQ.js.map",
         "size": 51
       },
       {
@@ -765,14 +765,14 @@
       },
       {
         "path": "dist/release-channel.json",
-        "size": 131239
+        "size": 131373
       },
       {
-        "path": "dist/setup-RWGG7KM7.js",
+        "path": "dist/setup-JX6KPZ5A.js",
         "size": 285
       },
       {
-        "path": "dist/setup-RWGG7KM7.js.map",
+        "path": "dist/setup-JX6KPZ5A.js.map",
         "size": 51
       },
       {
@@ -788,19 +788,19 @@
         "size": 526253
       },
       {
-        "path": "dist/surface-authority-runtime-JPUMYKVY.js",
+        "path": "dist/surface-authority-runtime-XHIYB426.js",
         "size": 1169
       },
       {
-        "path": "dist/surface-authority-runtime-JPUMYKVY.js.map",
+        "path": "dist/surface-authority-runtime-XHIYB426.js.map",
         "size": 51
       },
       {
-        "path": "dist/update-4JEIE7LV.js",
+        "path": "dist/update-WRU3ZTC4.js",
         "size": 3094
       },
       {
-        "path": "dist/update-4JEIE7LV.js.map",
+        "path": "dist/update-WRU3ZTC4.js.map",
         "size": 1447
       },
       {
@@ -825,13 +825,13 @@
       },
       {
         "path": "release-channel.json",
-        "size": 131239
+        "size": 131373
       }
     ],
-    "payloadHash": "sha256:38628a9be29e795d5e29912ead43631fe3cab1344ae4eb64273491675d55a9e0",
-    "integrity": "sha512-OGMZljqbUy3i7csW8KzdS++6qoK7UdmsIr+xR74Ux/9nPpDxfsb1a/LG9mSHsXQYqYxFVvzopxi447qYUPo22A==",
-    "shasum": "cd7897a6a3a470b18c016f759a7d8ae3960a49b0",
-    "tarballHash": "sha256:f7521d3d5c3f39f5cf09f3c321a44a5340a7cb9c873a665ecd36ee8be51000ae",
+    "payloadHash": "sha256:672d4cd3211dba2de63a507a9c450a3cf693ad65eef7d382ddbe28fe824bfd59",
+    "integrity": "sha512-6rdcOwz7T2hk59yYuX1riXHAunGnsRHoPhhs3cPGey4c1dt+yBCdWg4vWitTwuYGJQRwupvT7yQBVWvzLyus+Q==",
+    "shasum": "35396d4e17eb67effe090d6f6e46c09ceaf3b076",
+    "tarballHash": "sha256:a49ace8ee31b1522710fac82c41695f30314a4b9898d9aa811251f45ba7879d1",
     "packageJsonHash": "sha256:a1c858b4e4003712904edefb9e277a1eaa6a6baf5b9a9ea8649a2ca51ac24bf1"
   },
   "packages": [
@@ -846,8 +846,8 @@
         "@kernlang/agon-mod-api"
       ],
       "peerDependencies": {},
-      "packedBytes": 197714,
-      "unpackedBytes": 1606660,
+      "packedBytes": 197707,
+      "unpackedBytes": 1607048,
       "fileCount": 78,
       "files": [
         {
@@ -956,7 +956,7 @@
         },
         {
           "path": "dist/generated/first-party-package-graph.d.ts",
-          "size": 39836
+          "size": 40038
         },
         {
           "path": "dist/generated/first-party-surface-catalog.d.ts",
@@ -1008,7 +1008,7 @@
         },
         {
           "path": "dist/index.js",
-          "size": 1051376
+          "size": 1051562
         },
         {
           "path": "dist/json-schema-input.d.ts",
@@ -1163,10 +1163,10 @@
           "size": 709
         }
       ],
-      "payloadHash": "sha256:fc9b656ca2b60b17610c01861b8efca86d318b0e275d3a1d7e246291df710588",
-      "integrity": "sha512-LvUawrp8hFLWxo8iRRRixWlFDVxmv4s4v4rIWyuLC1KC6+HhJvDteLj2VjP4sF2E9jcwecVpX+XYtuqGvtgkiw==",
-      "shasum": "4293d32c76ffac44c1613d3261a01872961f0960",
-      "tarballHash": "sha256:f24465e610351767dd813dd3d7ae80ae656468424bd7598dc1a86464f915d377",
+      "payloadHash": "sha256:825f4abf22816bd8242cb4fb6366b2bf738c05f775d0ad7127500d276fa40a90",
+      "integrity": "sha512-lBYsCOCo0SykWebNqv4j1XJSTaFpIW6mSIdTfttnxLT2CroRsgMgBt2nvekOtUV/OJRUOJeTkWRA8+4kC9H7Uw==",
+      "shasum": "0106d474d6423f9d9067709160b822b2b8ca49cc",
+      "tarballHash": "sha256:2cf111e51032eee4903a7cedfffd4e15860b599c1dc28b3b8c36590245df9c56",
       "packageJsonHash": "sha256:9ee85c1b0a5350661d5d135524b31ac05261d6108e6707a1745a1302aaaef56b",
       "manifestHash": "sha256:9ee85c1b0a5350661d5d135524b31ac05261d6108e6707a1745a1302aaaef56b"
     },
@@ -1739,8 +1739,8 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 44937,
-      "unpackedBytes": 143571,
+      "packedBytes": 45619,
+      "unpackedBytes": 145258,
       "fileCount": 24,
       "files": [
         {
@@ -1749,7 +1749,7 @@
         },
         {
           "path": "dist/engine-policy.d.ts",
-          "size": 1524
+          "size": 1717
         },
         {
           "path": "dist/explicit-approval.d.ts",
@@ -1777,7 +1777,7 @@
         },
         {
           "path": "dist/index.js",
-          "size": 72411
+          "size": 73865
         },
         {
           "path": "dist/information-gain.d.ts",
@@ -1813,7 +1813,7 @@
         },
         {
           "path": "dist/review-target.d.ts",
-          "size": 2677
+          "size": 2717
         },
         {
           "path": "dist/secret-redaction.d.ts",
@@ -1840,10 +1840,10 @@
           "size": 12905
         }
       ],
-      "payloadHash": "sha256:a3b684b120d64c76ffd04d73ec4ee94200ece919bb35687cad0b67741b9a90cc",
-      "integrity": "sha512-IYMNRx80ZkcMAhTAjmgo2CRjBxe1+RsGNKOfypBmQ1oAeAGJibEGHks9YE3yZ2HJsEwrmCaDotwP6uBzJjE5/Q==",
-      "shasum": "8c38fe5a6bc7c4c27edd5b6c4c98b3dace3fe514",
-      "tarballHash": "sha256:905fd5ac8a84b7b87126bcff980c4c2632bf356dfdf0c3d5b08e1526fb5ca885",
+      "payloadHash": "sha256:86c7f6edcf3d514351a165854ccd05b41d95e9c76daea6a62b4e7c6c7aa7092d",
+      "integrity": "sha512-kEqgdLXwDvBzxmjMB9698hQm8m3dVb2ofGfb6HhgQ+yuyZRr9jNBNKzZhgv4EI+vvP6BohEFBHs7BsJMeDvvkQ==",
+      "shasum": "26685d0502bfd486e933700dfd66391141eda670",
+      "tarballHash": "sha256:06f4f53b79c88e8fd8f98cf79aacaefb4e6de90b1009a4598805af30013f6dfc",
       "packageJsonHash": "sha256:7425501ef9e93c65a0b4497e52c448126d5b013a2470a7f1462ccecce0119502",
       "manifestHash": "sha256:7425501ef9e93c65a0b4497e52c448126d5b013a2470a7f1462ccecce0119502"
     },
@@ -1862,8 +1862,8 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=1.0.0 <2"
       },
-      "packedBytes": 72822,
-      "unpackedBytes": 260971,
+      "packedBytes": 72963,
+      "unpackedBytes": 261579,
       "fileCount": 43,
       "files": [
         {
@@ -1904,7 +1904,7 @@
         },
         {
           "path": "dist/index.js",
-          "size": 196236
+          "size": 196499
         },
         {
           "path": "dist/locked-program.d.ts",
@@ -2008,7 +2008,7 @@
         },
         {
           "path": "dist/semantic-engines.d.ts",
-          "size": 516
+          "size": 861
         },
         {
           "path": "dist/shell-quote.d.ts",
@@ -2039,10 +2039,10 @@
           "size": 814
         }
       ],
-      "payloadHash": "sha256:e9bbb13a83bdb531685057c95470f6f604384c5d394f77ad08a9128d1e34cce1",
-      "integrity": "sha512-LpEUBhU4wG+WsCAqjOFd8ly6meTqPFX3Epr0QXWVtQFE8hV5WXKTXk31nVbC/S8UX2nRUtNo/PbkaP64F+MJDw==",
-      "shasum": "7fee8061b4392fe7f8475726ddd71fc5c53944d6",
-      "tarballHash": "sha256:b4aef8e2d2ce6a6eb76fe6fce537e4285770813b28793b6838e34593a9e51e23",
+      "payloadHash": "sha256:9b9314b27822998715f294208cb7701aff1194eac4dbe343845c7fe7ed6b5abc",
+      "integrity": "sha512-6muncy/EGYj4nW7nOQCv6zTHfoyqJniZZ3E0yicR60Is+ESFksjYl6SIpnA5A20m7ymujsKxETn8yep4pO4lVg==",
+      "shasum": "e67688699a7d8a49a665fe658d4c0438c95d08e5",
+      "tarballHash": "sha256:698b7e19782350b4988dedeae5dbf859e6758d7231270d138177537df3ad4572",
       "packageJsonHash": "sha256:aadf423ed0b93fd854f3c33c6018b948455a2c863cf6f703844df2b518df9386",
       "manifestHash": "sha256:aadf423ed0b93fd854f3c33c6018b948455a2c863cf6f703844df2b518df9386"
     },
@@ -3424,8 +3424,8 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 41494,
-      "unpackedBytes": 156389,
+      "packedBytes": 41780,
+      "unpackedBytes": 157309,
       "fileCount": 22,
       "files": [
         {
@@ -3454,7 +3454,7 @@
         },
         {
           "path": "dist/implementation.d.ts",
-          "size": 733
+          "size": 770
         },
         {
           "path": "dist/index.d.ts",
@@ -3462,7 +3462,7 @@
         },
         {
           "path": "dist/index.js",
-          "size": 120193
+          "size": 121076
         },
         {
           "path": "dist/panel.d.ts",
@@ -3517,10 +3517,10 @@
           "size": 844
         }
       ],
-      "payloadHash": "sha256:5941bbe89fe398c9ceb78bf37e9761b32dbaa70b624a58d4413060c8d28fa520",
-      "integrity": "sha512-7+l8x0vOIArEn4F2lMbrWw0dwN9t5Xr55uj3029/zRXgj4NyAfvfOAOFNRmxi+m1dXq5psbk+Gi2EVqb/+Pb2w==",
-      "shasum": "4f72305ff3768d1d5dffcafdfdef4a650cd55f96",
-      "tarballHash": "sha256:ff3ee3eef49878bc82c6003d5f6517d1dd4f84ab195b02ea5175765d58d38aa6",
+      "payloadHash": "sha256:c654b12895b58f83ffb536bdc209108c484b6bc32b44e8a7d84abb7d5cb45bee",
+      "integrity": "sha512-WgEqc2pPWJYAmu/7g5fFN03Tk6GCVyw/2TjnKA4vrs3SODkHEsG78BarLvB5dC16fnssLVPI7GvfadoILm3uIQ==",
+      "shasum": "8f023c5eba3990b419fd9cb4061f5710824a1f1f",
+      "tarballHash": "sha256:e9bb3ad5d0639013c923c599d19f3cc7bfd9c0f985d751d816b0eb8ec94d3853",
       "packageJsonHash": "sha256:07a0b39945a33e5dd78fa5309a94da0a3684f649f0ee06c8eb8fbd6c2c11e296",
       "manifestHash": "sha256:9e9c8018dbbe35a3429eb74e7ba0ac73aa87932c88dd85288f77aeb740904f91"
     },
@@ -3598,7 +3598,8 @@
         "agon.agent",
         "agon.api",
         "agon.engine-runtime",
-        "agon.review"
+        "agon.review",
+        "agon.verification"
       ],
       "directory": "packages/mod-pipeline-delivery",
       "version": "1.0.0",
@@ -3607,18 +3608,19 @@
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
         "@kernlang/agon-mod-agent",
-        "@kernlang/agon-mod-review"
+        "@kernlang/agon-mod-review",
+        "@kernlang/agon-support-verification"
       ],
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 5479,
-      "unpackedBytes": 20499,
+      "packedBytes": 6233,
+      "unpackedBytes": 23071,
       "fileCount": 8,
       "files": [
         {
           "path": "agon.mod.json",
-          "size": 2767
+          "size": 2848
         },
         {
           "path": "dist/implementation.d.ts",
@@ -3630,7 +3632,7 @@
         },
         {
           "path": "dist/index.js",
-          "size": 9693
+          "size": 12132
         },
         {
           "path": "LICENSE",
@@ -3642,19 +3644,19 @@
         },
         {
           "path": "package.json",
-          "size": 1030
+          "size": 1082
         },
         {
           "path": "schemas/config.schema.json",
           "size": 240
         }
       ],
-      "payloadHash": "sha256:4979dabdb04ad81fa5f02da85ee545db343d1e0406568d012e3395de26a6baf0",
-      "integrity": "sha512-43qw+gxq/spf1GMHKtpf0Mn7BaUXXzE+pzWWqVtTYaPohLyy/NfOJIymi3CN3J5Wo+UyspH1FBl3GcZAZNWqVw==",
-      "shasum": "84174b93c2ef6312e5a4346319d093d99992305b",
-      "tarballHash": "sha256:d32251df827307a78519b0bb4648ff21f343164b22b770fddcdaafea91a0d4d3",
-      "packageJsonHash": "sha256:70912f480ea6002631be55ba432b2742049af55005a95ee39ad235a1b478cdcb",
-      "manifestHash": "sha256:a9e2157b100f5ebb4d91b0aa6ce0ee91dbe4273c0f8bc32253c2e75dea86c37a"
+      "payloadHash": "sha256:2d777eab60906f0167c02bde60b3c17fb51f263eadc7823ec340fecb01e2d79c",
+      "integrity": "sha512-V1++G0W2n6E1xiE4wrgSZ2s/1auRu5k0qPG0hIBEiDY0MkOIHmj6aXRdYZaWJHNrL9dOkux26yMBXkowKAgwPA==",
+      "shasum": "c782a27b0b54cf1e821e348c8d12bd8b1bdc3229",
+      "tarballHash": "sha256:af836d500bbe5bcd9103de25a09b8ff27a33fd4f9fe35015ca19a350f8723e60",
+      "packageJsonHash": "sha256:baa1288523c66849bea26775f95e79d3676ec77af89c24b3545efe8a8a361e42",
+      "manifestHash": "sha256:ef0c2f00633e6a666ffe8effe760e460e27a1af5649a173863e671986670fdfd"
     },
     {
       "id": "@kernlang/agon-mod-agent",
@@ -3772,8 +3774,8 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 54369,
-      "unpackedBytes": 212324,
+      "packedBytes": 54661,
+      "unpackedBytes": 213284,
       "fileCount": 24,
       "files": [
         {
@@ -3794,7 +3796,7 @@
         },
         {
           "path": "dist/engine-policy.d.ts",
-          "size": 664
+          "size": 715
         },
         {
           "path": "dist/host.d.ts",
@@ -3810,7 +3812,7 @@
         },
         {
           "path": "dist/index.js",
-          "size": 163399
+          "size": 164308
         },
         {
           "path": "dist/journal-types.d.ts",
@@ -3873,10 +3875,10 @@
           "size": 214
         }
       ],
-      "payloadHash": "sha256:85bac1a7a9d65cd82c607ac598dfd06ba851032084c0d45d2e164c8dea0e8996",
-      "integrity": "sha512-R7LtMmmFhkKvbObzymWf0Qe7U8m7hWc+5ad8g2kH54pbcYFrixYTIli9+AQ266h30HgODftsZaoH7ioe1M+USw==",
-      "shasum": "289b2e6d05316af893b096aa95500900ca0c3103",
-      "tarballHash": "sha256:eac1ff626ee66e0bf7d668d1ea4d7ea13cc956d5cdd9bccc93469b300588ddb5",
+      "payloadHash": "sha256:d262a8007874ef2cdf0ac910f99950d212bdb782f1cd65eef10532a40463e077",
+      "integrity": "sha512-drstnmX2X9o8/p1CuKLB231bVMcLhloP8+u0g74Yen7byGrHsvF72vNiQbIwdf5thnw/dLeAIAZXAZ/x8XgFYw==",
+      "shasum": "ec9a4a4efebec2ab495e6c0be43a23ea45054981",
+      "tarballHash": "sha256:b790dc3920bdb9026488b9b5339c0577d33791176de450bc93994ca3a33e9796",
       "packageJsonHash": "sha256:7aa3c35ae4c65e3ed7e2b016c40c4406fd3c7cc1cd150502896ca3417fa4c307",
       "manifestHash": "sha256:8c113b8a44d42a8652f5770fc33a64e8bf2b963b57fd4b8215b1c7647d8a4c6b"
     },
@@ -4368,8 +4370,8 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 17537,
-      "unpackedBytes": 58229,
+      "packedBytes": 17674,
+      "unpackedBytes": 58765,
       "fileCount": 11,
       "files": [
         {
@@ -4386,7 +4388,7 @@
         },
         {
           "path": "dist/index.js",
-          "size": 38489
+          "size": 39025
         },
         {
           "path": "dist/legacy-workflow.d.ts",
@@ -4417,10 +4419,10 @@
           "size": 382
         }
       ],
-      "payloadHash": "sha256:63ff364c07b1d663304571c2fe71c3452f765c83662ccf3dcb90ef1f8b4f85f7",
-      "integrity": "sha512-U7YRbeqwZRJqhoop1SwVEwVEJJxdvmm8VNSzeVLVU6CU8fwrhr9QcX/30tw3CC0AiEnon8bkgrcRjxeLR4M8mA==",
-      "shasum": "d01fbe45d19825608f1d84cd59ba0849a21c8e36",
-      "tarballHash": "sha256:483ac87d0ce92612b94f334a0fbe26922c53470aba35c23e6fe72437bfbe196d",
+      "payloadHash": "sha256:ad322fac9de8980430e91bdce01e9b862431dbcb1bbad7171ffa85cc04763dea",
+      "integrity": "sha512-wgOgxEr6S/xC7RKdcG+HaHYzHxW9DNKfRA2L9Gtij8ynGBGx/6m45ONnsxUsd8Al0gpXQTsgFnPajYUpQTBCbw==",
+      "shasum": "75c4378718303a8d237e50d1d3c9d1ddfda6c000",
+      "tarballHash": "sha256:e18d918bb9b9dee491d2ac3aef875ba417183ffa2deb9189a3fa150e8ead0c42",
       "packageJsonHash": "sha256:d2fb54078a3b90e96e900570905bac422cf0981deaa1050bf1edf052aa44e919",
       "manifestHash": "sha256:ac415b59c0062f2fb54755dc4b87c4f0d438698b1a40d6c4ba905996271d6976"
     },
@@ -5597,8 +5599,8 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 91231,
-      "unpackedBytes": 309410,
+      "packedBytes": 91243,
+      "unpackedBytes": 309438,
       "fileCount": 59,
       "files": [
         {
@@ -5643,7 +5645,7 @@
         },
         {
           "path": "dist/engine-policy.d.ts",
-          "size": 349
+          "size": 361
         },
         {
           "path": "dist/engines.d.ts",
@@ -5703,7 +5705,7 @@
         },
         {
           "path": "dist/index.js",
-          "size": 233537
+          "size": 233553
         },
         {
           "path": "dist/inputs.d.ts",
@@ -5838,10 +5840,10 @@
           "size": 216
         }
       ],
-      "payloadHash": "sha256:3cd3e2c56aaeb99a77483d499404a78c41ff74d181afb672de4a816798e094f8",
-      "integrity": "sha512-4H4KG3ITazvNzbCKg/Jd4X+EtRzwYHlQNslQXRGPHXzXzqzP6HRK65SkDD2TcO1iX6P8wzQYL2Geq45Gt8TDqQ==",
-      "shasum": "a79e89ec1f88419383e9c7b13e57afa370e97549",
-      "tarballHash": "sha256:3d03903eb314d59979be8ca8df51a8b962e6541c9f0efc7f17a566ef6f1c0831",
+      "payloadHash": "sha256:a7bade30be406ff605bf2cd2fa934679b9be9ed453445e0714149a5668a32d42",
+      "integrity": "sha512-HN2uTVfDDuXgDkNc1CI0rnYKpXvFDwnX529dJ1CGS4LQYdBxXdPqzZbFUTmPxCPJ61714hbBHnivcgCGoDCeSw==",
+      "shasum": "4d06d58acdc9254795bfed39ce6c7346eb6cc882",
+      "tarballHash": "sha256:1364dc93697bfcadc26ce9d335abcb12fa01e60311f243d6fcfc77fabafe0240",
       "packageJsonHash": "sha256:096fbe42cedd8cb930e1963a84d22690c74fcc3b4afc7a033b1b331889b09954",
       "manifestHash": "sha256:8073eaadc7fe09457fe8e72214076f50667c0ff431fbcaa01a756066d5e5d5bd"
     }

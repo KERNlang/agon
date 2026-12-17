@@ -14,7 +14,7 @@ const SUPPORTED: readonly LanguageSupport[] = [JS_SUPPORT, PYTHON_SUPPORT, GO_SU
 /** A file type that is missing here is reported as not tested, which is the safe mistake. */
 const NOT_CODE = new Set([
   '.md', '.mdx', '.txt', '.rst', '.adoc', '.json', '.jsonc', '.json5', '.jsonl', '.ndjson', '.yaml', '.yml', '.toml', '.ini', '.cfg', '.conf', '.env',
-  '.properties', '.plist', '.csproj', '.sln', '.slnx', '.props', '.targets', '.resx', '.editorconfig', '.xml', '.csv', '.tsv', '.log', '.lock', '.sum', '.mod', '.map', '.snap', '.patch', '.diff',
+  '.properties', '.plist', '.csproj', '.config', '.sln', '.slnx', '.props', '.targets', '.resx', '.editorconfig', '.xml', '.csv', '.tsv', '.log', '.lock', '.sum', '.mod', '.map', '.snap', '.patch', '.diff',
   '.css', '.scss', '.less', '.html', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.pdf', '.woff', '.woff2', '.ttf',
 ]);
 const DECLARATIONS = /\.d\.[cm]?ts$|(^|\/)node_modules\//;

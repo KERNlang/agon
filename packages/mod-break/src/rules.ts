@@ -115,7 +115,7 @@ function parseDriverSteps(values: readonly unknown[]): Pick<Rule, 'steps' | 'uns
   return { steps, ...unsupported.length > 0 ? { unsupported: `the fixed set of inputs is too small for this rule: ${unsupported.join('; ')}` } : {} };
 }
 
-const IMPORT = /^(?:[A-Za-z_]\w* )?[\w./@~-]+$|^(?:use )?[\w:]+(?:::(?:\*|\{[\w:, ]+\}))?(?: as \w+)?;?$|^(?:using )?(?:static )?[\w.]+;?$|^(?:using )?\w+ ?= ?[\w.<>, ]+;?$/;
+const IMPORT = /^(?:[A-Za-z_]\w* )?[\w./@~-]+$|^(?:use )?[\w:#]+(?:::(?:\*|\{[\w:#*, {}]+\}))?(?: as \w+)?;?$|^(?:(?:global )?using )?(?:static )?[\w.:]+;?$|^(?:(?:global )?using )?\w+ ?= ?[\w.:<>,?[\] ]+;?$/;
 
 function parseDriverParts(fields: Fields): Pick<Rule, 'imports' | 'declarations'> {
   const imports = fields.imports ?? [];

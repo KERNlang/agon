@@ -1,4 +1,4 @@
-import { closeSync, constants, copyFileSync, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, sep } from 'node:path';
 
@@ -7,10 +7,11 @@ import type { SandboxRunResult } from '@kernlang/agon-support-worktree';
 
 import type { BuildCopy } from './build-copy.js';
 import type { SourceTree } from './bundle.js';
-import { readContainedText } from './contained-read.js';
+import { readContainedText, readMade } from './contained-read.js';
 import { COMPILER, COMPILER_FILE, escaped, FRIEND, FRIEND_FILE, KEY, KEY_FILE, leftOut, PROPS, PROPS_FILE, RULE_PROGRAM, TARGETS, TARGETS_FILE } from './csharp-project.js';
+import { bestLibraries } from './csharp-toolchain.js';
 import type { Dotnet, DotnetSdk, Platform } from './csharp-toolchain.js';
-import { nextBoxName, OutOfTime, STOP_REASONS } from './execute.js';
+import { MAX_BUILD_OUTPUT_BYTES, nextBoxName, OutOfTime, STOP_REASONS } from './execute.js';
 import type { Runner } from './execute.js';
 import type { Program } from './language.js';
 
@@ -64,7 +65,7 @@ async function runDotnet(dotnet: Dotnet, runner: Runner, args: readonly string[]
       ...DOTNET_ENV, DOTNET_ROOT: dotnet.root, DOTNET_CLI_HOME: join(boxDir, 'home'), DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1', DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false',
       DOTNET_ADD_GLOBAL_TOOLS_TO_PATH: 'false', MSBUILDDISABLENODEREUSE: '1', ...packages ? { NUGET_PACKAGES: packages } : {},
     },
-  }, { timeoutMs: Math.min(remaining, runner.processMs * BUILD_TIME_FACTOR), memoryMb: Math.max(runner.memoryMb, BUILD_MEMORY_MB), signal: runner.signal });
+  }, { timeoutMs: Math.min(remaining, runner.processMs * BUILD_TIME_FACTOR), memoryMb: Math.max(runner.memoryMb, BUILD_MEMORY_MB), signal: runner.signal, maxOutputBytes: MAX_BUILD_OUTPUT_BYTES });
   runner.signal.throwIfAborted();
   const ok = run.exitCode === 0 && !run.stopped;
   return { ok, output: run.stdout, reason: ok ? '' : problemOf(run, folder), box: boxDir };
@@ -82,7 +83,7 @@ export async function sdkFor(dotnet: Dotnet, tree: SourceTree, copy: BuildCopy, 
       const wanted = /"version"\s*:\s*"([\w.-]+)"/.exec(readContainedText(copy.folder, path) ?? '')?.[1];
       return `${path} asks for .NET SDK ${wanted ?? 'of another version'}, and only ${dotnet.sdks.map((entry) => entry.version).join(', ')} is installed`;
     }
-    if (current === '.') return `the .NET SDK does not start: ${asked.reason}`;
+    if (current === '.') return asked.ok ? `the .NET SDK ${version} that starts here is not in ${dotnet.root}` : `the .NET SDK does not start: ${asked.reason}`;
   }
 }
 
@@ -108,6 +109,7 @@ export const referencesIn = (folder: string): string[] => readdirSync(folder).fi
 
 /** Only the compiler runs here, with the lock of a rule. */
 export async function compile({ dotnet, sdk }: CsharpBuild, runner: Runner, kind: 'library' | 'exe', sources: readonly string[], references: readonly string[], read: readonly string[]): Promise<Step & { readonly program: Uint8Array | null }> {
+  if ([...sources, ...references].some((path) => /["\p{Cc}]/u.test(path))) return { ok: false, output: '', reason: 'a path in the C# build has a quote or a control character', program: null };
   const listed = join(runner.root, `${nextBoxName()}.rsp`);
   const name = kind === 'exe' ? `${RULE_PROGRAM}.dll` : COMPILER_FILE;
   const quoted = (option: string, path: string): string => `${option}"${path}"`;
@@ -117,15 +119,15 @@ export async function compile({ dotnet, sdk }: CsharpBuild, runner: Runner, kind
     ...references.map((path) => quoted('-r:', path)), ...sources.map((path) => quoted('', path)),
   ].join('\n'));
   const step = await runDotnet(dotnet, runner, ['exec', join(sdk.folder, 'Roslyn/bincore/csc.dll'), '-noconfig', `@${listed}`], { read: [listed, ...read], folder: dirname(sources[0]!) });
-  return { ...step, program: step.ok ? readFileSync(join(step.box, name)) : null };
+  return { ...step, program: step.ok ? readMade(join(step.box, name), MAX_PROGRAM_BYTES) : null };
 }
 
 /** Runs MSBuild, which also runs build logic of the project and its packages. On macOS it cannot start any process. */
 export function runMsbuild(build: CsharpBuild, runner: Runner, project: string, args: readonly string[], properties: Readonly<Record<string, string>> = {}): Promise<Step> {
   const { dotnet, sdk, copy, tools, packages } = build;
   const settings = {
-    AgonTarget: copy.target, AgonLeftOut: leftOut(majorOf(sdk)), AgonProject: join(copy.folder, project), DirectoryBuildPropsPath: join(tools, PROPS_FILE), DirectoryBuildTargetsPath: join(tools, TARGETS_FILE),
-    RestoreSources: join(tools, 'none'), NuGetAudit: 'false', UseSharedCompilation: 'false', UseAppHost: 'false', Configuration: 'Debug',
+    AgonTarget: copy.target, AgonFolder: `${copy.folder}/`, AgonLeftOut: leftOut(majorOf(sdk)), AgonProject: join(copy.folder, project), DirectoryBuildPropsPath: join(tools, PROPS_FILE), DirectoryBuildTargetsPath: join(tools, TARGETS_FILE),
+    RestoreSources: join(tools, 'none'), NuGetAudit: 'false', UseSharedCompilation: 'false', UseAppHost: 'false', UseArtifactsOutput: 'false', Configuration: 'Debug',
     TreatWarningsAsErrors: 'false', WarningsAsErrors: '', RunAnalyzers: 'false', GenerateDocumentationFile: 'false', GeneratePackageOnBuild: 'false',
     EnableSourceControlManagerQueries: 'false', EnableSourceLink: 'false', MinVerSkip: 'true', ...properties,
   };
@@ -140,40 +142,30 @@ export const majorOf = ({ version }: DotnetSdk): number => Number.parseInt(versi
 /** The lines that Agon's own targets print. Build logic of the project could print them too, so nothing here is trusted. */
 export const printed = (output: string, name: string): string[] => output.split('\n').map((line) => line.trim()).filter((line) => line.startsWith(`agon-${name}|`)).map((line) => line.slice(name.length + 6)).filter(Boolean);
 
-/** Code of the repository ran in the folder of this file, so it can be a link to anything the user can read. */
-function readBuilt(path: string): Uint8Array {
-  const file = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-  try {
-    if (!fstatSync(file).isFile()) throw new Error('the C# build made no usable program');
-    return readFileSync(file);
-  } finally { closeSync(file); }
-}
-
 const nativeFolders = (): string[] => {
   const system = process.platform === 'darwin' ? 'osx' : 'linux';
   return ['unix', system, `${system}-${process.arch}`];
 };
 
-/** The libraries of a build, without folders. Those for this system replace the general ones. */
-export function readOutput(copy: BuildCopy, output: string): Program {
+/** The libraries of a build for .NET `major`, without folders. Those for this system replace the general ones. */
+export function readOutput(copy: BuildCopy, output: string, major: number): Program {
   const inside = (path: string): boolean => existsSync(path) && realpathSync(path) === path && path.startsWith(copy.target + sep) && lstatSync(path).isDirectory();
   const folder = output.replace(/\/+$/, '');
   if (!inside(folder)) throw new Error('the C# build wrote its output to another folder');
   const program: Record<string, Uint8Array> = {};
-  let total = 0;
+  let left = MAX_PROGRAM_BYTES;
   const add = (from: string): void => {
     for (const name of readdirSync(from).filter((entry) => LIBRARY.test(entry))) {
-      const content = readBuilt(join(from, name));
-      total += content.length;
-      if (total > MAX_PROGRAM_BYTES) throw new Error('the C# build made more than 256 MB of libraries');
-      program[name] = content;
+      program[name] = readMade(join(from, name), left);
+      left -= program[name].length;
     }
   };
   add(folder);
   for (const runtime of nativeFolders().map((name) => join(folder, 'runtimes', name)).filter(inside)) {
     if (inside(join(runtime, 'native'))) add(join(runtime, 'native'));
     const libraries = join(runtime, 'lib');
-    if (inside(libraries)) for (const framework of readdirSync(libraries).sort()) if (inside(join(libraries, framework))) add(join(libraries, framework));
+    const framework = inside(libraries) ? bestLibraries(readdirSync(libraries), major) : undefined;
+    if (framework && inside(join(libraries, framework))) add(join(libraries, framework));
   }
   return program;
 }

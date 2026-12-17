@@ -5,9 +5,10 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { readOutput } from '../../packages/mod-break/src/csharp-build.js';
+import { compile, readOutput } from '../../packages/mod-break/src/csharp-build.js';
+import type { CsharpBuild } from '../../packages/mod-break/src/csharp-build.js';
 import { onCurrentCode } from '../../packages/mod-break/src/current-code.js';
-import type { TestRun } from '../../packages/mod-break/src/execute.js';
+import type { Runner, TestRun } from '../../packages/mod-break/src/execute.js';
 import { replaySavedRun } from '../../packages/mod-break/src/index.js';
 import { keepAsTest } from '../../packages/mod-break/src/keep.js';
 import { supportById } from '../../packages/mod-break/src/languages.js';
@@ -142,8 +143,10 @@ describe('agon break on C# code', () => {
     symlinkSync(secret, join(target, 'bin/Shop.dll'));
     symlinkSync(outside, join(target, 'linked'));
     const copy = { folder: fixture.repo, target, current: new Map() };
-    expect(() => readOutput(copy, join(target, 'bin'))).toThrow();
-    for (const folder of [join(target, 'linked'), outside]) expect(() => readOutput(copy, folder)).toThrow('wrote its output to another folder');
+    expect(() => readOutput(copy, join(target, 'bin'), 6)).toThrow();
+    for (const folder of [join(target, 'linked'), outside]) expect(() => readOutput(copy, folder, 6)).toThrow('wrote its output to another folder');
+    const injected = await compile({} as CsharpBuild, { root: fixture.root } as Runner, 'library', [join(fixture.root, 'a.cs')], [`/b.dll"\n-analyzer:"${target}/c.dll`], []);
+    expect(injected).toMatchObject({ ok: false, reason: expect.stringContaining('has a quote') });
   }, 240_000);
 
   it('C# code that cannot be built costs an engine call or counts as a pass', async () => {
@@ -171,7 +174,7 @@ describe('agon break on C# code', () => {
     writeFileSync(project, original.replace('net6.0;net99.0', 'net99.0;net48'));
     await expectReason('Shop/Shop.csproj is made for net99.0, net48, and the installed .NET SDK');
     writeFileSync(project, original.replace('  <ItemGroup>\n', '  <ItemGroup>\n    <PackageReference Include="Agon.Missing.Package" Version="1.0.0" />\n'));
-    await expectReason(`a NuGet package is not downloaded (Agon.Missing.Package), and Agon downloads nothing. Run this once: dotnet restore "${project}"`);
+    await expectReason(`a NuGet package is not downloaded (Agon.Missing.Package), and Agon downloads nothing. Run this once: dotnet restore '${project}'`);
     expect(engines.calls).toEqual([]);
   }, 240_000);
 

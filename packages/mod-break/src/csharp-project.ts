@@ -22,12 +22,14 @@ const original = (name: string): string => `  <PropertyGroup>
 export const PROPS = `<Project>
   <UsingTask TaskName="Agon.Csc" AssemblyFile="$(MSBuildThisFileDirectory)${COMPILER_FILE}" />
   <PropertyGroup>
-    <AgonName>$(MSBuildProjectFullPath.Replace('/', '_'))</AgonName>
-    <BaseIntermediateOutputPath>$(AgonTarget)/obj/$(AgonName)/</BaseIntermediateOutputPath>
-    <BaseOutputPath>$(AgonTarget)/bin/$(AgonName)/</BaseOutputPath>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 ${original('Directory.Build.props')}
+  <PropertyGroup>
+    <AgonName>$(MSBuildProjectFullPath.Replace('$(AgonFolder)', '').Replace('_', '__').Replace('/', '_-'))</AgonName>
+    <BaseIntermediateOutputPath>$(AgonTarget)/obj/$(AgonName)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(AgonTarget)/bin/$(AgonName)/</BaseOutputPath>
+  </PropertyGroup>
 </Project>
 `;
 

@@ -51,7 +51,7 @@ const newestFirst = (left: string, right: string): number => {
 
 /** Folder names below `toolchains` look like `1.80.1-aarch64-apple-darwin`. */
 function installedFor(channel: string, installed: readonly string[]): string | undefined {
-  return installed.find((name) => name === channel) ?? installed.find((name) => name.startsWith(`${channel}-`) && !/^(?:beta|nightly|stable)-\d/.test(name))
+  return installed.find((name) => name === channel) ?? installed.find((name) => name.startsWith(`${channel}-`) && !/^\d/.test(name.slice(channel.length + 1)))
     ?? (/^\d+\.\d+$/.test(channel) ? installed.filter((name) => name.startsWith(`${channel}.`)).sort(newestFirst)[0] : undefined);
 }
 
@@ -79,8 +79,9 @@ export function findRust(tree: SourceTree, folder: string): RustToolchain | stri
   const preferred = wanted ?? /^default_toolchain\s*=\s*"([^"]+)"/m.exec(readText(join(home, 'settings.toml')) ?? '')?.[1] ?? 'stable';
   const name = installedFor(preferred, installed) ?? (wanted === null ? [...installed].sort(newestFirst)[0] : undefined);
   const alone = (process.env.PATH ?? '').split(':').filter((entry) => entry.startsWith('/')).map((entry) => join(entry, 'cargo'))
-    .filter((path) => existsSync(path) && existsSync(join(dirname(realpathSync(path)), 'rustc')) && !/rustup/.test(realpathSync(path)))[0];
-  if (name === undefined && wanted !== null) return `the repository asks for Rust ${wanted}, which is not installed. Install it with: rustup toolchain install ${wanted}`;
+    .filter((path) => existsSync(path) && existsSync(join(dirname(realpathSync(path)), 'rustc')) && !existsSync(join(dirname(realpathSync(path)), 'rustup')) && !/rustup/.test(realpathSync(path)))[0];
+  // Only rustup reads toolchain files, so without it the one installation is what the user builds with.
+  if (name === undefined && wanted !== null && (installed.length > 0 || alone === undefined)) return `${process.env.RUSTUP_TOOLCHAIN ? 'RUSTUP_TOOLCHAIN' : 'the repository'} asks for Rust ${wanted}, which is not installed. Install it with: rustup toolchain install ${wanted}`;
   if (name === undefined && alone === undefined) return `no Rust toolchain was found in ${folders} or on the PATH`;
   try {
     const root = name === undefined ? dirname(dirname(realpathSync(alone!))) : realpathSync(join(folders, name));

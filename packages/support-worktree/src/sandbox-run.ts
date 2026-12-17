@@ -17,6 +17,7 @@ export interface SandboxRunOptions {
   readonly timeoutMs: number;
   readonly memoryMb: number;
   readonly signal: AbortSignal;
+  /** A longer output stops the process. Without it, only the end of a long output is kept. */
   readonly maxOutputBytes?: number;
 }
 
@@ -91,7 +92,7 @@ async function runCommand(sandbox: OsSandbox, { command, args, cwd, processName,
   let watcher: ReturnType<typeof watchMemory> | undefined;
   const result = await spawnWithTimeout({
     command, args, cwd, timeout: options.timeoutMs, signal: options.signal,
-    maxCapturedBytesPerStream: Math.min(MAX_CAPTURED_BYTES, maxOutputBytes),
+    maxCapturedBytesPerStream: options.maxOutputBytes ?? MAX_CAPTURED_BYTES,
     onSpawn: (pid) => { watcher = watchMemory(pid, options.memoryMb, sandbox.kind, processName); },
     ...interact ? { interact } : { maxOutputBytes },
   }).finally(() => { watcher?.stop(); end(); });

@@ -1,4 +1,4 @@
-import { closeSync, constants, existsSync, fstatSync, mkdirSync, openSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 
@@ -8,8 +8,8 @@ import type { SandboxRunResult } from '@kernlang/agon-support-worktree';
 import { applyFiles } from './build-copy.js';
 import type { BuildCopy } from './build-copy.js';
 import type { SourceTree } from './bundle.js';
-import { readContained } from './contained-read.js';
-import { nextBoxName, OutOfTime, STOP_REASONS } from './execute.js';
+import { readContained, readContainedText, readMade } from './contained-read.js';
+import { MAX_BUILD_OUTPUT_BYTES, nextBoxName, OutOfTime, shellQuoted, STOP_REASONS } from './execute.js';
 import type { Runner } from './execute.js';
 import type { RustToolchain } from './rust-toolchain.js';
 
@@ -50,6 +50,20 @@ function problemOf({ stopped, stderr, exitCode }: SandboxRunResult, copy: BuildC
   return errors.slice(0, MAX_ERRORS).join('; ').slice(0, 800) || text.trim().split('\n').at(-1) || `the Rust build ended with code ${exitCode}`;
 }
 
+/** The `--cfg` flags that the repository sets for its builds. Its other flags stay out, because ours replace them. */
+function conditionsIn({ folder: root, current }: BuildCopy, folder: string, triple: string): string[] {
+  const flags: string[] = [];
+  for (let at = folder; ; at = dirname(at)) {
+    for (const name of ['.cargo/config.toml', '.cargo/config']) {
+      const text = current.has(join(at, name)) ? readContainedText(root, join(at, name)) ?? '' : '';
+      const sections = text.replace(/^\s*#.*$/gm, '').split(/^(?=\s*\[)/m).filter((section) => section.startsWith('[build]') || section.startsWith(`[target.${triple}]`));
+      const values = sections.flatMap((section) => /^\s*rustflags\s*=\s*(\[[^\]]*\]|.*)/m.exec(section)?.[1] ?? []);
+      flags.push(...values.flatMap((value) => [...value.matchAll(/--cfg["',\s=]+([A-Za-z_]\w*(?:=\\?"[^"\\]*)?)/g)].flatMap(([, flag]) => ['--cfg', flag!.includes('=') ? `${flag!.replace('\\', '')}"` : flag!])));
+    }
+    if (at === '.') return flags;
+  }
+}
+
 /**
  * The only step in which code of the repository runs with more than its own program: build scripts and macros can start
  * the Rust tools, the linker and what they built. With `writesSources` none of them runs, and Cargo can write its lock file.
@@ -61,8 +75,9 @@ export async function runCargo(toolchain: RustToolchain, copy: BuildCopy, repoRo
   const boxDir = join(runner.root, nextBoxName());
   const cargoHome = join(boxDir, 'home/cargo');
   mkdirSync(cargoHome, { recursive: true, mode: 0o700 });
-  const downloads = ['registry', 'git'].map((name) => join(toolchain.cargoHome, name)).filter((path) => toolchain.cargoHome && existsSync(path)).map((path) => realpathSync(path));
-  for (const path of downloads) symlinkSync(path, join(cargoHome, path.slice(path.lastIndexOf('/') + 1)));
+  const names = ['registry', 'git'].filter((name) => toolchain.cargoHome && existsSync(join(toolchain.cargoHome, name)));
+  const downloads = names.map((name) => realpathSync(join(toolchain.cargoHome, name)));
+  for (const [index, path] of downloads.entries()) symlinkSync(path, join(cargoHome, names[index]!));
   const { linker, root, triple } = toolchain;
   const run = await runProgramSandboxed(runner.sandbox, {
     program: join(root, 'bin/cargo'), args, boxDir, cwd: join(copy.folder, folder),
@@ -71,28 +86,22 @@ export async function runCargo(toolchain: RustToolchain, copy: BuildCopy, repoRo
       : { buildDir: copy.target, starts: [join(root, 'bin/cargo'), join(root, 'bin/rustc'), ...linker.starts] },
     env: {
       ...linker.env, CARGO_HOME: cargoHome, CARGO_TARGET_DIR: copy.target, CARGO_NET_OFFLINE: 'true', CARGO_TERM_COLOR: 'never', CARGO_BUILD_TARGET: triple,
-      RUSTC: join(root, 'bin/rustc'), RUSTC_WRAPPER: '', RUSTC_WORKSPACE_WRAPPER: '', CARGO_ENCODED_RUSTFLAGS: '--cap-lints=allow', CARGO_BUILD_JOBS: String(Math.min(MAX_JOBS, cpus().length)),
+      RUSTC: join(root, 'bin/rustc'), RUSTC_WRAPPER: '', RUSTC_WORKSPACE_WRAPPER: '', CARGO_ENCODED_RUSTFLAGS: ['--cap-lints=allow', ...conditionsIn(copy, folder, triple)].join('\x1f'), CARGO_BUILD_JOBS: String(Math.min(MAX_JOBS, cpus().length)),
       ...linker.env.CC ? { [`CARGO_TARGET_${triple.toUpperCase().replaceAll('-', '_')}_LINKER`]: linker.env.CC } : {},
       CARGO_INCREMENTAL: '1', CARGO_PROFILE_DEV_OVERFLOW_CHECKS: 'true', CARGO_PROFILE_DEV_DEBUG_ASSERTIONS: 'true', CARGO_PROFILE_DEV_PANIC: 'unwind', CARGO_PROFILE_DEV_DEBUG: '0', CARGO_PROFILE_DEV_STRIP: 'none',
     },
-  }, { timeoutMs: Math.min(remaining, runner.processMs * BUILD_TIME_FACTOR), memoryMb: Math.max(runner.memoryMb, BUILD_MEMORY_MB), signal: runner.signal });
+  }, { timeoutMs: Math.min(remaining, runner.processMs * BUILD_TIME_FACTOR), memoryMb: Math.max(runner.memoryMb, BUILD_MEMORY_MB), signal: runner.signal, maxOutputBytes: MAX_BUILD_OUTPUT_BYTES });
   runner.signal.throwIfAborted();
   if (run.exitCode === 0 && !run.stopped) return { ok: true, output: run.stdout };
-  return { ok: false, reason: problemOf(run, copy, `PATH="${root}/bin:$PATH" cargo fetch --manifest-path "${join(repoRoot, folder, 'Cargo.toml')}"`), errors: run.stderr };
+  return { ok: false, reason: problemOf(run, copy, `PATH=${shellQuoted(join(root, 'bin'))}:"$PATH" cargo fetch --manifest-path ${shellQuoted(join(repoRoot, folder, 'Cargo.toml'))}`), errors: run.stderr };
 }
 
-/** Code of the repository ran in the folder of this file, so it can be a link to anything the user can read. */
 export function readProgram(copy: BuildCopy, triple: string, name: string): Uint8Array {
   const path = join(copy.target, triple, 'debug', name);
   if (realpathSync(path) !== path) throw new Error('the Rust build replaced its program by a link');
-  const file = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-  try {
-    const stat = fstatSync(file);
-    if (!stat.isFile() || stat.size > MAX_PROGRAM_BYTES) throw new Error('the Rust build made no usable program');
-    const content = readFileSync(file);
-    if (!['cffaedfe', '7f454c46'].includes(content.subarray(0, 4).toString('hex'))) throw new Error('the Rust build made no program for this system');
-    return content;
-  } finally { closeSync(file); }
+  const content = readMade(path, MAX_PROGRAM_BYTES);
+  if (!['cffaedfe', '7f454c46'].includes(Buffer.from(content.subarray(0, 4)).toString('hex'))) throw new Error('the Rust build made no program for this system');
+  return content;
 }
 
 /** The closest folder with a Cargo.toml above a file, relative to the repository. */
@@ -122,5 +131,5 @@ export async function readPackage(toolchain: RustToolchain, tree: SourceTree, co
     const locked = await cargo(...existsSync(lock) ? ['update', '--workspace', '--offline'] : ['generate-lockfile', '--offline']);
     if (!existsSync(lock) && !locked.ok) return locked.reason;
   }
-  return { folder, manifest: JSON.parse(read.output) as CargoPackage };
+  try { return { folder, manifest: JSON.parse(read.output) as CargoPackage }; } catch { return 'Cargo describes its package in an unknown way'; }
 }

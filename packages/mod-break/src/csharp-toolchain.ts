@@ -13,13 +13,16 @@ export interface Dotnet {
 
 const USUAL_FOLDERS = ['/usr/local/share/dotnet', '/opt/homebrew/opt/dotnet/libexec', '/usr/share/dotnet', '/usr/lib/dotnet', join(homedir(), '.dotnet')];
 
-const parts = (version: string): number[] => version.split(/[.-]/).map((part) => Number.parseInt(part, 10) || 0);
+const numbers = (text: string): number[] => text.split(/[.-]/).map((part) => Number.parseInt(part, 10) || 0);
 
-/** Newest first. */
+/** Newest first. A version such as 9.0.100-rc.1 comes before its release. */
 export function byVersion(left: string, right: string): number {
-  const [a, b] = [parts(left), parts(right)];
-  const at = a.findIndex((part, index) => part !== (b[index] ?? 0));
-  return at < 0 ? 0 : (b[at] ?? 0) - a[at]!;
+  const [a, b] = [left, right].map((version) => {
+    const [, release, preview] = /^([^-]*)-?(.*)$/.exec(version)!;
+    return [...numbers(release!).slice(0, 3), preview ? 0 : 1, ...numbers(preview!)];
+  }) as [number[], number[]];
+  const at = [...a, ...b].findIndex((_, index) => (a[index] ?? 0) !== (b[index] ?? 0));
+  return at < 0 ? 0 : (b[at] ?? 0) - (a[at] ?? 0);
 }
 
 const versionsIn = (folder: string): string[] => existsSync(folder) ? readdirSync(folder).filter((name) => /^\d+\.\d+\.\d+/.test(name)).sort(byVersion) : [];
@@ -38,18 +41,28 @@ export function findDotnet(repoRoot?: string): Dotnet | string {
   return sdks.length > 0 ? { root, program: join(root, 'dotnet'), sdks } : `${root} has no .NET SDK, only a runtime`;
 }
 
-export interface Platform { readonly framework: string; readonly version: string; readonly references: string; readonly webReferences: string | null }
+export interface Platform { readonly framework: string; readonly version: string; readonly references: string; readonly web: { readonly version: string; readonly references: string } | null }
 
 /** What a rule itself is compiled for and runs on. `major` is the newest version that fits, because a library can be used by a newer program. */
 export function platformFor(dotnet: Dotnet, major: number): Platform | null {
-  const newest = (name: string): string | undefined => versionsIn(join(dotnet.root, name)).find((version) => parts(version)[0]! === major);
-  const [references, runtime, web] = ['packs/Microsoft.NETCore.App.Ref', 'shared/Microsoft.NETCore.App', 'packs/Microsoft.AspNetCore.App.Ref'].map(newest);
+  const newest = (name: string): string | undefined => versionsIn(join(dotnet.root, name)).find((version) => Number.parseInt(version, 10) === major);
+  const [references, runtime, webReferences, webRuntime] = ['packs/Microsoft.NETCore.App.Ref', 'shared/Microsoft.NETCore.App', 'packs/Microsoft.AspNetCore.App.Ref', 'shared/Microsoft.AspNetCore.App'].map(newest);
   if (!references || !runtime) return null;
   const folder = (pack: string, version: string): string => join(dotnet.root, 'packs', pack, version, 'ref', `net${major}.0`);
   return {
     framework: `net${major}.0`, version: runtime, references: folder('Microsoft.NETCore.App.Ref', references),
-    webReferences: web && newest('shared/Microsoft.AspNetCore.App') ? folder('Microsoft.AspNetCore.App.Ref', web) : null,
+    web: webReferences && webRuntime ? { version: webRuntime, references: folder('Microsoft.AspNetCore.App.Ref', webReferences) } : null,
   };
+}
+
+/** The one folder of a package that a program for .NET `major` loads, as NuGet chooses it. */
+export function bestLibraries(frameworks: readonly string[], major: number): string | undefined {
+  const rank = (framework: string): number => {
+    const [, family, version] = /^(net|netcoreapp|netstandard)(\d+\.\d+)$/.exec(framework) ?? [];
+    if (!family || Number(version) > major || (family === 'net' && Number(version) < 5)) return 0;
+    return Number(version) + (family === 'netstandard' ? 0 : 100);
+  };
+  return frameworks.filter((name) => rank(name) > 0).sort((left, right) => rank(right) - rank(left))[0];
 }
 
 /** The frameworks of a project that can be built here, the best one first. Windows, phone and browser variants are not among them. */

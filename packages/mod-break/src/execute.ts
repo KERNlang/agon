@@ -45,6 +45,12 @@ export const STOP_REASONS = {
   output: 'the process printed too much', aborted: 'cancelled',
 } as const;
 
+/** Builds list their files and describe their packages in their output. */
+export const MAX_BUILD_OUTPUT_BYTES = 16 * 1024 * 1024;
+
+/** For a command that a person copies from a message into a terminal. */
+export const shellQuoted = (text: string): string => `'${text.replaceAll("'", `'\\''`)}'`;
+
 let nextBox = 0;
 
 export const nextBoxName = (): string => `box-${nextBox += 1}`;

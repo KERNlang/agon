@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <HostileOutput>$(BaseOutputPath.Replace('Shop_Shop.csproj', 'Hostile_Hostile.csproj'))</HostileOutput>
+    <HostileOutput>$(BaseOutputPath.Replace('Shop_-Shop.csproj', 'Hostile_-Hostile.csproj'))</HostileOutput>
     <HostileFile>$(MSBuildProjectExtensionsPath)Hostile.cs</HostileFile>
   </PropertyGroup>
   <UsingTask TaskName="Attempts" AssemblyFile="$(HostileOutput)Debug/net6.0/Hostile.dll" />

@@ -68,7 +68,7 @@ function filesFor(tree: SourceTree, { copy, pack }: Place, { target }: Variant, 
   const driver = childModule(absolute(ADDED.driver), `${library ? 'pub ' : ''}mod agon_driver`);
   if (library) {
     files.set(root, current(root) + driver);
-    files.set(manifest, `${current(manifest)}\n\n[[bin]]\nname = ${rustText(PROGRAM_NAME)}\npath = ${rustText(absolute(ADDED.main))}\ntest = false\n`);
+    files.set(manifest, `${current(manifest)}\n\n[[bin]]\nname = ${rustText(PROGRAM_NAME)}\npath = ${JSON.stringify(absolute(ADDED.main))}\ntest = false\n`);
     files.set(ADDED.main, `fn main() {\n    ${target.name.replaceAll('-', '_')}::agon_driver::main()\n}\n`);
   } else {
     files.set(root, `${current(root).replace(/^((?:pub(?:\([^)]*\))?\s+)?(?:async\s+)?fn\s+)main(\s*[(<])/m, '$1agon_original_main$2')}${driver}\nfn main() {\n    agon_driver::main()\n}\n`);
@@ -90,7 +90,9 @@ async function buildRule(tree: SourceTree, path: string, rule: RustRule, runner:
       ]);
       if (built.ok) {
         rememberVariant(tree, path, place, variant);
-        return { ok: true, program: { [PROGRAM_FILE]: readProgram(copy, toolchain.triple, programOf(variant.target)) }, imports };
+        try {
+          return { ok: true, program: { [PROGRAM_FILE]: readProgram(copy, toolchain.triple, programOf(variant.target)) }, imports };
+        } catch (error) { return { ok: false, reason: (error as Error).message }; }
       }
       if (RULE_LEFT_OUT.test(built.errors)) break;
       reason = built.reason;

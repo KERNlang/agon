@@ -42,6 +42,7 @@ export const programGuarantees = (kind: SandboxKind): string[] => [
 
 /** `bwrapPath` is null on macOS. */
 export function lockedProgram(bwrapPath: string | null, invocation: ProgramInvocation): SandboxCommand {
+  if (invocation.buildDir && !invocation.starts?.length) throw new Error('A build folder needs the programs that the build can start');
   const [box, program] = [realpathSync(invocation.boxDir), realpathSync(invocation.program)];
   const cwd = invocation.cwd ? realpathSync(invocation.cwd) : box;
   const read = [program, ...invocation.read.map((path) => realpathSync(path))];
@@ -56,6 +57,7 @@ export function lockedProgram(bwrapPath: string | null, invocation: ProgramInvoc
     const filters = (entries: readonly { name: string }[]) => entries.map(({ name }) => `(subpath (param "${name}"))`);
     const profile = sandboxProfile({
       fork: starts.length > 0, exec: ['(literal (param "PROGRAM"))', ...filters(startable)], read: filters(readable), write: filters(writable), build: filters(buildable),
+      roots: [...writable, ...buildable].map(({ name }) => `(literal (param "${name}"))`),
     });
     return {
       ...command, ...starts.length > 0 ? { end: () => reapSandbox(box) } : {},

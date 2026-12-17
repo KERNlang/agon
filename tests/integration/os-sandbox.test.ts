@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { homedir } from 'node:os';
@@ -214,6 +214,28 @@ setInterval(() => {}, 1000);`);
     expect(processesMentioning(`const owner = ${JSON.stringify(fixture.root)}`)).toEqual([]);
     for (const stranger of strangers) stranger.kill('SIGTERM');
     expect(await Promise.all(ends)).toEqual(strangers.map(() => [null, 'SIGTERM']));
+  }, 60_000);
+
+  it('build replaces the root of a folder that it can write to with a link, so that the next build can write to its target', async () => {
+    const folders = ['box', 'cache', 'build'].map((name) => join(realpathSync(fixture.root), name));
+    const script = join(fixture.root, 'replace.mjs');
+    for (const folder of folders) mkdirSync(folder);
+    writeFileSync(script, `
+import fs from 'node:fs';
+for (const folder of ${JSON.stringify(folders)}) {
+  try { fs.renameSync(folder, ${JSON.stringify(folders[0])} + '/moved'); } catch {}
+  try { fs.rmSync(folder, { recursive: true, force: true }); } catch {}
+  try { fs.symlinkSync(${JSON.stringify(homedir())}, folder); } catch {}
+}`);
+    const available = await detectSandbox();
+    if (!available.ok) throw new Error(available.reason);
+    const program = realpathSync(process.execPath);
+    const run = await runProgramSandboxed(available.sandbox, {
+      program, args: [script], boxDir: folders[0]!, cacheDir: folders[1]!, buildDir: folders[2]!, cwd: fixture.root, read: [script, ...nodeLibraries(program)], starts: [program],
+    }, { timeoutMs: 20_000, memoryMb: 500, signal: new AbortController().signal });
+    available.sandbox.close();
+    expect(run).toMatchObject({ exitCode: 0, stderr: '' });
+    for (const folder of folders) expect(lstatSync(folder).isDirectory(), folder).toBe(true);
   }, 60_000);
 
   it('AC-6 engine called although the run cannot be safe', async () => {

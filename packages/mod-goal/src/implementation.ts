@@ -28,7 +28,7 @@ import { explicitCheckBlocker, gradeMutationAssessment } from './mutation-eviden
 import { isGoalSourcePath, isGoalTestPath } from './test-paths.js';
 import { summarizeGoal } from './artifacts.js';
 import type { AttemptRecord } from './journal-types.js';
-import { overLimitReason, reviewMaxDiffChars, runFitnessCommand } from "@kernlang/agon-support-verification";
+import { describeLimits, guardEngines, mergeLimits, overLimitReason, refusedBy, repositoryEngineLimits, reviewMaxDiffChars, runFitnessCommand, type EngineLimit } from "@kernlang/agon-support-verification";
 import { spawnWithTimeout } from '@kernlang/agon-support-engine-runtime';
 import type { DispatchResult } from '@kernlang/agon-support-engine-runtime';
 import {
@@ -38,6 +38,7 @@ import {
 import { cliDescriptions } from "./cli-descriptions.js";
 import { runGoalDryRun } from './dry-run.js';
 import { createGoalProgress } from './progress.js';
+import { GOAL_POLICY_REFUSAL, goalEngineFilter } from './engine-policy.js';
 
 type Task = {
   id: string;
@@ -137,7 +138,7 @@ export function goalSupervisorBackoffMs(restarts: number, baseMs = 5_000, capMs 
 
 export function isDeterministicGoalExit(outputTail: string): boolean {
   const lower = outputTail.toLowerCase();
-  return ["oracle changed", "goal_oracle_invalid", "invalid numeric goal option", "cannot change the recorded branch or gate", "goal requires intent and an explicit gate", "cannot resume unknown goal", "already exists. resume it explicitly", "goal state changed while acquiring execution", "goal supervisor checkpoint identity", "queue not found", "no active engine", "goal/* branch"]
+  return ["oracle changed", "goal_oracle_invalid", "invalid numeric goal option", "cannot change the recorded branch or gate", "goal requires intent and an explicit gate", "cannot resume unknown goal", "already exists. resume it explicitly", "goal state changed while acquiring execution", "goal supervisor checkpoint identity", "queue not found", "no active engine", "goal/* branch", GOAL_POLICY_REFUSAL.toLowerCase()]
     .some((phrase) => lower.includes(phrase));
 }
 
@@ -619,6 +620,9 @@ export async function runGoal(
       resume: input.resume === true, baseSha: input.resume === true ? prior?.baseSha : undefined },
     configurationContext, capabilities.assertCurrent);
   }
+  const hostEngines = services.engines;
+  try { repositoryEngineLimits(configurationContext.cwd); }
+  catch (error) { return { exitCode: 1, stderr: `${GOAL_POLICY_REFUSAL}: ${error instanceof Error ? error.message : String(error)}\n` }; }
   let lease: Awaited<ReturnType<typeof capabilities.acquire>>;
   try { lease = await capabilities.acquire(id); }
   catch (error) { return { exitCode: 1, stderr: `Cannot acquire Goal execution: ${error instanceof Error ? error.message : String(error)}\n` }; }
@@ -735,15 +739,21 @@ export async function runGoal(
       let implementationEngines: string[] = [];
       let reviewEngines = '';
       let judge = '';
-      let enginesPrepared = false;
+      let preparedFor: string | undefined;
       const oracleChecked = new Set<string>();
       const oracleAttempts = new Map<string, number>();
+      const currentLimits = () => mergeLimits(repositoryEngineLimits(configurationContext.cwd), repositoryEngineLimits(worktree.path));
       const prepareEngines = async (): Promise<CommandResult | undefined> => {
-        if (enginesPrepared) return;
         try {
+          let limits: EngineLimit[];
+          try { limits = currentLimits(); }
+          catch (error) { throw new Error(`${GOAL_POLICY_REFUSAL}: ${error instanceof Error ? error.message : String(error)}`); }
+          const allowedNow = JSON.stringify(limits.map(({ allowed }) => allowed));
+          if (allowedNow === preparedFor) return;
           const active = [...((await services.engines.listActive?.(configurationContext)) ?? [])];
           await assertExecution();
-          implementationEngines = active;
+          const filter = goalEngineFilter(limits);
+          services = { ...services, engines: guardEngines(hostEngines, limits) };
           const resolveEngines = async (value: Json | readonly string[], label: string): Promise<string[]> => {
             const requested = typeof value === 'string' ? value.split(',').map(id => id.trim())
               : Array.isArray(value) && value.every(id => typeof id === 'string') ? value.map(id => (id as string).trim()) : [];
@@ -757,14 +767,36 @@ export async function runGoal(
           };
           if (input.engines !== undefined) implementationEngines = await resolveEngines(input.engines, 'implementation');
           else if (input.engine !== undefined) implementationEngines = await resolveEngines(input.engine, 'implementation');
+          else implementationEngines = filter.allowed(active);
+          if (active.length && !implementationEngines.length) throw new Error(`${GOAL_POLICY_REFUSAL}: no active engine is allowed; ${filter.leftOut()}`);
+          if (input.engines !== undefined || input.engine !== undefined) filter.assertNamed(implementationEngines, 'implementation');
           engine = implementationEngines[0];
           const defaults = capabilities.reviewDefaults?.();
           const remote = active.filter(id => !defaults?.localEngines.includes(id));
           const selected = input.reviewEngines !== undefined ? input.reviewEngines
             : defaults?.configuredEngines.length ? defaults.configuredEngines : remote.length ? remote : active;
-          reviewEngines = (await resolveEngines(selected, 'review')).join(',');
-          judge = (await resolveEngines(String(input.judge ?? '').trim() || defaults?.judge || reviewEngines.split(',')[0], 'judge'))[0];
-          enginesPrepared = true;
+          let reviewers = await resolveEngines(selected, 'review');
+          if (input.reviewEngines !== undefined) filter.assertNamed(reviewers, 'review');
+          else reviewers = filter.allowed(reviewers, remote, active);
+          if (!reviewers.length) throw new Error(`${GOAL_POLICY_REFUSAL}: no active reviewer is allowed; ${filter.leftOut()}`);
+          reviewEngines = reviewers.join(',');
+          const namedJudge = String(input.judge ?? '').trim();
+          const judges = await resolveEngines(namedJudge || defaults?.judge || reviewers[0], 'judge');
+          if (namedJudge) filter.assertNamed(judges, 'judge');
+          judge = filter.allowed(judges)[0] ?? reviewers[0];
+          const leftOut = filter.leftOut();
+          if (leftOut) {
+            services.logger?.warn(`goal: ${leftOut}`);
+            state = event(state, 'engines-left-out', undefined, leftOut);
+          }
+          const alone = limits.length > 0 && new Set([...implementationEngines, ...reviewers, judge]).size === 1;
+          if (alone) {
+            const warning = `independent review is lost: ${judge} builds, reviews and judges its own work, because ${describeLimits(limits)}`;
+            services.logger?.warn(`goal: ${warning}`);
+            state = event(state, 'review-not-independent', undefined, warning);
+          }
+          if (leftOut || alone) await save();
+          preparedFor = allowedNow;
         } catch (error) {
           await assertExecution();
           return { exitCode: 1, stderr: `${error instanceof Error ? error.message : String(error)}\n` };
@@ -1103,10 +1135,6 @@ export async function runGoal(
           await publishTask(acceptedTask);
           continue;
         }
-        const engineFailure = await prepareEngines();
-        if (engineFailure) return engineFailure;
-        if (!engine)
-          return { exitCode: 1, stderr: "No active implementation engine.\n" };
         for (
           let attempt = runnable.attempts + 1;
           attempt <= maxAttempts;
@@ -1114,6 +1142,10 @@ export async function runGoal(
         ) {
           await assertExecution();
           if (stopAtLimit()) break;
+          const engineFailure = await prepareEngines();
+          if (engineFailure) return engineFailure;
+          if (!engine)
+            return { exitCode: 1, stderr: "No active implementation engine.\n" };
           const park = taskParkDecision({ attempts: runnable.attempts, attemptLog: runnable.attemptLog ?? [] }, maxAttempts);
           if (park.park) {
             runnable.error = park.reason;
@@ -1528,6 +1560,14 @@ export async function runGoal(
             await save();
             continue;
           }
+          const reviewerFailure = await prepareEngines();
+          if (reviewerFailure) {
+            runnable.status = 'queued';
+            runnable.error = (reviewerFailure.stderr ?? '').trim();
+            concludeAttempt({ outcome: 'error', error: runnable.error });
+            await save();
+            return reviewerFailure;
+          }
           const review = reviewEngines
             ? await runReview(
                 {
@@ -1700,6 +1740,7 @@ export async function runGoal(
           formatBody: capabilities.formatPullRequestBody,
           ...(capabilities.draftPullRequest ? { draft: draft => capabilities.draftPullRequest!(draft, async prompt => {
             await assertExecution();
+            if (refusedBy(currentLimits(), engine)) throw new Error(`${GOAL_POLICY_REFUSAL}: ${engine} may not see this code`);
             const response = await services.engines.dispatch(engine, prompt, { ...context, cwd: worktree.path },
               { timeoutSeconds: 300, textOnly: true, mode: 'exec' });
             await assertExecution();

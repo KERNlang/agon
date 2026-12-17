@@ -125,7 +125,7 @@ receipt.passed = noContamination
   && exactCommit
   && reviewEvidence.passed
   && graph.duplicateEdges.length === 0
-  && graph.uniqueEdges === 163
+  && graph.uniqueEdges === 164
   && performance.passed === true
   && migration.counts.packages === 37 && migration.counts.assignments === 348
   && behaviorAudit.status === 'green'

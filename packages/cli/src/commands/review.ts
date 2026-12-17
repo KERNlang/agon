@@ -171,7 +171,7 @@ export const reviewCommand = defineCommand({
     // Definite-assignment assertion: the catch below always exits the process,
     // so target is assigned before any use — but kern-guard's stricter config
     // doesn't treat process.exit() as terminating, so assert it explicitly.
-    let target!: { diff: string; label: string };
+    let target!: ReturnType<typeof resolveReviewTarget>;
     try {
       target = resolveReviewTarget(args.target, cwd, args.base);
     } catch (err) {
@@ -342,7 +342,7 @@ export const reviewCommand = defineCommand({
         let timedOut = false;
         const timer = setTimeout(() => { timedOut = true; controller.abort(); }, attemptTimeoutSec * 1000);
         try {
-          const result = await runReviewCore(target.diff, target.label, engineId, ctx, controller.signal, undefined, cwd, reviewRoleId);
+          const result = await runReviewCore(target.diff, target.label, engineId, ctx, controller.signal, undefined, cwd, reviewRoleId, target.commits);
           // Keep partial text on disk for forensics, but the outcome is a timeout
           // regardless of what runReviewCore returned on abort.
           if (timedOut) { writeOutput(result.response ?? ''); return { kind: 'timeout', afterSec: attemptTimeoutSec }; }

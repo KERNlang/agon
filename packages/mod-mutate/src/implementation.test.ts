@@ -226,6 +226,12 @@ describe('physical mutate mod', () => {
     expect(out.exitCode).toBe(1);
     expect((out.result as any).report.budgetExhausted).toBe(true);
     expect((out.result as any).report.killed).toBe(0);
+    const restricted = repo(), svc = services();
+    writeFileSync(join(restricted, '.spec'), 'agon: restricted\nagon_engines: critic\n');
+    vi.mocked(svc.engines.listActive!).mockImplementation(() => new Promise(done => setTimeout(() => done(['critic']), 1500)));
+    const slow = await runSemanticMutate({ path: 'value.cjs', budget: 2, test: 'sleep 1; node test.cjs' }, context(restricted), svc);
+    expect((slow.result as any).report).toMatchObject({ budgetExhausted: true, baselineError: expect.stringContaining('(2s)') });
+    expect(svc.engines.dispatch).not.toHaveBeenCalled();
   });
   it('does not call semantic engines on a red baseline', async () => {
     const cwd = repo(), svc = services();

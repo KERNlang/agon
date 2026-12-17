@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { CommandResult, InvocationContext, Json, ModServices } from '@kernlang/agon-mod-api';
-import { redactSecretsDeep, resolveAutoReviewBase, resolveReviewTarget, REVIEW_TREE_FLAGS, reviewMaxDiffChars } from '@kernlang/agon-support-verification';
+import { redactSecretsDeep, repositoryEngineLimits, resolveAutoReviewBase, resolveReviewTarget, REVIEW_TREE_FLAGS, reviewMaxDiffChars } from '@kernlang/agon-support-verification';
 import type { ConsensusReport } from './consensus.js';
 import { extraContextReport, loadExtraContext, positiveOption, repeatedPaths, stderrNotify, type ExtraContext, type ReviewNotify } from './context-paths.js';
 import { formatReport, formatSummaryLine, type ReviewFormat, type ReviewReport } from './report.js';
@@ -51,6 +51,7 @@ interface TreePlan extends Tree {
   base?: string;
   stackedOn?: string;
   diff?: string;
+  commits?: readonly string[];
   status: 'pending' | 'ok' | 'failed' | 'skipped' | 'empty' | 'same';
   sameAs?: string;
   error?: string;
@@ -173,7 +174,7 @@ function resolveDiffs(plans: TreePlan[]): void {
   for (const plan of plans) {
     let diff: string;
     try {
-      diff = resolveReviewTarget(plan.target ?? 'uncommitted', plan.path, plan.base, Number.POSITIVE_INFINITY).diff;
+      ({ diff, commits: plan.commits } = resolveReviewTarget(plan.target ?? 'uncommitted', plan.path, plan.base, Number.POSITIVE_INFINITY));
     } catch (error) {
       plan.status = 'failed';
       plan.error = error instanceof Error ? error.message : String(error);
@@ -271,6 +272,10 @@ export async function runMultiTreeReview(
   const reviewable = plans.filter(plan => plan.status === 'pending');
   if (reviewable.length > maxTrees) {
     return refuse(`Refusing to review ${reviewable.length} trees: over the limit of ${maxTrees}, and each tree spends a full panel. Trees: ${reviewable.map(plan => plan.path).join(', ')}. Raise the limit with --max-trees ${reviewable.length} or select fewer trees.`);
+  }
+  for (const plan of plans.filter(({ status }) => status === 'pending' || status === 'same')) {
+    try { repositoryEngineLimits(plan.path, plan.commits); }
+    catch (error) { return refuse(`Refusing to review any of the ${reviewable.length} trees, because of ${plan.path}: ${error instanceof Error ? error.message : String(error)}`); }
   }
   const { conflicts, overlaps } = crossCheck(plans, warnings);
 

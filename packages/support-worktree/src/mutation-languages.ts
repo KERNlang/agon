@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 import { isTestFile } from './git-diff.js';
@@ -187,11 +187,15 @@ export function mutationSkipDirs(repoRoot: string): string[] {
   return [...dirs];
 }
 
+function isFile(path: string): boolean {
+  try { return statSync(path).isFile(); } catch { return false; }
+}
+
 /**
  * Default test command from non-Node project manifests, or '' when none is recognised. Callers try `fitness:` lines and package.json scripts first.
  */
 export function discoverLanguageGate(repoRoot: string): string {
-  const has = (file: string): boolean => existsSync(join(repoRoot, file));
+  const has = (file: string): boolean => isFile(join(repoRoot, file));
   if (['pyproject.toml', 'pytest.ini', 'setup.cfg'].some(has)) return 'python -m pytest';
   if (has('go.mod')) return 'go test ./...';
   if (has('Cargo.toml')) return 'cargo test';
@@ -204,7 +208,7 @@ export function discoverLanguageGate(repoRoot: string): string {
  * The compile-only form of the language's test toolchain, used to tell a mutant that breaks compilation (invalid) from one the tests killed. `{file}` is replaced by the shell-quoted path of the mutated file. Undefined when the language has no default check.
  */
 export function compileCheckFor(profileId: string, moduleRoot: string, repoRoot: string = moduleRoot): string | undefined {
-  const has = (file: string): boolean => existsSync(join(moduleRoot, file));
+  const has = (file: string): boolean => isFile(join(moduleRoot, file));
   const steps = relative(repoRoot, moduleRoot).split(sep).filter(Boolean);
   const depth = steps[0] === '..' ? 0 : steps.length;
   const nearest = (file: string): string | undefined => {

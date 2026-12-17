@@ -254,9 +254,9 @@ describe('frozen first-party package graph', () => {
     },
   );
 
-  it('contains the complete 49-package/163-edge target map without dangling dependencies', () => {
+  it('contains the complete 49-package/164-edge target map without dangling dependencies', () => {
     expect(FIRST_PARTY_PACKAGE_GRAPH.packages).toHaveLength(49);
-    expect(FIRST_PARTY_PACKAGE_GRAPH.dependencyEdges).toHaveLength(163);
+    expect(FIRST_PARTY_PACKAGE_GRAPH.dependencyEdges).toHaveLength(164);
     expect(FIRST_PARTY_PACKAGE_GRAPH.packages.find(({ id }) => id === '@kernlang/agon-support-persistence')?.dependencies)
       .toEqual(['@kernlang/agon-kernel', '@kernlang/agon-support-engine-runtime', '@kernlang/agon-support-browser-bridge']);
     expect(FIRST_PARTY_PACKAGE_GRAPH.dependencyEdges.filter(({ from, to }) =>

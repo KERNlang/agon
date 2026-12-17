@@ -71,6 +71,8 @@ export interface ReviewRoutingManifest {
   selected: ReviewRoutingCandidate[];
   excluded: ReviewRoutingExclusion[];
   shortfall: ReviewRoutingShortfall | null;
+  /** Present when the repository's own settings kept active engines out of the panel. */
+  policy?: { warning: string; removed: string[] };
 }
 
 function reviewRiskRank(risk: ReviewRiskLevel): number {

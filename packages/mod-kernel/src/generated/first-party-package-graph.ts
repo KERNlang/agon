@@ -256,7 +256,8 @@ export const FIRST_PARTY_PACKAGE_GRAPH = {
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
         "@kernlang/agon-mod-agent",
-        "@kernlang/agon-mod-review"
+        "@kernlang/agon-mod-review",
+        "@kernlang/agon-support-verification"
       ]
     },
     {
@@ -887,6 +888,11 @@ export const FIRST_PARTY_PACKAGE_GRAPH = {
     {
       "from": "@kernlang/agon-mod-pipeline-delivery",
       "to": "@kernlang/agon-mod-review",
+      "kind": "hard"
+    },
+    {
+      "from": "@kernlang/agon-mod-pipeline-delivery",
+      "to": "@kernlang/agon-support-verification",
       "kind": "hard"
     },
     {

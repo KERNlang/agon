@@ -296,6 +296,10 @@ describe('C++ syntax that shares tokens with operators', () => {
     }
     for (const name of ['FOO', 'π', '𝒳']) expect(afters('c', `auto s = ${name}R"(a" + b;`)).toEqual([`auto s = ${name}R"(a" - b;`]);
   });
+
+  it('does not hide Rust code after a non-ASCII name that ends in r', () => {
+    for (const name of ['foor', 'πr', '𝒳r', 'πbr']) expect(afters('rs', `m!(${name}"\\"", a == b);`)).toEqual([`m!(${name}"\\"", a != b);`]);
+  });
 });
 
 describe('AC-4 multi-language test paths', () => {
@@ -384,6 +388,12 @@ describe('AC-5/AC-11 compile-only check per profile', () => {
   it('keeps the compile check of a module outside the repository from using wrappers above it', () => {
     const root = repo({ gradlew: '', 'module/build.gradle': '', 'repo/README': '' });
     expect(compileCheckFor('java', join(root, 'module'), join(root, 'repo'))).toBe('gradle testClasses');
+  });
+
+  it('does not run a directory named gradlew as the wrapper', () => {
+    const root = repo({ gradlew: '', 'libs/gradlew/notes.txt': '', 'libs/core/build.gradle': '' });
+    expect(compileCheckFor('java', join(root, 'libs/core'), root)).toBe('../../gradlew testClasses');
+    expect(discoverLanguageGate(repo({ 'build.gradle': '', 'gradlew/notes.txt': '' }))).toBe('gradle test');
   });
 
   it('AC-11 python checks the mutated file with py_compile', () => {

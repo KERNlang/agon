@@ -52,7 +52,7 @@
         "@kernlang/agon-support-dedup"
       ],
       "assignments": 12,
-      "assignmentHash": "sha256:5879301d04b8748df2b0a72fa167ba4b9c2945a6dfdff65bfc4fc8469ccb6667",
+      "assignmentHash": "sha256:2389f09a5d3d89223dd72fce970fcacf84cbffce21a0211d1c12678714eb52d3",
       "compatibilityAdapter": "legacy runtime injected per invocation; no global bridge",
       "rollback": "select the retained S4 subject; legacy runtime remains authoritative"
     },
@@ -80,7 +80,7 @@
         "@kernlang/agon-support-judge"
       ],
       "assignments": 12,
-      "assignmentHash": "sha256:f3347f19755bc2d0aa63eaa476ff7d8a38d6dae0bfed4cda2237492809c3a07d",
+      "assignmentHash": "sha256:58c5f93155be9bba9700ff703ee0a147cbc2014068089f6fbf1007a54d8b05ba",
       "compatibilityAdapter": "legacy runtime injected per invocation; no global bridge",
       "rollback": "select the retained S4 subject; legacy runtime remains authoritative"
     },
@@ -107,7 +107,7 @@
         "@kernlang/agon-support-panel"
       ],
       "assignments": 11,
-      "assignmentHash": "sha256:5c1bdfa95ca5ccbdd050d71c20afaf7d2fbb40f2e2ff00a540ea29f0b7375929",
+      "assignmentHash": "sha256:d30cf9d148afb9ae84293cff1ec058bf048cc726ff5010f1ebb46130ade0a774",
       "compatibilityAdapter": "legacy runtime injected per invocation; no global bridge",
       "rollback": "select the retained S4 subject; legacy runtime remains authoritative"
     },
@@ -123,7 +123,7 @@
         "@kernlang/agon-support-verification"
       ],
       "assignments": 36,
-      "assignmentHash": "sha256:3280e377528710d9a958c4b7c97eed04a30629cf9728275e3a01c9a6b90275c8",
+      "assignmentHash": "sha256:e98a1f15793046ab912636a64b1b1bd5cc89e9b7c0878f472d618d54fa06076b",
       "compatibilityAdapter": "legacy runtime injected per invocation; no global bridge",
       "rollback": "select the retained S4 subject; legacy runtime remains authoritative"
     },
@@ -137,7 +137,7 @@
         "@kernlang/agon-support-panel"
       ],
       "assignments": 6,
-      "assignmentHash": "sha256:62bfbfc8548af604d11c2875aed3d7a594019a26a12eadf2100b9722d5ecd599",
+      "assignmentHash": "sha256:569545574a582875d57a3655c423798aa4580e0b37e0fdc773345b1f07e4d7f7",
       "compatibilityAdapter": "legacy runtime injected per invocation; no global bridge",
       "rollback": "select the retained S4 subject; legacy runtime remains authoritative"
     },
@@ -166,7 +166,7 @@
         "@kernlang/agon-support-worktree"
       ],
       "assignments": 18,
-      "assignmentHash": "sha256:e360072f6b224cff32f25b3d44f847f686dc0d203d3740ab4d665089369e6c56",
+      "assignmentHash": "sha256:b89d5d00ec301e3191a1607bb4dcaf05fbe6bf075b063c6eb1056d23fa682497",
       "compatibilityAdapter": "legacy runtime injected per invocation; no global bridge",
       "rollback": "select the retained S4 subject; legacy runtime remains authoritative"
     },
@@ -192,10 +192,11 @@
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
         "@kernlang/agon-mod-agent",
-        "@kernlang/agon-mod-review"
+        "@kernlang/agon-mod-review",
+        "@kernlang/agon-support-verification"
       ],
       "assignments": 6,
-      "assignmentHash": "sha256:d19459fff4bf689c2fa5b374b72db1187ba99b0af7175403987d672720e879ee",
+      "assignmentHash": "sha256:a18762fc827673deeb759db54842d54aac6f6b5c65218af5a8d693189c75a072",
       "compatibilityAdapter": "legacy runtime injected per invocation; no global bridge",
       "rollback": "select the retained S4 subject; legacy runtime remains authoritative"
     },
@@ -208,7 +209,7 @@
         "@kernlang/agon-support-agent-runtime"
       ],
       "assignments": 39,
-      "assignmentHash": "sha256:5a0b3607d5b9b69a22f06b26f5bc7fdd1ae64bf5f014d072f9f13ec12b699df5",
+      "assignmentHash": "sha256:b53fe437eab07026f67ad41c01a1a28a9752e3fa990fa5b6bc3fc992884be957",
       "compatibilityAdapter": "legacy runtime injected per invocation; no global bridge",
       "rollback": "select the retained S4 subject; legacy runtime remains authoritative"
     },
@@ -666,7 +667,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       },
@@ -761,7 +762,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       },
@@ -856,7 +857,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       },
@@ -1471,7 +1472,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       },
@@ -2066,7 +2067,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       },
@@ -2621,7 +2622,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       },
@@ -4740,7 +4741,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       },
@@ -6055,7 +6056,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       },
@@ -7036,7 +7037,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       },
@@ -7371,7 +7372,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       },
@@ -7683,7 +7684,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       }
@@ -7711,7 +7712,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       }
@@ -7739,7 +7740,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       }
@@ -7767,7 +7768,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       }
@@ -7795,7 +7796,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       }
@@ -7823,7 +7824,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       }
@@ -7851,7 +7852,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       }
@@ -7879,7 +7880,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       }
@@ -7907,7 +7908,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       }
@@ -7935,7 +7936,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       }
@@ -7963,7 +7964,7 @@
         "packages/cli/src/blocks/plan-execution-effects.ts"
       ],
       "runtimeBindingHashes": {
-        "packages/cli/src/handlers/plan-mode.ts": "sha256:76a0cc229255d6893535713f34fecef534da00470f713ea38005bd44ea88097a",
+        "packages/cli/src/handlers/plan-mode.ts": "sha256:08f51bda48abd91ce9d889fa46c1ce3bb489cdd4d7730356638174b37e27db2f",
         "packages/cli/src/signals/dispatch/plan-execution.ts": "sha256:24fd38ba84b675e038e359ab291df13b597e262703e9578da6967ba0abbb17ae",
         "packages/cli/src/blocks/plan-execution-effects.ts": "sha256:0766a94a8b6e1555348aaaa278c707f4a2f587f1e24fb4379022ebc01e16a022"
       }

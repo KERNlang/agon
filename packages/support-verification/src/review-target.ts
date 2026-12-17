@@ -13,7 +13,13 @@ export const REVIEW_TREE_FLAGS = [
   { key: 'context-max-chars', option: 'contextMaxChars', kind: 'value', help: 'largest --context total in chars (default 40000)' },
 ] as const;
 
-export interface ReviewTarget { readonly diff: string; readonly label: string; readonly maxDiffChars: number }
+export interface ReviewTarget {
+  readonly diff: string;
+  readonly label: string;
+  readonly maxDiffChars: number;
+  /** The commits that the diff compares, on either side. The working tree and the last commit are not listed. */
+  readonly commits: readonly string[];
+}
 
 export function reviewMaxDiffChars(config: unknown): number {
   const configured = (config as { reviewMaxDiffChars?: unknown } | null | undefined)?.reviewMaxDiffChars;
@@ -114,11 +120,20 @@ export function resolveAutoReviewBase(cwd: string, branch: string): string|null 
   return null;
 }
 
+/** `from...to` shows the text of their merge base, not of `from`. */
+function diffBetween(from: string, separator: string, to: string, cwd: string): { diff: string; commits: string[] } {
+  const [left, right] = [resolveCommit(from, cwd), resolveCommit(to, cwd)];
+  const git = (...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
+  const diff = git('diff', '--no-ext-diff', '--no-textconv', `${left}${separator}${right}`, '--');
+  return { diff, commits: [right, left, ...separator === '...' ? git('merge-base', '--all', left, right).split('\n') : []] };
+}
+
 export function resolveReviewTarget(target: string|undefined, cwd: string, base?: string, maxDiffChars: number = DEFAULT_REVIEW_MAX_DIFF_CHARS, overrideFlag?: string): ReviewTarget {
   const t = (target ?? 'uncommitted').trim();
   const baseRef = (base ?? '').trim();
   let diff = '';
   let label = '';
+  let commits: string[] = [];
 
   if (baseRef && (t.startsWith('commit:') || t.startsWith('range:'))) {
     throw new Error(`--base does not apply to "${t}" — it composes with "uncommitted" or "branch:NAME". For an explicit two-ref diff use "range:BASE...TARGET".`);
@@ -136,7 +151,9 @@ export function resolveReviewTarget(target: string|undefined, cwd: string, base?
     try {
       // Use git diff HEAD to get a single consistent diff against HEAD
       // (covers both staged and unstaged changes against the same base)
-      diff = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', resolveCommit(baseRef || 'HEAD', cwd), '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
+      const from = resolveCommit(baseRef || 'HEAD', cwd);
+      commits = [from];
+      diff = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', from, '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
 
       // Also include untracked files so new files aren't silently omitted.
       // FU-6: read each untracked file directly and synthesize a git-style
@@ -218,7 +235,7 @@ export function resolveReviewTarget(target: string|undefined, cwd: string, base?
     }
     label = `range ${from}${sep}${to}`;
     try {
-      diff = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', `${resolveCommit(from, cwd)}${sep}${resolveCommit(to, cwd)}`, '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
+      ({ diff, commits } = diffBetween(from, sep, to, cwd));
     } catch (err) {
       throw new Error(`Failed to diff ${from}${sep}${to}: ${err instanceof Error ? err.message : String(err)}`);
     }
@@ -231,7 +248,7 @@ export function resolveReviewTarget(target: string|undefined, cwd: string, base?
       // what is currently checked out. No self-diff guard — an empty diff with
       // deliberate refs is a real answer, surfaced by the no-diff warning.
       try {
-        diff = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', `${resolveCommit(baseRef, cwd)}...${resolveCommit(branch, cwd)}`, '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
+        ({ diff, commits } = diffBetween(baseRef, '...', branch, cwd));
       } catch (err) {
         throw new Error(`Failed to diff ${baseRef}...${branch}: ${err instanceof Error ? err.message : String(err)}`);
       }
@@ -264,13 +281,13 @@ export function resolveReviewTarget(target: string|undefined, cwd: string, base?
         }
         label = `branch ${branch} vs ${autoBase} (auto-base)`;
         try {
-          diff = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', `${resolveCommit(autoBase, cwd)}...${branchSha}`, '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
+          ({ diff, commits } = diffBetween(autoBase, '...', branchSha, cwd));
         } catch (err) {
           throw new Error(`Failed to diff ${autoBase}...${branch}: ${err instanceof Error ? err.message : String(err)}`);
         }
       } else {
         try {
-          diff = execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', `${branchSha}...${headSha}`, '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
+          ({ diff, commits } = diffBetween(branchSha, '...', headSha, cwd));
         } catch (err) {
           throw new Error(`Failed to get branch diff for ${branch}: ${err instanceof Error ? err.message : String(err)}`);
         }
@@ -281,7 +298,9 @@ export function resolveReviewTarget(target: string|undefined, cwd: string, base?
     assertSafeRef(sha);
     label = `commit ${sha.slice(0, 8)}`;
     try {
-      diff = execFileSync('git', ['show', '--no-ext-diff', '--no-textconv', resolveCommit(sha, cwd), '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
+      const commit = resolveCommit(sha, cwd);
+      commits = execFileSync('git', ['rev-parse', commit, `${commit}^@`], { cwd, encoding: 'utf-8' }).trim().split('\n');
+      diff = execFileSync('git', ['show', '--no-ext-diff', '--no-textconv', commit, '--'], { cwd, encoding: 'utf-8', maxBuffer: 10 * 1024 * 1024 }).trim();
     } catch (err) {
       throw new Error(`Failed to get commit ${sha}: ${err instanceof Error ? err.message : String(err)}`);
     }
@@ -295,5 +314,5 @@ export function resolveReviewTarget(target: string|undefined, cwd: string, base?
 
   if (diff.length > maxDiffChars) throw new Error(diffOverLimitMessage(label, diff, maxDiffChars, overrideFlag));
 
-  return { diff, label, maxDiffChars };
+  return { diff, label, maxDiffChars, commits };
 }

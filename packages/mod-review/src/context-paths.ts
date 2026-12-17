@@ -1,13 +1,15 @@
 import { execFileSync } from 'node:child_process';
-import { closeSync, openSync, readFileSync, readSync, realpathSync, statSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve } from 'node:path';
+import { closeSync, existsSync, openSync, readFileSync, readSync, realpathSync, statSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import type { InvocationContext, Json } from '@kernlang/agon-mod-api';
-import { isSecretPath, redactSecretsPreservingLines } from '@kernlang/agon-support-verification';
+import { isSecretPath, mergeLimits, redactSecretsPreservingLines, repositoryEngineLimits, type EngineLimit } from '@kernlang/agon-support-verification';
 
 export interface ExtraContext {
   readonly text: string;
   readonly files: readonly string[];
   readonly skipped: readonly { readonly path: string; readonly reason: string }[];
+  /** What the repositories that hold the files allow. */
+  readonly limits: readonly EngineLimit[];
   /** Names the files once, however many trees or batches share them. Call it only when engines are about to be asked. */
   readonly announce: () => Promise<void>;
 }
@@ -62,6 +64,14 @@ function trackedFiles(directory: string): { root: string; files: string[]; targe
     };
   } catch {
     return null;
+  }
+}
+
+/** One folder for all files of a repository, so that its settings are read once. */
+function settingsFolder(folder: string): string {
+  for (let current = folder; ; current = dirname(current)) {
+    if (existsSync(join(current, '.git'))) return current;
+    if (dirname(current) === current) return folder;
   }
 }
 
@@ -132,12 +142,18 @@ export function loadExtraContext(input: Record<string, Json>, context: Invocatio
     return { error: `Refusing --context: at least ${total.toLocaleString('en-US')} chars, over the ${maxChars.toLocaleString('en-US')} limit, and context is never truncated. Files past the limit were sized, not read. Largest: ${largest}. Raise the limit with --context-max-chars ${sufficientLimit} or name fewer files.` };
   }
 
+  const limits: EngineLimit[] = [];
+  for (const folder of new Set([...included.keys()].map(file => settingsFolder(dirname(file))))) {
+    try { limits.push(...repositoryEngineLimits(folder).map(limit => ({ ...limit, source: `${folder}: ${limit.source}` }))); }
+    catch (error) { return { error: `Refusing --context files from ${folder}: ${error instanceof Error ? error.message : String(error)}. Nothing was sent.` }; }
+  }
   const list = files.map(file => file.path);
   const sending = `agon review --context: sending ${list.length} file(s) to every reviewer:\n${list.map(path => `  ${path}\n`).join('')}`;
   const leftOut = skipped.length ? `agon review --context: skipped ${skipped.length} file(s):\n${skipped.map(item => `  ${item.path} (${item.reason})\n`).join('')}` : '';
   let announced: Promise<void> | undefined;
   return {
     files: list,
+    limits: mergeLimits(limits),
     skipped,
     announce: () => announced ??= Promise.resolve(notify(sending + leftOut)),
     text: files.map(file => `### ${JSON.stringify(file.path)}\n${fenced(redactSecretsPreservingLines(file.content ?? ''))}`).join('\n\n'),

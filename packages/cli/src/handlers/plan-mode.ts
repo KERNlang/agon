@@ -132,8 +132,8 @@ export function buildStepExecutors(ctx: HandlerContext, liveDispatch?: Dispatch)
       assertAvailable: assertStepAvailable,
       snapshot: snapshotTokens,
       reviewTarget: () => resolveReviewTarget('uncommitted', cwd, undefined, reviewMaxDiffChars(ctx.config)),
-      selectReviewEngine: requested => selectReviewEngine(requested, ctx),
-      review: (diff, label, engineId, signal) => runReviewCore(diff, label, engineId, ctx, signal),
+      selectReviewEngine: requested => selectReviewEngine(requested, ctx, cwd),
+      review: (diff, label, engineId, signal) => runReviewCore(diff, label, engineId, ctx, signal, undefined, cwd),
       agent: (task, emit, options) => runAgentMode(task, emit as Dispatch, ctx, {
         ...options, executionRefusal: executionRefusal('agent', options.parentSignal),
       }),

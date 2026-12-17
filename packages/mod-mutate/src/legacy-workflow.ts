@@ -10,6 +10,7 @@ import {
   generateMutants, runMutants, worktreeCreate, worktreeRemoveBestEffort, headSha,
   compileChecksFor, copyUntrackedWork, explicitCheckNotice, filesNeedingExplicitCheck, profileFor,
 } from '@kernlang/agon-support-worktree';
+import { describeLimits, refusedBy, repositoryEngineLimits } from '@kernlang/agon-support-verification';
 import { normalizeLens } from './semantic-policy.js';
 import type { SemanticTarget } from './semantic-policy.js';
 import type { collectSemanticMutants } from './semantic-collection.js';
@@ -164,6 +165,15 @@ export async function runLegacyMutate(opts: MutateOptions, host: LegacyMutateHos
   });
 
   if (!testCmd) return fail('no test command discovered — pass `--test <cmd>`');
+  if (opts.semantic && opts.engines.length > 0) {
+    try {
+      const limits = repositoryEngineLimits(repoRoot);
+      const refused = opts.engines.filter((id) => refusedBy(limits, id));
+      if (refused.length > 0) return fail(`refusing to send this code to ${refused.join(', ')}: ${describeLimits(limits)}. Nothing was sent`);
+    } catch (err) {
+      return fail(err instanceof Error ? err.message : String(err));
+    }
+  }
 
   // ── 1. Targets ──
   const explicitCheck = Boolean(opts.buildCmd?.trim() || opts.typecheckCmd?.trim());

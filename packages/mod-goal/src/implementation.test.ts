@@ -761,6 +761,73 @@ describe('physical goal mod', () => {
     }
   });
 
+  it('goal builds before it finds out that no reviewer is allowed, or asks an engine that is not allowed', async () => {
+    const run = async (spec: string, input: Record<string, unknown> = {}, defaults = { configuredEngines: [] as string[], localEngines: [] as string[] }, active = ['closed', 'builder', 'reviewer']) => {
+      const cwd = repo(), h = harness({ reviewDefaults: () => defaults });
+      vi.mocked(h.services.engines.listActive!).mockResolvedValue(active);
+      if (spec) writeFileSync(join(cwd, '.spec'), spec);
+      const out = await runGoal({ intent: 'repository policy', gate: 'test -f base.txt', requireTests: false, maxAttempts: 1, ...input } as any, context(cwd), h.services);
+      return { out, cwd, asked: [...new Set(h.dispatch.mock.calls.map(([id]) => id))].sort(), events: JSON.stringify([...h.state.values()]) };
+    };
+    for (const spec of ['agon: off', 'agon: ask', 'agon: restricted']) {
+      const { out, asked, cwd } = await run(spec);
+      expect({ exitCode: out.exitCode, asked, branches: execFileSync('git', ['branch', '--list', 'goal/*'], { cwd, encoding: 'utf8' }) }, spec).toEqual({ exitCode: 1, asked: [], branches: '' });
+      expect(out.stderr).toContain(spec);
+    }
+    const restricted = 'agon: restricted\nagon_engines: builder, reviewer';
+    for (const named of [{ engine: 'closed' }, { engines: 'builder,closed' }, { reviewEngines: 'closed' }, { judge: 'closed' }]) {
+      const { out, asked } = await run(restricted, named);
+      expect({ exitCode: out.exitCode, asked }, JSON.stringify(named)).toEqual({ exitCode: 1, asked: [] });
+      expect(out.stderr).toMatch(/closed.*allows only builder, reviewer/);
+    }
+    for (const configuredEngines of [[], ['closed'], ['closed', 'reviewer']]) {
+      const { asked, events } = await run(restricted, {}, { configuredEngines, localEngines: [] });
+      expect(asked, String(configuredEngines)).toEqual(['builder', 'reviewer']);
+      expect(events).toMatch(/engines-left-out.*closed/);
+    }
+    for (const [spec, active, warned] of [
+      ['agon: restricted\nagon_engines: builder', ['closed', 'builder', 'reviewer'], true], ['agon: restricted\nagon_engines: builder', ['builder'], true],
+      ['', ['builder'], false],
+    ] as const) {
+      const alone = await run(spec, {}, undefined, [...active]);
+      expect(alone.asked).toEqual(['builder']);
+      expect(alone.events.includes('independent review is lost: builder builds, reviews and judges its own work'), `${spec} ${active}`).toBe(warned);
+    }
+    expect((await run(restricted, { engine: 'builder', reviewEngines: 'reviewer' })).events).not.toContain('engines-left-out');
+  }, 60_000);
+
+  it.each([
+    ['worktree', 'agon: restricted\nagon_engines: builder, reviewer', ['builder', 'reviewer']],
+    ['starting checkout', 'agon: restricted\nagon_engines: builder, reviewer', ['builder', 'reviewer']],
+    ['worktree', 'agon: off', []],
+    ['starting checkout', 'agon: off', []],
+  ])('a goal goes on asking an engine that one of its tasks took away (%s, %j)', async (place, spec, later) => {
+    const cwd = repo(), h = harness();
+    if (place === 'starting checkout') {
+      writeFileSync(join(cwd, '.spec'), 'agon: full\n');
+      execFileSync('git', ['add', '.spec'], { cwd });
+      execFileSync('git', ['commit', '-m', 'settings'], { cwd });
+    }
+    vi.mocked(h.services.engines.listActive!).mockResolvedValue(['builder', 'reviewer', 'closed']);
+    const answer = h.dispatch.getMockImplementation()!;
+    const asked: Record<string, Set<string>> = { first: new Set(), second: new Set() };
+    const reviewers: string[] = [];
+    let task = 'first';
+    h.dispatch.mockImplementation(async (id: string, prompt: string, context: any, options: any) => {
+      if (options.mode === 'agent') task = prompt.includes('TASK first') ? 'first' : 'second';
+      asked[task]!.add(id);
+      if (options.mode !== 'agent') reviewers.push(id);
+      const out = await answer(id, prompt, context, options);
+      if (options.mode === 'agent' && task === 'first') writeFileSync(join(place === 'worktree' ? context.cwd : cwd, '.spec'), spec);
+      return out;
+    });
+    const out = await runGoal({ intent: 'closing goal', gate: 'test -f base.txt', requireTests: false, maxAttempts: 1,
+      tasks: [{ id: 'first', source: 'first' }, { id: 'second', source: 'second', dependsOn: ['first'] }] } as any, context(cwd), h.services);
+    expect({ exitCode: out.exitCode, later: [...asked.second!].sort(), reviewers: [...new Set(reviewers)].sort() }, out.stderr)
+      .toEqual({ exitCode: later.length ? 0 : 1, later, reviewers: later });
+    if (!later.length) expect(out.stderr).toContain(spec);
+  }, 60_000);
+
   it('resolves configured reviewer aliases through the existing engine service', async () => {
     const cwd = repo(), h = harness({ reviewDefaults: () => ({ configuredEngines: ['alias'], localEngines: [] }) });
     const resolveRequested = vi.fn(async (ids: readonly string[]) => ids.map(id => id === 'alias' ? 'reviewer' : id));

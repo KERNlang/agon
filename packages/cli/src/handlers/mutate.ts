@@ -6,6 +6,8 @@ import { runMutate, mutateVerdictLine, discoverMutateGate, NO_GATE_DISCOVERED_ME
 
 import { filterDefaultOrchestrationEngines } from './engine-filter.js';
 
+import { allowedEngines } from './engine-policy.js';
+
 import { resolveReviewTarget, resolveAutoReviewBase } from './review.js';
 
 import { renderMutationLines, formatMutateProgressLine, mutateSpendLine, mutateActualSpendLine, mutateChatSummary, mutationScorePct, mutateLensLine, mutateLensImpliesSemanticLine } from '../blocks/mutate-render.js';
@@ -265,7 +267,17 @@ export async function handleMutate(input: string, dispatch: Dispatch, ctx: Handl
     }
     if (panel.warning) dispatch({ type: 'warning', message: panel.warning });
     const semantic = panel.semantic;
-    const pool = panel.engines;
+    let pool = panel.engines;
+    if (semantic) {
+      try {
+        const allowed = allowedEngines({ cwd, engineIds: pool, named: (args.engines ?? []).length > 0 });
+        pool = allowed.engines;
+        if (allowed.leftOut) dispatch({ type: 'warning', message: allowed.leftOut });
+      } catch (err) {
+        dispatch({ type: 'error', message: err instanceof Error ? err.message : String(err) });
+        return false;
+      }
+    }
 
     dispatch({ type: 'header', title: `Mutate: ${label} · ${semantic ? `semantic panel (${pool.length})` : 'mechanical only'}` });
     // A lens the user passed without --semantic just turned the panel (and its

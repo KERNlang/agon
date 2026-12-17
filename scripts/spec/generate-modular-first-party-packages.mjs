@@ -553,6 +553,7 @@ export type { TribunalSessionEffects } from './session-record.js';
 export { runTribunalSession } from './session-workflow.js';
 export type { TribunalSessionHost, TribunalSessionContext, TribunalSessionCommandResult } from './session-workflow.js';
 ` : short === 'review' ? `export { runReview } from './implementation.js';
+export { independentReviewRefusal } from './panel.js';
 export * from './consensus.js';
 export { extractReviewFindings } from './findings.js';
 ` : short === 'synthesis' ? `export { normalizeSynthesisWinner, parseSynthesisJudgeOutput } from './judge-parser.js';

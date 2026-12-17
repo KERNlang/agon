@@ -39,6 +39,10 @@ const CPP_RAW = /^(?:u8|[uUL])?R"([^\s()\\]{0,16})\(/;
 const IDENTIFIER_END = /\p{ID_Continue}$/u;
 const CFG_TEST = /^#\[\s*cfg\s*\(\s*test\s*\)\s*\]/;
 
+function endsIdentifier(text: string, end: number): boolean {
+  return IDENTIFIER_END.test(text.slice(Math.max(0, end - 2), end));
+}
+
 function lexLine(text: string, syntax: LexerSyntax, start: LexState): { spans: Array<[number, number]>; end: LexState } {
   const spans: Array<[number, number]> = [];
   let state = start;
@@ -78,14 +82,13 @@ function lexLine(text: string, syntax: LexerSyntax, start: LexState): { spans: A
       continue;
     }
     if (syntax.rustLiterals) {
-      const prev = i > 0 ? text[i - 1] : '';
       if (text[i] === "'") {
         const char = RUST_CHAR.exec(text.slice(i));
         if (char) { closeCode(i); i += char[0].length; codeStart = i; continue; }
         i += 1;
         continue;
       }
-      const raw = (text[i] === 'r' || text[i] === 'b') && !/\w/.test(prev) ? RUST_RAW.exec(text.slice(i)) : null;
+      const raw = (text[i] === 'r' || text[i] === 'b') && !endsIdentifier(text, i) ? RUST_RAW.exec(text.slice(i)) : null;
       if (raw) {
         closeCode(i);
         state = { kind: 'string', quote: { open: raw[0], close: `"${raw[1]}`, escape: false, multiline: true } };
@@ -93,7 +96,7 @@ function lexLine(text: string, syntax: LexerSyntax, start: LexState): { spans: A
         continue;
       }
     }
-    if (syntax.cppRawStrings && 'uULR'.includes(text[i]) && !IDENTIFIER_END.test(text.slice(Math.max(0, i - 2), i))) {
+    if (syntax.cppRawStrings && 'uULR'.includes(text[i]) && !endsIdentifier(text, i)) {
       const raw = CPP_RAW.exec(text.slice(i));
       if (raw) {
         closeCode(i);

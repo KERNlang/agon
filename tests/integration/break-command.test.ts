@@ -232,6 +232,23 @@ describe('the agon break command', () => {
     expect(await runFixture(fixture, direct, { minutes: undefined })).toMatchObject({ proposers: ['maker'] });
     expect(direct.calls.map((call) => call.engine)).toEqual(['maker']);
 
+    const policy = join(fixture.repo, 'policy.md');
+    writeFileSync(policy, '---\nformat: nero-spec-policy/v1\nagon.max: restricted\nagon_engines: maker\n---\n');
+    expect(await run('agon: full\npolicy: policy.md')).toMatchObject({ status: 'completed', proposers: ['maker'] });
+    writeFileSync(policy, '---\nformat: nero-spec-policy/v1\nagon.max: off\n---\n');
+    expect(await run('agon: full\npolicy: policy.md')).toMatchObject({ exitCode: 1, proposers: [], headline: expect.stringContaining('agon.max: off') });
+    rmSync(policy);
+
+    writeFileSync(join(fixture.repo, '.spec'), 'agon: off');
+    fixture.git('add', '.spec');
+    const closed = fixture.commit('rewrite');
+    expect(await run(null, undefined, { target: `commit:${closed}` })).toMatchObject({ exitCode: 1, proposers: [], headline: expect.stringMatching(/\.spec in the last commit .* says "agon: off"/) });
+    expect(await run('agon: full')).toMatchObject({ exitCode: 1, proposers: [], headline: expect.stringContaining('once it is committed') });
+    fixture.git('rm', '-q', '-f', '--ignore-unmatch', '.spec');
+    const reopened = fixture.commit('reopened');
+    expect(await run(null, undefined, { target: `range:${closed}...${reopened}` })).toMatchObject({ exitCode: 1, proposers: [], headline: expect.stringContaining('agon: off') });
+    expect(calls).toEqual([]);
+
     const worktree = join(fixture.root, 'worktree');
     fixture.git('worktree', 'add', '-q', '--detach', worktree);
     writeFileSync(join(fixture.repo, '.spec'), 'agon: off');

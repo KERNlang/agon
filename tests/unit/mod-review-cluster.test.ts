@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { createClusterer } from '../../packages/mod-review/src/cluster.js';
 import { buildConsensus } from '../../packages/mod-review/src/consensus.js';
 import type { EngineOutcome, RawFinding } from '../../packages/mod-review/src/consensus.js';
 
@@ -121,5 +122,15 @@ describe('mod-review fuzzy clustering', () => {
       seat('d', at('src/q.ts', '18', problem)),
     ]);
     expect(report.findings.map((f) => [f.lines, f.engines])).toEqual([['8', ['a', 'b']], ['18', ['c', 'd']]]);
+  });
+
+  it('does not give a finding the key of an unrelated cluster', () => {
+    const clusterer = createClusterer();
+    const key = (engine: string, file: string, lines: string, exactKey: string): string =>
+      clusterer.keyFor({ engine, file, lines, problem: SQLI[0] }, exactKey);
+    key('a', 'q.ts', '8', 'issue');
+    key('b', 'q.ts', '10', 'same issue');
+    key('a', 'other.ts', '1', 'issue#2');
+    expect(key('c', 'q.ts', '18', 'issue')).not.toBe('issue#2');
   });
 });

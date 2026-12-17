@@ -96,7 +96,9 @@ export function createClusterer(): Clusterer {
         exactGroups.push(best);
         return join(best, finding, member);
       }
-      const key = groups.some((g) => g.key === exactKey) ? `${exactKey}#${groups.length}` : exactKey;
+      const taken = new Set(groups.map((g) => g.key));
+      let key = exactKey;
+      for (let n = groups.length; taken.has(key); n += 1) key = `${exactKey}#${n}`;
       const group: Group = { key, file, engines: new Set([finding.engine]), members: [member] };
       groups.push(group);
       exactGroups.push(group);

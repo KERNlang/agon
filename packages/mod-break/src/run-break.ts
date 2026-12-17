@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { InvocationContext } from '@kernlang/agon-mod-api';
+import { guardEngines } from '@kernlang/agon-support-verification';
 import { detectSandbox } from '@kernlang/agon-support-worktree';
 import type { OsSandbox, SandboxHost } from '@kernlang/agon-support-worktree';
 
@@ -220,7 +221,8 @@ export async function runBreak(chosen: BreakOptions, dependencies: BreakDependen
   try {
     context.signal.throwIfAborted();
     if (unreadable !== undefined) throw unreadable;
-    const allowed = readEngineLimits(git(context.cwd, ['rev-parse', '--show-toplevel']).trim(), options.project ?? null);
+    const target = resolveTarget(context.cwd, options.target ?? 'uncommitted', options.base, options.maxDiffChars, options.project ?? null);
+    const allowed = readEngineLimits(target.repoRoot, options.project ?? null, [target.commit, ...target.base ? [target.base] : []]);
     const available = await detectSandbox(dependencies.sandboxHost);
     if (!available.ok) throw new Error(available.reason);
     const started = sandbox = available.sandbox;
@@ -230,7 +232,6 @@ export async function runBreak(chosen: BreakOptions, dependencies: BreakDependen
     progress.isolation = [...progress.isolation, ...safe.guarantees];
     if (safe.ids.length === 0 && allowed.length > 0) throw new Error(`No engine is left that may see this code and can read it safely: ${safe.excluded.join('; ') || 'none is active'}`);
     if (safe.ids.length === 0) throw new Error('No active engine can read untrusted code safely. That takes an API engine without a program of its own, or a CLI that can run locked. Add one with agon engine add.');
-    const target = resolveTarget(context.cwd, options.target ?? 'uncommitted', options.base, options.maxDiffChars, options.project ?? null);
     progress.target = { label: target.label, commit: target.commit, base: target.base };
     progress.untested = target.untested;
     if (target.forbidden.length > 0) progress.notes = [...progress.notes, `not tested, because .agon/break.json forbids it: ${target.forbidden.join(', ')}`];
@@ -241,7 +242,7 @@ export async function runBreak(chosen: BreakOptions, dependencies: BreakDependen
         : `${target.label} changes no code that can be tested${target.forbidden.length > 0 ? ', except files that .agon/break.json forbids' : ''}`;
     } else {
       const opened = workspace = createWorkspace(target.repoRoot);
-      await withBuildTools(() => runInWorkspace(options, limits, { ...dependencies, engines }, target, safe.ids, started, progress, opened, deadline));
+      await withBuildTools(() => runInWorkspace(options, limits, { ...dependencies, engines: guardEngines(engines, allowed) }, target, safe.ids, started, progress, opened, deadline));
     }
   } catch (error) {
     progress.status = context.signal.aborted ? 'cancelled' : 'could-not-run';

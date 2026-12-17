@@ -101,7 +101,11 @@ it.each(cases)('matches legacy $kind/$scenario without result normalization', as
       expect(call[4]).toBe(signal);
       return call.slice(0, 4);
     });
-    results.push({ outcome, calls, target: effects.target.mock.calls.map(call => call.slice(0, 3)), select: effects.select.mock.calls.slice(), review });
+    if (build === buildStepExecutors) {
+      const folders = [...effects.select.mock.calls.map(call => call[2]), ...effects.review.mock.calls.map(call => call[6])];
+      for (const folder of folders) expect(folder).toBe(effects.target.mock.calls[0]![1]);
+    }
+    results.push({ outcome, calls, target: effects.target.mock.calls.map(call => call.slice(0, 3)), select: effects.select.mock.calls.map(call => call.slice(0, 2)), review });
   }
   // Callback and signal identities are checked at their host boundaries.
   // All serializable calls and results remain unchanged.

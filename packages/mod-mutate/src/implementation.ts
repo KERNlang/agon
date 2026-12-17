@@ -12,6 +12,7 @@ import type { AgonModFactory, CommandResult, Dispose, InvocationContext, Json, M
 import {
   generateMechanicalMutants,
   generateSemanticMutationCandidates,
+  semanticEngines,
   runMutationAssessment,
   type MutationCandidate,
 } from '@kernlang/agon-support-worktree';
@@ -84,13 +85,14 @@ export async function generateSemanticMutants(
   context: InvocationContext,
   limit: number,
 ): Promise<MutationCandidate[]> {
+  const { engines, runtime } = await semanticEngines(context.cwd, [], context, services.engines);
   const generated = await generateSemanticMutationCandidates(
     file,
     source,
-    [...await services.engines.listActive?.(context) ?? []],
+    engines,
     limit,
     context,
-    services.engines,
+    runtime,
     lens,
   );
   return generated.mutants;

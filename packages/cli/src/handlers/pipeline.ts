@@ -1,25 +1,31 @@
 import { join } from 'node:path';
-
 import { mkdirSync } from 'node:fs';
-
 import { overLimitReason, reviewMaxDiffChars } from '@kernlang/agon-support-verification';
 import { ensureAgonHome, RUNS_DIR, appendMessage, tracker, scanProjectContext, readOnlyDiff, diffLineCount, diffFileCount, buildCritiquePrompt, spawnWithTimeout, resolveWorkingDir, formatChatContextForPrompt, getCoreWorkflowRegistry, compileWorkflowSpec, verifyWorkflowExecutionPlanFlow, verifyWorkflowRunFlow, throwWorkflowConformance, createWorkflowRun, appendWorkflowPhaseEvent } from '@kernlang/agon-core';
-
 import type { WorkflowConformanceIssue, WorkflowPhaseEventType, WorkflowRun } from '@kernlang/agon-core';
-
 import { ENGINE_COLORS } from '../blocks/output-format.js';
-
 import type { Dispatch, HandlerContext } from './types.js';
-
 import { buildAgentApprovalCallback } from './agent.js';
-
+import { allowedEngines, assertEngineMaySee, engineRefusal, soloReviewWarning } from './engine-policy.js';
 import { asLiveTodos } from '../signals/todos.js';
 
 export async function handlePipeline(input: string, dispatch: Dispatch, ctx: HandlerContext, fitnessCmd?: string, opts?: {quiet?:boolean,reviewEngines?:string[]}): Promise<void> {
   const abort = new AbortController();
   try {
     ensureAgonHome();
-    
+    const cwd = resolveWorkingDir();
+    const requestedReviewEngines = Array.from(new Set((opts?.reviewEngines ?? []).map((id: string) => ctx.registry.resolveId(String(id ?? '').trim())).filter(Boolean)));
+    let agentIds: string[];
+    try {
+      allowedEngines({ cwd, engineIds: requestedReviewEngines, named: true });
+      const allowed = allowedEngines({ cwd, engineIds: ctx.registry.agentCapableIds(ctx.config as any), named: false });
+      agentIds = allowed.engines;
+      if (allowed.leftOut) dispatch({ type: 'warning', message: allowed.leftOut });
+    } catch (err) {
+      dispatch({ type: 'error', message: err instanceof Error ? err.message : String(err) });
+      return;
+    }
+
     // Resolve, compile, and verify the certified workflow spec.
     const registry = getCoreWorkflowRegistry();
     const spec = registry.require('agon.build-review-fix@v1');
@@ -80,7 +86,6 @@ export async function handlePipeline(input: string, dispatch: Dispatch, ctx: Han
     
     dispatch({ type: 'workflow-run-start', workflowId: spec.id, runId, planId: plan.logicalPlanId } as any);
     
-    const agentIds = ctx.registry.agentCapableIds(ctx.config as any);
     if (agentIds.length === 0) {
       dispatch({ type: 'error', message: 'No agent-capable engines available.' });
       terminalStatus = 'failed';
@@ -92,16 +97,14 @@ export async function handlePipeline(input: string, dispatch: Dispatch, ctx: Han
     }
     
     const config = ctx.config;
-    const cwd = resolveWorkingDir();
     const preferred = config.forgeFixedStarter ?? 'claude';
     const buildEngine = agentIds.includes(preferred) ? preferred : agentIds[0];
-    const requestedReviewEngines = Array.isArray(opts?.reviewEngines)
-      ? Array.from(new Set(opts!.reviewEngines!.map((id: string) => ctx.registry.resolveId(String(id ?? '').trim())).filter(Boolean)))
-      : [];
     const availableRequestedReviewEngines = requestedReviewEngines.filter((id: string) => agentIds.includes(id));
     const reviewEngines = availableRequestedReviewEngines.length > 0
       ? availableRequestedReviewEngines
       : [agentIds.find((id: string) => id !== buildEngine) ?? buildEngine];
+    const soloWarning = soloReviewWarning(cwd, buildEngine, reviewEngines);
+    if (soloWarning) dispatch({ type: 'warning', message: soloWarning });
     const projectCtx = scanProjectContext(cwd, config.projectContext || undefined, config.contextFormat as 'plain' | 'kern');
     const outputDir = join(RUNS_DIR, `pipeline-${Date.now()}`);
     mkdirSync(outputDir, { recursive: true });
@@ -155,6 +158,7 @@ export async function handlePipeline(input: string, dispatch: Dispatch, ctx: Han
       ].filter(Boolean).join('\n\n');
     
       try {
+        assertEngineMaySee(cwd, buildEngine);
         const engine = ctx.registry.get(buildEngine);
         if (ctx.adapter.dispatchAgent) {
           await ctx.adapter.dispatchAgent({
@@ -302,12 +306,14 @@ export async function handlePipeline(input: string, dispatch: Dispatch, ctx: Han
       }
     
       if (!emitWorkflowPhase('review', 'started', iteration)) break;
-      const reviewRefusal = overLimitReason(`The iteration ${iteration} diff`, diff, reviewMaxDiffChars(ctx.config));
+      const policyRefusal = engineRefusal(cwd, activeReviewEngines);
+      const reviewRefusal = policyRefusal ?? overLimitReason(`The iteration ${iteration} diff`, diff, reviewMaxDiffChars(ctx.config));
       if (reviewRefusal) {
-        dispatch({ type: 'warning', message: reviewRefusal });
-        if (!emitWorkflowPhase('review', 'failed', iteration, 'diff-over-review-limit')) break;
+        const reason = policyRefusal ? 'repository-policy' : 'diff-over-review-limit';
+        dispatch({ type: policyRefusal ? 'error' : 'warning', message: reviewRefusal });
+        if (!emitWorkflowPhase('review', 'failed', iteration, reason)) break;
         terminalStatus = 'failed';
-        terminalReason = 'diff-over-review-limit';
+        terminalReason = reason;
         break;
       }
       dispatch({ type: 'spinner-start', message: `[${iteration}] ${activeReviewEngines.join(', ')} reviewing in parallel…`, color: 214 });
@@ -320,9 +326,8 @@ export async function handlePipeline(input: string, dispatch: Dispatch, ctx: Han
     
       try {
         const reviewResults = await Promise.allSettled(activeReviewEngines.map(async (reviewEngine: string) => {
-          const revEngine = ctx.registry.get(reviewEngine);
           const reviewResult = await ctx.adapter.dispatch({
-            engine: revEngine,
+            engine: ctx.registry.get(reviewEngine),
             prompt: critiquePrompt,
             cwd,
             mode: 'exec',
@@ -344,10 +349,7 @@ export async function handlePipeline(input: string, dispatch: Dispatch, ctx: Han
             continue;
           }
           const { reviewEngine, reviewOutput } = reviewResult.value;
-          if (!reviewOutput) {
-            dispatch({ type: 'warning', message: `[${iteration}] ${reviewEngine} returned no review output.` });
-            continue;
-          }
+          if (!reviewOutput) { dispatch({ type: 'warning', message: `[${iteration}] ${reviewEngine} returned no review output.` }); continue; }
           completedReviews++;
           const reviewColor = (ENGINE_COLORS as Record<string, number>)[reviewEngine] ?? 124;
           let engineBlocking = false;

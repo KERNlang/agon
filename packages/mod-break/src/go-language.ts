@@ -16,7 +16,7 @@ import { buildTestBinary, findGo, listFiles, moduleFolder, writeProgram } from '
 import type { GoToolchain } from './go-toolchain.js';
 import { INPUT_INSTRUCTIONS } from './inputs.js';
 import type { BuildResult, Examined, LanguageSupport } from './language.js';
-import { plantBugs } from './prove.js';
+import { REACH_PREFIX } from './prove.js';
 
 const PROGRAM_FILE = 'rule.test';
 const MAX_CORRECTIONS = 3;
@@ -144,7 +144,7 @@ export const GO_SUPPORT: LanguageSupport = {
   build: (tree, rule, runner, replaced) => buildRule(tree, rule.modules[0]!.path, rule, runner, replaced),
   buildTarget: (tree, rule, runner) => buildRule(tree, rule.modules[0]!.path, EMPTY_RULE, runner),
   prepare,
-  plantBugs: (rule, source, changedLines, limit) => plantBugs(rule, source, changedLines, limit, goFunctionAt),
+  planting: { functionAt: goFunctionAt, reach: (line) => `agonReach("${REACH_PREFIX}${line}")`, crash: 'panic("planted")' },
   testFile: (rule, saved, repoRoot, _folder, suffix) => goTestFile(rule, saved, packageNameOf(readContainedText(repoRoot, rule.file) ?? '') ?? 'main', suffix),
   tryTestFile: tryGoTestFile,
 };

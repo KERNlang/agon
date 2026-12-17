@@ -2,17 +2,19 @@ import { extname } from 'node:path';
 
 import { isBuildScript, isMutationTestFile, LANGUAGE_PROFILES, profileFor } from '@kernlang/agon-support-worktree';
 
+import { CSHARP_SUPPORT } from './csharp-language.js';
 import { GO_SUPPORT } from './go-language.js';
 import { JS_SUPPORT } from './js-language.js';
 import { PYTHON_SUPPORT } from './python-language.js';
+import { RUST_SUPPORT } from './rust-language.js';
 import type { LanguageSupport } from './language.js';
 
-const SUPPORTED: readonly LanguageSupport[] = [JS_SUPPORT, PYTHON_SUPPORT, GO_SUPPORT];
+const SUPPORTED: readonly LanguageSupport[] = [JS_SUPPORT, PYTHON_SUPPORT, GO_SUPPORT, RUST_SUPPORT, CSHARP_SUPPORT];
 
 /** A file type that is missing here is reported as not tested, which is the safe mistake. */
 const NOT_CODE = new Set([
   '.md', '.mdx', '.txt', '.rst', '.adoc', '.json', '.jsonc', '.json5', '.jsonl', '.ndjson', '.yaml', '.yml', '.toml', '.ini', '.cfg', '.conf', '.env',
-  '.properties', '.plist', '.xml', '.csv', '.tsv', '.log', '.lock', '.sum', '.mod', '.map', '.snap', '.patch', '.diff',
+  '.properties', '.plist', '.csproj', '.config', '.sln', '.slnx', '.props', '.targets', '.resx', '.editorconfig', '.xml', '.csv', '.tsv', '.log', '.lock', '.sum', '.mod', '.map', '.snap', '.patch', '.diff',
   '.css', '.scss', '.less', '.html', '.svg', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.ico', '.pdf', '.woff', '.woff2', '.ttf',
 ]);
 const DECLARATIONS = /\.d\.[cm]?ts$|(^|\/)node_modules\//;

@@ -171,6 +171,14 @@ export function arbitraryOf(spec: InputSpec): Arbitrary<Encoded> {
   }
 }
 
+/** The steps whose earlier results a value stands for. */
+export function resultStepsIn(value: Encoded): string[] {
+  if (value === null || typeof value !== 'object') return [];
+  if (Array.isArray(value)) return [...new Set(value.flatMap(resultStepsIn))];
+  const { $result: result } = value as Readonly<Record<string, Encoded>>;
+  return Array.isArray(result) ? [String(result[0])] : [...new Set(Object.values(value).flatMap(resultStepsIn))];
+}
+
 const TAGS: Readonly<Record<string, (content: Encoded) => string>> = {
   $int: String, $float: String,
   $bytes: (content) => `bytes ${Buffer.from(String(content), 'base64').toString('hex') || '(empty)'}`,

@@ -4087,13 +4087,13 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "owner": {
       "id": "agon.break",
       "version": "1.0.0",
-      "contentHash": "sha256:7953065e23bef92d3c753707b4b9169dbe298b431b1eb2bd5da5c3fba3e4064c"
+      "contentHash": "sha256:729a3a96a3decc07a1d130d467948786e9833bdd332d6b58db4ee5b215ce7d64"
     },
     "ownerClass": "user-toggleable-mod-package",
-    "description": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+    "description": "Find bugs in changed TypeScript, JavaScript, Python, Go, Rust or C# code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
     "accessibility": {
-      "label": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
-      "fallbackText": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+      "label": "Find bugs in changed TypeScript, JavaScript, Python, Go, Rust or C# code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+      "fallbackText": "Find bugs in changed TypeScript, JavaScript, Python, Go, Rust or C# code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
       "keyboardAccessible": true,
       "colorIndependent": true
     }
@@ -7802,13 +7802,13 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "owner": {
       "id": "agon.break",
       "version": "1.0.0",
-      "contentHash": "sha256:7953065e23bef92d3c753707b4b9169dbe298b431b1eb2bd5da5c3fba3e4064c"
+      "contentHash": "sha256:729a3a96a3decc07a1d130d467948786e9833bdd332d6b58db4ee5b215ce7d64"
     },
     "ownerClass": "user-toggleable-mod-package",
-    "description": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+    "description": "Find bugs in changed TypeScript, JavaScript, Python, Go, Rust or C# code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
     "accessibility": {
-      "label": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
-      "fallbackText": "Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+      "label": "Find bugs in changed TypeScript, JavaScript, Python, Go, Rust or C# code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
+      "fallbackText": "Find bugs in changed TypeScript, JavaScript, Python, Go, Rust or C# code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
       "keyboardAccessible": true,
       "colorIndependent": true
     }

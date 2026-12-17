@@ -101,16 +101,21 @@ export const probeScripts = (sandbox: OsSandbox, variables: readonly string[]): 
   variables: [...variables, 'GIT_EXEC_PATH'], git: sandbox.gitProblem === null, refused: [], detach: sandbox.gitProblem === null && sandbox.kind === 'sandbox-exec',
 });
 
-/** Checks the ways to start another program: alone, and as a build that may start listed programs. Linux keeps new processes inside instead of refusing them. */
+/** Checks all ways to start another program: alone, as a build that may start listed programs, and as a build that may also start what it built. Linux keeps new processes inside instead of refusing them. */
 export async function checkProgramLock(sandbox: OsSandbox): Promise<string | null> {
   const program = realpathSync(process.execPath);
   const macos = sandbox.kind === 'sandbox-exec';
-  for (const starts of [undefined, ['/usr/bin/false'], [program]]) {
-    const problem = await probe({
-      start: (script, boxDir, args) => sandbox.startProgram({ program, args: [script, ...args], boxDir, read: [script, ...nodeLibraries(program)], ...starts ? { starts } : {} }),
-      variables: ['PATH', 'HOME', 'TMPDIR'], git: false, refused: macos ? ['/usr/bin/true', ...starts ? [] : [program]] : [], detach: macos && starts?.[0] === program,
-    });
-    if (problem !== null) return problem;
-  }
-  return null;
+  const buildRoot = realpathSync(mkdtempSync(join(tmpdir(), 'agon-sandbox-build-')));
+  const buildDir = join(buildRoot, 'target');
+  mkdirSync(buildDir);
+  try {
+    for (const access of [{ starts: undefined }, { starts: ['/usr/bin/false'] }, { starts: [program] }, { starts: [program], buildDir }]) {
+      const problem = await probe({
+        start: (script, boxDir, args) => sandbox.startProgram({ program, args: [script, ...args], boxDir, read: [script, ...nodeLibraries(program)], ...access }),
+        variables: ['PATH', 'HOME', 'TMPDIR'], git: false, refused: macos ? ['/usr/bin/true', ...access.starts ? [] : [program]] : [], detach: macos && access.starts?.[0] === program,
+      });
+      if (problem !== null) return problem;
+    }
+    return null;
+  } finally { rmSync(buildRoot, { recursive: true, force: true }); }
 }

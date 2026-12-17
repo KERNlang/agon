@@ -16,6 +16,8 @@ export * from './mutation-languages.js';
 export * from './untracked-copy.js';
 export * from './mutation-lexer.js';
 export * from './mutation-operators.js';
+export * from './statement-scan.js';
+export * from './structural-mutants.js';
 export * from './mutation-sandbox.js';
 export * from './os-sandbox.js';
 export * from './sandbox-run.js';

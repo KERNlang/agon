@@ -12,13 +12,13 @@ import { INPUT_INSTRUCTIONS } from './inputs.js';
 import type { BuildResult, Examined, LanguageSupport, Program } from './language.js';
 import { readSourceFiles, writeSourceFiles } from './program-files.js';
 import type { SourceFiles } from './program-files.js';
-import { plantBugs } from './prove.js';
+import { REACH_PREFIX } from './prove.js';
 import { DRIVER_FILE, PYTHON_DRIVER, RULE_FILE, SOURCE_FOLDER } from './python-driver.js';
 import type { PythonRuleFile } from './python-driver.js';
 import { findPython, restorePython } from './python-runtime.js';
 import type { PythonRuntime } from './python-runtime.js';
 import { pythonTestFile } from './python-test-file.js';
-import type { Rule, RuleModule } from './rules.js';
+import type { RuleModule } from './rules.js';
 
 const SOURCES_FILE = 'sources.json';
 const RUNTIME_FILE = 'runtime.json';
@@ -179,7 +179,10 @@ export const PYTHON_SUPPORT: LanguageSupport = {
   }, replaced),
   buildTarget: async (tree, rule) => buildProgram(tree, rule.modules, ONLY_TARGET),
   prepare,
-  plantBugs: (rule: Rule, source, changedLines, limit) => plantBugs(rule, source, changedLines, limit, pythonFunctionAt),
+  planting: {
+    functionAt: pythonFunctionAt, crash: "raise RuntimeError('planted')",
+    reach: (line) => `${line} in globals().setdefault('agon_reached', set()) or (globals()['agon_reached'].add(${line}), __import__('io').open('${REACH_PREFIX}${line}', 'w').close())`,
+  },
   testFile(rule, saved, repoRoot, folder, suffix) {
     const place = (path: string): Place => placeOf((name) => existsSync(join(repoRoot, name, '__init__.py')), path);
     const roots = [...rule.modules.map(({ path }) => place(path).root), ...existsSync(join(repoRoot, 'src')) ? ['src'] : [], '.'];

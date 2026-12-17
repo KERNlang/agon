@@ -110,19 +110,25 @@ describe('agon break on the undo fixture', () => {
   it('AC-3 useless rule reported as HELD', async () => {
     fixture.useEditor('correct');
     fixture.commit('rewrite undo');
-    // Of the two bugs planted in undo(), one does not compile and the other makes undo() throw.
-    const onlyCrashes = undoRule(CORRECT_UNDO_LINE, {
-      steps: [{ name: 'undo', run: 'state.editor.undo();' }], check: 'if (false) fail("never");',
+    const [insert] = undoRule(CORRECT_UNDO_LINE).steps!;
+    const neverFails = undoRule(CORRECT_UNDO_LINE, { statement: 'a', steps: [insert!, { name: 'undo', run: 'state.editor.undo();' }] });
+    const failsOnAnyCrash = undoRule(CORRECT_UNDO_LINE, {
+      statement: 'b', steps: [insert!, { name: 'undo', run: 'try { state.editor.undo(); } catch (error) { fail("text", "", String(error)); }' }],
     });
-    const breaksTemplate = undoRule(CORRECT_UNDO_LINE, { statement: 'a', steps: [{ name: 'undo', run: 'fs.chmodSync(path.dirname(tmp), 0o500);' }] });
-    const failsOnce = undoRule(CORRECT_UNDO_LINE, { statement: 'b', steps: [{ name: 'undo', run: 'if (globalThis.seen) throw new Error("late"); globalThis.seen = true; fail("once");' }] });
+    const breaksTemplate = undoRule(CORRECT_UNDO_LINE, { statement: 'c', steps: [{ name: 'undo', run: 'fs.chmodSync(path.dirname(tmp), 0o500);' }] });
+    const failsOnce = undoRule(CORRECT_UNDO_LINE, { statement: 'd', steps: [{ name: 'undo', run: 'if (globalThis.seen) throw new Error("late"); globalThis.seen = true; fail("once");' }] });
 
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [onlyCrashes, breaksTemplate, failsOnce] } }), { target: 'commit:HEAD' });
+    const [report, odd] = [await runFixture(fixture, scriptEngines({ maker: { rules: [neverFails, failsOnAnyCrash] } }), { target: 'commit:HEAD', rules: 2 }),
+      await runFixture(fixture, scriptEngines({ maker: { rules: [breaksTemplate, failsOnce] } }), { target: 'commit:HEAD', rules: 2 })];
 
-    const [useless, broken, once] = [onlyCrashes, breaksTemplate, failsOnce].map(({ statement }) => report.rules.find((rule) => rule.statement === statement));
-    expect(useless).toMatchObject({ outcome: 'UNPROVEN', reason: 'the rule caught none of 1 planted bugs' });
-    expect(broken).toMatchObject({ outcome: 'SKIPPED', reason: expect.stringMatching(/^the rule is wrong: .*EACCES/) });
-    expect(once).toMatchObject({ outcome: 'UNPROVEN', failure: { code: 'once' } });
+    // Two of the six planted bugs do not compile.
+    expect(report.rules).toMatchObject([
+      { outcome: 'UNPROVEN', reason: 'the rule caught none of 4 planted bugs', planted: { made: 6, compiled: 4, ran: 4 } },
+      { outcome: 'UNPROVEN', reason: expect.stringContaining('only because the code crashed') },
+    ]);
+    expect(odd.rules).toMatchObject([
+      { outcome: 'UNPROVEN', failure: { code: 'once' } }, { outcome: 'SKIPPED', reason: expect.stringMatching(/^the rule is wrong: .*EACCES/) },
+    ]);
     expect(report.exitCode).toBe(3);
 
     const source = readFileSync(join(fixture.repo, EDITOR), 'utf8');

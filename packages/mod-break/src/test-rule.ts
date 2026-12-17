@@ -1,19 +1,17 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { isDeepStrictEqual } from 'node:util';
 
 import type { SourceTree } from './bundle.js';
 import type { RunOutcome, Runner } from './execute.js';
 import { supportOf } from './languages.js';
 import type { Execute } from './language.js';
+import { isSameFailure, proveByPlanting, replayOf, resultOf } from './planted-proof.js';
 import { passesSteps } from './protocol.js';
 import type { HarnessResult } from './protocol.js';
 import { saveReplay } from './replay.js';
 import type { Comparison, Outcome, RuleReport } from './report.js';
 import { stepsThatNeverRan } from './rules.js';
 import type { Rule } from './rules.js';
-
-const MAX_PLANTED_BUGS = 12;
 
 export interface TestBench {
   readonly runner: Runner;
@@ -60,42 +58,24 @@ function usable(run: RunOutcome): HarnessResult {
   return run.result;
 }
 
-const replayOf = (failed: HarnessResult, seed: number) => ({ seed, runs: 1, path: failed.path, replayPath: failed.replayPath });
-
-const isSameFailure = (left: HarnessResult, right: HarnessResult): boolean =>
-  right.status === 'failed' && isDeepStrictEqual(left.failure, right.failure) && isDeepStrictEqual(left.executed, right.executed);
-
-const resultOf = (run: RunOutcome): HarnessResult | null => run.kind === 'result' && run.result.blocked.length === 0 ? run.result : null;
-
 /** A pass says something about a failure only when the code took the same steps. */
 function passesSameSteps(run: RunOutcome, failed: HarnessResult): boolean {
   const result = resultOf(run);
   return result !== null && passesSteps(result, failed.executed);
 }
 
-async function prove(bench: TestBench, rule: Rule, execute: Execute, green: HarnessResult): Promise<string> {
-  const language = supportOf(rule.file);
-  const planted = language.plantBugs(rule, bench.sources.get(rule.file)!, bench.changedLines[rule.file] ?? [], MAX_PLANTED_BUGS);
-  let tried = 0;
-  let slow = 0;
-  for (const bug of planted) {
-    const built = await language.build(bench.tree, rule, bench.runner, new Map([[rule.file, bug.source]]));
-    if (!built.ok) continue;
-    const executePlanted = language.prepare(bench.runner, built.program, rule);
-    const run = await executePlanted({ seed: bench.seed, runs: bench.runs });
-    if (run.kind === 'no-result' && run.outOfTime) { slow += 1; continue; }
-    tried += 1;
-    const caught = resultOf(run);
-    if (caught?.status !== 'failed') continue;
-    const replay = replayOf(caught, bench.seed);
-    const repeated = resultOf(await executePlanted(replay));
-    if (repeated && isSameFailure(caught, repeated) && passesSameSteps(await execute(replay), caught)) {
-      return `no failure in ${green.runs} runs and ${green.steps} steps, and the rule caught a planted bug (${bug.description}). This is not proof of no bugs`;
-    }
-  }
-  const facts = { runs: green.runs, steps: green.steps, ...Date.now() >= bench.runner.deadline ? { outOfTime: true as const } : {} };
-  if (tried + slow === 0) throw new Finished('UNPROVEN', 'no bug could be planted in the changed lines of this function, so nothing shows that the rule can fail', facts);
-  throw new Finished('UNPROVEN', `the rule caught none of ${tried} planted bugs${slow > 0 ? `, and ${slow} more did not finish in time` : ''}`, facts);
+async function prove(bench: TestBench, rule: Rule, execute: Execute, green: HarnessResult): Promise<Finished> {
+  const { caught, counts, outOfTime } = await proveByPlanting(bench, {
+    rule, execute, language: supportOf(rule.file), source: bench.sources.get(rule.file)!, changedLines: bench.changedLines[rule.file] ?? [],
+  });
+  const facts = { runs: green.runs, steps: green.steps, planted: counts };
+  if (caught) return new Finished('HELD', `no failure in ${green.runs} runs and ${green.steps} steps, and the rule caught a planted bug (${caught}). This is not proof of no bugs`, facts);
+  const { compiled, ran, crashed, notFinished } = counts;
+  const reason = ran === 0 && compiled > 0 ? `none of ${compiled} planted bugs showed whether the rule can fail`
+    : ran === 0 ? 'no bug could be planted in this function where the rule runs it, so nothing shows that the rule can fail'
+    : crashed > 0 ? `the rule caught ${crashed} of ${ran} planted bugs, but only because the code crashed, which says nothing about a wrong value`
+      : `the rule caught none of ${ran} planted bugs`;
+  return new Finished('UNPROVEN', `${reason}${notFinished > 0 ? `; ${notFinished} ${ran === 0 ? 'of them' : 'more'} did not finish in time` : ''}`, { ...facts, ...outOfTime ? { outOfTime } : {} });
 }
 
 async function compareWithBase(bench: TestBench, rule: Rule, failed: HarnessResult): Promise<Comparison> {
@@ -130,7 +110,7 @@ async function run(bench: TestBench, rule: Rule): Promise<ConfirmedFailure> {
     if (result.notApplicable !== undefined && result.steps < result.runs) {
       throw new Finished('UNPROVEN', `too few steps could run: ${result.steps} in ${result.runs} runs, and ${result.notApplicable} more did not apply`, counts);
     }
-    throw new Finished('HELD', await prove(bench, rule, execute, result), counts);
+    throw await prove(bench, rule, execute, result);
   }
   const failure = { ...counts, failure: result.failure!, executed: result.executed, neverRan: stepsThatNeverRan(rule, result.executed) };
   for (let attempt = 0; attempt < 2; attempt += 1) {

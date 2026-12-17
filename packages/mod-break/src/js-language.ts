@@ -5,7 +5,7 @@ import { callersOf } from './callers.js';
 import { execute, writeBundle } from './execute.js';
 import { testFile, tryTestFile } from './js-test-file.js';
 import type { BuildResult, LanguageSupport } from './language.js';
-import { plantBugs } from './prove.js';
+import { enclosingFunction, REACH_PREFIX } from './prove.js';
 import { RULE_ENTRY, ruleSource, targetEntry } from './rule-source.js';
 
 const PROGRAM_FILE = 'bundle.mjs';
@@ -44,7 +44,11 @@ export const JS_SUPPORT: LanguageSupport = {
   reservedNames: new Set(['state', 'value', 'fail', 'fc', 'fs', 'os', 'path', 'tmp', 'rule', 'test']),
   guarantees: (sandbox) => sandbox.guarantees,
   isTestOf: (path, source, changed) => /\.[cm]?[jt]sx?$/.test(path) && changed.some((file) => source.includes(`/${withoutExtension(file)}`)),
-  instructions, callersOf, session: withBundler, plantBugs, testFile, tryTestFile,
+  instructions, callersOf, session: withBundler, testFile, tryTestFile,
+  planting: {
+    functionAt: enclosingFunction, crash: "throw new Error('planted');",
+    reach: (line) => `globalThis.agonReach?.('${REACH_PREFIX}${line}');`,
+  },
   build: async (tree, rule, _runner, replaced) => built(await bundle(tree, RULE_ENTRY, ruleSource(rule), replaced)),
   buildTarget: async (tree, rule) => built(await bundle(tree, targetEntry(rule), null)),
   prepare: (runner, program) => {

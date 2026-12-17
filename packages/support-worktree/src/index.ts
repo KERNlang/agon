@@ -9,6 +9,7 @@ export * from './pull-request.js';
 export * from './dependency-overlay.js';
 export * from './workspace-bookmarks.js';
 export * from './mutation-runner.js';
+export * from './semantic-engines.js';
 export * from './mutant-generator.js';
 export * from './mutant-runner.js';
 export * from './mutation-languages.js';

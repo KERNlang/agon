@@ -11,6 +11,8 @@ import {
   compileChecksFor, discoverLanguageGate, explicitCheckNotice, filesNeedingExplicitCheck, isMutableSource, JS_PROFILE, profileFor,
 } from './mutation-languages.js';
 import { resolveWithinRoot } from './paths.js';
+import { semanticEngines } from './semantic-engines.js';
+import type { SemanticEngines } from './semantic-engines.js';
 import { copyUntrackedWork } from './untracked-copy.js';
 
 export interface MutationCandidate {
@@ -25,7 +27,9 @@ export interface MutationCandidate {
 }
 
 export interface MutationEngineRuntime {
-  listActive?(context: MutationInvocationContext): Promise<readonly string[]> | readonly string[];
+  listActive?(context: MutationInvocationContext): PromiseLike<readonly string[]> | readonly string[];
+  resolveRequested?(engineIds: readonly string[], context: MutationInvocationContext): PromiseLike<readonly string[]> | readonly string[];
+  describe?(engineIds: readonly string[], context: MutationInvocationContext): PromiseLike<readonly { readonly id: string }[]> | readonly { readonly id: string }[];
   dispatch(
     engineId: string,
     prompt: string,
@@ -209,6 +213,11 @@ export async function runMutationAssessment(
   services: MutationAssessmentServices,
 ): Promise<Record<string, unknown>> {
   const repoRoot = resolve(options.repoRoot);
+  let panel: SemanticEngines = { engines: [], runtime: services.engines };
+  if (options.semantic) {
+    try { panel = await semanticEngines(repoRoot, options.engines ?? [], context, services.engines); }
+    catch (error) { return { ok: false, skipped: true, error: error instanceof Error ? error.message : String(error) }; }
+  }
   const testCmd = options.testCmd?.trim() || discoverMutationGate(repoRoot);
   if (!testCmd) return { ok: false, skipped: true, error: 'no test command discovered' };
   const targets = options.diff?.trim() ? changedLinesFromDiff(options.diff) : Object.fromEntries((options.files ?? []).flatMap((file) => {
@@ -248,8 +257,8 @@ export async function runMutationAssessment(
           const source = readFileSync(within(candidate.path, file), 'utf8');
           mutants.push(...generateMechanicalMutants(source, file, lines));
           if (options.semantic) {
-            const generated = await generateSemanticMutationCandidates(file, source, options.engines ?? [],
-              options.semanticPerEngine ?? 8, { ...context, cwd: candidate.path }, services.engines, options.lens, deadline);
+            const generated = await generateSemanticMutationCandidates(file, source, panel.engines,
+              options.semanticPerEngine ?? 8, { ...context, cwd: candidate.path }, panel.runtime, options.lens, deadline);
             mutants.push(...generated.mutants);
             engineCalls += generated.calls;
           }

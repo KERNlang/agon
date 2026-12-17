@@ -48,24 +48,27 @@ export async function reachedLines(bench: ProofBench, subject: Subject, starts: 
   const marked = insertAt(subject.source, new Map(starts.map((line) => [line, subject.language.planting.reach(line)])));
   const execute = await buildWith(bench, subject, marked);
   const run = await execute?.({ seed: bench.seed, runs: bench.runs });
-  if (run?.kind !== 'result' || run.result.steps === 0) return null;
+  if (run?.kind !== 'result' || resultOf(run)?.status !== 'passed' || run.result.steps === 0) return null;
   return new Set(readdirSync(run.boxDir).flatMap((name) => name.startsWith(REACH_PREFIX) ? [Number(name.slice(REACH_PREFIX.length))] : []));
 }
 
 /**
  * An invariant is about a value, so a crash shows nothing about it. Such a rule can still fail on one when it catches exceptions itself.
  * This crashes the same statement instead and lets the same steps run: the same complaint means that any crash there would have done.
+ * `null` when that run says nothing.
  */
-async function anyCrashWouldDo(bench: ProofBench, subject: Subject, plant: Plant, caught: HarnessResult): Promise<boolean> {
+async function anyCrashWouldDo(bench: ProofBench, subject: Subject, plant: Plant, caught: HarnessResult): Promise<boolean | null> {
   const { rule, language, source } = subject;
   if (rule.kind !== 'invariant') return false;
   const handles = [rule.declarations, rule.setup, rule.check, ...rule.steps.map((step) => step.run)].some((code) => HANDLES_CRASHES.test(code ?? ''));
   const execute = plant.start === null ? null : await buildWith(bench, subject, insertAt(source, new Map([[plant.start, language.planting.crash]])));
-  const result = execute && resultOf(await execute(replayOf(caught, bench.seed)));
-  return result ? result.status === 'failed' && result.failure?.code === caught.failure?.code : handles;
+  if (!execute) return handles;
+  const result = resultOf(await execute(replayOf(caught, bench.seed)));
+  return result && result.status === 'failed' && result.failure?.code === caught.failure?.code;
 }
 
-export type PlantResult = 'not-built' | 'not-finished' | 'missed' | 'crash' | 'caught';
+/** `inconclusive` says nothing about the rule: no usable result, or a failure that does not repeat or that comes without the planted bug. */
+export type PlantResult = 'not-built' | 'not-finished' | 'inconclusive' | 'missed' | 'crash' | 'caught';
 
 export async function tryPlant(bench: ProofBench, subject: Subject, plant: Plant): Promise<PlantResult> {
   const execute = await buildWith(bench, subject, plant.source);
@@ -73,12 +76,15 @@ export async function tryPlant(bench: ProofBench, subject: Subject, plant: Plant
   const run = await execute({ seed: bench.seed, runs: bench.runs });
   if (run.kind === 'no-result' && run.outOfTime) return 'not-finished';
   const caught = resultOf(run);
-  if (caught?.status !== 'failed') return 'missed';
+  if (!caught) return 'inconclusive';
+  if (caught.status === 'interrupted') return 'not-finished';
+  if (caught.status !== 'failed') return 'missed';
   const replay = replayOf(caught, bench.seed);
   const repeated = resultOf(await execute(replay));
   const unplanted = resultOf(await subject.execute(replay));
-  if (!repeated || !isSameFailure(caught, repeated) || !unplanted || !passesSteps(unplanted, caught.executed)) return 'missed';
-  return await anyCrashWouldDo(bench, subject, plant, caught) ? 'crash' : 'caught';
+  if (!repeated || !isSameFailure(caught, repeated) || !unplanted || !passesSteps(unplanted, caught.executed)) return 'inconclusive';
+  const crash = await anyCrashWouldDo(bench, subject, plant, caught);
+  return crash === null ? 'inconclusive' : crash ? 'crash' : 'caught';
 }
 
 /** Shows that the rule can fail. Only a bug in code that the rule surely ran counts as missed. */
@@ -96,7 +102,8 @@ export async function proveByPlanting(bench: ProofBench, subject: Subject): Prom
       const result = await tryPlant(bench, subject, plant);
       if (result === 'not-built') continue;
       counts.compiled += 1;
-      if (result === 'not-finished') { counts.notFinished += 1; continue; }
+      if (result === 'not-finished') counts.notFinished += 1;
+      if (result === 'not-finished' || result === 'inconclusive') continue;
       if (ran || result !== 'missed') counts.ran += 1;
       if (result === 'crash') counts.crashed += 1;
       if (result === 'caught') return { caught: plant.changed ? plant.description : `${plant.description}, in a line that did not change`, counts, outOfTime: false };

@@ -70,11 +70,12 @@ async function prove(bench: TestBench, rule: Rule, execute: Execute, green: Harn
   });
   const facts = { runs: green.runs, steps: green.steps, planted: counts };
   if (caught) return new Finished('HELD', `no failure in ${green.runs} runs and ${green.steps} steps, and the rule caught a planted bug (${caught}). This is not proof of no bugs`, facts);
-  const { ran, crashed, notFinished } = counts;
-  const reason = ran === 0 ? 'no bug could be planted in this function where the rule runs it, so nothing shows that the rule can fail'
+  const { compiled, ran, crashed, notFinished } = counts;
+  const reason = ran === 0 && compiled > 0 ? `none of ${compiled} planted bugs showed whether the rule can fail`
+    : ran === 0 ? 'no bug could be planted in this function where the rule runs it, so nothing shows that the rule can fail'
     : crashed > 0 ? `the rule caught ${crashed} of ${ran} planted bugs, but only because the code crashed, which says nothing about a wrong value`
       : `the rule caught none of ${ran} planted bugs`;
-  return new Finished('UNPROVEN', `${reason}${notFinished > 0 ? `; ${notFinished} more did not finish in time` : ''}`, { ...facts, ...outOfTime ? { outOfTime } : {} });
+  return new Finished('UNPROVEN', `${reason}${notFinished > 0 ? `; ${notFinished} ${ran === 0 ? 'of them' : 'more'} did not finish in time` : ''}`, { ...facts, ...outOfTime ? { outOfTime } : {} });
 }
 
 async function compareWithBase(bench: TestBench, rule: Rule, failed: HarnessResult): Promise<Comparison> {

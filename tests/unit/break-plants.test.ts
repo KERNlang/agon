@@ -1,9 +1,12 @@
+import { tmpdir } from 'node:os';
+
 import { describe, expect, it } from 'vitest';
 
+import type { RunOutcome } from '../../packages/mod-break/src/execute.js';
 import type { Execute, LanguageSupport } from '../../packages/mod-break/src/language.js';
 import { supportById } from '../../packages/mod-break/src/languages.js';
-import { tryPlant } from '../../packages/mod-break/src/planted-proof.js';
-import type { ProofBench } from '../../packages/mod-break/src/planted-proof.js';
+import { reachedLines, tryPlant } from '../../packages/mod-break/src/planted-proof.js';
+import type { ProofBench, Subject } from '../../packages/mod-break/src/planted-proof.js';
 import { plantsFor } from '../../packages/mod-break/src/prove.js';
 import type { HarnessResult } from '../../packages/mod-break/src/protocol.js';
 import type { Rule } from '../../packages/mod-break/src/rules.js';
@@ -48,13 +51,42 @@ describe('planted bugs', () => {
     expect(changes('a.cs', 'class A\n{\n    public A(long b)\n    {\n        c = b;\n    }\n}\n', 5)).toEqual([';', 'return;\n        c = b;']);
   });
 
-  it('good rule stays unproven because its failure stopped before the last step', async () => {
-    const result = (changes: Partial<HarnessResult>): HarnessResult => ({ status: 'passed', runs: 1, steps: 3, blocked: [], executed: [], ...changes } as HarnessResult);
-    const run = (value: HarnessResult): Execute => async () => ({ kind: 'result', result: value, boxDir: '' });
-    const failed = run(result({ status: 'failed', steps: 1, executed: ['hold(1)'], failure: { code: 'pieces', step: 'hold' } as HarnessResult['failure'] }));
-    const language = { build: async () => ({ ok: true, program: '' }), prepare: () => failed } as unknown as LanguageSupport;
-    const subject = { language, rule: { kind: 'no-crash', file: 'a.js', steps: [] } as unknown as Rule, source: '', changedLines: [], execute: run(result({ executed: ['hold(1)', 'hold(2)', 'hold(3)'] })) };
-    const plant = { description: '', source: '', kind: 'guard', changed: true, start: null } as const;
-    expect(await tryPlant({ seed: 1, runs: 1 } as ProofBench, subject, plant)).toBe('caught');
+  describe('run of a planted bug', () => {
+    const failure = { code: 'pieces', step: 'hold' } as HarnessResult['failure'];
+    const result = (changes: Partial<HarnessResult>): RunOutcome =>
+      ({ kind: 'result', boxDir: tmpdir(), result: { status: 'passed', runs: 1, steps: 3, blocked: [], executed: [], ...changes } as HarnessResult });
+    const failed = result({ status: 'failed', steps: 1, executed: ['hold(1)'], failure });
+    const healthy = result({ executed: ['hold(1)', 'hold(2)', 'hold(3)'] });
+    const died: RunOutcome = { kind: 'no-result', reason: 'it died', outOfTime: false };
+    const bench = { seed: 1, runs: 1 } as ProofBench;
+    const plant = { description: '', source: 'planted', kind: 'guard', changed: true, start: 1 } as const;
+
+    /** The runs of the planted bug, one after another, and the run where its statement crashes instead. */
+    function subjectWith(kind: Rule['kind'], planted: readonly RunOutcome[], control: RunOutcome): Subject {
+      const runs = [...planted];
+      const language = {
+        build: async (_tree: unknown, _rule: unknown, _runner: unknown, replaced: ReadonlyMap<string, string>) => ({ ok: true, program: replaced.get('a.js') }),
+        prepare: (_runner: unknown, program: unknown): Execute => async () => String(program).startsWith('crash') ? control : runs.length > 1 ? runs.shift()! : runs[0]!,
+        planting: { crash: 'crash', reach: () => 'reach' },
+      } as unknown as LanguageSupport;
+      return { language, rule: { kind, file: 'a.js', setup: '', declarations: '', check: '', steps: [] } as unknown as Rule, source: '', changedLines: [], execute: async () => healthy };
+    }
+
+    it('good rule stays unproven because its failure comes before the last step', async () => {
+      expect(await tryPlant(bench, subjectWith('no-crash', [failed], healthy), plant)).toBe('caught');
+    });
+
+    it('run without a usable result counts for or against the rule', async () => {
+      const blocked = result({ status: 'failed', steps: 1, executed: ['hold(1)'], failure, blocked: ['net.connect'] });
+      const cases: Array<[Rule['kind'], RunOutcome[], RunOutcome]> = [
+        ['no-crash', [died], healthy], ['no-crash', [blocked], healthy], ['no-crash', [failed, healthy], healthy], ['no-crash', [failed, died], healthy],
+        ['invariant', [failed], died], ['invariant', [failed], blocked],
+      ];
+      for (const [kind, planted, control] of cases) expect(await tryPlant(bench, subjectWith(kind, planted, control), plant)).toBe('inconclusive');
+      expect(await tryPlant(bench, subjectWith('no-crash', [result({ status: 'interrupted' })], healthy), plant)).toBe('not-finished');
+      expect(await tryPlant(bench, subjectWith('invariant', [failed], failed), plant)).toBe('crash');
+      expect(await tryPlant(bench, subjectWith('invariant', [failed], healthy), plant)).toBe('caught');
+      for (const broken of [failed, blocked, died]) expect(await reachedLines(bench, subjectWith('no-crash', [broken], healthy), [1])).toBeNull();
+    });
   });
 });

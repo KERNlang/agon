@@ -181,7 +181,7 @@ export const PYTHON_SUPPORT: LanguageSupport = {
   prepare,
   planting: {
     functionAt: pythonFunctionAt, crash: "raise RuntimeError('planted')",
-    reach: (line) => `globals().setdefault('agon_reached', {}).get(${line}) or globals()['agon_reached'].setdefault(${line}, __import__('io').open('${REACH_PREFIX}${line}', 'w'))`,
+    reach: (line) => `${line} in globals().setdefault('agon_reached', set()) or (globals()['agon_reached'].add(${line}), __import__('io').open('${REACH_PREFIX}${line}', 'w').close())`,
   },
   testFile(rule, saved, repoRoot, folder, suffix) {
     const place = (path: string): Place => placeOf((name) => existsSync(join(repoRoot, name, '__init__.py')), path);

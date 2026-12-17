@@ -34,11 +34,20 @@ export interface ExecutableRule {
   readonly teardown: (context: RuleContext) => unknown;
 }
 
-const { closeSync, mkdirSync, openSync, rmSync, writeSync, constants } = fs;
+const { closeSync, mkdirSync, openSync, rmSync, writeFileSync, writeSync, constants } = fs;
 const { exit } = process;
 const box = process.cwd();
 const exampleDir = path.join(box, 'tmp', 'example');
 const resultPath = path.join(box, RESULT_FILE);
+
+const reached = new Set<string>();
+
+/** Called by the statements that show which lines a rule runs. */
+Object.defineProperty(globalThis, 'agonReach', { value: (name: string): void => {
+  if (reached.has(name)) return;
+  reached.add(name);
+  writeFileSync(path.join(box, name), '');
+} });
 
 class RuleFailed extends Error {
   constructor(readonly code: string, readonly expected: string, readonly actual: string) { super(`rule failed: ${code}`); }

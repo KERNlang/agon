@@ -47,7 +47,7 @@ export const JS_SUPPORT: LanguageSupport = {
   instructions, callersOf, session: withBundler, testFile, tryTestFile,
   planting: {
     functionAt: enclosingFunction, crash: "throw new Error('planted');",
-    reach: (line) => `(globalThis.agonReached ??= new Set()).has(${line}) || (globalThis.agonReached.add(${line}), globalThis.process.getBuiltinModule('node:fs').writeFileSync('${REACH_PREFIX}${line}', ''));`,
+    reach: (line) => `globalThis.agonReach?.('${REACH_PREFIX}${line}');`,
   },
   build: async (tree, rule, _runner, replaced) => built(await bundle(tree, RULE_ENTRY, ruleSource(rule), replaced)),
   buildTarget: async (tree, rule) => built(await bundle(tree, targetEntry(rule), null)),

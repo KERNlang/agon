@@ -785,6 +785,29 @@ describe('physical goal mod', () => {
       expect(asked, String(configuredEngines)).toEqual(['builder', 'reviewer']);
       expect(events).toMatch(/engines-left-out.*closed/);
     }
+    const alone = await run('agon: restricted\nagon_engines: builder');
+    expect(alone.asked).toEqual(['builder']);
+    expect(alone.events).toContain('independent review is lost: builder builds, reviews and judges its own work');
+    expect((await run(restricted, { engine: 'builder', reviewEngines: 'reviewer' })).events).not.toContain('engines-left-out');
+  }, 60_000);
+
+  it('a later task asks an engine that an earlier task of the same goal took away', async () => {
+    const cwd = repo(), h = harness();
+    vi.mocked(h.services.engines.listActive!).mockResolvedValue(['builder', 'reviewer', 'closed']);
+    const answer = h.dispatch.getMockImplementation()!;
+    const asked: Record<string, Set<string>> = { first: new Set(), second: new Set() };
+    let task = 'first';
+    h.dispatch.mockImplementation(async (id: string, prompt: string, context: any, options: any) => {
+      if (options.mode === 'agent') task = prompt.includes('TASK first') ? 'first' : 'second';
+      asked[task]!.add(id);
+      const out = await answer(id, prompt, context, options);
+      if (options.mode === 'agent' && task === 'first') writeFileSync(join(context.cwd, '.spec'), 'agon: restricted\nagon_engines: builder, reviewer\n');
+      return out;
+    });
+    const out = await runGoal({ intent: 'closing goal', gate: 'test -f base.txt', requireTests: false, maxAttempts: 1,
+      tasks: [{ id: 'first', source: 'first' }, { id: 'second', source: 'second', dependsOn: ['first'] }] } as any, context(cwd), h.services);
+    expect((out.result as any).state.tasks.map((task: any) => [task.id, task.status, task.error])).toEqual([['first', 'done', undefined], ['second', 'done', undefined]]);
+    expect(Object.values(asked).map(ids => [...ids].sort())).toEqual([['builder', 'closed', 'reviewer'], ['builder', 'reviewer']]);
   }, 60_000);
 
   it('resolves configured reviewer aliases through the existing engine service', async () => {

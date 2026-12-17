@@ -28,7 +28,7 @@ import { explicitCheckBlocker, gradeMutationAssessment } from './mutation-eviden
 import { isGoalSourcePath, isGoalTestPath } from './test-paths.js';
 import { summarizeGoal } from './artifacts.js';
 import type { AttemptRecord } from './journal-types.js';
-import { guardEngines, overLimitReason, repositoryEngineLimits, reviewMaxDiffChars, runFitnessCommand, type EngineLimit } from "@kernlang/agon-support-verification";
+import { describeLimits, guardEngines, mergeLimits, overLimitReason, refusedBy, repositoryEngineLimits, reviewMaxDiffChars, runFitnessCommand, type EngineLimit } from "@kernlang/agon-support-verification";
 import { spawnWithTimeout } from '@kernlang/agon-support-engine-runtime';
 import type { DispatchResult } from '@kernlang/agon-support-engine-runtime';
 import {
@@ -620,8 +620,9 @@ export async function runGoal(
       resume: input.resume === true, baseSha: input.resume === true ? prior?.baseSha : undefined },
     configurationContext, capabilities.assertCurrent);
   }
-  let limits: EngineLimit[];
-  try { limits = repositoryEngineLimits(configurationContext.cwd); }
+  const hostEngines = services.engines;
+  let projectLimits: EngineLimit[];
+  try { projectLimits = repositoryEngineLimits(configurationContext.cwd); }
   catch (error) { return { exitCode: 1, stderr: `${GOAL_POLICY_REFUSAL}: ${error instanceof Error ? error.message : String(error)}\n` }; }
   let lease: Awaited<ReturnType<typeof capabilities.acquire>>;
   try { lease = await capabilities.acquire(id); }
@@ -739,19 +740,20 @@ export async function runGoal(
       let implementationEngines: string[] = [];
       let reviewEngines = '';
       let judge = '';
-      let enginesPrepared = false;
+      let preparedFor: string | undefined;
       const oracleChecked = new Set<string>();
       const oracleAttempts = new Map<string, number>();
       const prepareEngines = async (): Promise<CommandResult | undefined> => {
-        if (enginesPrepared) return;
         try {
+          let limits: EngineLimit[];
+          try { limits = mergeLimits(projectLimits, repositoryEngineLimits(worktree.path)); }
+          catch (error) { throw new Error(`${GOAL_POLICY_REFUSAL}: ${error instanceof Error ? error.message : String(error)}`); }
+          const allowedNow = JSON.stringify(limits.map(({ allowed }) => allowed));
+          if (allowedNow === preparedFor) return;
           const active = [...((await services.engines.listActive?.(configurationContext)) ?? [])];
           await assertExecution();
-          try { limits = [...limits, ...repositoryEngineLimits(worktree.path)]; }
-          catch (error) { throw new Error(`${GOAL_POLICY_REFUSAL}: ${error instanceof Error ? error.message : String(error)}`); }
           const filter = goalEngineFilter(limits);
-          services = { ...services, engines: guardEngines(services.engines, limits) };
-          implementationEngines = filter.allowed(active);
+          services = { ...services, engines: guardEngines(hostEngines, limits) };
           const resolveEngines = async (value: Json | readonly string[], label: string): Promise<string[]> => {
             const requested = typeof value === 'string' ? value.split(',').map(id => id.trim())
               : Array.isArray(value) && value.every(id => typeof id === 'string') ? value.map(id => (id as string).trim()) : [];
@@ -765,7 +767,8 @@ export async function runGoal(
           };
           if (input.engines !== undefined) implementationEngines = await resolveEngines(input.engines, 'implementation');
           else if (input.engine !== undefined) implementationEngines = await resolveEngines(input.engine, 'implementation');
-          else if (active.length && !implementationEngines.length) throw new Error(`${GOAL_POLICY_REFUSAL}: no active engine is allowed; ${filter.leftOut()}`);
+          else implementationEngines = filter.allowed(active);
+          if (active.length && !implementationEngines.length) throw new Error(`${GOAL_POLICY_REFUSAL}: no active engine is allowed; ${filter.leftOut()}`);
           if (input.engines !== undefined || input.engine !== undefined) filter.assertNamed(implementationEngines, 'implementation');
           engine = implementationEngines[0];
           const defaults = capabilities.reviewDefaults?.();
@@ -774,7 +777,7 @@ export async function runGoal(
             : defaults?.configuredEngines.length ? defaults.configuredEngines : remote.length ? remote : active;
           let reviewers = await resolveEngines(selected, 'review');
           if (input.reviewEngines !== undefined) filter.assertNamed(reviewers, 'review');
-          else reviewers = [reviewers, remote, active].map(filter.allowed).find(ids => ids.length > 0) ?? [];
+          else reviewers = filter.allowed(reviewers, remote, active);
           if (!reviewers.length) throw new Error(`${GOAL_POLICY_REFUSAL}: no active reviewer is allowed; ${filter.leftOut()}`);
           reviewEngines = reviewers.join(',');
           const namedJudge = String(input.judge ?? '').trim();
@@ -785,9 +788,14 @@ export async function runGoal(
           if (leftOut) {
             services.logger?.warn(`goal: ${leftOut}`);
             state = event(state, 'engines-left-out', undefined, leftOut);
+            if (new Set([...implementationEngines, ...reviewers, judge]).size === 1) {
+              const warning = `independent review is lost: ${judge} builds, reviews and judges its own work, because ${describeLimits(limits)}`;
+              services.logger?.warn(`goal: ${warning}`);
+              state = event(state, 'review-not-independent', undefined, warning);
+            }
             await save();
           }
-          enginesPrepared = true;
+          preparedFor = allowedNow;
         } catch (error) {
           await assertExecution();
           return { exitCode: 1, stderr: `${error instanceof Error ? error.message : String(error)}\n` };
@@ -1126,10 +1134,6 @@ export async function runGoal(
           await publishTask(acceptedTask);
           continue;
         }
-        const engineFailure = await prepareEngines();
-        if (engineFailure) return engineFailure;
-        if (!engine)
-          return { exitCode: 1, stderr: "No active implementation engine.\n" };
         for (
           let attempt = runnable.attempts + 1;
           attempt <= maxAttempts;
@@ -1137,6 +1141,10 @@ export async function runGoal(
         ) {
           await assertExecution();
           if (stopAtLimit()) break;
+          const engineFailure = await prepareEngines();
+          if (engineFailure) return engineFailure;
+          if (!engine)
+            return { exitCode: 1, stderr: "No active implementation engine.\n" };
           const park = taskParkDecision({ attempts: runnable.attempts, attemptLog: runnable.attemptLog ?? [] }, maxAttempts);
           if (park.park) {
             runnable.error = park.reason;
@@ -1551,6 +1559,8 @@ export async function runGoal(
             await save();
             continue;
           }
+          // The task may have changed the settings. If nobody is allowed any more, the review itself refuses.
+          await prepareEngines();
           const review = reviewEngines
             ? await runReview(
                 {
@@ -1723,6 +1733,7 @@ export async function runGoal(
           formatBody: capabilities.formatPullRequestBody,
           ...(capabilities.draftPullRequest ? { draft: draft => capabilities.draftPullRequest!(draft, async prompt => {
             await assertExecution();
+            if (refusedBy(repositoryEngineLimits(worktree.path), engine)) throw new Error(`${GOAL_POLICY_REFUSAL}: ${engine} may not see this code`);
             const response = await services.engines.dispatch(engine, prompt, { ...context, cwd: worktree.path },
               { timeoutSeconds: 300, textOnly: true, mode: 'exec' });
             await assertExecution();

@@ -194,10 +194,14 @@ export async function runMutationAssessment(
   services: MutationAssessmentServices,
 ): Promise<Record<string, unknown>> {
   const repoRoot = resolve(options.repoRoot);
+  const totalBudgetSec = options.totalBudgetSec ?? 600;
   let panel: SemanticEngines = { engines: [], runtime: services.engines };
+  let spentMs = 0;
   if (options.semantic) {
-    try { panel = await semanticEngines(repoRoot, options.engines ?? [], context, services.engines, Date.now() + (options.totalBudgetSec ?? 600) * 1000); }
+    const askedAt = Date.now();
+    try { panel = await semanticEngines(repoRoot, options.engines ?? [], context, services.engines, askedAt + totalBudgetSec * 1000); }
     catch (error) { return { ok: false, skipped: true, error: error instanceof Error ? error.message : String(error) }; }
+    spentMs = Date.now() - askedAt;
   }
   const testCmd = options.testCmd?.trim() || discoverMutationGate(repoRoot);
   if (!testCmd) return { ok: false, skipped: true, error: 'no test command discovered' };
@@ -229,7 +233,8 @@ export async function runMutationAssessment(
       typecheckCmd: options.typecheckCmd?.trim() || undefined,
       compileChecks: explicitCheck ? undefined : compileChecksFor(Object.keys(targets), repoRoot),
       perMutantTimeoutSec: options.perMutantTimeoutSec ?? 120,
-      totalBudgetSec: options.totalBudgetSec ?? 600,
+      totalBudgetSec,
+      spentMs,
       signal: context.signal,
       mutants: async ({ deadline }) => {
         const mutants: MutationCandidate[] = [];

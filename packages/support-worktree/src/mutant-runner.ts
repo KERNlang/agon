@@ -63,6 +63,8 @@ export interface RunMutantsOptions {
   testCmd: string;
   perMutantTimeoutSec: number;
   totalBudgetSec: number;
+  /** Milliseconds of the total budget that the caller already used. */
+  spentMs?: number;
   typecheckCmd?: string;
   buildCmd?: string;
   /** Profile id → compile-only command (`{file}` = the mutated file), run only after a failed test and only when no typecheckCmd is given; a failing check grades the mutant invalid instead of killed. */
@@ -80,7 +82,7 @@ export async function runMutants(opts: RunMutantsOptions): Promise<MutationRepor
   const perMutantMs = Math.max(1, Math.round(opts.perMutantTimeoutSec * 1000));
   const budgetMs = Math.max(1, Math.round(opts.totalBudgetSec * 1000));
   const startedAt = Date.now();
-  const deadline = startedAt + budgetMs;
+  const deadline = startedAt + budgetMs - (opts.spentMs ?? 0);
   const originals = new Map<string, string>();
   const outcomes: MutantOutcome[] = [];
   let killed = 0;

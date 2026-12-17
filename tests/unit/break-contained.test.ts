@@ -34,7 +34,7 @@ describe('files of a repository under test', () => {
     symlinkSync(outside, join(repo, 'Stock.cs'));
     writeFileSync(join(repo, 'Tests.csproj'), '<PackageReference Include="xunit" />');
     const rule = { file: 'Stock.cs', statement: '', setup: '', check: '', teardown: '', declarations: '', steps: [] } as unknown as Rule;
-    expect(csharpTestFile(rule, { rule } as unknown as SavedReplay, repo, repo, 'r1').source).not.toContain('host_secret_value');
+    expect(csharpTestFile(rule, { rule } as unknown as SavedReplay, repo, repo, 'r1').source).not.toContain(SECRET.replaceAll('-', '_'));
   });
 
   it('login of a package registry gets into the sandbox', () => {
@@ -44,5 +44,11 @@ describe('files of a repository under test', () => {
       writeFileSync(join(repo, path), SECRET);
     }
     expect(Object.keys(readSourceFiles(repo, files))).toEqual(['src/App.config']);
+
+    const settings = '.cargo/config.toml';
+    writeFileSync(join(repo, settings), `[registries]\nown = { index = "https://x", token = "${SECRET}" }\n[registries.two]\ntoken = '${SECRET}'\n[source.crates-io]\nreplace-with = "vendored"\n`);
+    const copied = Buffer.from(readSourceFiles(repo, [settings])[settings]!, 'base64').toString('utf8');
+    expect(copied).not.toContain(SECRET);
+    expect(copied).toContain('replace-with = "vendored"');
   });
 });

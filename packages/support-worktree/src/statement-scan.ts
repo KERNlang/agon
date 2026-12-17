@@ -11,24 +11,30 @@ interface Shape {
   readonly noBlock: RegExp;
   /** A line end finishes a statement when nothing is open and no operator waits for more. */
   readonly endsAtLine: boolean;
+  /** A semicolon after such a text does not finish a statement. */
+  readonly clauses?: RegExp;
+  readonly neverFirst: RegExp;
 }
 
 const quote = (open: string, multiline: boolean): QuoteSpec => ({ open, close: open, escape: true, multiline });
 /** `JS_PROFILE` has none, because its operators work on whole lines. */
 const JS_SYNTAX: LexerSyntax = { lineComments: ['//'], blockComment: { open: '/*', close: '*/', nested: false }, quotes: [quote('"', false), quote("'", false), quote('`', true)] };
 
-/** Only at places where a division cannot stand. A pattern without quotes cannot end a string by mistake. */
-const JS_PATTERN = /(?<=(?:[=(,:!&|?{;[]|\breturn|^)\s*)\/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*/gm;
+/** Comments and strings come first, so that a slash in them starts no pattern. A pattern stands only where a division cannot. Without its quotes it cannot end a string by mistake. */
+const JS_PATTERN = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\[\s\S]|[^`\\])*`|(?<=(?:[=(,:!&|?{;[]|\breturn|^)\s*)\/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*/gm;
+const NEVER_FIRST = /^\s*(?:[}\])?:.,*/&|<>=%;]|-(?!-)|\+(?!\+)|(?:else|catch|finally|case|default|where|elif|except)\b)/;
+/** Here a star or an ampersand can start a write through a pointer. */
+const NEVER_FIRST_BEFORE_POINTERS = new RegExp(NEVER_FIRST.source.replace('*/&', '/'));
 
 const SHAPES: Readonly<Record<Exclude<StatementLanguage, 'py'>, Shape>> = {
-  js: { block: /\)\s*(?::[^;]*[^\s<|&,(=:?])?\s*$|=>\s*$|\b(?:else|try|finally|do)\s*$|\b(?:case\b.*|default\s*):\s*$/, noBlock: /^\s*(?:export\s+)?(?:default\s+)?(?:abstract\s+)?(?:declare\s+)?(?:class|interface|enum|namespace|type)\b/, endsAtLine: true },
-  go: { block: /\bfunc\b|^\s*(?:\}\s*)?(?:\w+:\s*)?(?:if|else|for|switch|select)\b|:\s*$|^\s*$/, noBlock: /\b(?:struct|interface)\s*$/, endsAtLine: true },
-  rs: { block: /\b(?:fn|if|else|while|for|loop|unsafe|async)\b|=>\s*$|\|[^|]*\|\s*(?:->[^|]*)?$|^\s*$/, noBlock: /\bmatch\b|\bconst\s+fn\b|^(?:\s*#\[[^\n]*\n)*\s*(?:pub(?:\([^)]*\))?\s+)?(?:unsafe\s+)?(?:impl|trait|struct|enum|union|mod|extern)\b/, endsAtLine: false },
-  cs: { block: /\)\s*(?:where\b[^;]*)?$|=>\s*$|^\s*(?:else|try|finally|do|checked|unchecked|unsafe|(?:(?:private|protected|internal)\s+)?(?:get|set|init|add|remove))\s*$|\b(?:case\b.*|default\s*):\s*$|^\s*$/, noBlock: /\b(?:class|struct|interface|record|enum|namespace)\s+\w|^(?!\s*(?:if|for|foreach|while|using|lock|catch)\b)[\s\S]*\bnew\b[^()]*(?:\([^{}]*\))?\s*$|\bswitch\s*$/, endsAtLine: false },
+  js: { block: /\)\s*(?::[^;]*[^\s<|&,(=:?])?\s*$|=>\s*$|\b(?:else|try|finally|do)\s*$|\b(?:case\b.*|default\s*):\s*$/, noBlock: /^\s*(?:export\s+)?(?:default\s+)?(?:abstract\s+)?(?:declare\s+)?(?:class|interface|enum|namespace|type)\b/, endsAtLine: true, neverFirst: NEVER_FIRST },
+  go: { block: /\bfunc\b|^\s*(?:\}\s*)?(?:\w+:\s*)?(?:if|else|for|switch|select)\b|:\s*$|^\s*$/, noBlock: /\b(?:struct|interface)\s*$/, endsAtLine: true, clauses: /^\s*(?:\}\s*)?(?:\w+:\s*)?(?:else\s+)?(?:if|for|switch)\b/, neverFirst: NEVER_FIRST_BEFORE_POINTERS },
+  rs: { block: /\b(?:fn|if|else|while|for|loop|unsafe|async)\b|=>\s*$|\|[^|]*\|\s*(?:->[^|]*)?$|^\s*$/, noBlock: /\bmatch\b|\bconst\s+fn\b|^(?:\s*#\[[^\n]*\n)*\s*(?:pub(?:\([^)]*\))?\s+)?(?:unsafe\s+)?(?:impl|trait|struct|enum|union|mod|extern)\b/, endsAtLine: false, neverFirst: NEVER_FIRST_BEFORE_POINTERS },
+  cs: { block: /\)\s*(?:where\b[^;]*)?$|=>\s*$|^\s*(?:else|try|finally|do|checked|unchecked|unsafe|(?:(?:private|protected|internal)\s+)?(?:get|set|init|add|remove))\s*$|\b(?:case\b.*|default\s*):\s*$|^\s*$/, noBlock: /\b(?:class|struct|interface|record|enum|namespace)\s+\w|^(?!\s*(?:if|for|foreach|while|using|lock|catch)\b)[\s\S]*\bnew\b[^()]*(?:\([^{}]*\))?\s*$|\bswitch\s*$/, endsAtLine: false, neverFirst: NEVER_FIRST_BEFORE_POINTERS },
 };
 
 const LABEL = /^\s*(?:case\b.*|default\s*):\s*$/;
-const NEVER_FIRST = /^\s*(?:[}\])?:.,+*/&|<>=%;]|-(?!-)|(?:else|catch|finally|case|default|where|elif|except)\b)/;
+const CONTINUES = /^[\s})\]]*(?:else|elif|except|catch|finally|case|default)\b/;
 const WITHOUT_BRACES = /^\s*(?:\}\s*)?(?:else\s+)?(?:if|for|foreach|while)\b.*\)\s*$|\belse\s*$|\bdo\s*$/;
 const WAITS = /[=([,.?:+\-*/%&|<>!~^]\s*$|=>\s*$|\b(?:return|throw|await|typeof|new|in|of|instanceof|extends|case|const|let|var)\s*$/;
 const ENDS_ANYWAY = /(?:\+\+|--)\s*$/;
@@ -54,22 +60,22 @@ function codeLines(lines: readonly string[], source: string, syntax: LexerSyntax
   const openers = [...syntax.lineComments, ...syntax.blockComment ? [syntax.blockComment.open] : []];
   const inString: boolean[] = [];
   let carried = ' ';
-  const code = lexSource(source, syntax).map(({ code: spans }, index) => {
+  const code = lexSource(source, syntax).map(({ code: spans, inside }, index) => {
     const line = lines[index]!;
     let text = '';
-    let continued = false;
+    if (inside) carried = inside === 'string' ? '\0' : ' ';
     const gap = (to: number): void => {
       const hidden = line.slice(text.length, to);
       const opened = hidden.trimStart();
       if (!opened) { text += hidden; return; }
-      if (openers.some((opener) => opened.startsWith(opener))) carried = ' ';
-      else if (text.length > 0 || syntax.quotes.some(({ open }) => opened.startsWith(open))) carried = '\0';
-      else continued = carried === '\0';
+      if (text.length === 0 && inside) { /* what was open goes on */ }
+      else if (openers.some((opener) => opened.startsWith(opener))) carried = ' ';
+      else carried = '\0';
       text += carried.repeat(hidden.length);
     };
     for (const [from, to] of spans) { gap(from); text += line.slice(from, to); }
     gap(line.length);
-    inString.push(continued);
+    inString.push(inside === 'string');
     return text;
   });
   return { code, inString };
@@ -98,13 +104,13 @@ function scanBraces(code: readonly string[], inString: readonly boolean[], shape
   code.forEach((text, index) => {
     depth.push(open.length);
     const finished = /[{};]\s*$/.test(before) || LABEL.test(before) || (shape.endsAtLine && (!WAITS.test(before) || ENDS_ANYWAY.test(before)) && !WITHOUT_BRACES.test(before));
-    starts.push(open.at(-1) === 'block' && text.trim() !== '' && !inString[index] && finished && !NEVER_FIRST.test(text));
+    starts.push(open.at(-1) === 'block' && text.trim() !== '' && !inString[index] && finished && !shape.neverFirst.test(text));
     for (const char of text) {
       if (char === '{') { open.push(shape.block.test(header) && !shape.noBlock.test(header) ? 'block' : 'other'); header = ''; }
       else if (char === '(' || char === '[') { open.push('other'); header += char; }
       else if (char === ')' || char === ']') { open.pop(); header += char; }
       else if (char === '}') header = open.pop() === 'other' && shape.endsAtLine ? `${header}}` : '';
-      else header = char === ';' ? '' : header + char;
+      else header = char === ';' && !shape.clauses?.test(header) ? '' : header + char;
     }
     if (shape.endsAtLine && text.trim() && !WAITS.test(text) && open.at(-1) !== 'other') header = '';
     else header += '\n';
@@ -118,14 +124,16 @@ export function scanStatements(source: string, file: string): StatementScan | nu
   if (!language) return null;
   const syntax = language === JS_PROFILE.id ? JS_SYNTAX : profileFor(file)!.syntax!;
   const lines = source.split('\n').map((line) => line.replace(/\r$/, ''));
-  const readable = language === 'js' ? source.replace(JS_PATTERN, (pattern) => '_'.repeat(pattern.length)) : source;
+  const readable = language === 'js' ? source.replace(JS_PATTERN, (text) => /^(?:\/[/*]|["'`])/.test(text) ? text : '_'.repeat(text.length)) : source;
   const { code, inString } = codeLines(readable.split('\n').map((line) => line.replace(/\r$/, '')), readable, syntax);
   return { language, lines, code, ...language === 'py' ? scanPython(code, inString) : scanBraces(code, inString, SHAPES[language]) };
 }
 
 /** The line where the statement around a line starts. `null` when that is not known, as for the condition of an `else if`. */
-export function statementAt({ starts, depth }: StatementScan, line: number): number | null {
-  let lowest = depth[line - 1] ?? 0;
+export function statementAt({ starts, depth, code }: StatementScan, line: number): number | null {
+  const text = code[line - 1] ?? '';
+  if (CONTINUES.test(text)) return null;
+  let lowest = (depth[line - 1] ?? 0) - /^[\s})\]]*/.exec(text)![0].replace(/\s/g, '').length;
   for (let index = line - 1; index >= 0; index -= 1) {
     lowest = Math.min(lowest, depth[index]!);
     if (starts[index]) return lowest >= depth[index]! ? index + 1 : null;

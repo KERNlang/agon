@@ -46,7 +46,7 @@ function wholeStatement({ language, code, starts }: StatementScan, index: number
   const semicolon = text[end - 1] === ';';
   if (!semicolon && (language === 'rs' || language === 'cs')) return null;
   const next = code.slice(index + 1).find((line) => line.trim()) ?? '';
-  if (!semicolon && language !== 'py' && (/[=([,.?:+\-*/%&|<>!]\s*$/.test(text) && !/(?:\+\+|--)\s*$/.test(text) || /^\s*[.?:+*/&|,([]/.test(next))) return null;
+  if (!semicolon && language !== 'py' && (/[=([,.?:+\-*/%&|<>!]\s*$/.test(text) && !/(?:\+\+|--)\s*$/.test(text) || (language !== 'go' && /^\s*[.?:+*/&|,([]/.test(next)))) return null;
   if (language === 'py' && /[\\:]\s*$/.test(text)) return null;
   const from = text.length - text.trimStart().length;
   const to = semicolon ? end - 1 : end;
@@ -123,15 +123,16 @@ function splitTop(text: string): Array<readonly [number, number]> {
 function goDefaults(scan: StatementScan, index: number): string | null {
   const header = headerAbove(scan, index, /\bfunc\b/);
   const at = header.lastIndexOf('func');
-  if (at < 0) return null;
   let open = header.indexOf('(', at);
   let after = closing(header, open);
+  if (at < 0 || open < 0 || after < 0) return null;
   if (/^func\s*\(/.test(header.slice(at)) && /^\s*\w+(?:\[[^\]]*\])?\s*\(/.test(header.slice(after))) {
     open = header.indexOf('(', after);
     after = closing(header, open);
+    if (after < 0) return null;
   }
   const results = header.slice(after).split(/\{\s*(?:\n|$)/)[0]!.trim();
-  if (after < 0 || !results) return '';
+  if (!results) return '';
   const types = results.startsWith('(') ? splitTop(results.slice(1, -1)).map((part) => results.slice(1, -1).slice(...part)) : [results];
   if (types.some((type) => /^\w+\s+\S/.test(type) && !/^(?:chan|map|func|struct|interface)\b/.test(type))) return '';
   return types.map((type) => `*new(${type})`).join(', ');
@@ -144,8 +145,8 @@ function defaultReturn(scan: StatementScan, index: number): string | null {
     case 'rs': return 'return Default::default();';
     case 'go': { const values = goDefaults(scan, index); return values === null ? null : `return ${values}`.trimEnd(); }
     case 'cs': {
-      const header = headerAbove(scan, index, /^\s*(?:(?:public|private|protected|internal|static|async|override|virtual|sealed|new|partial)\s+)+[^=;]*\(|^\s*(?:set|init|add|remove|get)\b/);
-      return /\bvoid\b|\basync\s+(?:\w+\.)*(?:Value)?Task\s+\w|^\s*(?:set|init|add|remove)\b/.test(header) ? 'return;' : 'return default;';
+      const header = headerAbove(scan, index, /^\s*(?:(?:public|private|protected|internal|static|async|override|virtual|sealed|new|partial)\s+)+[^=;]*\(|^\s*(?:(?:private|protected|internal)\s+)*(?:set|init|add|remove|get)\b/).split(/\{|=>|;/)[0]!;
+      return /\bvoid\b|\basync\s+(?:\w+\.)*(?:Value)?Task\s+\w|^\s*(?:\w+\s+)*(?:set|init|add|remove)\s*$|^\s*(?:(?:public|private|protected|internal|static)\s+)+\w+\s*\(/.test(header) ? 'return;' : 'return default;';
     }
   }
 }
@@ -160,7 +161,7 @@ const returns: Generate = (scan, index) => {
   const value = defaultReturn(scan, index);
   if (value === null) return [];
   const whole = wholeStatement(scan, index);
-  if (whole && /^return\s*[^\s;]/.test(text.slice(...whole)) && value !== 'return;' && value !== 'return') {
+  if (whole && /^return\b\s*[^\s;]/.test(text.slice(...whole)) && value !== 'return;' && value !== 'return') {
     changes.push({ name: 'default returned', from: whole[0], to: text.trimEnd().length, text: value });
   }
   let above = index - 1;

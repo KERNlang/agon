@@ -1,5 +1,5 @@
 import { applyMutantToSource, generateMechanicalMutants, generateStructuralMutants, scanStatements, statementAt, STRUCTURAL_KINDS } from '@kernlang/agon-support-worktree';
-import type { MutationCandidate, StructuralKind } from '@kernlang/agon-support-worktree';
+import type { MutationCandidate, StatementScan, StructuralKind } from '@kernlang/agon-support-worktree';
 
 import type { Rule } from './rules.js';
 
@@ -31,6 +31,25 @@ export function enclosingFunction(source: string, line: number): readonly [numbe
     if (end < 0) end = lines.length - 1;
   }
   return [start + 1, Math.max(end + 1, line)];
+}
+
+/** The last line, from 0, of the body of the function whose header starts at `start`. `null` when it has none. */
+export function lastLineOf({ code }: StatementScan, start: number): number | null {
+  let depth = 0;
+  let isExpression = false;
+  for (let index = start; index < code.length; index += 1) {
+    const text = code[index]!;
+    for (let at = 0; at < text.length; at += 1) {
+      if ('([{'.includes(text[at]!)) depth += 1;
+      else if (')]}'.includes(text[at]!)) {
+        depth -= 1;
+        if (depth < 0) return null;
+        if (depth === 0 && text[at] === '}' && !isExpression) return index;
+      } else if (depth === 0 && text.startsWith('=>', at)) isExpression = true;
+      else if (depth === 0 && text[at] === ';') return isExpression ? index : null;
+    }
+  }
+  return null;
 }
 
 export type FunctionFinder = (source: string, line: number) => readonly [number, number];

@@ -1,6 +1,6 @@
 import { basename } from 'node:path';
 
-import { programGuarantees } from '@kernlang/agon-support-worktree';
+import { programGuarantees, scanStatements } from '@kernlang/agon-support-worktree';
 
 import { filesOf, textOf } from './build-copy.js';
 import type { SourceTree } from './bundle.js';
@@ -16,7 +16,7 @@ import { runDriver } from './driver-run.js';
 import type { Runner } from './execute.js';
 import { INPUT_INSTRUCTIONS } from './inputs.js';
 import type { BuildResult, Examined, LanguageSupport } from './language.js';
-import { REACH_PREFIX } from './prove.js';
+import { lastLineOf, REACH_PREFIX } from './prove.js';
 
 const RULE_FORMAT = `{
   "kind": "invariant" or "no-crash",
@@ -78,16 +78,16 @@ const TYPE = /\b(?:class|struct|interface|record|enum|namespace)\s+\w/;
 /** The closest member around a line, found by indentation. The opening brace can be on a line of its own. */
 export function csharpFunctionAt(source: string, line: number): readonly [number, number] {
   const lines = source.split('\n');
+  const scan = scanStatements(source, 'a.cs')!;
   let indent = indentOf(lines[line - 1] ?? '') + 1;
   for (let start = line - 1; start >= 0; start -= 1) {
     const text = lines[start]!;
     if (!text.trim() || /^\s*[{})\]#[]/.test(text) || indentOf(text) >= indent) continue;
     indent = indentOf(text);
     if (TYPE.test(text)) break;
-    if (CONTROL.test(text) || !MEMBER.test(text) || (/;\s*$/.test(text) && !text.includes('=>'))) continue;
-    const end = lines.findIndex((entry, index) => index > start && indentOf(entry) === indent && /^\s*\}/.test(entry));
-    if (end + 1 >= line) return [start + 1, end + 1];
-    if (start === line - 1) return [line, line];
+    if (CONTROL.test(text) || !MEMBER.test(text)) continue;
+    const last = lastLineOf(scan, start);
+    if (last !== null && last + 1 >= line) return [start + 1, last + 1];
   }
   return [line, line];
 }

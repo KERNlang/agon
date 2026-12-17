@@ -1,6 +1,6 @@
 import { join, relative } from 'node:path';
 
-import { programGuarantees } from '@kernlang/agon-support-worktree';
+import { programGuarantees, scanStatements } from '@kernlang/agon-support-worktree';
 
 import { applyFiles, filesOf, textOf } from './build-copy.js';
 import type { SourceTree } from './bundle.js';
@@ -11,7 +11,7 @@ import type { Runner } from './execute.js';
 import { writeProgram } from './go-toolchain.js';
 import { INPUT_INSTRUCTIONS } from './inputs.js';
 import type { BuildResult, Examined, LanguageSupport } from './language.js';
-import { REACH_PREFIX } from './prove.js';
+import { lastLineOf, REACH_PREFIX } from './prove.js';
 import { PROGRAM_NAME, readProgram, runCargo } from './rust-build.js';
 import { rustDriver } from './rust-driver.js';
 import { isLibrary, placeOf, programOf, rememberVariant } from './rust-place.js';
@@ -131,20 +131,12 @@ async function examine(tree: SourceTree, paths: readonly string[], runner: Runne
 }
 
 const FUNCTION_START = /^\s*(?:pub(?:\([^)]*\))?\s+)?(?:(?:default|const|async|unsafe|extern(?:\s+"[^"]*")?)\s+)*fn\s/;
-const indentOf = (line: string): number => line.length - line.trimStart().length;
 
-/** rustfmt puts the last brace of a function below its first character. */
 export function rustFunctionAt(source: string, line: number): readonly [number, number] {
-  const lines = source.split('\n');
+  const scan = scanStatements(source, 'a.rs')!;
   for (let start = line - 1; start >= 0; start -= 1) {
-    if (!FUNCTION_START.test(lines[start]!)) continue;
-    const indent = indentOf(lines[start]!);
-    if (/\}\s*$/.test(lines[start]!)) {
-      if (start === line - 1) return [line, line];
-      continue;
-    }
-    const end = lines.findIndex((text, index) => index > start && indentOf(text) === indent && /^\s*\}/.test(text));
-    if (end < 0 || end + 1 >= line) return [start + 1, end < 0 ? lines.length : end + 1];
+    const last = FUNCTION_START.test(scan.lines[start]!) ? lastLineOf(scan, start) : null;
+    if (last !== null && last + 1 >= line) return [start + 1, last + 1];
   }
   return [line, line];
 }

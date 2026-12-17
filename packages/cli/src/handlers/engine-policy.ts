@@ -19,6 +19,20 @@ export function allowedEngines({ cwd, engineIds, named, commits }: EngineChoice)
   return { engines, leftOut: refused.length > 0 ? `repository policy: ${describeLimits(limits)}, so these were left out: ${refused.join(', ')}` : '' };
 }
 
+/** Says why one of these engines may no longer see the code, or nothing when all may. */
+export function engineRefusal(cwd: string, engineIds: readonly string[]): string | undefined {
+  try { allowedEngines({ cwd, engineIds, named: true }); return undefined; } catch (error) {
+    return error instanceof Error ? error.message : String(error);
+  }
+}
+
+/** Says that nobody but the builder reviews its work, when the repository settings are in force. */
+export function soloReviewWarning(cwd: string, builder: string, reviewers: readonly string[]): string | undefined {
+  const limits = repositoryEngineLimits(cwd);
+  if (limits.length === 0 || reviewers.some((id) => id !== builder)) return undefined;
+  return `independent review is lost: ${builder} builds and reviews its own work, because ${describeLimits(limits)}`;
+}
+
 /** Throws unless the repository of `cwd` lets this engine see its code. */
 export function assertEngineMaySee(cwd: string, engineId: string, commits?: readonly string[]): void {
   allowedEngines({ cwd, engineIds: [engineId], named: true, ...(commits ? { commits } : {}) });

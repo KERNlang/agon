@@ -4,7 +4,7 @@ export const PIPELINE_DELIVERY_WORKFLOW = Object.freeze({
   stages: Object.freeze(['build', 'review', 'fix']),
 });
 
-import type{AgonModFactory,CommandResult,Dispose,InvocationContext,Json,ModServices,Registrar}from'@kernlang/agon-mod-api';import{runAgentTask}from'@kernlang/agon-mod-agent';import{runReview}from'@kernlang/agon-mod-review';
+import type{AgonModFactory,CommandResult,Dispose,InvocationContext,Json,ModServices,Registrar}from'@kernlang/agon-mod-api';import{runAgentTask}from'@kernlang/agon-mod-agent';import{independentReviewRefusal,runReview}from'@kernlang/agon-mod-review';
 import { describeLimits, guardEngines, refusedBy, repositoryEngineLimits, type EngineLimit } from '@kernlang/agon-support-verification';
 const schema=Object.freeze({type:'object',additionalProperties:true,properties:{task:{type:'string'},engine:{type:'string'},engines:{type:'string'},reviewEngines:{type:'string'},timeout:{type:'string'},maxIterations:{type:'string',default:'2'},_:{type:'array',items:{type:'string'}}}})as Readonly<Record<string,Json>>;const text=(v:Json|undefined)=>typeof v==='string'?v.trim():'';
 const cesarSchema=Object.freeze({type:'object',additionalProperties:false,required:['task'],properties:{task:{type:'string',minLength:1},fitnessCmd:{type:'string'},engines:{type:'array',items:{type:'string',minLength:1}}}})as Readonly<Record<string,Json>>;
@@ -22,8 +22,9 @@ async function policyRefusal(roster: Roster, limits: readonly EngineLimit[], con
   if (named.length > 0) return `${named.join(', ')} may not see this code, because ${describeLimits(limits)}`;
   const allowed = (await services.engines.listActive?.(context) ?? []).filter((id) => !refusedBy(limits, id));
   const [builder = allowed[0]] = await resolved(roster.builder);
-  if (!roster.reviewers && !allowed.some((id) => id !== builder)) return `no engine is left to review the work of ${builder ?? 'the builder'}, because ${describeLimits(limits)}`;
-  return '';
+  if (roster.reviewers) return '';
+  if (!builder || !allowed.some((id) => id !== builder)) return `no engine is left to review the work of ${builder ?? 'the builder'}, because ${describeLimits(limits)}`;
+  return await independentReviewRefusal(builder, context, services, limits) ?? '';
 }
 
 /** The builder also reads the code, so one that nobody named is taken from the engines that the repository allows. */

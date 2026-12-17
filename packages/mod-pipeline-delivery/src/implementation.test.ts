@@ -11,7 +11,7 @@ describe('physical delivery pipeline',()=>{it('closes the loop only after indepe
       return { id, exitCode: 0, stdout: options.mode === 'agent' ? 'built' : '<!--AGON_REVIEW_FINDINGS_v1-->\n```json\n[]\n```', stderr: '', timedOut: false };
     });
     const services = { logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn() }, receipts: { record: vi.fn(async () => 'r') },
-      engines: { listActive: async () => active, describe: async (ids: string[]) => ids.map(id => ({ id, binary: id, backend: 'cli' })), dispatch } } as unknown as ModServices;
+      engines: { listActive: async () => active, describe: async (ids: string[]) => ids.map(id => ({ id, binary: id === 'twin' ? 'builder' : id, backend: 'cli' })), dispatch } } as unknown as ModServices;
     const out = await runDeliveryPipeline({ task: 'change a', ...input }, { invocationId: 'd', cwd, platform: 'darwin-arm64', signal: new AbortController().signal, config: {} }, services);
     return { exitCode: out.exitCode, failure: out.failure, asked: asked.sort() };
   };
@@ -28,8 +28,9 @@ describe('physical delivery pipeline',()=>{it('closes the loop only after indepe
   it.each<[string, Record<string, Json>]>([
     ['agon: off', {}], ['agon: restricted\nagon_engines: builder', {}], ['agon: restricted\nagon_engines: builder, reviewer', { reviewEngines: ['closed'] }],
     ['agon: restricted\nagon_engines: builder, reviewer', { engine: 'closed' }],
+    ['agon: restricted\nagon_engines: builder, twin', {}],
   ])('builds, or asks to be retried, although the repository refuses the run: %j %j', async (spec, input) => {
-    expect(await run(['closed', 'builder', 'reviewer'], input, spec)).toEqual({ exitCode: 1, asked: [], failure: expect.objectContaining({ retryable: false }) });
+    expect(await run(['closed', 'builder', 'twin', 'reviewer'], input, spec)).toEqual({ exitCode: 1, asked: [], failure: expect.objectContaining({ retryable: false }) });
     expect((await run(['closed', 'builder', 'reviewer'], {}, 'agon: restricted\nagon_engines: builder, reviewer')).asked).toEqual(['agent:builder', 'review:builder', 'review:reviewer']);
   });
 });

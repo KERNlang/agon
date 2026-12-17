@@ -183,6 +183,17 @@ export function routingShortfallMessage(panel: RoutedPanel): string | undefined 
   return `routing shortfall: ${shortfall.available}/${shortfall.required} independent adapter identities (${shortfall.reason})`;
 }
 
+/** The shortfall that stops the review, when there is one. */
+export function refusedShortfall(panel: RoutedPanel): string | undefined {
+  return panel.identitiesVerifiable && !panel.shortfallAllowed ? routingShortfallMessage(panel) : undefined;
+}
+
+/** Says why automatic routing would find nobody to review the work of `author` at high risk, or nothing when it finds somebody. */
+export async function independentReviewRefusal(author: string, context: InvocationContext, services: ModServices, limits: readonly EngineLimit[]): Promise<string | undefined> {
+  const panel = await routeReviewPanel({ risk: 'high', 'primary-engine': author }, '', context, services, limits);
+  return 'error' in panel ? panel.error : refusedShortfall(panel);
+}
+
 export async function persistRoutingManifest(
   run: RunRecordHandle | undefined,
   panel: RoutedPanel,

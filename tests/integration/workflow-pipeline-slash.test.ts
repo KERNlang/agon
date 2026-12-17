@@ -212,20 +212,29 @@ describe('workflow-pipeline-slash — agon.build-review-fix@v1 wiring', () => {
 
   it('/pipeline sends code to an engine that the repository does not allow', async () => {
     readOnlyDiffMock.mockReturnValue('diff --git a/a.ts b/a.ts\n+changed');
-    const run = async (spec: string, reviewEngines?: string[]) => {
-      writeFileSync(join(project, '.spec'), spec);
+    const run = async (spec: string, reviewEngines?: string[], { closesAfter = 0, active = ['claude', 'one', 'two'] } = {}) => {
+      rmSync(join(project, '.spec'), { force: true });
+      if (spec) writeFileSync(join(project, '.spec'), spec);
       const events: any[] = [];
-      const dispatch = dispatchMock.mockReset().mockResolvedValue({ stdout: '```json\n[]\n```', exitCode: 0 });
+      const dispatch = dispatchMock.mockReset().mockImplementation(async () => {
+        if (dispatch.mock.calls.length === closesAfter) writeFileSync(join(project, '.spec'), 'agon: off');
+        return { stdout: closesAfter ? '[{"blocking":true,"problem":"wrong"}]' : '```json\n[]\n```', exitCode: 0 };
+      });
       const ctx = {
-        registry: { agentCapableIds: () => ['claude', 'one', 'two'], get: (id: string) => ({ id, timeout: 60 }), resolveId: (id: string) => id },
+        registry: { agentCapableIds: () => active, get: (id: string) => ({ id, timeout: 60 }), resolveId: (id: string) => id },
         config: {}, adapter: { dispatch }, chatSession: { messages: [] }, setActiveAbort: vi.fn(),
       } as any;
       await handlePipeline('fix the auth bug', (event: any) => events.push(event), ctx, undefined, reviewEngines ? { reviewEngines } : undefined);
-      return { asked: dispatch.mock.calls.map(([call]) => call.engine.id), errors: events.filter((event) => event.type === 'error').map((event) => event.message).join() };
+      return { asked: dispatch.mock.calls.map(([call]) => call.engine.id), alone: events.some((event) => event.type === 'warning' && event.message.includes('independent review is lost')), errors: events.filter((event) => event.type === 'error').map((event) => event.message).join() };
     };
-    expect(await run('agon: off')).toEqual({ asked: [], errors: expect.stringContaining('agon: off') });
-    expect(await run('agon: restricted\nagon_engines: one, two', ['claude'])).toEqual({ asked: [], errors: expect.stringContaining('Refusing to send this code to claude') });
-    expect(await run('agon: restricted\nagon_engines: one, two')).toEqual({ asked: ['one', 'two'], errors: '' });
+    expect(await run('agon: off')).toEqual({ asked: [], alone: false, errors: expect.stringContaining('agon: off') });
+    expect(await run('', undefined, { closesAfter: 1 })).toEqual({ asked: ['claude'], alone: false, errors: expect.stringContaining('agon: off') });
+    expect(await run('', undefined, { closesAfter: 2 })).toEqual({ asked: ['claude', 'one'], alone: false, errors: expect.stringContaining('agon: off') });
+    expect(await run('agon: restricted\nagon_engines: one, two', ['claude'])).toEqual({ asked: [], alone: false, errors: expect.stringContaining('Refusing to send this code to claude') });
+    expect(await run('agon: restricted\nagon_engines: one, two')).toEqual({ asked: ['one', 'two'], alone: false, errors: '' });
+    expect(await run('agon: restricted\nagon_engines: one')).toEqual({ asked: ['one', 'one'], alone: true, errors: '' });
+    expect(await run('agon: restricted\nagon_engines: one', undefined, { active: ['one'] })).toEqual({ asked: ['one', 'one'], alone: true, errors: '' });
+    expect(await run('', undefined, { active: ['one'] })).toEqual({ asked: ['one', 'one'], alone: false, errors: '' });
   });
 
   it('handlePipeline emits phase failure and failed terminal status on build errors', async () => {

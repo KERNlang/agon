@@ -22,7 +22,7 @@ import { formatReport, formatSummaryLine, parseReviewFormat, type ReviewReport }
 import { mapWithLimit } from "./parallel.js";
 import {
   isExplicitPanel, persistRoutingManifest, resolveExplicitPanel, routeReviewPanel,
-  routingShortfallMessage, routingSummary, type RoutedPanel,
+  refusedShortfall, routingShortfallMessage, routingSummary, type RoutedPanel,
 } from "./panel.js";
 import { assignSeatRoles, buildSeatPrompt, gatherReviewPromptContext } from "./prompt.js";
 import { runSeat } from "./seat.js";
@@ -193,7 +193,7 @@ export async function runReview(
   }
   const deadline = { startedAtMs: Date.now(), ...(deadlineSeconds !== undefined ? { seconds: deadlineSeconds } : {}), now: () => Date.now(), seatCeilingsSeconds: [] };
   const shortfall = routed ? routingShortfallMessage(routed) : undefined;
-  const refusal = routed?.identitiesVerifiable && !routed.shortfallAllowed ? shortfall : undefined;
+  const refusal = routed ? refusedShortfall(routed) : undefined;
   const run = await services.runs?.start("review", text(input.label) || undefined, context);
   const manifestPath = routed ? await persistRoutingManifest(run, routed, context, services) : undefined;
   if (routed && refusal) {

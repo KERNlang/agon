@@ -28,12 +28,13 @@ export async function tryRustTestFile(tree: SourceTree, rule: Rule, path: string
     ]);
     if (!built.ok && /requires the features: /.test(built.errors)) continue;
     if (!built.ok) throw new Error(built.reason);
-    const program = [...built.output.matchAll(/"executable":"[^"]*\/deps\/([\w-]+)"/g)].at(-1)?.[1];
-    if (!program) continue;
+    const executable = [...built.output.matchAll(/"executable":("(?:[^"\\]|\\.)+")/g)].at(-1)?.[1];
+    if (!executable) continue;
+    const program = relative(join(copy.target, toolchain.triple, 'debug'), JSON.parse(executable) as string);
     const boxDir = join(runner.root, nextBoxName());
     mkdirSync(boxDir, { mode: 0o700 });
     const run = await runProgramSandboxed(runner.sandbox, {
-      program: writeProgram(runner, readProgram(copy, toolchain.triple, join('deps', program))), args: [`${MODULE}::`, '--test-threads=1'], boxDir, read: [],
+      program: writeProgram(runner, readProgram(copy, toolchain.triple, program)), args: [`${MODULE}::`, '--test-threads=1'], boxDir, read: [],
     }, { timeoutMs: processLimits(runner).timeoutMs, memoryMb: runner.memoryMb, signal: runner.signal });
     if (run.stopped) throw new Error(STOP_REASONS[run.stopped]);
     if (!/^running 0 tests$/m.test(run.stdout)) return testRunOf(run, { stdout: /^---- /m, stderr: /^(?:thread '|fatal runtime error)/m });

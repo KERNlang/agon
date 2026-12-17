@@ -96,7 +96,9 @@ export async function runCargo(toolchain: RustToolchain, copy: BuildCopy, repoRo
   return { ok: false, reason: problemOf(run, copy, `PATH=${shellQuoted(join(root, 'bin'))}:"$PATH" cargo fetch --manifest-path ${shellQuoted(join(repoRoot, folder, 'Cargo.toml'))}`), errors: run.stderr };
 }
 
+/** `name` is a path in the folder of the build profile. Where Cargo puts a test program in there depends on its version. */
 export function readProgram(copy: BuildCopy, triple: string, name: string): Uint8Array {
+  if (relative('/', join('/', name)) !== name) throw new Error('the Rust build made its program in another folder');
   const path = join(copy.target, triple, 'debug', name);
   if (realpathSync(path) !== path) throw new Error('the Rust build replaced its program by a link');
   const content = readMade(path, MAX_PROGRAM_BYTES);

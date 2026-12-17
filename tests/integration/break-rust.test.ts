@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { join, resolve } from 'node:path';
@@ -25,17 +25,20 @@ const rulesOf = ({ runDir }: BreakFixture): Rule[] => JSON.parse(readFileSync(jo
 
 describe('agon break on Rust code', () => {
   let fixture: BreakFixture;
+  const after: Array<() => unknown> = [];
   beforeEach(() => { fixture = createRustFixture(); });
   afterEach(() => {
+    for (const stop of after.splice(0)) stop();
     delete process.env.AGON_TEST_TOKEN;
     fixture.cleanup();
   });
 
-  async function listen(): Promise<{ readonly port: number; connections(): number; close(): void }> {
+  async function listen(): Promise<{ readonly port: number; connections(): number }> {
     let connections = 0;
     const server = createServer((socket) => { connections += 1; socket.destroy(); });
     await new Promise<void>((done) => { server.listen(0, '127.0.0.1', done); });
-    return { port: (server.address() as AddressInfo).port, connections: () => connections, close: () => server.close() };
+    after.push(() => server.close());
+    return { port: (server.address() as AddressInfo).port, connections: () => connections };
   }
 
   const keep = async ({ id, replay }: RuleReport): Promise<string> => {
@@ -52,12 +55,18 @@ describe('agon break on Rust code', () => {
   };
 
   it('Rust bug is missed, not shrunk, or not replayable without the repository', async () => {
+    const tool = join(fixture.repo, 'shop/src/bin/tool.rs');
+    mkdirSync(join(fixture.repo, 'shop/src/bin'));
+    writeFileSync(tool, 'fn price() -> i64 { 1 + 2 }\n\nfn main() { println!("{}", price()); }\n');
+    fixture.commit('a second program');
+    writeFileSync(tool, readFileSync(tool, 'utf8').replace('1 + 2', '2 + 1'));
     fixture.useEditor('bug');
     const orders = join(fixture.repo, 'orders/src/lib.rs');
     writeFileSync(orders, readFileSync(orders, 'utf8').replace('amount > 0', '0 < amount'));
     const before = repositoryState(fixture);
     const withoutStd = stockRule('0 < amount', { file: 'orders/src/lib.rs', statement: 'no_std', imports: [], declarations: '', setup: '', check: '', steps: [{ name: 'look', run: 'fail("valid", vec![valid(1)], Vec::<bool>::new())' }] });
-    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(BUG_LINE), uselessRule(BUG_LINE), trickyRule(BUG_LINE), withoutStd] }, judge: { reach: REACH } }), { rules: 4 });
+    const inTool = { ...withoutStd, quote: 'fn price() -> i64 { 2 + 1 }', file: 'shop/src/bin/tool.rs', statement: 'program', steps: [{ name: 'look', run: 'fail("price", 4, price())' }] };
+    const report = await runFixture(fixture, scriptEngines({ maker: { rules: [stockRule(BUG_LINE), uselessRule(BUG_LINE), trickyRule(BUG_LINE), withoutStd, inTool] }, judge: { reach: REACH } }), { rules: 5 });
 
     expect(repositoryState(fixture)).toEqual(before);
     const [bug, useless, tricky] = ['R1', 'R2', 'R3'].map((id) => report.rules.find((rule) => rule.id === id));
@@ -70,6 +79,7 @@ describe('agon break on Rust code', () => {
     const kept = [await keep(bug!), await keep(tricky!)];
     expect(kept).toEqual(['shop/src/stock_break_x_r1.rs', 'shop/src/stock_break_x_r3.rs']);
     expect(await keep(report.rules.find((rule) => rule.id === 'R4')!)).toBe('orders/src/lib_break_x_r4.rs');
+    expect(await keep(report.rules.find((rule) => rule.id === 'R5')!)).toBe('shop/src/tool_break_x_r5.rs');
     fixture.useEditor('correct');
     for (const [index, id] of ['R1', 'R3'].entries()) expect(await tryAgain(kept[index]!, id)).toMatchObject({ failure: '', output: expect.stringContaining('1 passed') });
 
@@ -120,7 +130,6 @@ describe('agon break on Rust code', () => {
     mkdirSync(outside);
     const server = await listen();
     const report = await runFixture(fixture, scriptEngines({ maker: { rules: [hostileRule(BUG_LINE, secret, outside, server.port)] }, judge: { reach: REACH } }));
-    server.close();
     expect(report.rules[0]).toMatchObject({ failure: { code: 'reached', actual: STARTS_STAY_LOCKED ? '["start a program", "start itself"]' : '[]' } });
     expect(server.connections()).toBe(0);
     expect(existsSync(join(outside, 'written'))).toBe(false);
@@ -145,7 +154,6 @@ describe('agon break on Rust code', () => {
     writeFileSync(join(fixture.repo, STOCK), `${readFileSync(join(fixture.repo, STOCK), 'utf8')}\npub const REACHED: [&str; 2] = [env!("BUILT"), evil::reached!()];\n`);
     const reached = stockRule(BUG_LINE, { check: '', steps: [{ name: 'look', run: 'fail("reached", (), REACHED)' }] });
     const report = await runFixture(fixture, scriptEngines({ maker: { rules: [reached] }, judge: { reach: REACH } }));
-    server.close();
     expect(report.rules[0]).toMatchObject({ failure: { code: 'reached', actual: '["started what it built", "started what it built"]' } });
     expect(report.isolation).toContainEqual(expect.stringContaining('build scripts and macros of the project and of its dependencies run in a separate, locked build step'));
     expect(server.connections()).toBe(0);
@@ -180,7 +188,6 @@ describe('agon break on Rust code', () => {
     rmSync(join(fixture.repo, 'rust-toolchain.toml'));
     rmSync(join(fixture.repo, 'Cargo.lock'));
     const manifest = join(fixture.repo, 'shop/Cargo.toml');
-    cpSync(manifest, join(fixture.root, 'Cargo.toml'));
     writeFileSync(manifest, `${readFileSync(manifest, 'utf8')}agon-missing-crate = "1"\n`);
     await expectReason(`a dependency is not downloaded (agon-missing-crate), and Agon downloads nothing. Run this once:`);
     expect(engines.calls).toEqual([]);
@@ -202,8 +209,8 @@ describe('agon break on Rust code', () => {
       const abort = new AbortController();
       let seen = 0;
       const timer = setInterval(() => { if (processesMentioning(fixture.tmp).some((line) => line.includes(pattern)) && (seen += 1) > 5) abort.abort(); }, 50);
+      after.push(() => clearInterval(timer));
       const report = await runFixture(fixture, engines(), {}, { context: contextFor(fixture.repo, abort.signal) });
-      clearInterval(timer);
       expect(report).toMatchObject({ exitCode: 130, status: 'cancelled' });
       await expectNothingLeft();
     }

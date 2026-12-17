@@ -1,6 +1,7 @@
 import { basename, dirname, join } from 'node:path';
 
 import { readContainedText } from './contained-read.js';
+import { resultStepsIn } from './inputs.js';
 import type { InputSpec } from './inputs.js';
 import type { TestFile } from './language.js';
 import type { SavedReplay } from './replay.js';
@@ -36,6 +37,10 @@ const KEEP = `std::thread_local! {
 fn keep<T: 'static>(value: T) {
     let step = AGON_STEP.with(|step| step.get());
     AGON_KEPT.with(|kept| kept.borrow_mut().push((step, std::rc::Rc::new(value))));
+}
+
+fn agon_has(step: &str) -> bool {
+    AGON_KEPT.with(|kept| kept.borrow().iter().any(|(name, _)| *name == step))
 }
 
 fn agon_earlier(step: &str, index: usize) -> std::rc::Rc<dyn std::any::Any> {
@@ -100,11 +105,13 @@ export function rustTestFile(rule: Rule, saved: SavedReplay, repoRoot: string, s
   const code = [rule.declarations, rule.setup, rule.check, rule.teardown, ...used.flatMap((step) => [rule.steps[step]!.when, rule.steps[step]!.run])].join('\n');
   const keeps = /\bkeep\b/.test(code);
   const stop = /\bcatch_unwind\b/.test(code) ? '        agon_stop_if_failed();\n' : '';
-  const steps = calls.map(({ step, value }) => `    let value: ${typeOf(step)} = ${rustValue(inputOf(step), value, String(step))};
+  const steps = calls.map(({ step, value }) => `    ${resultStepsIn(value).map((of) => `if agon_has(${rustText(of)}) `).join('{ ')}{
+    let value: ${typeOf(step)} = ${rustValue(inputOf(step), value, String(step))};
     if agon_when${step}(&mut state, value.clone(), &tmp) {
 ${keeps ? `        AGON_STEP.with(|step| step.set(${rustText(rule.steps[step]!.name)}));\n` : ''}        agon_run${step}(&mut state, value, &tmp);
 ${stop}        agon_check(&mut state, &tmp);
-${stop}    }`);
+${stop}    }
+    ${'}'.repeat(Math.max(1, resultStepsIn(value).length))}`);
   const functions = [
     `fn agon_setup(tmp: &std::path::Path) -> BreakState {\n${setupBody(rule.setup)}\n}`,
     `fn agon_check(state: &mut BreakState, tmp: &std::path::Path) {\n${rule.check}\n;}`,
@@ -117,16 +124,25 @@ ${stop}    }`);
   const test = `/// ${rule.statement.replace(/\s+/g, ' ')}
 #[test]
 fn ${id}() {
-    let tmp = std::env::temp_dir().join(std::format!("${id}-{}", std::process::id()));
+    struct AgonFolder(std::path::PathBuf);
+    impl Drop for AgonFolder {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+    let folder = AgonFolder(std::env::temp_dir().join(std::format!("${id}-{}", std::process::id())));
+    let tmp = folder.0.clone();
+    let _ = std::fs::remove_dir_all(&tmp);
     std::fs::create_dir_all(&tmp).unwrap();
     let mut state = agon_setup(&tmp);
 ${steps.join('\n')}
     agon_teardown(&mut state, &tmp);
-    let _ = std::fs::remove_dir_all(&tmp);
 }`;
   const body = [withState(rule.declarations), ...used.flatMap((step) => recordsOf(inputOf(step), String(step))), ...functions, test].join('\n\n');
   const helpers = [stop ? LASTING_FAIL : FAIL, ...keeps ? [KEEP] : [], ...body.includes('block_on') ? [BLOCK_ON] : [], ...used.some((step) => usesAnyValue(inputOf(step))) ? [ANY_VALUE] : []];
-  const name = `${basename(rule.file, '.rs')}_${id}.rs`;
-  const source = `#![allow(unused_imports, unused_variables, dead_code, redundant_semicolons)]\n\nextern crate std;\n\nuse super::*;\n${hasNoStd(repoRoot, rule.file) ? `${NAMES}\n` : ''}${useLines(saved.rule.imports ?? [])}\n\n${[...helpers, body].join('\n\n')}\n`;
+  // Cargo makes a program of every file in this folder.
+  const name = `${/(?:^|\/)src\/bin$/.test(dirname(rule.file)) ? '../' : ''}${basename(rule.file, '.rs')}_${id}.rs`;
+  const imports = (saved.rule.imports ?? []).filter((entry) => !/\bagon_driver\b/.test(entry));
+  const source = `#![allow(warnings, clippy::all)]\n\nextern crate std;\n\nuse super::*;\n${hasNoStd(repoRoot, rule.file) ? `${NAMES}\n` : ''}${useLines(imports)}\n\n${[...helpers, body].join('\n\n')}\n`;
   return { name, source, missing: [], hint: `Rust runs it only after you add this to the end of ${rule.file}: #[cfg(test)] #[path = ${rustText(name)}] mod ${id};` };
 }

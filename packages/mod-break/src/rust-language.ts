@@ -24,8 +24,8 @@ import { tryRustTestFile } from './rust-test-run.js';
 const PROGRAM_FILE = 'rule';
 const ADDED = { rule: '.agon/agon_rule.rs', driver: '.agon/agon_driver.rs', main: '.agon/agon_main.rs' } as const;
 const MAX_CORRECTIONS = 3;
-/** The rule is a child of the tested file, so without it the file itself is not compiled. */
-const RULE_LEFT_OUT = /Driver<(?:\w+::)*Tested>|Tested: (?:\w+::)*Rule`/;
+/** The rule is a child of the tested file, so without it the file itself is not compiled. The next variant can have it. */
+const RULE_LEFT_OUT = /requires the features: |Driver<(?:\w+::)*Tested>|Tested: (?:\w+::)*Rule`/;
 
 const RULE_FORMAT = `{
   "kind": "invariant" or "no-crash",
@@ -60,7 +60,7 @@ function filesFor(tree: SourceTree, { copy, pack }: Place, { target }: Variant, 
   const manifest = pack.folder === '.' ? 'Cargo.toml' : `${pack.folder}/Cargo.toml`;
   const files = new Map(replaced);
   const current = (file: string): string => files.get(file) ?? textOf(filesOf(tree), file);
-  const noStd = /\bno_std\b/.test(current(root));
+  const noStd = /^\s*#!\[.*\bno_std\b/m.test(current(root));
   files.set(path, `${current(path)}\n${childModule(absolute(ADDED.rule), 'mod agon_rule')}`);
   files.set(ADDED.rule, rustRuleFile(rule, imports, noStd));
   files.set(ADDED.driver, rustDriver(pack.manifest.edition));

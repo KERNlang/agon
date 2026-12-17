@@ -38,6 +38,8 @@ const INPUT = { type: 'record', fields: {
   whole: { type: 'integer' }, unsigned: { type: 'integer', min: '9223372036854775808', max: '18446744073709551615' }, big: { type: 'integer', min: '18446744073709551616', max: '18446744073709551617' },
   float: { type: 'float', special: true }, bytes: { type: 'bytes', max: 5 }, text: { type: 'text', kind: 'unicode' }, list: { type: 'list', of: { type: 'float', min: 1, max: 1 } },
   some: { type: 'optional', of: { type: 'boolean' } }, mixed: { type: 'choice', values: [null, 1, 'x'] }, quoted: { type: 'choice', values: ['"\\\n\t é\u{1f600}\u0001'] }, raw: { type: 'choice', values: ['AP8Q'] },
+  nested: { type: 'list', of: { type: 'list', of: { type: 'integer', min: 1, max: 1 } } },
+  a: { type: 'record', fields: { b: { type: 'record', fields: { x: { type: 'integer', min: 1, max: 1 } } } } }, a_b: { type: 'record', fields: { y: { type: 'text' } } },
 } };
 
 /** Does not compile when a value has another type than the engine was told. */
@@ -56,9 +58,14 @@ if list.iter().any(|entry| *entry != 1.0) { fail("list", 1.0, list); }
 if unsigned < 1 << 63 || large < 1 << 64 || bytes.len() > 5 { fail("number", unsigned, large); }
 if !matches!(value.mixed, AnyValue::Null | AnyValue::Int(1)) && value.mixed != AnyValue::Text("x".into()) { fail("mixed", (), value.mixed); }
 if value.quoted != "\\"\\\\\\n\\t \\u{e9}\\u{1f600}\\u{1}" { fail("text", (), value.quoted); }
-println!("{} {} {} {:?}", whole, float, text, some);
+if value.nested.iter().flatten().any(|entry| *entry != 1) || value.a.b.x != 1 { fail("nested", 1, value.nested); }
+println!("{} {} {} {:?} {}", whole, float, text, some, value.a_b.y);
 state.stock.hold("a", 1).unwrap();
-state.stock.release("a");`,
+state.stock.release("a");
+keep(whole)`,
+  }, {
+    name: 'again', input: { type: 'record', fields: { earlier: { type: 'result', of: 'look' } } },
+    run: 'if !value.earlier.is::<i64>() { fail("earlier", (), ()); }',
   }],
 });
 

@@ -1,5 +1,5 @@
 import { mkdirSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 import { runProgramSandboxed } from '@kernlang/agon-support-worktree';
 
@@ -20,15 +20,16 @@ export async function tryRustTestFile(tree: SourceTree, rule: Rule, path: string
   const place = await placeOf(tree, rule.file, runner);
   if (typeof place === 'string') throw new Error(place);
   const { toolchain, copy, pack } = place;
-  const tested = `${textOf(filesOf(tree), rule.file)}\n#[cfg(test)]\n#[path = ${rustText(basename(path))}]\nmod ${MODULE};\n`;
+  const tested = `${textOf(filesOf(tree), rule.file)}\n#[cfg(test)]\n#[path = ${rustText(relative(dirname(rule.file), path))}]\nmod ${MODULE};\n`;
   for (const { target, allFeatures } of place.variants) {
     applyFiles(copy, tree, new Map([[rule.file, tested], [path, source]]));
     const built = await runCargo(toolchain, copy, tree.repoRoot, runner, pack.folder, [
       'test', '--no-run', '--locked', '--offline', '--message-format', 'json-render-diagnostics', ...isLibrary(target) ? ['--lib'] : ['--bin', target.name], ...allFeatures ? ['--all-features'] : [],
     ]);
+    if (!built.ok && /requires the features: /.test(built.errors)) continue;
     if (!built.ok) throw new Error(built.reason);
     const program = [...built.output.matchAll(/"executable":"[^"]*\/deps\/([\w-]+)"/g)].at(-1)?.[1];
-    if (!program) throw new Error('Cargo built no test program');
+    if (!program) continue;
     const boxDir = join(runner.root, nextBoxName());
     mkdirSync(boxDir, { mode: 0o700 });
     const run = await runProgramSandboxed(runner.sandbox, {

@@ -103,7 +103,7 @@ pub(crate) fn fail(code: &str, expected: impl Debug, actual: impl Debug) -> ! {
 }
 
 pub fn agon_reach(name: &'static str) {
-    REACHED.with(|reached| {
+    let _ = REACHED.try_with(|reached| {
         if !reached.borrow().contains(&name) {
             reached.borrow_mut().push(name);
             let _ = std::fs::write(name, "");
@@ -399,7 +399,8 @@ impl<R: Rule> Driver<R> {
                 shared(|shared| shared.failure = None);
                 let mut state = self.state.take();
                 let ended = state.as_mut().map_or(Ok(()), |state| attempt(|| R::teardown(&mut **state, &tmp)));
-                let dropped = attempt(|| drop(state));
+                let kept = shared(|shared| std::mem::take(&mut shared.kept));
+                let dropped = attempt(|| drop((kept, state)));
                 let _ = std::env::set_current_dir(&self.home);
                 let _ = fs::remove_dir_all(&tmp);
                 ended.and(dropped).map(|()| "done").map_err(|answer| answer.as_error(""))

@@ -38,13 +38,17 @@ function choiceType(values: readonly Encoded[]): string {
   return types.size === 1 ? [...types][0]! : 'AnyValue';
 }
 
+/** A kept result can be of any type, so nothing says that two of them are equal. */
+const hasResult = (spec: InputSpec): boolean => spec.type === 'list' || spec.type === 'optional' ? hasResult(spec.of)
+  : spec.type === 'record' ? Object.values(spec.fields).some(hasResult) : spec.type === 'result';
+
 /** The structs for the records of one input, with public fields so that helper functions can use them. */
 export function recordsOf(spec: InputSpec, path: string): string[] {
   if (spec.type === 'list' || spec.type === 'optional') return recordsOf(spec.of, path);
   if (spec.type !== 'record') return [];
   const fields = Object.entries(spec.fields);
-  return [`#[derive(Clone, Debug, PartialEq)]\nstruct ${recordName(path)} {\n${fields.map(([name, of]) => `    pub ${name}: ${rustType(of, `${path}_${name}`)},`).join('\n')}\n}`,
-    ...fields.flatMap(([name, of]) => recordsOf(of, `${path}_${name}`))];
+  return [`#[derive(Clone, Debug${hasResult(spec) ? '' : ', PartialEq'})]\nstruct ${recordName(path)} {\n${fields.map(([name, of], index) => `    pub ${name}: ${rustType(of, `${path}_${index}`)},`).join('\n')}\n}`,
+    ...fields.flatMap(([, of], index) => recordsOf(of, `${path}_${index}`))];
 }
 
 /** Only then the name is taken from the project, which could have a type with the same one. */
@@ -64,7 +68,7 @@ function decoded(spec: InputSpec, raw: string, path: string): string {
     case 'choice': return `${raw}.${{ 'std::string::String': 'text()', bool: 'boolean()', i64: 'int::<i64>()', f64: 'float()' }[choiceType(spec.values)] ?? 'any()'}`;
     case 'list': return `${raw}.list().iter().map(|raw| ${decoded(spec.of, 'raw', path)}).collect::<std::vec::Vec<_>>()`;
     case 'optional': return `(if *${raw} == crate::agon_driver::Json::Null { None } else { Some(${decoded(spec.of, raw, path)}) })`;
-    case 'record': return `${recordName(path)} { ${Object.entries(spec.fields).map(([name, of]) => `${name}: ${decoded(of, `${raw}.field(${JSON.stringify(name)})`, `${path}_${name}`)}`).join(', ')} }`;
+    case 'record': return `${recordName(path)} { ${Object.entries(spec.fields).map(([name, of], index) => `${name}: ${decoded(of, `${raw}.field(${JSON.stringify(name)})`, `${path}_${index}`)}`).join(', ')} }`;
   }
 }
 
@@ -83,7 +87,7 @@ const ESCAPES: Readonly<Record<string, string>> = { '"': '\\"', '\\': '\\\\', '\
 /** Text literals of Rust have other escapes than JSON. */
 export const rustText = (text: string): string => `"${[...text].map((character) => ESCAPES[character] ?? (character >= ' ' && character <= '~' ? character : `\\u{${character.codePointAt(0)!.toString(16)}}`)).join('')}"`;
 
-export const useLines = (imports: readonly string[]): string => [...new Set(imports)].map((entry) => `use ${entry.replace(/^use\s+|;$/g, '')};`).join('\n');
+export const useLines = (imports: readonly string[]): string => [...new Set(imports.map((entry) => entry.replace(/^use\s+|;$/g, '')))].map((entry) => `use ${entry};`).join('\n');
 
 /** A child of the tested module, because only that sees its private items. `noStd` crates have no `String` or `Vec` by themselves. */
 export function rustRuleFile(rule: RustRule, imports: readonly string[], noStd: boolean): string {
@@ -172,7 +176,7 @@ export function rustValue(spec: InputSpec, value: Encoded, path: string): string
     case 'bytes': return `std::vec![${[...Buffer.from(String(tagged.$bytes), 'base64')].map((byte) => `${byte}u8`).join(', ')}]`;
     case 'list': return `std::vec![${(value as readonly Encoded[]).map((entry) => rustValue(spec.of, entry, path)).join(', ')}]`;
     case 'optional': return value === null ? 'None' : `Some(${rustValue(spec.of, value, path)})`;
-    case 'record': return `${recordName(path)} { ${Object.entries(spec.fields).map(([name, of]) => `${name}: ${rustValue(of, tagged[name]!, `${path}_${name}`)}`).join(', ')} }`;
+    case 'record': return `${recordName(path)} { ${Object.entries(spec.fields).map(([name, of], index) => `${name}: ${rustValue(of, tagged[name]!, `${path}_${index}`)}`).join(', ')} }`;
     case 'result': {
       const [step, index] = tagged.$result as readonly [string, number];
       return `agon_earlier(${rustText(step)}, ${index})`;

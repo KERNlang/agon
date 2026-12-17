@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, realpathSync, rmdirSync, rmSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 import type { SourceTree } from './bundle.js';
 import type { Runner } from './execute.js';
@@ -16,6 +16,9 @@ export interface BuildCopy {
   /** The files in the folder right now, in base64. */
   readonly current: Map<string, string>;
 }
+
+/** No base64, so a file whose write failed is written or removed the next time. */
+const UNKNOWN = '?';
 
 const copies = new Map<string, BuildCopy>();
 const originals = new WeakMap<SourceTree, SourceFiles>();
@@ -46,10 +49,15 @@ export const textOf = (files: SourceFiles, path: string): string => Buffer.from(
 export function applyFiles(copy: BuildCopy, tree: SourceTree, changed: ReadonlyMap<string, string> = new Map()): void {
   const wanted: SourceFiles = { ...filesOf(tree), ...Object.fromEntries([...changed].map(([path, content]) => [path, Buffer.from(content).toString('base64')])) };
   for (const path of [...copy.current.keys()].filter((known) => !Object.hasOwn(wanted, known))) {
-    rmSync(join(copy.folder, path), { force: true });
     copy.current.delete(path);
+    if (!existsSync(join(copy.folder, path))) continue;
+    rmSync(join(copy.folder, path));
+    for (let folder = dirname(path); folder !== '.' && readdirSync(join(copy.folder, folder)).length === 0; folder = dirname(folder)) rmdirSync(join(copy.folder, folder));
   }
-  const written = Object.entries(wanted).filter(([path, content]) => copy.current.get(path) !== content);
-  writeSourceFiles(copy.folder, Object.fromEntries(written));
-  for (const [path, content] of written) copy.current.set(path, content);
+  for (const [path, content] of Object.entries(wanted)) {
+    if (copy.current.get(path) === content) continue;
+    copy.current.set(path, UNKNOWN);
+    writeSourceFiles(copy.folder, { [path]: content });
+    copy.current.set(path, content);
+  }
 }

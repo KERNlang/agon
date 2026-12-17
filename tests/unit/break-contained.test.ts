@@ -1,9 +1,10 @@
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { applyFiles } from '../../packages/mod-break/src/build-copy.js';
 import type { SourceTree } from '../../packages/mod-break/src/bundle.js';
 import { csharpTestFile } from '../../packages/mod-break/src/csharp-test-file.js';
 import { readSourceFiles } from '../../packages/mod-break/src/program-files.js';
@@ -35,6 +36,25 @@ describe('files of a repository under test', () => {
     writeFileSync(join(repo, 'Tests.csproj'), '<PackageReference Include="xunit" />');
     const rule = { file: 'Stock.cs', statement: '', setup: '', check: '', teardown: '', declarations: '', steps: [] } as unknown as Rule;
     expect(csharpTestFile(rule, { rule } as unknown as SavedReplay, repo, repo, 'r1').source).not.toContain(SECRET.replaceAll('-', '_'));
+  });
+
+  it('planted bug stays in the shared sources after a write that failed', () => {
+    const sources = (files: Readonly<Record<string, string>>): SourceTree => {
+      const folder = mkdtempSync(join(root, 'tree-'));
+      for (const [path, content] of Object.entries(files)) {
+        mkdirSync(join(folder, path, '..'), { recursive: true });
+        writeFileSync(join(folder, path), content);
+      }
+      return { root: folder, repoRoot: folder, files: new Set(Object.keys(files)) } as unknown as SourceTree;
+    };
+    const copy = { folder: join(root, 'copy'), target: root, current: new Map<string, string>() };
+    const [tree, other] = [sources({ 'a.cs': 'good', 'b/c.cs': 'c' }), sources({ 'a.cs': 'good', b: 'file' })];
+    applyFiles(copy, tree);
+    expect(() => applyFiles(copy, tree, new Map([['a.cs', 'planted'], ['added.cs', 'x'], ['a.cs/d', 'fails']]))).toThrow();
+    applyFiles(copy, tree);
+    expect([readFileSync(join(copy.folder, 'a.cs'), 'utf8'), existsSync(join(copy.folder, 'added.cs'))]).toEqual(['good', false]);
+    applyFiles(copy, other);
+    expect(readFileSync(join(copy.folder, 'b'), 'utf8')).toBe('file');
   });
 
   it('login of a package registry gets into the sandbox', () => {

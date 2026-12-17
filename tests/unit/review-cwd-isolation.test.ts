@@ -1,8 +1,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { runReviewCore } from '../../packages/cli/src/handlers/review.js';
+import { runReviewCore, selectReviewEngine } from '../../packages/cli/src/handlers/review.js';
 
 // Regression: a goal task's review MUST run the review engine in the per-task
 // worktree, not the dir agon was launched from. runReviewCore used to hardcode
@@ -14,6 +14,7 @@ import { runReviewCore } from '../../packages/cli/src/handlers/review.js';
 let dir: string | undefined;
 afterEach(() => { if (dir) rmSync(dir, { recursive: true, force: true }); dir = undefined; });
 
+const start = process.cwd();
 const VALID_FINDINGS = '<!--AGON_REVIEW_FINDINGS_v1-->\n```json\n[]\n```';
 
 function fakeCtx(record: { cwd?: string }) {
@@ -59,5 +60,28 @@ describe('runReviewCore cwd isolation', () => {
     dir = mkdtempSync(join(tmpdir(), 'agon-wt-'));
     const result = await runReviewCore(diff, 'goal task', 'fake', fakeCtx({}), undefined, undefined, dir);
     expect(result.usage?.totalTokens).toBe(120);
+  });
+
+  it('the plan review step sends the diff to an engine that the repository does not allow', async () => {
+    dir = mkdtempSync(join(tmpdir(), 'agon-wt-'));
+    const asked = async (spec: string, requested?: string) => {
+      writeFileSync(join(dir!, '.spec'), spec);
+      const record: { engine?: string } = {};
+      const registry = { get: (id: string) => ({ id, name: id, review: { args: [] } }), resolveId: (id: string) => id, isAvailable: () => true, partitionRoster: (active: string[]) => ({ active, removed: [] }) };
+      const adapter = { dispatch: async (call: { engine: { id: string } }) => { record.engine = call.engine.id; return { stdout: VALID_FINDINGS, exitCode: 0 }; } };
+      const ctx = { config: { reviewFileContext: false, reviewDefaultEngine: 'closed' }, activeEngines: () => ['closed', 'open'], registry, adapter } as any;
+      const outcome = await (async () => runReviewCore(diff, 'plan', selectReviewEngine(requested, ctx), ctx))().then(() => 'reviewed', (error: Error) => error.message);
+      const direct = await runReviewCore(diff, 'doctor', 'closed', ctx, undefined, undefined, dir).then(() => 'reviewed', (error: Error) => error.message);
+      return { outcome, direct, engine: record.engine };
+    };
+    process.chdir(dir);
+    try {
+      const off = expect.stringContaining('agon: off');
+      const onlyOpen = expect.stringContaining('allows only open');
+      expect(await asked('agon: off')).toEqual({ outcome: off, direct: off, engine: undefined });
+      expect(await asked('agon: restricted\nagon_engines: open')).toEqual({ outcome: 'reviewed', direct: onlyOpen, engine: 'open' });
+      expect(await asked('agon: restricted\nagon_engines: open', 'closed')).toEqual({ outcome: onlyOpen, direct: onlyOpen, engine: undefined });
+      expect(await asked('agon: full')).toEqual({ outcome: 'reviewed', direct: 'reviewed', engine: 'closed' });
+    } finally { process.chdir(start); }
   });
 });

@@ -20,6 +20,8 @@ import type { DispatchResult } from '@kernlang/agon-core';
 
 import { filterDefaultOrchestrationEngines } from './engine-filter.js';
 
+import { assertEngineMaySee, enginesThatMaySee } from './engine-policy.js';
+
 import { stripReasoning, stripTuiChrome } from '../blocks/engine-helpers.js';
 
 import { hostNowMs } from '../lib/kern-host.js';
@@ -38,7 +40,7 @@ export function selectReviewEngine(requestedEngine: string|undefined, ctx: Handl
     return selectReviewEngines([requestedEngine], ctx)[0];
   }
   
-  const active = filterDefaultOrchestrationEngines(allActive);
+  const active = enginesThatMaySee(resolveWorkingDir(), filterDefaultOrchestrationEngines(allActive));
   
   // Preference order: explicit review default > ranked review-capable engine.
   // Deliberately do not inherit forgeFixedStarter: starter choice is for
@@ -252,12 +254,13 @@ export async function runReviewRepair(priorReview: string, engineId: string, ctx
  */
 export async function runReviewCore(diff: string, label: string, engineId: string, ctx: HandlerContext, signal?: AbortSignal, onProgress?: (chunk:string)=>void, cwdOverride?: string, roleId?: string): Promise<ReviewCoreResult> {
   const cwd = cwdOverride ?? resolveWorkingDir();
+  const engine = ctx.registry.get(engineId);
+  assertEngineMaySee(cwd, engine.id);
   const config = ctx.config;
   const projectCtx = scanProjectContext(cwd, config.projectContext || undefined, config.contextFormat as any);
   // Repo grounding (default on): full current content of the changed source files, so reviewers verify findings against real code instead of guessing from hunks. Opt out with config.reviewFileContext=false to minimize prompt size / TTFT.
   const fileContext = ((config as any).reviewFileContext === false) ? '' : gatherReviewFileContext(diff, cwd);
   const prompt = buildReviewPrompt({ label, diff, fileContext, projectContext: projectCtx ? `## PROJECT CONTEXT\n${projectCtx}` : '', roleId });
-  const engine = ctx.registry.get(engineId);
   const outputDir = join(RUNS_DIR, `review-${hostNowMs()}`);
   mkdirSync(outputDir, { recursive: true });
   // Output-token budget: positive config.reviewMaxTokens is explicit; 0/missing means automatic. Never silently squeeze reasoning engines below their native output budget.

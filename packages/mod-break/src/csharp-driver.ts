@@ -14,8 +14,10 @@ using System.Numerics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Microsoft.Win32.SafeHandles;
 
 public static class AgonDriver
 {
@@ -215,11 +217,22 @@ public static class AgonDriver
         lock (Blocked) { if (Blocked.Count < 20) Blocked.Add(StartsProgram(raised.Exception) ? "start of a program" : Describe(raised.Exception)); }
     }
 
+    [DllImport("libc")]
+    static extern int dup(int handle);
+    [DllImport("libc")]
+    static extern int dup2(int from, int to);
+
+    /// <summary>Only some versions of .NET use a copy for the streams of Console.</summary>
+    static FileStream CopyOf(int stream, FileAccess access) => new(new SafeFileHandle((IntPtr)dup(stream), true), access, 1);
+
     public static void Serve(IRule rule)
     {
         var home = Directory.GetCurrentDirectory();
-        using var requests = new StreamReader(Console.OpenStandardInput());
-        using var answers = new StreamWriter(Console.OpenStandardOutput()) { NewLine = "\n", AutoFlush = true };
+        using var requests = new StreamReader(CopyOf(0, FileAccess.Read));
+        using var answers = new StreamWriter(CopyOf(1, FileAccess.Write)) { NewLine = "\n", AutoFlush = true };
+        // A program that the tested code starts gets the standard streams, and must not take part in the protocol.
+        using (var nothing = new FileStream("/dev/null", FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
+            foreach (var stream in new[] { 0, 1 }) _ = dup2((int)nothing.SafeFileHandle.DangerousGetHandle(), stream);
         Console.SetIn(TextReader.Null);
         Console.SetOut(TextWriter.Null);
         Console.SetError(TextWriter.Null);

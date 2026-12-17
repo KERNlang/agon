@@ -683,7 +683,6 @@ export async function handleReviewMany(dispatch: Dispatch, ctx: HandlerContext, 
           }, timeoutSec * 1000);
         });
         const corePromise = runReviewCore(diff, label, engineId, ctx, controller.signal, undefined, cwd, undefined, commits);
-        corePromise.catch(() => undefined);
         const result = await Promise.race([corePromise, timeoutPromise]);
         if (result === null) {
           dispatch({ type: 'warning', message: `${engineId}: timed out after ${timeoutSec}s — skipped.` });
@@ -838,7 +837,6 @@ export async function handleReviewRoles(dispatch: Dispatch, ctx: HandlerContext,
           }, timeoutSec * 1000);
         });
         const corePromise = runReviewCore(diff, label, engineId, ctx, controller.signal, undefined, cwd, role?.id, commits);
-        corePromise.catch(() => undefined);
         const result = await Promise.race([corePromise, timeoutPromise]);
         if (result === null || timedOut) {
           dispatch({ type: 'warning', message: `${engineId}: timed out after ${timeoutSec}s — skipped.` });

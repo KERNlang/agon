@@ -28,7 +28,7 @@ import { explicitCheckBlocker, gradeMutationAssessment } from './mutation-eviden
 import { isGoalSourcePath, isGoalTestPath } from './test-paths.js';
 import { summarizeGoal } from './artifacts.js';
 import type { AttemptRecord } from './journal-types.js';
-import { overLimitReason, reviewMaxDiffChars, runFitnessCommand } from "@kernlang/agon-support-verification";
+import { guardEngines, overLimitReason, repositoryEngineLimits, reviewMaxDiffChars, runFitnessCommand, type EngineLimit } from "@kernlang/agon-support-verification";
 import { spawnWithTimeout } from '@kernlang/agon-support-engine-runtime';
 import type { DispatchResult } from '@kernlang/agon-support-engine-runtime';
 import {
@@ -38,6 +38,7 @@ import {
 import { cliDescriptions } from "./cli-descriptions.js";
 import { runGoalDryRun } from './dry-run.js';
 import { createGoalProgress } from './progress.js';
+import { GOAL_POLICY_REFUSAL, goalEngineFilter } from './engine-policy.js';
 
 type Task = {
   id: string;
@@ -137,7 +138,7 @@ export function goalSupervisorBackoffMs(restarts: number, baseMs = 5_000, capMs 
 
 export function isDeterministicGoalExit(outputTail: string): boolean {
   const lower = outputTail.toLowerCase();
-  return ["oracle changed", "goal_oracle_invalid", "invalid numeric goal option", "cannot change the recorded branch or gate", "goal requires intent and an explicit gate", "cannot resume unknown goal", "already exists. resume it explicitly", "goal state changed while acquiring execution", "goal supervisor checkpoint identity", "queue not found", "no active engine", "goal/* branch"]
+  return ["oracle changed", "goal_oracle_invalid", "invalid numeric goal option", "cannot change the recorded branch or gate", "goal requires intent and an explicit gate", "cannot resume unknown goal", "already exists. resume it explicitly", "goal state changed while acquiring execution", "goal supervisor checkpoint identity", "queue not found", "no active engine", "goal/* branch", GOAL_POLICY_REFUSAL.toLowerCase()]
     .some((phrase) => lower.includes(phrase));
 }
 
@@ -619,6 +620,9 @@ export async function runGoal(
       resume: input.resume === true, baseSha: input.resume === true ? prior?.baseSha : undefined },
     configurationContext, capabilities.assertCurrent);
   }
+  let limits: EngineLimit[];
+  try { limits = repositoryEngineLimits(configurationContext.cwd); }
+  catch (error) { return { exitCode: 1, stderr: `${GOAL_POLICY_REFUSAL}: ${error instanceof Error ? error.message : String(error)}\n` }; }
   let lease: Awaited<ReturnType<typeof capabilities.acquire>>;
   try { lease = await capabilities.acquire(id); }
   catch (error) { return { exitCode: 1, stderr: `Cannot acquire Goal execution: ${error instanceof Error ? error.message : String(error)}\n` }; }
@@ -743,7 +747,11 @@ export async function runGoal(
         try {
           const active = [...((await services.engines.listActive?.(configurationContext)) ?? [])];
           await assertExecution();
-          implementationEngines = active;
+          try { limits = [...limits, ...repositoryEngineLimits(worktree.path)]; }
+          catch (error) { throw new Error(`${GOAL_POLICY_REFUSAL}: ${error instanceof Error ? error.message : String(error)}`); }
+          const filter = goalEngineFilter(limits);
+          services = { ...services, engines: guardEngines(services.engines, limits) };
+          implementationEngines = filter.allowed(active);
           const resolveEngines = async (value: Json | readonly string[], label: string): Promise<string[]> => {
             const requested = typeof value === 'string' ? value.split(',').map(id => id.trim())
               : Array.isArray(value) && value.every(id => typeof id === 'string') ? value.map(id => (id as string).trim()) : [];
@@ -757,13 +765,28 @@ export async function runGoal(
           };
           if (input.engines !== undefined) implementationEngines = await resolveEngines(input.engines, 'implementation');
           else if (input.engine !== undefined) implementationEngines = await resolveEngines(input.engine, 'implementation');
+          else if (active.length && !implementationEngines.length) throw new Error(`${GOAL_POLICY_REFUSAL}: no active engine is allowed; ${filter.leftOut()}`);
+          if (input.engines !== undefined || input.engine !== undefined) filter.assertNamed(implementationEngines, 'implementation');
           engine = implementationEngines[0];
           const defaults = capabilities.reviewDefaults?.();
           const remote = active.filter(id => !defaults?.localEngines.includes(id));
           const selected = input.reviewEngines !== undefined ? input.reviewEngines
             : defaults?.configuredEngines.length ? defaults.configuredEngines : remote.length ? remote : active;
-          reviewEngines = (await resolveEngines(selected, 'review')).join(',');
-          judge = (await resolveEngines(String(input.judge ?? '').trim() || defaults?.judge || reviewEngines.split(',')[0], 'judge'))[0];
+          let reviewers = await resolveEngines(selected, 'review');
+          if (input.reviewEngines !== undefined) filter.assertNamed(reviewers, 'review');
+          else reviewers = [reviewers, remote, active].map(filter.allowed).find(ids => ids.length > 0) ?? [];
+          if (!reviewers.length) throw new Error(`${GOAL_POLICY_REFUSAL}: no active reviewer is allowed; ${filter.leftOut()}`);
+          reviewEngines = reviewers.join(',');
+          const namedJudge = String(input.judge ?? '').trim();
+          const judges = await resolveEngines(namedJudge || defaults?.judge || reviewers[0], 'judge');
+          if (namedJudge) filter.assertNamed(judges, 'judge');
+          judge = filter.allowed(judges)[0] ?? reviewers[0];
+          const leftOut = filter.leftOut();
+          if (leftOut) {
+            services.logger?.warn(`goal: ${leftOut}`);
+            state = event(state, 'engines-left-out', undefined, leftOut);
+            await save();
+          }
           enginesPrepared = true;
         } catch (error) {
           await assertExecution();

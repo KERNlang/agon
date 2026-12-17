@@ -761,6 +761,32 @@ describe('physical goal mod', () => {
     }
   });
 
+  it('goal builds before it finds out that no reviewer is allowed, or asks an engine that is not allowed', async () => {
+    const run = async (spec: string, input: Record<string, unknown> = {}, defaults = { configuredEngines: [] as string[], localEngines: [] as string[] }) => {
+      const cwd = repo(), h = harness({ reviewDefaults: () => defaults });
+      vi.mocked(h.services.engines.listActive!).mockResolvedValue(['closed', 'builder', 'reviewer']);
+      writeFileSync(join(cwd, '.spec'), spec);
+      const out = await runGoal({ intent: 'repository policy', gate: 'test -f base.txt', requireTests: false, maxAttempts: 1, ...input } as any, context(cwd), h.services);
+      return { out, cwd, asked: [...new Set(h.dispatch.mock.calls.map(([id]) => id))].sort(), events: JSON.stringify([...h.state.values()]) };
+    };
+    for (const spec of ['agon: off', 'agon: ask', 'agon: restricted']) {
+      const { out, asked, cwd } = await run(spec);
+      expect({ exitCode: out.exitCode, asked, branches: execFileSync('git', ['branch', '--list', 'goal/*'], { cwd, encoding: 'utf8' }) }, spec).toEqual({ exitCode: 1, asked: [], branches: '' });
+      expect(out.stderr).toContain(spec);
+    }
+    const restricted = 'agon: restricted\nagon_engines: builder, reviewer';
+    for (const named of [{ engine: 'closed' }, { engines: 'builder,closed' }, { reviewEngines: 'closed' }, { judge: 'closed' }]) {
+      const { out, asked } = await run(restricted, named);
+      expect({ exitCode: out.exitCode, asked }, JSON.stringify(named)).toEqual({ exitCode: 1, asked: [] });
+      expect(out.stderr).toMatch(/closed.*allows only builder, reviewer/);
+    }
+    for (const configuredEngines of [[], ['closed'], ['closed', 'reviewer']]) {
+      const { asked, events } = await run(restricted, {}, { configuredEngines, localEngines: [] });
+      expect(asked, String(configuredEngines)).toEqual(['builder', 'reviewer']);
+      expect(events).toMatch(/engines-left-out.*closed/);
+    }
+  }, 60_000);
+
   it('resolves configured reviewer aliases through the existing engine service', async () => {
     const cwd = repo(), h = harness({ reviewDefaults: () => ({ configuredEngines: ['alias'], localEngines: [] }) });
     const resolveRequested = vi.fn(async (ids: readonly string[]) => ids.map(id => id === 'alias' ? 'reviewer' : id));

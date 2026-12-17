@@ -23,6 +23,8 @@ export interface LexerSyntax {
 export interface LexedLine {
   readonly code: ReadonlyArray<readonly [number, number]>;
   readonly skip: boolean;
+  /** Set when the line starts inside of a literal or comment that an earlier line opened. */
+  readonly inside: 'string' | 'block' | null;
 }
 
 type LexState =
@@ -159,13 +161,13 @@ function markCfgTestItems(lines: readonly string[], lexed: Array<{ code: Array<[
  */
 export function lexSource(source: string, syntax: LexerSyntax): LexedLine[] {
   const lines = String(source ?? '').split('\n');
-  const out: Array<{ code: Array<[number, number]>; skip: boolean }> = [];
+  const out: Array<{ code: Array<[number, number]>; skip: boolean; inside: LexedLine['inside'] }> = [];
   let state: LexState = CODE;
   for (const raw of lines) {
     const text = raw.endsWith('\r') ? raw.slice(0, -1) : raw;
     const { spans, end } = lexLine(text, syntax, state);
+    out.push({ code: spans.filter(([from, to]) => text.slice(from, to).trim().length > 0), skip: false, inside: state.kind === 'code' ? null : state.kind });
     state = end;
-    out.push({ code: spans.filter(([from, to]) => text.slice(from, to).trim().length > 0), skip: false });
   }
   if (syntax.cfgTestItems) markCfgTestItems(lines, out);
   return out;

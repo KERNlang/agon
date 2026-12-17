@@ -7,8 +7,11 @@ import { extname, join, resolve } from 'node:path';
 import type { InvocationContext, Json } from '../../packages/mod-api/src/index.js';
 import { runBreak } from '../../packages/mod-break/src/index.js';
 import type { BreakDependencies, BreakOptions, BreakReport, EnginePort } from '../../packages/mod-break/src/index.js';
+import { findDotnet } from '../../packages/mod-break/src/csharp-toolchain.js';
+import { STOCK as CSHARP_STOCK } from '../fixtures/break-csharp/rules.js';
 import { STOCK as GO_STOCK } from '../fixtures/break-go/rules.js';
 import { STOCK } from '../fixtures/break-python/rules.js';
+import { STOCK as RUST_STOCK } from '../fixtures/break-rust/rules.js';
 import { EDITOR } from '../fixtures/break-undo/rules.js';
 
 const FIXTURES = resolve(import.meta.dirname, '../fixtures');
@@ -55,7 +58,23 @@ function createFixture(folder: string, changed: string, name: string): BreakFixt
   };
 }
 
+/** The framework that comes with the newest installed SDK, because others need a download. */
+function installedFramework(): string {
+  const dotnet = findDotnet();
+  return typeof dotnet === 'string' ? 'net6.0' : `net${Number.parseInt(dotnet.sdks[0]!.version, 10)}.0`;
+}
+export const CSHARP_FRAMEWORK = installedFramework();
+export function createCsharpFixture(): BreakFixture {
+  const fixture = createFixture('break-csharp', CSHARP_STOCK, 'stock');
+  for (const name of ['Shop', 'Shop.Tests']) {
+    const project = join(fixture.repo, name, `${name}.csproj`);
+    writeFileSync(project, readFileSync(project, 'utf8').replace('net6.0', CSHARP_FRAMEWORK));
+  }
+  if (fixture.git('status', '--porcelain')) fixture.commit('installed framework');
+  return fixture;
+}
 export const createGoFixture = (): BreakFixture => createFixture('break-go', GO_STOCK, 'stock');
+export const createRustFixture = (): BreakFixture => createFixture('break-rust', RUST_STOCK, 'stock');
 export const createPythonFixture = (): BreakFixture => createFixture('break-python', STOCK, 'stock');
 
 export function createBreakFixture(): BreakFixture {
@@ -129,6 +148,13 @@ export function runFixture(
 ): Promise<BreakReport> {
   return runBreak({ runDir: fixture.runDir, seed: 42, ...options }, { engines: engines.port, context: contextFor(fixture.repo), ...dependencies });
 }
+
+/** For compiled languages. A run that cannot start fails the test with its reason, also when a build hangs. */
+export const runCompiled: typeof runFixture = async (fixture, engines, options, dependencies) => {
+  const report = await runFixture(fixture, engines, { processSeconds: 30, ...options }, dependencies);
+  if (report.status === 'could-not-run') throw new Error(report.headline);
+  return report;
+};
 
 /** Everything a run must leave alone: index bytes, HEAD, refs, worktree entries and every working file. */
 export function repositoryState(fixture: BreakFixture): Record<string, string> {

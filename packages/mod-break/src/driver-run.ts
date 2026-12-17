@@ -178,7 +178,7 @@ export async function runDriver(
     const hello = await channel.hello();
     execution.note(hello);
     if (hello.is === 'error') outcome = { kind: 'no-result', outOfTime: false, reason: execution.text(execution.blocked.length > 0 ? `blocked by the sandbox (${execution.blocked.join('; ')})` : hello.message) };
-    else outcome = { kind: 'result', result: parameters.runs === 0 ? emptyResult(execution) : await explore(rule, execution, parameters, timeLimitMs) };
+    else outcome = { kind: 'result', boxDir, result: parameters.runs === 0 ? emptyResult(execution) : await explore(rule, execution, parameters, timeLimitMs) };
   } catch (error) {
     if (!(error instanceof DriverLost)) throw error;
     lost = error;

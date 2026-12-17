@@ -4,7 +4,7 @@ import type { SourceTree } from './bundle.js';
 import type { DriverRule } from './driver-run.js';
 import type { RunOutcome, Runner, TestRun } from './execute.js';
 import type { HarnessParameters } from './protocol.js';
-import type { PlantedBug } from './prove.js';
+import type { Planting } from './prove.js';
 import type { SavedReplay } from './replay.js';
 import type { Rule } from './rules.js';
 import type { Untested } from './target.js';
@@ -19,7 +19,8 @@ export type BuildResult =
 
 export type Execute = (parameters: Omit<HarnessParameters, 'timeLimitMs'>) => Promise<RunOutcome>;
 
-export interface TestFile { readonly name: string; readonly source: string; readonly missing: readonly string[] }
+/** `hint` says what else the user has to do before the test can run. */
+export interface TestFile { readonly name: string; readonly source: string; readonly missing: readonly string[]; readonly hint?: string }
 
 export interface Examined {
   /** Files that no rule can be about, with the reason. */
@@ -55,7 +56,7 @@ export interface LanguageSupport {
   buildTarget(tree: SourceTree, rule: Rule, runner: Runner): Promise<BuildResult>;
   /** Every call of the result uses a fresh process in the sandbox. */
   prepare(runner: Runner, program: Program, rule: DriverRule): Execute;
-  plantBugs(rule: Rule, source: string, changedLines: readonly number[], limit: number): PlantedBug[];
+  readonly planting: Planting;
   /** A test for the project's own test runner that repeats exactly the saved steps. */
   testFile(rule: Rule, saved: SavedReplay, repoRoot: string, folder: string, suffix: string): TestFile;
   /** Runs such a test once in the sandbox and reports its failure. `path` is the place of the file in the tree, where it does not exist yet. */

@@ -45,7 +45,7 @@ export async function onCurrentCode<T>(repoRoot: string, modules: readonly strin
     const head = resolveCommit(repoRoot, 'HEAD');
     const current = await checkout('current', head, true);
     const untracked = git(repoRoot, ['ls-files', '-z', '--others', '--exclude-standard', '--full-name']).split('\0').filter((path) => path && !isLikelySecret(path));
-    const runner = { sandbox, root, memoryMb, processMs: PROCESS_MS, deadline: Date.now() + 3 * PROCESS_MS, signal: options.signal };
+    const runner = { sandbox, root, memoryMb, processMs: PROCESS_MS, deadline: Date.now() + DEFAULT_LIMITS.minutes * 60_000, signal: options.signal };
     return await withBuildTools(() => action(readSourceTree(repoRoot, current, head, untracked, modules), runner));
   } finally {
     sandbox.close();

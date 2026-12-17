@@ -9,7 +9,7 @@ import type { RuleFailure } from './protocol.js';
 import type { SavedFailure } from './saved-runs.js';
 
 /** `missing` names the packages that the test needs and the project does not declare. */
-export interface KeptTest { readonly path: string; readonly missing: readonly string[] }
+export interface KeptTest { readonly path: string; readonly missing: readonly string[]; readonly hint?: string }
 
 /** What the failure of a test must contain to show the saved failure. A message can hold paths and quotes that a test runner prints in another way. */
 function traceOf({ code, actual }: RuleFailure): string {
@@ -30,6 +30,8 @@ export async function keepAsTest({ directory, runId, rule, outcome }: SavedFailu
   const saved = readReplay(directory);
   const file = language.testFile(rule, saved, repoRoot, folder, `break-${runId.split('-').slice(2).join('-') || runId.slice('break-'.length)}-${rule.id.toLowerCase()}`);
   const path = join(folder, file.name);
+  const target = realpathSync(dirname(path));
+  if (target !== dirname(path) || (target !== repoRoot && !target.startsWith(repoRoot + sep))) throw new Error(`The test would be written outside this repository: ${path}`);
   if (existsSync(path)) throw new Error(`${relative(repoRoot, path)} exists already`);
   if (language.tryTestFile) {
     const { failure, output } = await onCurrentCode(repoRoot, rule.modules.map((module) => module.path), saved.memoryMb, { signal }, (tree, runner) => language.tryTestFile!(tree, rule, relative(repoRoot, path), file.source, runner))
@@ -37,5 +39,5 @@ export async function keepAsTest({ directory, runId, rule, outcome }: SavedFailu
     if (!failure.includes(traceOf(saved.failure))) throw new Error(`The test was not written, because it does not show the saved failure "${saved.failure.code}" on today's code. It ended with: ${output.trim().slice(-600)}`);
   }
   writeFileSync(path, file.source, { flag: 'wx' });
-  return { path: relative(repoRoot, path), missing: file.missing };
+  return { path: relative(repoRoot, path), missing: file.missing, ...file.hint ? { hint: file.hint } : {} };
 }

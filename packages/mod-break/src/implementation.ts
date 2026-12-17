@@ -39,11 +39,12 @@ async function runCommand(command: Command, services: ModServices, context: Invo
     return output(0, { forgotten: commit }, `${commit.slice(0, 12)} is no longer listed as not tested. It was not tested`);
   }
   if (command.action === 'keep') {
-    const { path, missing } = await keepAsTest(findFailure(command.value), context.cwd, context.signal);
-    return output(0, { path, missing: [...missing] }, [
+    const { path, missing, hint } = await keepAsTest(findFailure(command.value), context.cwd, context.signal);
+    return output(0, { path, missing: [...missing], ...hint ? { hint } : {} }, [
       `Wrote ${path}. Nothing was committed. It fails until the bug is fixed.`,
       'Read it before you run it: an engine wrote parts of it, and your test runner does not lock it in a sandbox.',
       ...missing.length > 0 ? [`It also needs ${missing.join(', ')}, which this project does not declare.`] : [],
+      ...hint ? [hint] : [],
     ].join('\n'));
   }
   if (command.action === 'replay') {
@@ -88,7 +89,7 @@ async function* run(raw: Json, host: InvocationContext, services: ModServices, o
 export const createMod: AgonModFactory = (services) => Object.freeze({
   apiVersion: '1' as const,
   async activate(registrar: Registrar): Promise<Dispose> {
-    const shared = { description: 'Find bugs in changed TypeScript, JavaScript, Python or Go code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged', inputSchema, cli };
+    const shared = { description: 'Find bugs in changed TypeScript, JavaScript, Python, Go, Rust or C# code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged', inputSchema, cli };
     const disposers = [
       registrar.command('cli', { id: 'physicalCliCommands:break', ...shared, run: (input, context) => run(input, context, services, true) }),
       registrar.command('tui', { id: 'physicalTuiCommands:break', ...shared, parse: parseSlashInput, run: (input, context) => run(input, context, services, false) }),

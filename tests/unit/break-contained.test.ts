@@ -66,7 +66,7 @@ describe('files of a repository under test', () => {
     expect(Object.keys(readSourceFiles(repo, files))).toEqual(['src/App.config']);
 
     const settings = '.cargo/config.toml';
-    writeFileSync(join(repo, settings), `[registries]\nown = { index = "https://x", token = "${SECRET}" }\n[registries.two]\ntoken = '${SECRET}'\n[source.crates-io]\nreplace-with = "vendored"\n`);
+    writeFileSync(join(repo, settings), `[registries]\nown = { index = "https://x", token = "${SECRET}" }\n[registries.two]\n"token" = '${SECRET}'\n[source.crates-io]\nreplace-with = "vendored"\n`);
     const copied = Buffer.from(readSourceFiles(repo, [settings])[settings]!, 'base64').toString('utf8');
     expect(copied).not.toContain(SECRET);
     expect(copied).toContain('replace-with = "vendored"');

@@ -9,7 +9,7 @@ const MAX_TOTAL_BYTES = 64 * 1024 * 1024;
 
 /** Its vendored sources and flags are needed for a build, the login of a registry in it is not. */
 const CARGO_SETTINGS = /(?:^|\/)\.cargo\/config(?:\.toml)?$/;
-const CARGO_TOKENS = /((?:^|[\s{,.])(?:token|secret-key)\s*=\s*)(?:"[^"\n]*"|'[^'\n]*')/gm;
+const CARGO_TOKENS = /((?:^|[\s{,.])(["']?)(?:token|secret-key)\2\s*=\s*)(?:"[^"\n]*"|'[^'\n]*')/gm;
 
 /** Paths below the checkout, with their content in base64. One file of a program, because a program has no folders. */
 export type SourceFiles = Readonly<Record<string, string>>;

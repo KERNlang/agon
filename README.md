@@ -319,6 +319,20 @@ REPL `/review` takes `--worktree`, `--all-worktrees`, `--max-trees`, `--context`
 
 **Reference files.** `--context <path>` (repeatable) adds a file or directory to every seat's prompt as untrusted read-only data. A directory must be in a git repo and sends tracked files only. Secret-named paths are refused when named and skipped inside a directory, binary files are skipped, and tokens are redacted. This content goes to every reviewing engine, so the exact file list is printed to stderr and reported as `contextFiles`. Over `--context-max-chars` (default 40,000) review refuses and names the largest files; context is never truncated.
 
+**Which engines may see the code.** A `.spec` file at the root of the repository decides, and nothing is sent before it is read:
+
+```yaml
+agon: restricted          # off | ask | restricted | full
+agon_engines: claude, codex
+policy: rules/policy.md   # optional: a file with a stricter ceiling
+```
+
+`off` and an unanswered `ask` refuse, `restricted` allows only the engines listed, `full` allows all. Use the ids that `agon engine list` shows. Without `agon`, the presets `personal` and `team` mean `full`; any other file means `ask`. Without a `.spec` nothing is limited. The optional policy file is an `.md` file inside the repository. Its header, between two `---` lines, says `format: nero-spec-policy/v1` and can set `agon.max` (the most that `agon` may say) and `agon_engines`; an engine must then be on both lists. A file that cannot be read for certain refuses: a key set twice, a misspelt key such as `agon_max`, a link, or a policy path that is absolute or leaves the repository.
+
+These settings only take engines away, and `--engines` cannot add one back. For a commit, branch or range the `.spec` in that commit counts too, `--context` files follow the `.spec` of the repository they are in, and one closed tree refuses the whole `--worktree` run. If the settings leave fewer reviewers than the risk asks for, the review still runs as long as one engine other than the author remains, and says so with a `policy shortfall` warning on stderr, in the report and in the routing manifest.
+
+`agon mutate` (only `--semantic` and `--lens`; mechanical mutants need no engine), `agon break` and the review step of a plan follow the same settings. `agon goal` refuses under `off` and `ask` before it builds anything, and under `restricted` uses only allowed engines. **All other modes, such as forge, brainstorm, tribunal, council and the chat itself, do not read `.spec` yet and can send code to any engine.**
+
 **Output and exit codes.** `--format text|json|sarif`; the default is text in a terminal and JSON when piped. Exit `0` means no blockers, `2` means blockers, `1` means the review could not run (an over-limit refusal included), so review works as a CI gate.
 
 #### Role-lens review
@@ -350,7 +364,7 @@ agon review --mutate --mutate-test "npx vitest run" --mutate-build "npm run buil
 agon review --mutate --mutate-lens security        # the advisory pass, focused (implies --mutate-semantic)
 ```
 
-**Two kinds of mutant, one pool.** *Mechanical* mutants are the calibrated operator set Agon's `goal` controller already uses (arithmetic, equality, logic, boolean, relational swaps) — **this is the default, and it costs nothing: no engine is dispatched and no source leaves your machine.** *Semantic* mutants are the agon-differentiated layer: every roster engine reads your target lines and proposes a **realistic bug it thinks your tests would miss**, with a one-line rationale. **`--semantic` opts into that panel**, because it sends your changed source to every engine on it and spends 1–2 dispatches each (a seat that times out, errors or returns nothing is retried once). The run header says the cost out loud before it is spent (`semantic panel: 3 engine(s), 1-2 dispatches each`) and the actual dispatch count after (`semantic panel spend: 4 engine call(s)`). `--mechanical-only` is the explicit spelling of the default.
+**Two kinds of mutant, one pool.** *Mechanical* mutants are the calibrated operator set Agon's `goal` controller already uses (arithmetic, equality, logic, boolean, relational swaps) — **this is the default, and it costs nothing: no engine is dispatched and no source leaves your machine.** *Semantic* mutants are the agon-differentiated layer: every roster engine reads your target lines and proposes a **realistic bug it thinks your tests would miss**, with a one-line rationale. **`--semantic` opts into that panel**, because it sends your changed source to every engine on it and spends 1–2 dispatches each (a seat that times out, errors or returns nothing is retried once). The run header says the cost out loud before it is spent (`semantic panel: 3 engine(s), 1-2 dispatches each`) and the actual dispatch count after (`semantic panel spend: 4 engine call(s)`). `--mechanical-only` is the explicit spelling of the default. Only engines that the repository's [`.spec`](#review) allows are asked.
 
 **`--lens` — point the panel at the bugs you actually fear.** A free-text focus that IMPLIES `--semantic` (a lens can only steer engine-proposed bugs; mechanical operators cannot be focused, so `--lens` with `--mechanical-only` is refused rather than silently ignored). Anything that is not a preset is used verbatim — `--lens "off-by-one in the paginator"` is a valid lens. The five documented presets:
 
@@ -419,7 +433,7 @@ Exit codes: `0` nothing found, `10` at least one BUG, `3` unconfirmed findings o
 - **Languages.** TypeScript/JavaScript, Python and Go work on macOS. On Linux, TypeScript/JavaScript was tested in a container; Python and Go are built for it but not tested there yet.
 - **What each language needs.** Python uses the project's own virtual environment, or else the first `python3` on your `PATH`; pytest fixtures are not supported. Go uses your installed toolchain and module cache, with cgo off. Nothing is ever installed or downloaded: what is missing is named in the report. Changed code in any other language is listed as NOT TESTED and never counts as a pass.
 - **Isolation.** The tested code runs without network and without your environment variables, and writes only to an empty folder. It needs macOS, or Linux with bubblewrap; without a sandbox nothing runs. The run checks the lock before it starts and refuses when it does not hold. Everything that was enforced is listed in `report.json` and in the output of `--json`.
-- **Engines.** Only API engines and CLIs that the system can lock down see your code, and the report lists the ones left out. You need two, so that one can judge the other. A `.spec` file in the repository counts too: with `agon: off` or an unanswered `ask` nothing runs, with `restricted` only `agon_engines` are asked. Every run spends engine calls.
+- **Engines.** Only API engines and CLIs that the system can lock down see your code, and the report lists the ones left out. You need two, so that one can judge the other. The repository's `.spec` counts too, as described under [Review](#review): with `agon: off` or an unanswered `ask` nothing runs, with `restricted` only `agon_engines` are asked. Every run spends engine calls.
 - **Project file.** An optional `.agon/break.json` can hold `rules` (what must always hold), `compare` (how to compare state), `forbid` (paths not to test), `engines` (the only engines that may see the code) and `limits` (`minutes`, `memoryMb`, `runs`, `rules`). It comes from the repository under test, so it can only lower limits and take engines away, never add one or start a command.
 
 Also available as `/break` in the REPL and as `agon call break` for external CLIs.

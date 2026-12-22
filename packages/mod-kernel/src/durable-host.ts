@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { canonicalJson, sha256Canonical, type CanonicalModLock } from './lock.js';
+import { canReadKernelGeneration } from './kernel-compatibility.js';
 import { DurableHostError, SimulatedHostCrash } from './host-errors.js';
 import { atomicWrite, nodeHostIo, pathExists, readJson, writeNewImmutableFile, type HostIo } from './host-io.js';
 import { createDoctorReport, createHostEvent, redactHostValue, type HostBlockedReason, type HostDoctorReport, type HostEvent } from './host-observability.js';
@@ -599,7 +600,7 @@ export class DurableModHost {
           const preserved = retired.get(journal.candidateGeneration);
           if (preserved) {
             const receipt = preserved.receipts.find(receipt => canonicalJson(receipt.journal) === canonicalJson(journal));
-            if (!receipt || preserved.manifest.kernelVersion !== this.#options.kernelVersion) {
+            if (!receipt || !canReadKernelGeneration(preserved.manifest.kernelVersion, this.#options.kernelVersion)) {
               throw new DurableHostError('MOD_GENERATION_CORRUPT', 'retirement does not preserve the exact terminal transaction');
             }
             await this.#writeReceipt(receipt);

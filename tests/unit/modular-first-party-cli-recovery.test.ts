@@ -11,6 +11,7 @@ import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
 import { WriterFence } from '../../packages/mod-kernel/src/writer-lock.js';
 import { ManagedLifecycleService, createManagedLifecyclePlan } from '../../packages/mod-kernel/src/managed-lifecycle.js';
 import { artifact, installer, request, verifier } from '../helpers/modular-lifecycle.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 
 afterEach(() => { delete process.env.AGON_MODULAR_HOST_ROOT; vi.restoreAllMocks(); });
 
@@ -122,7 +123,7 @@ describe('first-party safe-mode CLI recovery', () => {
     });
     expect(result.error).toBeUndefined();
     expect(result.status, result.stderr).toBe(exitCode);
-    if (flag === '--version') expect(result.stdout).toContain('1.0.0');
+    if (flag === '--version') expect(result.stdout).toContain(AGON_RUNTIME_VERSION);
     else expect(result.stderr).toContain('No command specified');
     expect(await readFile(hostRoot, 'utf8')).toBe('not a directory');
   });

@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { channelProblems, expectedNames, NOT_INSTALLED, setDifferences, updatePlanProblems } from './gate-expectations.mjs';
+import { checkUpgrade } from './gate-upgrade.mjs';
 import { INDEPENDENT_PACKAGES, LAUNCHER, REPO_ROOT, isFamilyPackage } from './release-plan.mjs';
 
 const { values } = parseArgs({ options: {
@@ -196,10 +197,15 @@ try {
   if (installConsumer()) {
     checkInstalledGraph();
     checkCommands();
+    if (!only) checkUpgrade({ check, entries, env: isolatedEnv(), launcher, newBinary: join(prefix, 'node_modules/.bin/agon'), tarballDir, work });
   }
   console.log(failures.length ? `INSTALL GATE RED: ${failures.length} check(s) failed` : 'INSTALL GATE GREEN');
   exitCode = failures.length ? 1 : 0;
 } finally {
-  if (!values['keep-work']) rmSync(work, { recursive: true, force: true });
+  if (!values['keep-work']) {
+    // Durable generations are read-only directories, which rm cannot empty.
+    spawnSync('chmod', ['-R', 'u+w', work]);
+    rmSync(work, { recursive: true, force: true });
+  }
 }
 process.exit(exitCode);

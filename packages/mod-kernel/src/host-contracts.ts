@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { canonicalJson, sha256Canonical } from './lock.js';
+import { canReadKernelGeneration } from './kernel-compatibility.js';
 import type {
   ArtifactGenerationLease,
   ArtifactLeaseIdentity,
@@ -75,7 +76,7 @@ export function validateGenerationContents(
 ): GenerationManifest {
   const manifest = parseGenerationManifest(manifestInput);
   const { contentHash, ...unsigned } = manifest;
-  if (manifest.generation !== generation || manifest.kernelVersion !== kernelVersion) throw new Error('generation identity or kernel mismatch');
+  if (manifest.generation !== generation || !canReadKernelGeneration(manifest.kernelVersion, kernelVersion)) throw new Error('generation identity or kernel mismatch');
   if (sha256Canonical(unsigned) !== contentHash) throw new Error('generation manifest hash mismatch');
   if (canonicalJson(Object.keys(files).sort()) !== canonicalJson(Object.keys(manifest.files).sort())) throw new Error('generation contains undeclared or missing files');
   for (const [path, expected] of Object.entries(manifest.files)) {

@@ -7,6 +7,7 @@ import * as askPackage from '@kernlang/agon-mod-ask';
 import { loadModManagementView } from '../../packages/cli/src/commands/mod.js';
 
 import {
+  AGON_RUNTIME_VERSION,
   DurableModHost,
   createFirstPartyModCatalog,
   createFullCompatDesiredState,
@@ -192,6 +193,26 @@ describe('production physical surface bootstrap', () => {
     }
     expect(detectIntent('/brainstorm ideas')).toMatchObject({ type: 'unknown' });
     expect(processSurfaceClient('docs').project().entries.some(({ owner }) => owner.id === 'agon.brainstorm')).toBe(false);
+  });
+
+  it.each([
+    { state: 'an earlier release', kernelVersion: '1.0.0', packageVersion: '1.0.0', starts: true },
+    { state: 'this release with drifted packages', kernelVersion: AGON_RUNTIME_VERSION, packageVersion: '1.0.0', starts: false },
+    { state: 'a later release', kernelVersion: '1.999.0', packageVersion: '1.999.0', starts: false },
+  ])('after an npm upgrade or downgrade, state from $state starts: $starts', async ({ starts, ...release }) => {
+    const root = await mkdtemp(join(tmpdir(), 'agon-upgrade-state-'));
+    const { desiredState } = createReleaseSetupSelection({ profile: 'minimal', now: NOW });
+    const host = new DurableModHost(root, { kernelVersion: release.kernelVersion });
+    const { pointer } = await host.commitGeneration({ operation: 'install', lock: await surfaceLockFor(desiredState, release), desiredState, installedIndex: {} });
+    const reader = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
+    if (starts) {
+      await initializeProcessSurfaceAuthority(root);
+      expect(processSurfaceClient('cli').generation).toContain('generated:1:');
+      await expect(reader.validateGeneration(pointer.generation)).resolves.toMatchObject({ kernelVersion: release.kernelVersion });
+    } else {
+      await expect(initializeProcessSurfaceAuthority(root)).rejects.toThrow('does not match canonical lock');
+      if (release.kernelVersion !== AGON_RUNTIME_VERSION) await expect(reader.validateGeneration(pointer.generation)).rejects.toMatchObject({ code: 'MOD_GENERATION_CORRUPT' });
+    }
   });
 
   it('gives every enabled first-party TUI command a synchronous physical parser', async () => {

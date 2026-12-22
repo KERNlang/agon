@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const RELEASE_VERSION = '1.0.0';
+const RELEASE_VERSION = '1.0.1';
 const root = resolve(import.meta.dirname, '../..');
 const check = process.argv.includes('--check');
 const researchPolicyEntries = ['prompt-policy', 'format-policy', 'response-policy', 'discovery-policy', 'query-policy', 'citation-policy'];

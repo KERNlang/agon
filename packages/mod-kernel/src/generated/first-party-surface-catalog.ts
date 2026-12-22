@@ -13,8 +13,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Agent",
@@ -36,8 +36,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "Bash",
@@ -59,8 +59,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:073a19d4aa6e7433a7764b60efe58febf1649e0e9f80ab338daed53234373211"
+      "version": "1.0.1",
+      "contentHash": "sha256:1c163e4ba08ec156f4b40cbc675e261d738d213e2cf117e8020441ff287a8d8f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Brainstorm",
@@ -82,8 +82,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.campfire",
-      "version": "1.0.0",
-      "contentHash": "sha256:71db2f4682342b6efebb1aaec140a858e6f4ff2251c29f6403256b33582719af"
+      "version": "1.0.1",
+      "contentHash": "sha256:621764799dda9bf67ea7cddf162f98c078371962e72066dd955881d0e0330b83"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Campfire",
@@ -105,8 +105,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.conquer",
-      "version": "1.0.0",
-      "contentHash": "sha256:85b6651d966550ace2eaf2b3d5b98444e8ac57161ec305f5d3e55cca00c01f5f"
+      "version": "1.0.1",
+      "contentHash": "sha256:57eb826d1bc1dca2ce986e093effd70ce42178d569271fa16372f7e03728dfd4"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Conquer",
@@ -128,8 +128,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.council",
-      "version": "1.0.0",
-      "contentHash": "sha256:3db76282f96780b2e5b04a1edc8a9c74bdf2367b040665470f44c3836d86eb81"
+      "version": "1.0.1",
+      "contentHash": "sha256:771bdd6750c5d0130239b43ab01d8ba6b60abf75708682dc01342b7799a354e9"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Council",
@@ -151,8 +151,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Delegate",
@@ -174,8 +174,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "Edit",
@@ -197,8 +197,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.engine-runtime",
-      "version": "1.0.0",
-      "contentHash": "sha256:425b2becc9c51393fa6390f4c7d19d816e59e3a6c4c4487bd08f5e5b348cb652"
+      "version": "1.0.1",
+      "contentHash": "sha256:47311ed47e3d06e182cb1463bc9a640dd4426e9532d14397d80bc90234f7fccf"
     },
     "ownerClass": "hidden-shared-support-package",
     "description": "EngineReliability",
@@ -220,8 +220,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "ExitPlanMode",
@@ -243,8 +243,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Forge",
@@ -266,8 +266,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "Glob",
@@ -289,8 +289,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.goal",
-      "version": "1.0.0",
-      "contentHash": "sha256:2fee89267297c7b22bd38367947c9f6297645ab3040255a53529243d4d55e402"
+      "version": "1.0.1",
+      "contentHash": "sha256:f76f373d0023b04bf752b732202c1b67c1f13e1345f5c88125133ebbd6f99717"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Goal",
@@ -312,8 +312,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "Grep",
@@ -335,8 +335,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "ListPlans",
@@ -358,8 +358,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "MultiEdit",
@@ -381,8 +381,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.pipeline-delivery",
-      "version": "1.0.0",
-      "contentHash": "sha256:e1eca7a0bd275e8e2d2c352466ad208081486176105056cd06001f062b784f20"
+      "version": "1.0.1",
+      "contentHash": "sha256:4164e173dd2f052935905a762aac7dd9c631e3b6a2c34f6ae338a6d29db00724"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Pipeline",
@@ -404,8 +404,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "ProposePlan",
@@ -427,8 +427,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.nero",
-      "version": "1.0.0",
-      "contentHash": "sha256:1a4cd3f103c53d6a8e2b00e4fa5e5a75a3b7ac92db307e2cd3c101369f7f3ba1"
+      "version": "1.0.1",
+      "contentHash": "sha256:43cdbb9a86a93a8b3909426b3309de345cc5dcd5d27b7579e9cbf452f6587d79"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "QuickNero",
@@ -450,8 +450,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "Read",
@@ -473,8 +473,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.verification",
-      "version": "1.0.0",
-      "contentHash": "sha256:80ce67b670414740fdc1eab1e09b88967d0b446f85010c67a17a373958be9b43"
+      "version": "1.0.1",
+      "contentHash": "sha256:9d6f980905528d031d9092cc06ca692c670ccc35268293b252f08895219cf532"
     },
     "ownerClass": "hidden-shared-support-package",
     "description": "RenderProbe",
@@ -496,8 +496,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "ReportConfidence",
@@ -519,8 +519,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "RetrieveResult",
@@ -542,8 +542,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.review",
-      "version": "1.0.0",
-      "contentHash": "sha256:00de01cff9c42be2f76e894cba2c94ada1f161192c5bdf29f5e6ddb529eb6b2f"
+      "version": "1.0.1",
+      "contentHash": "sha256:58078229ca651faf2250a11b4e572c53b75a557fd63a92c9d57e07852ca052fa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Review",
@@ -565,8 +565,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.memory",
-      "version": "1.0.0",
-      "contentHash": "sha256:b3850eb14f201efe01e1ef85c3abfc4a5cf79a80324d523a840d229daf2db354"
+      "version": "1.0.1",
+      "contentHash": "sha256:702558910053c5f71e3359a40d4482230a4ef14bd58edb561724e6439b621268"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "SaveMemory",
@@ -588,8 +588,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "TodoWrite",
@@ -611,8 +611,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:42173e196620704d5c6b33f4e5fb1afcb6907f3e5b07db010bf5312dcd73fd6c"
+      "version": "1.0.1",
+      "contentHash": "sha256:222fdd5b5ceea44f7ad65a2f4edf1d3bdb613efc6a0959e9039f1bf59c390fcc"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Tribunal",
@@ -634,8 +634,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.verification",
-      "version": "1.0.0",
-      "contentHash": "sha256:80ce67b670414740fdc1eab1e09b88967d0b446f85010c67a17a373958be9b43"
+      "version": "1.0.1",
+      "contentHash": "sha256:9d6f980905528d031d9092cc06ca692c670ccc35268293b252f08895219cf532"
     },
     "ownerClass": "hidden-shared-support-package",
     "description": "TuiProbe",
@@ -657,8 +657,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "Write",
@@ -680,8 +680,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "agent",
@@ -703,8 +703,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "agent",
@@ -726,8 +726,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "answer",
@@ -749,8 +749,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "big-feature",
@@ -772,8 +772,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:073a19d4aa6e7433a7764b60efe58febf1649e0e9f80ab338daed53234373211"
+      "version": "1.0.1",
+      "contentHash": "sha256:1c163e4ba08ec156f4b40cbc675e261d738d213e2cf117e8020441ff287a8d8f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "brainstorm",
@@ -795,8 +795,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:073a19d4aa6e7433a7764b60efe58febf1649e0e9f80ab338daed53234373211"
+      "version": "1.0.1",
+      "contentHash": "sha256:1c163e4ba08ec156f4b40cbc675e261d738d213e2cf117e8020441ff287a8d8f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "brainstorm",
@@ -818,8 +818,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:073a19d4aa6e7433a7764b60efe58febf1649e0e9f80ab338daed53234373211"
+      "version": "1.0.1",
+      "contentHash": "sha256:1c163e4ba08ec156f4b40cbc675e261d738d213e2cf117e8020441ff287a8d8f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "brainstorm",
@@ -841,8 +841,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:073a19d4aa6e7433a7764b60efe58febf1649e0e9f80ab338daed53234373211"
+      "version": "1.0.1",
+      "contentHash": "sha256:1c163e4ba08ec156f4b40cbc675e261d738d213e2cf117e8020441ff287a8d8f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "brainstorm",
@@ -864,8 +864,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "bug",
@@ -887,8 +887,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "bug-fix",
@@ -910,8 +910,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.campfire",
-      "version": "1.0.0",
-      "contentHash": "sha256:71db2f4682342b6efebb1aaec140a858e6f4ff2251c29f6403256b33582719af"
+      "version": "1.0.1",
+      "contentHash": "sha256:621764799dda9bf67ea7cddf162f98c078371962e72066dd955881d0e0330b83"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "campfire",
@@ -933,8 +933,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.campfire",
-      "version": "1.0.0",
-      "contentHash": "sha256:71db2f4682342b6efebb1aaec140a858e6f4ff2251c29f6403256b33582719af"
+      "version": "1.0.1",
+      "contentHash": "sha256:621764799dda9bf67ea7cddf162f98c078371962e72066dd955881d0e0330b83"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "campfire",
@@ -956,8 +956,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.campfire",
-      "version": "1.0.0",
-      "contentHash": "sha256:71db2f4682342b6efebb1aaec140a858e6f4ff2251c29f6403256b33582719af"
+      "version": "1.0.1",
+      "contentHash": "sha256:621764799dda9bf67ea7cddf162f98c078371962e72066dd955881d0e0330b83"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "campfire",
@@ -979,8 +979,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.campfire",
-      "version": "1.0.0",
-      "contentHash": "sha256:71db2f4682342b6efebb1aaec140a858e6f4ff2251c29f6403256b33582719af"
+      "version": "1.0.1",
+      "contentHash": "sha256:621764799dda9bf67ea7cddf162f98c078371962e72066dd955881d0e0330b83"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "campfire",
@@ -1002,8 +1002,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "challenge",
@@ -1025,8 +1025,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "chat",
@@ -1048,8 +1048,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.conquer",
-      "version": "1.0.0",
-      "contentHash": "sha256:85b6651d966550ace2eaf2b3d5b98444e8ac57161ec305f5d3e55cca00c01f5f"
+      "version": "1.0.1",
+      "contentHash": "sha256:57eb826d1bc1dca2ce986e093effd70ce42178d569271fa16372f7e03728dfd4"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "conquer",
@@ -1071,8 +1071,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "decision",
@@ -1094,8 +1094,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "delegate",
@@ -1117,8 +1117,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "delegate",
@@ -1140,8 +1140,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "delegate",
@@ -1163,8 +1163,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "exploration",
@@ -1186,8 +1186,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "feature",
@@ -1209,8 +1209,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "forge",
@@ -1232,8 +1232,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "forge",
@@ -1255,8 +1255,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "forge",
@@ -1278,8 +1278,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "forge-full",
@@ -1301,8 +1301,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "forge-slice",
@@ -1324,8 +1324,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "forge-slice",
@@ -1347,8 +1347,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "full",
@@ -1370,8 +1370,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "fuzzy",
@@ -1393,8 +1393,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.goal",
-      "version": "1.0.0",
-      "contentHash": "sha256:2fee89267297c7b22bd38367947c9f6297645ab3040255a53529243d4d55e402"
+      "version": "1.0.1",
+      "contentHash": "sha256:f76f373d0023b04bf752b732202c1b67c1f13e1345f5c88125133ebbd6f99717"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "goal",
@@ -1416,8 +1416,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "implementation",
@@ -1439,8 +1439,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "none",
@@ -1462,8 +1462,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "none",
@@ -1485,8 +1485,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "open",
@@ -1508,8 +1508,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.pipeline-delivery",
-      "version": "1.0.0",
-      "contentHash": "sha256:e1eca7a0bd275e8e2d2c352466ad208081486176105056cd06001f062b784f20"
+      "version": "1.0.1",
+      "contentHash": "sha256:4164e173dd2f052935905a762aac7dd9c631e3b6a2c34f6ae338a6d29db00724"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "pipeline",
@@ -1531,8 +1531,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.pipeline-delivery",
-      "version": "1.0.0",
-      "contentHash": "sha256:e1eca7a0bd275e8e2d2c352466ad208081486176105056cd06001f062b784f20"
+      "version": "1.0.1",
+      "contentHash": "sha256:4164e173dd2f052935905a762aac7dd9c631e3b6a2c34f6ae338a6d29db00724"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "pipeline",
@@ -1554,8 +1554,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "plan",
@@ -1577,8 +1577,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "plan-first",
@@ -1600,8 +1600,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "quick-fix",
@@ -1623,8 +1623,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "quick-fix",
@@ -1646,8 +1646,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.review",
-      "version": "1.0.0",
-      "contentHash": "sha256:00de01cff9c42be2f76e894cba2c94ada1f161192c5bdf29f5e6ddb529eb6b2f"
+      "version": "1.0.1",
+      "contentHash": "sha256:58078229ca651faf2250a11b4e572c53b75a557fd63a92c9d57e07852ca052fa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "review",
@@ -1669,8 +1669,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.review",
-      "version": "1.0.0",
-      "contentHash": "sha256:00de01cff9c42be2f76e894cba2c94ada1f161192c5bdf29f5e6ddb529eb6b2f"
+      "version": "1.0.1",
+      "contentHash": "sha256:58078229ca651faf2250a11b4e572c53b75a557fd63a92c9d57e07852ca052fa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "review",
@@ -1692,8 +1692,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.review",
-      "version": "1.0.0",
-      "contentHash": "sha256:00de01cff9c42be2f76e894cba2c94ada1f161192c5bdf29f5e6ddb529eb6b2f"
+      "version": "1.0.1",
+      "contentHash": "sha256:58078229ca651faf2250a11b4e572c53b75a557fd63a92c9d57e07852ca052fa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "review",
@@ -1715,8 +1715,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.review",
-      "version": "1.0.0",
-      "contentHash": "sha256:00de01cff9c42be2f76e894cba2c94ada1f161192c5bdf29f5e6ddb529eb6b2f"
+      "version": "1.0.1",
+      "contentHash": "sha256:58078229ca651faf2250a11b4e572c53b75a557fd63a92c9d57e07852ca052fa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "review",
@@ -1738,8 +1738,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.review",
-      "version": "1.0.0",
-      "contentHash": "sha256:00de01cff9c42be2f76e894cba2c94ada1f161192c5bdf29f5e6ddb529eb6b2f"
+      "version": "1.0.1",
+      "contentHash": "sha256:58078229ca651faf2250a11b4e572c53b75a557fd63a92c9d57e07852ca052fa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "review",
@@ -1761,8 +1761,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.review",
-      "version": "1.0.0",
-      "contentHash": "sha256:00de01cff9c42be2f76e894cba2c94ada1f161192c5bdf29f5e6ddb529eb6b2f"
+      "version": "1.0.1",
+      "contentHash": "sha256:58078229ca651faf2250a11b4e572c53b75a557fd63a92c9d57e07852ca052fa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "review",
@@ -1784,8 +1784,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "self",
@@ -1807,8 +1807,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "self",
@@ -1830,8 +1830,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "self",
@@ -1853,8 +1853,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "self-nero",
@@ -1876,8 +1876,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "self-nero",
@@ -1899,8 +1899,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "slice",
@@ -1922,8 +1922,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "solo",
@@ -1945,8 +1945,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "spec",
@@ -1968,8 +1968,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "spec-first",
@@ -1991,8 +1991,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "specialist",
@@ -2014,8 +2014,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "team",
@@ -2037,8 +2037,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "team-agent",
@@ -2060,8 +2060,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "team-agent",
@@ -2083,8 +2083,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:3ecdf24fe2d12db500745565b8db255d6cd45f0275b1314766f1387e40caa8f4"
+      "version": "1.0.1",
+      "contentHash": "sha256:4cadc90d1a6a175b8ee4d3d674aa85ba592e203a159e214606dbf4423704361c"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "team-brainstorm",
@@ -2106,8 +2106,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:735867c0a8106ad3c8b6b94d65f8f7805e0d869fd7f612d82225a3c415542f0e"
+      "version": "1.0.1",
+      "contentHash": "sha256:2d23262f918dd541d90c3de513604178c1d44dd06492418ca1d06739f8d30d68"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "team-forge",
@@ -2129,8 +2129,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:2dfacdae6f1a9cdd61d9a6f8af3f4e76f69716d444b5ade0e33acd4e8d36e18f"
+      "version": "1.0.1",
+      "contentHash": "sha256:4cfd99bb5fd853bcc2446a0f094abb1204b9568e1b69e6a6cfb25d546d7b9785"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "team-tribunal",
@@ -2152,8 +2152,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:735867c0a8106ad3c8b6b94d65f8f7805e0d869fd7f612d82225a3c415542f0e"
+      "version": "1.0.1",
+      "contentHash": "sha256:2d23262f918dd541d90c3de513604178c1d44dd06492418ca1d06739f8d30d68"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "teamforge",
@@ -2175,8 +2175,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "tradeoff",
@@ -2198,8 +2198,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:42173e196620704d5c6b33f4e5fb1afcb6907f3e5b07db010bf5312dcd73fd6c"
+      "version": "1.0.1",
+      "contentHash": "sha256:222fdd5b5ceea44f7ad65a2f4edf1d3bdb613efc6a0959e9039f1bf59c390fcc"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "tribunal",
@@ -2221,8 +2221,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:42173e196620704d5c6b33f4e5fb1afcb6907f3e5b07db010bf5312dcd73fd6c"
+      "version": "1.0.1",
+      "contentHash": "sha256:222fdd5b5ceea44f7ad65a2f4edf1d3bdb613efc6a0959e9039f1bf59c390fcc"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "tribunal",
@@ -2244,8 +2244,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:42173e196620704d5c6b33f4e5fb1afcb6907f3e5b07db010bf5312dcd73fd6c"
+      "version": "1.0.1",
+      "contentHash": "sha256:222fdd5b5ceea44f7ad65a2f4edf1d3bdb613efc6a0959e9039f1bf59c390fcc"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "tribunal",
@@ -2267,8 +2267,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:42173e196620704d5c6b33f4e5fb1afcb6907f3e5b07db010bf5312dcd73fd6c"
+      "version": "1.0.1",
+      "contentHash": "sha256:222fdd5b5ceea44f7ad65a2f4edf1d3bdb613efc6a0959e9039f1bf59c390fcc"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "tribunal",
@@ -2290,8 +2290,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.council",
-      "version": "1.0.0",
-      "contentHash": "sha256:3db76282f96780b2e5b04a1edc8a9c74bdf2367b040665470f44c3836d86eb81"
+      "version": "1.0.1",
+      "contentHash": "sha256:771bdd6750c5d0130239b43ab01d8ba6b60abf75708682dc01342b7799a354e9"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Execute Council through its physical owner",
@@ -2313,8 +2313,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.routing-docs",
-      "version": "1.0.0",
-      "contentHash": "sha256:db512f69fc633e33e3aaacc27b2a9efd4aa4e712fe4dfb30bd2bd1b6f755c488"
+      "version": "1.0.1",
+      "contentHash": "sha256:6b2ca30b198726c9e82bc5e1eb4ca9efda5a56f35f25941dfa40d911914c7a50"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Print the compact Agon agent guide",
@@ -2336,8 +2336,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.ask",
-      "version": "1.0.0",
-      "contentHash": "sha256:1837f3986b77315a26ccb62f432923613c0c0a3f43b2e70e08ce839ff518abbc"
+      "version": "1.0.1",
+      "contentHash": "sha256:79858fd15c391ec91d4c3e0ff62e1d94514f115002e2e6d2c237769505497cb4"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Ask one engine a single question",
@@ -2359,8 +2359,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "Attach (read-only) to a session: replay its EventLog and follow live (client/server split M2)",
@@ -2382,8 +2382,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:073a19d4aa6e7433a7764b60efe58febf1649e0e9f80ab338daed53234373211"
+      "version": "1.0.1",
+      "contentHash": "sha256:1c163e4ba08ec156f4b40cbc675e261d738d213e2cf117e8020441ff287a8d8f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Multi-model confidence brainstorm",
@@ -2405,8 +2405,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.browser",
-      "version": "1.0.0",
-      "contentHash": "sha256:1e041f9dc6b3299687483180fd2aa256e8a43cc2f04930b0b3f75eef2141ac25"
+      "version": "1.0.1",
+      "contentHash": "sha256:e3c0f1fa68351fb4a1b743a2e88476806ead85fbe1b12e1f140ea0ffd948352d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Browser integration",
@@ -2428,8 +2428,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.browser",
-      "version": "1.0.0",
-      "contentHash": "sha256:1e041f9dc6b3299687483180fd2aa256e8a43cc2f04930b0b3f75eef2141ac25"
+      "version": "1.0.1",
+      "contentHash": "sha256:e3c0f1fa68351fb4a1b743a2e88476806ead85fbe1b12e1f140ea0ffd948352d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "browser-host install",
@@ -2451,8 +2451,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.browser",
-      "version": "1.0.0",
-      "contentHash": "sha256:1e041f9dc6b3299687483180fd2aa256e8a43cc2f04930b0b3f75eef2141ac25"
+      "version": "1.0.1",
+      "contentHash": "sha256:e3c0f1fa68351fb4a1b743a2e88476806ead85fbe1b12e1f140ea0ffd948352d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "browser-host status",
@@ -2474,8 +2474,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.browser",
-      "version": "1.0.0",
-      "contentHash": "sha256:1e041f9dc6b3299687483180fd2aa256e8a43cc2f04930b0b3f75eef2141ac25"
+      "version": "1.0.1",
+      "contentHash": "sha256:e3c0f1fa68351fb4a1b743a2e88476806ead85fbe1b12e1f140ea0ffd948352d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "browser-host stop",
@@ -2497,8 +2497,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.browser",
-      "version": "1.0.0",
-      "contentHash": "sha256:1e041f9dc6b3299687483180fd2aa256e8a43cc2f04930b0b3f75eef2141ac25"
+      "version": "1.0.1",
+      "contentHash": "sha256:e3c0f1fa68351fb4a1b743a2e88476806ead85fbe1b12e1f140ea0ffd948352d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "browser-host uninstall",
@@ -2520,8 +2520,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "Live bridge for external CLIs to run Agon modes",
@@ -2543,8 +2543,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.campfire",
-      "version": "1.0.0",
-      "contentHash": "sha256:71db2f4682342b6efebb1aaec140a858e6f4ff2251c29f6403256b33582719af"
+      "version": "1.0.1",
+      "contentHash": "sha256:621764799dda9bf67ea7cddf162f98c078371962e72066dd955881d0e0330b83"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Open discussion — all engines think together, no competition",
@@ -2566,8 +2566,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.browser",
-      "version": "1.0.0",
-      "contentHash": "sha256:1e041f9dc6b3299687483180fd2aa256e8a43cc2f04930b0b3f75eef2141ac25"
+      "version": "1.0.1",
+      "contentHash": "sha256:e3c0f1fa68351fb4a1b743a2e88476806ead85fbe1b12e1f140ea0ffd948352d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Browser integration",
@@ -2589,8 +2589,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "View and modify Agon configuration",
@@ -2612,8 +2612,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.conquer",
-      "version": "1.0.0",
-      "contentHash": "sha256:85b6651d966550ace2eaf2b3d5b98444e8ac57161ec305f5d3e55cca00c01f5f"
+      "version": "1.0.1",
+      "contentHash": "sha256:57eb826d1bc1dca2ce986e093effd70ce42178d569271fa16372f7e03728dfd4"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Supervised autonomous build in an isolated worktree with an explicit done oracle",
@@ -2635,8 +2635,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.council",
-      "version": "1.0.0",
-      "contentHash": "sha256:3db76282f96780b2e5b04a1edc8a9c74bdf2367b040665470f44c3836d86eb81"
+      "version": "1.0.1",
+      "contentHash": "sha256:771bdd6750c5d0130239b43ab01d8ba6b60abf75708682dc01342b7799a354e9"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Roundtable of ALL active engines — each takes a role, the top-rated engine chairs. agon council \"<decision>\". Agon's stronger LLM-Council: real heterogeneous models, decision brief, directed critique, a chairman verdict with confidence + kill-switch.",
@@ -2658,8 +2658,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Run a long-lived agon session host (agond) you can attach to (client/server split M3): start | stop | status",
@@ -2681,8 +2681,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "Diagnose Agon engine and worktree health",
@@ -2704,8 +2704,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.browser",
-      "version": "1.0.0",
-      "contentHash": "sha256:1e041f9dc6b3299687483180fd2aa256e8a43cc2f04930b0b3f75eef2141ac25"
+      "version": "1.0.1",
+      "contentHash": "sha256:e3c0f1fa68351fb4a1b743a2e88476806ead85fbe1b12e1f140ea0ffd948352d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Browser integration",
@@ -2727,8 +2727,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "Manage AI engines",
@@ -2750,8 +2750,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.browser",
-      "version": "1.0.0",
-      "contentHash": "sha256:1e041f9dc6b3299687483180fd2aa256e8a43cc2f04930b0b3f75eef2141ac25"
+      "version": "1.0.1",
+      "contentHash": "sha256:e3c0f1fa68351fb4a1b743a2e88476806ead85fbe1b12e1f140ea0ffd948352d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Browser integration",
@@ -2773,8 +2773,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.browser",
-      "version": "1.0.0",
-      "contentHash": "sha256:1e041f9dc6b3299687483180fd2aa256e8a43cc2f04930b0b3f75eef2141ac25"
+      "version": "1.0.1",
+      "contentHash": "sha256:e3c0f1fa68351fb4a1b743a2e88476806ead85fbe1b12e1f140ea0ffd948352d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "ext install",
@@ -2796,8 +2796,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.browser",
-      "version": "1.0.0",
-      "contentHash": "sha256:1e041f9dc6b3299687483180fd2aa256e8a43cc2f04930b0b3f75eef2141ac25"
+      "version": "1.0.1",
+      "contentHash": "sha256:e3c0f1fa68351fb4a1b743a2e88476806ead85fbe1b12e1f140ea0ffd948352d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "ext native-host",
@@ -2819,8 +2819,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Run competing implementations in isolated worktrees and select by measured fitness",
@@ -2842,8 +2842,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.goal",
-      "version": "1.0.0",
-      "contentHash": "sha256:2fee89267297c7b22bd38367947c9f6297645ab3040255a53529243d4d55e402"
+      "version": "1.0.1",
+      "contentHash": "sha256:f76f373d0023b04bf752b732202c1b67c1f13e1345f5c88125133ebbd6f99717"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Run a resumable, dependency-aware, gated goal on an isolated goal/* branch",
@@ -2865,8 +2865,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.history",
-      "version": "1.0.0",
-      "contentHash": "sha256:38553f60b55f32cc3281354219e0c30d19d18d5c5c6e2aa4cc9ff9c516eea46d"
+      "version": "1.0.1",
+      "contentHash": "sha256:37167131344ffa49f591990eab7dcc38e541f680b4ee0a0fb9c14f607c7a454f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Browse validated Forge run history",
@@ -2888,8 +2888,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.routing-docs",
-      "version": "1.0.0",
-      "contentHash": "sha256:db512f69fc633e33e3aaacc27b2a9efd4aa4e712fe4dfb30bd2bd1b6f755c488"
+      "version": "1.0.1",
+      "contentHash": "sha256:6b2ca30b198726c9e82bc5e1eb4ca9efda5a56f35f25941dfa40d911914c7a50"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Install lightweight Agon prompts into another CLI",
@@ -2911,8 +2911,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Submit, observe, and cancel daemon-owned autonomous jobs",
@@ -2934,8 +2934,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "job cancel",
@@ -2957,8 +2957,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "job events",
@@ -2980,8 +2980,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "job list",
@@ -3003,8 +3003,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "job result",
@@ -3026,8 +3026,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "job status",
@@ -3049,8 +3049,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "job submit",
@@ -3072,8 +3072,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.history",
-      "version": "1.0.0",
-      "contentHash": "sha256:38553f60b55f32cc3281354219e0c30d19d18d5c5c6e2aa4cc9ff9c516eea46d"
+      "version": "1.0.1",
+      "contentHash": "sha256:37167131344ffa49f591990eab7dcc38e541f680b4ee0a0fb9c14f607c7a454f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Show the most recent Forge run",
@@ -3095,8 +3095,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.ratings",
-      "version": "1.0.0",
-      "contentHash": "sha256:75ea0fb79c652908ea9fd79bfea196b78ee1bc515287ae2e9e3b091ce618221a"
+      "version": "1.0.1",
+      "contentHash": "sha256:97baad8cb365b652ad8dd38b16831ab394b9066181d04edb8cca2244e20b3fad"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Show engine leaderboard (Glicko-2 ratings)",
@@ -3118,8 +3118,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "Log an engine's CLI into its clean workspace-pure config dir so dispatches stay authenticated without inheriting your personal Claude Code setup",
@@ -3141,8 +3141,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "mod approve",
@@ -3164,8 +3164,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "mod disable",
@@ -3187,8 +3187,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "mod enable",
@@ -3210,8 +3210,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "mod inspect",
@@ -3233,8 +3233,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "mod list",
@@ -3256,8 +3256,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "mod recover",
@@ -3279,8 +3279,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "mod revoke",
@@ -3302,8 +3302,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "mod trust",
@@ -3325,8 +3325,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "mod untrust",
@@ -3348,8 +3348,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "Manage engine→model mappings",
@@ -3371,8 +3371,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "models add",
@@ -3394,8 +3394,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "models auto",
@@ -3417,8 +3417,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "models disable",
@@ -3440,8 +3440,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "models enable",
@@ -3463,8 +3463,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "models hide",
@@ -3486,8 +3486,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "models list",
@@ -3509,8 +3509,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "models remove",
@@ -3532,8 +3532,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "models set",
@@ -3555,8 +3555,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.mutate",
-      "version": "1.0.0",
-      "contentHash": "sha256:ecadd4dd5a2b883b420c7be2985778e659ed2e496ec8c32a5f3e91665fb29f9a"
+      "version": "1.0.1",
+      "contentHash": "sha256:4b74c1203447b7ddf83763be2af4d398b0403654a003b054c820e0d70301a574"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Measure test strength with isolated mechanical or semantic mutants",
@@ -3578,8 +3578,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.naturalize",
-      "version": "1.0.0",
-      "contentHash": "sha256:f75f46384adff10fbbbe22aeec5558b09e44580812317e47d72031cf8c84e026"
+      "version": "1.0.1",
+      "contentHash": "sha256:dfb192a6c8514ee2bfdd70de8197d838eacbc22e3c9d7deeb0ca21f7cb326659"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Sanitize, rewrite with a non-author engine, enforce lexical change, and re-scan",
@@ -3601,8 +3601,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.nero",
-      "version": "1.0.0",
-      "contentHash": "sha256:1a4cd3f103c53d6a8e2b00e4fa5e5a75a3b7ac92db307e2cd3c101369f7f3ba1"
+      "version": "1.0.1",
+      "contentHash": "sha256:43cdbb9a86a93a8b3909426b3309de345cc5dcd5d27b7579e9cbf452f6587d79"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Adversarial self-challenge with concrete failure scenarios and a verdict",
@@ -3624,8 +3624,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.provenance",
-      "version": "1.0.0",
-      "contentHash": "sha256:55a397353c6bc5eb73f699d86d5006535d96c7eabdb7946c26eac3f36c06599d"
+      "version": "1.0.1",
+      "contentHash": "sha256:f058bf7a5c9cf9a37d3969df4f52374748eedd748d26a8ef2ffc20fe2aa183ef"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "AI-contribution / transparency report for a forge run",
@@ -3647,8 +3647,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "Add, remove, or list API providers; connect/disconnect and manage API keys",
@@ -3670,8 +3670,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.rag",
-      "version": "1.0.0",
-      "contentHash": "sha256:fc32c0375d9499c43d9fb870e4b15fe749b4d387d5de3c15506ae5d5371eb716"
+      "version": "1.0.1",
+      "contentHash": "sha256:5f64a5e7b638559155de2ad9bf591f79ca5b945c4bb2cddc8c484b3085bc7dc2"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Index and retrieve cited project documentation with local MiniLM embeddings",
@@ -3693,8 +3693,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.ratings",
-      "version": "1.0.0",
-      "contentHash": "sha256:75ea0fb79c652908ea9fd79bfea196b78ee1bc515287ae2e9e3b091ce618221a"
+      "version": "1.0.1",
+      "contentHash": "sha256:97baad8cb365b652ad8dd38b16831ab394b9066181d04edb8cca2244e20b3fad"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Maintain ratings",
@@ -3716,8 +3716,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.ratings",
-      "version": "1.0.0",
-      "contentHash": "sha256:75ea0fb79c652908ea9fd79bfea196b78ee1bc515287ae2e9e3b091ce618221a"
+      "version": "1.0.1",
+      "contentHash": "sha256:97baad8cb365b652ad8dd38b16831ab394b9066181d04edb8cca2244e20b3fad"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "ratings purge-unknown",
@@ -3739,8 +3739,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.research",
-      "version": "1.0.0",
-      "contentHash": "sha256:12d017ed5a2e085e95ee35327cb58670cbd8b6d5234b6f8417731b889dd8dd10"
+      "version": "1.0.1",
+      "contentHash": "sha256:b9dbd638f27e889686f9be25cabd54a5494a320319aabc0254f6671903150192"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Keyless authoritative research with bounded fetching and independently verified citations",
@@ -3762,8 +3762,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.review",
-      "version": "1.0.0",
-      "contentHash": "sha256:00de01cff9c42be2f76e894cba2c94ada1f161192c5bdf29f5e6ddb529eb6b2f"
+      "version": "1.0.1",
+      "contentHash": "sha256:58078229ca651faf2250a11b4e572c53b75a557fd63a92c9d57e07852ca052fa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Run a non-interactive evidence-grounded review of a Git diff",
@@ -3785,8 +3785,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.rooms",
-      "version": "1.0.0",
-      "contentHash": "sha256:a9e8c37dca0eaa8af3c524f3a939f78890993bc0f3ff0419a9a940ddb88683a7"
+      "version": "1.0.1",
+      "contentHash": "sha256:53a6eceba124dc319352dfd3a7a1756354305d10d5280abd4d642589efac4eb5"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Shared persistent multi-party rooms",
@@ -3808,8 +3808,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.sanitize",
-      "version": "1.0.0",
-      "contentHash": "sha256:b62c976ab88e5566ba88b87cf627be905d18e8ad8ec066ce96cf15dbbf7c74d4"
+      "version": "1.0.1",
+      "contentHash": "sha256:39c8324d8cb7a699010e6c932c2c66aee2f8e8262149b66a8ebc43d41c78c305"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Deterministically detect and remove hidden text and image metadata channels",
@@ -3831,8 +3831,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.browser",
-      "version": "1.0.0",
-      "contentHash": "sha256:1e041f9dc6b3299687483180fd2aa256e8a43cc2f04930b0b3f75eef2141ac25"
+      "version": "1.0.1",
+      "contentHash": "sha256:e3c0f1fa68351fb4a1b743a2e88476806ead85fbe1b12e1f140ea0ffd948352d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Browser integration",
@@ -3854,8 +3854,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.synthesis",
-      "version": "1.0.0",
-      "contentHash": "sha256:7b261f6f8411e93d7f70e9e42cdb2204ab081dc6e2571c2928d6ce238ee34563"
+      "version": "1.0.1",
+      "contentHash": "sha256:b14efca642aa767e5849df8b4bb153ddd99300d442d2674d44d4e82fb53fa1ab"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Competitive cross-pollination: draft, swap, improve, and judge",
@@ -3877,8 +3877,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:3ecdf24fe2d12db500745565b8db255d6cd45f0275b1314766f1387e40caa8f4"
+      "version": "1.0.1",
+      "contentHash": "sha256:4cadc90d1a6a175b8ee4d3d674aa85ba592e203a159e214606dbf4423704361c"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Team brainstorm — teams collaborate and compete on a question",
@@ -3900,8 +3900,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:735867c0a8106ad3c8b6b94d65f8f7805e0d869fd7f612d82225a3c415542f0e"
+      "version": "1.0.1",
+      "contentHash": "sha256:2d23262f918dd541d90c3de513604178c1d44dd06492418ca1d06739f8d30d68"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Two collaborating teams compete using isolated implementation worktrees and measured fitness",
@@ -3923,8 +3923,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:2dfacdae6f1a9cdd61d9a6f8af3f4e76f69716d444b5ade0e33acd4e8d36e18f"
+      "version": "1.0.1",
+      "contentHash": "sha256:4cfd99bb5fd853bcc2446a0f094abb1204b9568e1b69e6a6cfb25d546d7b9785"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Team tribunal — teams argue opposing positions",
@@ -3946,8 +3946,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.think",
-      "version": "1.0.0",
-      "contentHash": "sha256:2f252136820a213b9e394cac8f48239276f4f398c17c0a34b9b20ba2538ddd2c"
+      "version": "1.0.1",
+      "contentHash": "sha256:2f1c358020a719bd6e5fa096972c07dd7543a9b05bf7d859843380d3717e9b9b"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Sequential thinking — decompose a problem into structured thoughts before acting. agon think \"...\" --strategy reflexion. Opt-in; surfaces open questions and a goal handoff.",
@@ -3969,8 +3969,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:42173e196620704d5c6b33f4e5fb1afcb6907f3e5b07db010bf5312dcd73fd6c"
+      "version": "1.0.1",
+      "contentHash": "sha256:222fdd5b5ceea44f7ad65a2f4edf1d3bdb613efc6a0959e9039f1bf59c390fcc"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Adversarial debate — engines argue different sides of a question",
@@ -3992,8 +3992,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "Stage, verify, and atomically select a Modular Agon release without overwriting the running process.",
@@ -4016,8 +4016,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "Stage, verify, and atomically select a Modular Agon release without overwriting the running process.",
@@ -4039,8 +4039,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.worktrees",
-      "version": "1.0.0",
-      "contentHash": "sha256:6e6608e1c820fe579c83664c8a2a2cba20e3eded2fb88b6d6c33e3477903bd32"
+      "version": "1.0.1",
+      "contentHash": "sha256:4f54a38e314d81662922f9eea3bf70724c5af1fe36870272657e86af77d66849"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Isolated per-session Git worktrees",
@@ -4063,8 +4063,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.worktrees",
-      "version": "1.0.0",
-      "contentHash": "sha256:6e6608e1c820fe579c83664c8a2a2cba20e3eded2fb88b6d6c33e3477903bd32"
+      "version": "1.0.1",
+      "contentHash": "sha256:4f54a38e314d81662922f9eea3bf70724c5af1fe36870272657e86af77d66849"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Isolated per-session Git worktrees",
@@ -4086,8 +4086,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.break",
-      "version": "1.0.0",
-      "contentHash": "sha256:729a3a96a3decc07a1d130d467948786e9833bdd332d6b58db4ee5b215ce7d64"
+      "version": "1.0.1",
+      "contentHash": "sha256:25a1c80ca7a956a3110842cb108f99e9ac38def9d7a1034f350a88e8f65e6a7a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Find bugs in changed TypeScript, JavaScript, Python, Go, Rust or C# code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
@@ -4109,8 +4109,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.flow",
-      "version": "1.0.0",
-      "contentHash": "sha256:97c8f4972e5a72a006e55706bf448cb4b7c034051cde5dba809af863668b8e22"
+      "version": "1.0.1",
+      "contentHash": "sha256:ecc84e9d336fb3c34bb1e4b17bd6b223da5b89725667cf227c8a1b95f21540d4"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Agon Flow — node graphs where every AI step is a node. `agon flow validate <file>` type-checks a flow (subflows, ports, exclusive routes) before a single engine is dispatched.",
@@ -4132,8 +4132,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.flow",
-      "version": "1.0.0",
-      "contentHash": "sha256:97c8f4972e5a72a006e55706bf448cb4b7c034051cde5dba809af863668b8e22"
+      "version": "1.0.1",
+      "contentHash": "sha256:ecc84e9d336fb3c34bb1e4b17bd6b223da5b89725667cf227c8a1b95f21540d4"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Type-check a .agon-flow.json (subflows, ports, routes) without dispatching anything",
@@ -4155,8 +4155,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.ratings",
-      "version": "1.0.0",
-      "contentHash": "sha256:75ea0fb79c652908ea9fd79bfea196b78ee1bc515287ae2e9e3b091ce618221a"
+      "version": "1.0.1",
+      "contentHash": "sha256:97baad8cb365b652ad8dd38b16831ab394b9066181d04edb8cca2244e20b3fad"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Preview or reset per-discipline ratings with a backup",
@@ -4178,8 +4178,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.routing-docs",
-      "version": "1.0.0",
-      "contentHash": "sha256:db512f69fc633e33e3aaacc27b2a9efd4aa4e712fe4dfb30bd2bd1b6f755c488"
+      "version": "1.0.1",
+      "contentHash": "sha256:6b2ca30b198726c9e82bc5e1eb4ca9efda5a56f35f25941dfa40d911914c7a50"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "AGENTS.md routing block",
@@ -4201,8 +4201,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.routing-docs",
-      "version": "1.0.0",
-      "contentHash": "sha256:db512f69fc633e33e3aaacc27b2a9efd4aa4e712fe4dfb30bd2bd1b6f755c488"
+      "version": "1.0.1",
+      "contentHash": "sha256:6b2ca30b198726c9e82bc5e1eb4ca9efda5a56f35f25941dfa40d911914c7a50"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "docs/modes.md",
@@ -4224,8 +4224,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.routing-docs",
-      "version": "1.0.0",
-      "contentHash": "sha256:db512f69fc633e33e3aaacc27b2a9efd4aa4e712fe4dfb30bd2bd1b6f755c488"
+      "version": "1.0.1",
+      "contentHash": "sha256:6b2ca30b198726c9e82bc5e1eb4ca9efda5a56f35f25941dfa40d911914c7a50"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "installed agent prompts",
@@ -4247,8 +4247,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Agent",
@@ -4270,8 +4270,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "AgonBash",
@@ -4293,8 +4293,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "AgonEdit",
@@ -4316,8 +4316,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "AgonWrite",
@@ -4339,8 +4339,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:073a19d4aa6e7433a7764b60efe58febf1649e0e9f80ab338daed53234373211"
+      "version": "1.0.1",
+      "contentHash": "sha256:1c163e4ba08ec156f4b40cbc675e261d738d213e2cf117e8020441ff287a8d8f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Brainstorm",
@@ -4362,8 +4362,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.campfire",
-      "version": "1.0.0",
-      "contentHash": "sha256:71db2f4682342b6efebb1aaec140a858e6f4ff2251c29f6403256b33582719af"
+      "version": "1.0.1",
+      "contentHash": "sha256:621764799dda9bf67ea7cddf162f98c078371962e72066dd955881d0e0330b83"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Campfire",
@@ -4385,8 +4385,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Delegate",
@@ -4408,8 +4408,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "DeliverAnswer",
@@ -4431,8 +4431,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "ExitPlanMode",
@@ -4454,8 +4454,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Forge",
@@ -4477,8 +4477,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "JobCancel",
@@ -4500,8 +4500,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "JobEvents",
@@ -4523,8 +4523,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "JobList",
@@ -4546,8 +4546,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "JobResult",
@@ -4569,8 +4569,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "JobStatus",
@@ -4592,8 +4592,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "JobSubmit",
@@ -4615,8 +4615,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.pipeline-orchestration",
-      "version": "1.0.0",
-      "contentHash": "sha256:118a79cf15f11d4199b8b27d2ee9e28d3d4434135d8938323cdb9677364b766a"
+      "version": "1.0.1",
+      "contentHash": "sha256:aa589efd7f4a992293d5429484a1c9a55edb906e11a83cbb058b3b5320b4ea3e"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Pipeline",
@@ -4638,8 +4638,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.rag",
-      "version": "1.0.0",
-      "contentHash": "sha256:fc32c0375d9499c43d9fb870e4b15fe749b4d387d5de3c15506ae5d5371eb716"
+      "version": "1.0.1",
+      "contentHash": "sha256:5f64a5e7b638559155de2ad9bf591f79ca5b945c4bb2cddc8c484b3085bc7dc2"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "ProjectContext",
@@ -4661,8 +4661,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "ProposePlan",
@@ -4684,8 +4684,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.nero",
-      "version": "1.0.0",
-      "contentHash": "sha256:1a4cd3f103c53d6a8e2b00e4fa5e5a75a3b7ac92db307e2cd3c101369f7f3ba1"
+      "version": "1.0.1",
+      "contentHash": "sha256:43cdbb9a86a93a8b3909426b3309de345cc5dcd5d27b7579e9cbf452f6587d79"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "QuickNero",
@@ -4707,8 +4707,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "ReportConfidence",
@@ -4730,8 +4730,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.review",
-      "version": "1.0.0",
-      "contentHash": "sha256:00de01cff9c42be2f76e894cba2c94ada1f161192c5bdf29f5e6ddb529eb6b2f"
+      "version": "1.0.1",
+      "contentHash": "sha256:58078229ca651faf2250a11b4e572c53b75a557fd63a92c9d57e07852ca052fa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Review",
@@ -4753,8 +4753,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.rooms",
-      "version": "1.0.0",
-      "contentHash": "sha256:a9e8c37dca0eaa8af3c524f3a939f78890993bc0f3ff0419a9a940ddb88683a7"
+      "version": "1.0.1",
+      "contentHash": "sha256:53a6eceba124dc319352dfd3a7a1756354305d10d5280abd4d642589efac4eb5"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "RoomJoin",
@@ -4776,8 +4776,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.rooms",
-      "version": "1.0.0",
-      "contentHash": "sha256:a9e8c37dca0eaa8af3c524f3a939f78890993bc0f3ff0419a9a940ddb88683a7"
+      "version": "1.0.1",
+      "contentHash": "sha256:53a6eceba124dc319352dfd3a7a1756354305d10d5280abd4d642589efac4eb5"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "RoomLeave",
@@ -4799,8 +4799,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.rooms",
-      "version": "1.0.0",
-      "contentHash": "sha256:a9e8c37dca0eaa8af3c524f3a939f78890993bc0f3ff0419a9a940ddb88683a7"
+      "version": "1.0.1",
+      "contentHash": "sha256:53a6eceba124dc319352dfd3a7a1756354305d10d5280abd4d642589efac4eb5"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "RoomList",
@@ -4822,8 +4822,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.rooms",
-      "version": "1.0.0",
-      "contentHash": "sha256:a9e8c37dca0eaa8af3c524f3a939f78890993bc0f3ff0419a9a940ddb88683a7"
+      "version": "1.0.1",
+      "contentHash": "sha256:53a6eceba124dc319352dfd3a7a1756354305d10d5280abd4d642589efac4eb5"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "RoomLock",
@@ -4845,8 +4845,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.rooms",
-      "version": "1.0.0",
-      "contentHash": "sha256:a9e8c37dca0eaa8af3c524f3a939f78890993bc0f3ff0419a9a940ddb88683a7"
+      "version": "1.0.1",
+      "contentHash": "sha256:53a6eceba124dc319352dfd3a7a1756354305d10d5280abd4d642589efac4eb5"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "RoomPost",
@@ -4868,8 +4868,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.rooms",
-      "version": "1.0.0",
-      "contentHash": "sha256:a9e8c37dca0eaa8af3c524f3a939f78890993bc0f3ff0419a9a940ddb88683a7"
+      "version": "1.0.1",
+      "contentHash": "sha256:53a6eceba124dc319352dfd3a7a1756354305d10d5280abd4d642589efac4eb5"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "RoomRead",
@@ -4891,8 +4891,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.rooms",
-      "version": "1.0.0",
-      "contentHash": "sha256:a9e8c37dca0eaa8af3c524f3a939f78890993bc0f3ff0419a9a940ddb88683a7"
+      "version": "1.0.1",
+      "contentHash": "sha256:53a6eceba124dc319352dfd3a7a1756354305d10d5280abd4d642589efac4eb5"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "RoomRelease",
@@ -4914,8 +4914,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.rooms",
-      "version": "1.0.0",
-      "contentHash": "sha256:a9e8c37dca0eaa8af3c524f3a939f78890993bc0f3ff0419a9a940ddb88683a7"
+      "version": "1.0.1",
+      "contentHash": "sha256:53a6eceba124dc319352dfd3a7a1756354305d10d5280abd4d642589efac4eb5"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "RoomWho",
@@ -4937,8 +4937,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.memory",
-      "version": "1.0.0",
-      "contentHash": "sha256:b3850eb14f201efe01e1ef85c3abfc4a5cf79a80324d523a840d229daf2db354"
+      "version": "1.0.1",
+      "contentHash": "sha256:702558910053c5f71e3359a40d4482230a4ef14bd58edb561724e6439b621268"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "SaveMemory",
@@ -4960,8 +4960,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.synthesis",
-      "version": "1.0.0",
-      "contentHash": "sha256:7b261f6f8411e93d7f70e9e42cdb2204ab081dc6e2571c2928d6ce238ee34563"
+      "version": "1.0.1",
+      "contentHash": "sha256:b14efca642aa767e5849df8b4bb153ddd99300d442d2674d44d4e82fb53fa1ab"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Synthesis",
@@ -4983,8 +4983,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:42173e196620704d5c6b33f4e5fb1afcb6907f3e5b07db010bf5312dcd73fd6c"
+      "version": "1.0.1",
+      "contentHash": "sha256:222fdd5b5ceea44f7ad65a2f4edf1d3bdb613efc6a0959e9039f1bf59c390fcc"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Tribunal",
@@ -5006,8 +5006,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "agent",
@@ -5029,8 +5029,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "agent-solo",
@@ -5052,8 +5052,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "apply",
@@ -5075,8 +5075,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "approve",
@@ -5098,8 +5098,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "auto",
@@ -5121,8 +5121,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:073a19d4aa6e7433a7764b60efe58febf1649e0e9f80ab338daed53234373211"
+      "version": "1.0.1",
+      "contentHash": "sha256:1c163e4ba08ec156f4b40cbc675e261d738d213e2cf117e8020441ff287a8d8f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "brainstorm",
@@ -5144,8 +5144,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "build",
@@ -5167,8 +5167,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.campfire",
-      "version": "1.0.0",
-      "contentHash": "sha256:71db2f4682342b6efebb1aaec140a858e6f4ff2251c29f6403256b33582719af"
+      "version": "1.0.1",
+      "contentHash": "sha256:621764799dda9bf67ea7cddf162f98c078371962e72066dd955881d0e0330b83"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "campfire",
@@ -5190,8 +5190,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "cancel",
@@ -5213,8 +5213,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "cesar",
@@ -5236,8 +5236,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "cesar-hints",
@@ -5259,8 +5259,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "cesar-report",
@@ -5282,8 +5282,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "chat",
@@ -5305,8 +5305,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "chats",
@@ -5328,8 +5328,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "chats-resume",
@@ -5351,8 +5351,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "checkpoints",
@@ -5374,8 +5374,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "clear",
@@ -5397,8 +5397,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.git-actions",
-      "version": "1.0.0",
-      "contentHash": "sha256:5677334d0d613330ab9852c9544d6ae0e1e410bb946c612c05e2ce15c8fcf8c5"
+      "version": "1.0.1",
+      "contentHash": "sha256:89bfe6e85d9cae02e94078a548f6ae10aa2ba83b9b310b02221fa5ec2ff735ed"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "commit",
@@ -5420,8 +5420,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "compact",
@@ -5443,8 +5443,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "config",
@@ -5466,8 +5466,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "cp",
@@ -5489,8 +5489,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.skill-authoring",
-      "version": "1.0.0",
-      "contentHash": "sha256:96c183e1b8f0b03187e3dbe01d13a0452c2c00f95bd85c123da25b62aa02e6a8"
+      "version": "1.0.1",
+      "contentHash": "sha256:48d2f763ee0fcf12550548aaa376e94475cc7e404e091013c09fa47bb1868705"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "create-skill",
@@ -5512,8 +5512,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "discover",
@@ -5535,8 +5535,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "doctor",
@@ -5558,8 +5558,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "engines",
@@ -5581,8 +5581,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "exit",
@@ -5604,8 +5604,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "explore",
@@ -5627,8 +5627,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "extension-command",
@@ -5650,8 +5650,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "extensions",
@@ -5673,8 +5673,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.flow",
-      "version": "1.0.0",
-      "contentHash": "sha256:97c8f4972e5a72a006e55706bf448cb4b7c034051cde5dba809af863668b8e22"
+      "version": "1.0.1",
+      "contentHash": "sha256:ecc84e9d336fb3c34bb1e4b17bd6b223da5b89725667cf227c8a1b95f21540d4"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "flow",
@@ -5696,8 +5696,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.flow",
-      "version": "1.0.0",
-      "contentHash": "sha256:97c8f4972e5a72a006e55706bf448cb4b7c034051cde5dba809af863668b8e22"
+      "version": "1.0.1",
+      "contentHash": "sha256:ecc84e9d336fb3c34bb1e4b17bd6b223da5b89725667cf227c8a1b95f21540d4"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "flows",
@@ -5719,8 +5719,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "focus",
@@ -5742,8 +5742,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "forge",
@@ -5765,8 +5765,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "harness-replay",
@@ -5788,8 +5788,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "help",
@@ -5811,8 +5811,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.history",
-      "version": "1.0.0",
-      "contentHash": "sha256:38553f60b55f32cc3281354219e0c30d19d18d5c5c6e2aa4cc9ff9c516eea46d"
+      "version": "1.0.1",
+      "contentHash": "sha256:37167131344ffa49f591990eab7dcc38e541f680b4ee0a0fb9c14f607c7a454f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "history",
@@ -5834,8 +5834,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "img",
@@ -5857,8 +5857,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "init",
@@ -5880,8 +5880,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "jobs",
@@ -5903,8 +5903,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.ratings",
-      "version": "1.0.0",
-      "contentHash": "sha256:75ea0fb79c652908ea9fd79bfea196b78ee1bc515287ae2e9e3b091ce618221a"
+      "version": "1.0.1",
+      "contentHash": "sha256:97baad8cb365b652ad8dd38b16831ab394b9066181d04edb8cca2244e20b3fad"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "leaderboard",
@@ -5926,8 +5926,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "mcp",
@@ -5949,8 +5949,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "models",
@@ -5972,8 +5972,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.nero",
-      "version": "1.0.0",
-      "contentHash": "sha256:1a4cd3f103c53d6a8e2b00e4fa5e5a75a3b7ac92db307e2cd3c101369f7f3ba1"
+      "version": "1.0.1",
+      "contentHash": "sha256:43cdbb9a86a93a8b3909426b3309de345cc5dcd5d27b7579e9cbf452f6587d79"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "nero",
@@ -5995,8 +5995,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "nogate",
@@ -6018,8 +6018,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "permissions",
@@ -6041,8 +6041,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.pipeline-delivery",
-      "version": "1.0.0",
-      "contentHash": "sha256:e1eca7a0bd275e8e2d2c352466ad208081486176105056cd06001f062b784f20"
+      "version": "1.0.1",
+      "contentHash": "sha256:4164e173dd2f052935905a762aac7dd9c631e3b6a2c34f6ae338a6d29db00724"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "pipeline",
@@ -6064,8 +6064,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "plan",
@@ -6087,8 +6087,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "plans",
@@ -6110,8 +6110,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "provider",
@@ -6133,8 +6133,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "raw",
@@ -6156,8 +6156,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "retry",
@@ -6179,8 +6179,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.review",
-      "version": "1.0.0",
-      "contentHash": "sha256:00de01cff9c42be2f76e894cba2c94ada1f161192c5bdf29f5e6ddb529eb6b2f"
+      "version": "1.0.1",
+      "contentHash": "sha256:58078229ca651faf2250a11b4e572c53b75a557fd63a92c9d57e07852ca052fa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "review",
@@ -6202,8 +6202,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "run",
@@ -6225,8 +6225,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "slash-list",
@@ -6248,8 +6248,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "speculate",
@@ -6271,8 +6271,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:073a19d4aa6e7433a7764b60efe58febf1649e0e9f80ab338daed53234373211"
+      "version": "1.0.1",
+      "contentHash": "sha256:1c163e4ba08ec156f4b40cbc675e261d738d213e2cf117e8020441ff287a8d8f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "suggest-brainstorm",
@@ -6294,8 +6294,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "suggest-forge",
@@ -6317,8 +6317,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:42173e196620704d5c6b33f4e5fb1afcb6907f3e5b07db010bf5312dcd73fd6c"
+      "version": "1.0.1",
+      "contentHash": "sha256:222fdd5b5ceea44f7ad65a2f4edf1d3bdb613efc6a0959e9039f1bf59c390fcc"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "suggest-tribunal",
@@ -6340,8 +6340,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "team-agent",
@@ -6363,8 +6363,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:3ecdf24fe2d12db500745565b8db255d6cd45f0275b1314766f1387e40caa8f4"
+      "version": "1.0.1",
+      "contentHash": "sha256:4cadc90d1a6a175b8ee4d3d674aa85ba592e203a159e214606dbf4423704361c"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "team-brainstorm",
@@ -6386,8 +6386,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:735867c0a8106ad3c8b6b94d65f8f7805e0d869fd7f612d82225a3c415542f0e"
+      "version": "1.0.1",
+      "contentHash": "sha256:2d23262f918dd541d90c3de513604178c1d44dd06492418ca1d06739f8d30d68"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "team-forge",
@@ -6409,8 +6409,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:2dfacdae6f1a9cdd61d9a6f8af3f4e76f69716d444b5ade0e33acd4e8d36e18f"
+      "version": "1.0.1",
+      "contentHash": "sha256:4cfd99bb5fd853bcc2446a0f094abb1204b9568e1b69e6a6cfb25d546d7b9785"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "team-tribunal",
@@ -6432,8 +6432,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "tokens",
@@ -6455,8 +6455,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:42173e196620704d5c6b33f4e5fb1afcb6907f3e5b07db010bf5312dcd73fd6c"
+      "version": "1.0.1",
+      "contentHash": "sha256:222fdd5b5ceea44f7ad65a2f4edf1d3bdb613efc6a0959e9039f1bf59c390fcc"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "tribunal",
@@ -6478,8 +6478,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.git-actions",
-      "version": "1.0.0",
-      "contentHash": "sha256:5677334d0d613330ab9852c9544d6ae0e1e410bb946c612c05e2ce15c8fcf8c5"
+      "version": "1.0.1",
+      "contentHash": "sha256:89bfe6e85d9cae02e94078a548f6ae10aa2ba83b9b310b02221fa5ec2ff735ed"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "undo",
@@ -6501,8 +6501,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "unknown",
@@ -6524,8 +6524,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "use",
@@ -6547,8 +6547,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.worktrees",
-      "version": "1.0.0",
-      "contentHash": "sha256:6e6608e1c820fe579c83664c8a2a2cba20e3eded2fb88b6d6c33e3477903bd32"
+      "version": "1.0.1",
+      "contentHash": "sha256:4f54a38e314d81662922f9eea3bf70724c5af1fe36870272657e86af77d66849"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "workspace",
@@ -6570,8 +6570,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task>                   — autonomous agent loop (solo/shadow/team auto-routed)",
@@ -6593,8 +6593,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task>                   — force solo agent mode, no shadow worker",
@@ -6616,8 +6616,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[path] [--force]       — apply winning forge patch",
@@ -6639,8 +6639,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — approve current plan",
@@ -6664,8 +6664,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[on|off|toggle|status] or <task> — autonomous mode control",
@@ -6687,8 +6687,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:073a19d4aa6e7433a7764b60efe58febf1649e0e9f80ab338daed53234373211"
+      "version": "1.0.1",
+      "contentHash": "sha256:1c163e4ba08ec156f4b40cbc675e261d738d213e2cf117e8020441ff287a8d8f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<question>              — confidence-bidding answers",
@@ -6710,8 +6710,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "<question>               — ask something while engines work",
@@ -6733,8 +6733,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task>                   — agent builds in cwd (reads/edits/tests)",
@@ -6756,8 +6756,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.campfire",
-      "version": "1.0.0",
-      "contentHash": "sha256:71db2f4682342b6efebb1aaec140a858e6f4ff2251c29f6403256b33582719af"
+      "version": "1.0.1",
+      "contentHash": "sha256:621764799dda9bf67ea7cddf162f98c078371962e72066dd955881d0e0330b83"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<topic>                  — think together, no competition",
@@ -6779,8 +6779,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — cancel current plan",
@@ -6802,8 +6802,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "<engine>                — set Cesar brain engine",
@@ -6825,8 +6825,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "[id|resume <id>]        — chat history or resume session",
@@ -6850,8 +6850,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — reset session (saves chat, clears brain)",
@@ -6873,8 +6873,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.git-actions",
-      "version": "1.0.0",
-      "contentHash": "sha256:5677334d0d613330ab9852c9544d6ae0e1e410bb946c612c05e2ce15c8fcf8c5"
+      "version": "1.0.1",
+      "contentHash": "sha256:89bfe6e85d9cae02e94078a548f6ae10aa2ba83b9b310b02221fa5ec2ff735ed"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[message]                — stage & commit with auto-generated message",
@@ -6896,8 +6896,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — shrink Cesar context without clearing transcript",
@@ -6919,8 +6919,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "[list|get|set]          — settings",
@@ -6942,8 +6942,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "[N]                     — copy code block N to clipboard",
@@ -6965,8 +6965,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.skill-authoring",
-      "version": "1.0.0",
-      "contentHash": "sha256:96c183e1b8f0b03187e3dbe01d13a0452c2c00f95bd85c123da25b62aa02e6a8"
+      "version": "1.0.1",
+      "contentHash": "sha256:48d2f763ee0fcf12550548aaa376e94475cc7e404e091013c09fa47bb1868705"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<name>                  — scaffold a new skill (.agon/skills/)",
@@ -6988,8 +6988,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "[engines|harness]        — diagnose engines, worktree, or Cesar harness",
@@ -7011,8 +7011,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — select active engines",
@@ -7034,8 +7034,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — quit",
@@ -7057,8 +7057,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — toggle exploration mode (read-only)",
@@ -7080,8 +7080,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.flow",
-      "version": "1.0.0",
-      "contentHash": "sha256:97c8f4972e5a72a006e55706bf448cb4b7c034051cde5dba809af863668b8e22"
+      "version": "1.0.1",
+      "contentHash": "sha256:ecc84e9d336fb3c34bb1e4b17bd6b223da5b89725667cf227c8a1b95f21540d4"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — log this session",
@@ -7103,8 +7103,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.flow",
-      "version": "1.0.0",
-      "contentHash": "sha256:97c8f4972e5a72a006e55706bf448cb4b7c034051cde5dba809af863668b8e22"
+      "version": "1.0.1",
+      "contentHash": "sha256:ecc84e9d336fb3c34bb1e4b17bd6b223da5b89725667cf227c8a1b95f21540d4"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — flow analytics dashboard",
@@ -7126,8 +7126,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<id>                    — switch to background job output",
@@ -7149,8 +7149,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task> test with <cmd> [--hardened] — competitive code generation",
@@ -7174,8 +7174,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — show this help",
@@ -7197,8 +7197,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.history",
-      "version": "1.0.0",
-      "contentHash": "sha256:38553f60b55f32cc3281354219e0c30d19d18d5c5c6e2aa4cc9ff9c516eea46d"
+      "version": "1.0.1",
+      "contentHash": "sha256:37167131344ffa49f591990eab7dcc38e541f680b4ee0a0fb9c14f607c7a454f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[id]                    — past forge runs",
@@ -7220,8 +7220,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "<path>                   — attach image to next prompt",
@@ -7243,8 +7243,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — list running/completed jobs",
@@ -7266,8 +7266,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.ratings",
-      "version": "1.0.0",
-      "contentHash": "sha256:75ea0fb79c652908ea9fd79bfea196b78ee1bc515287ae2e9e3b091ce618221a"
+      "version": "1.0.1",
+      "contentHash": "sha256:97baad8cb365b652ad8dd38b16831ab394b9066181d04edb8cca2244e20b3fad"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — Glicko rankings",
@@ -7289,8 +7289,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "connect <name|url> | disconnect | list — manage session MCP servers",
@@ -7312,8 +7312,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — browse & add provider models + CLI models",
@@ -7335,8 +7335,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.nero",
-      "version": "1.0.0",
-      "contentHash": "sha256:1a4cd3f103c53d6a8e2b00e4fa5e5a75a3b7ac92db307e2cd3c101369f7f3ba1"
+      "version": "1.0.1",
+      "contentHash": "sha256:43cdbb9a86a93a8b3909426b3309de345cc5dcd5d27b7579e9cbf452f6587d79"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — toggle Nero mode (adversarial)",
@@ -7358,8 +7358,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.pipeline-delivery",
-      "version": "1.0.0",
-      "contentHash": "sha256:e1eca7a0bd275e8e2d2c352466ad208081486176105056cd06001f062b784f20"
+      "version": "1.0.1",
+      "contentHash": "sha256:4164e173dd2f052935905a762aac7dd9c631e3b6a2c34f6ae338a6d29db00724"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task> [test with <cmd>]  — build→review→fix loop",
@@ -7381,8 +7381,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task> or no args    — plan mode or show plan",
@@ -7404,8 +7404,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — list recent plans",
@@ -7427,8 +7427,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.provenance",
-      "version": "1.0.0",
-      "contentHash": "sha256:55a397353c6bc5eb73f699d86d5006535d96c7eabdb7946c26eac3f36c06599d"
+      "version": "1.0.1",
+      "contentHash": "sha256:f058bf7a5c9cf9a37d3969df4f52374748eedd748d26a8ef2ffc20fe2aa183ef"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[id] [-f md|json|both] [-o file] — AI-contribution / transparency report",
@@ -7450,8 +7450,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "add|remove|list          — manage API providers",
@@ -7473,8 +7473,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — retry failed plan step",
@@ -7498,8 +7498,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.review",
-      "version": "1.0.0",
-      "contentHash": "sha256:00de01cff9c42be2f76e894cba2c94ada1f161192c5bdf29f5e6ddb529eb6b2f"
+      "version": "1.0.1",
+      "contentHash": "sha256:58078229ca651faf2250a11b4e572c53b75a557fd63a92c9d57e07852ca052fa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[with <engine>] [<target>] — code review (uncommitted|branch:NAME|commit:SHA)",
@@ -7521,8 +7521,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "<cmd>                    — run shell command inline",
@@ -7544,8 +7544,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task>                   — parallel speculative agents in worktrees",
@@ -7567,8 +7567,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task>                   — autonomous team agent loop",
@@ -7590,8 +7590,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:3ecdf24fe2d12db500745565b8db255d6cd45f0275b1314766f1387e40caa8f4"
+      "version": "1.0.1",
+      "contentHash": "sha256:4cadc90d1a6a175b8ee4d3d674aa85ba592e203a159e214606dbf4423704361c"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[2v2|3v3] <question>            — team ideation",
@@ -7613,8 +7613,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:735867c0a8106ad3c8b6b94d65f8f7805e0d869fd7f612d82225a3c415542f0e"
+      "version": "1.0.1",
+      "contentHash": "sha256:2d23262f918dd541d90c3de513604178c1d44dd06492418ca1d06739f8d30d68"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[2v2|3v3] <task> test with <cmd> — team code competition",
@@ -7636,8 +7636,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:2dfacdae6f1a9cdd61d9a6f8af3f4e76f69716d444b5ade0e33acd4e8d36e18f"
+      "version": "1.0.1",
+      "contentHash": "sha256:4cfd99bb5fd853bcc2446a0f094abb1204b9568e1b69e6a6cfb25d546d7b9785"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[2v2|3v3] [mode] <question>    — team debate",
@@ -7659,8 +7659,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — show token usage & costs",
@@ -7682,8 +7682,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:42173e196620704d5c6b33f4e5fb1afcb6907f3e5b07db010bf5312dcd73fd6c"
+      "version": "1.0.1",
+      "contentHash": "sha256:222fdd5b5ceea44f7ad65a2f4edf1d3bdb613efc6a0959e9039f1bf59c390fcc"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[mode] <question>        — debate (adversarial|socratic|red-team|steelman|synthesis|postmortem)",
@@ -7705,8 +7705,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.git-actions",
-      "version": "1.0.0",
-      "contentHash": "sha256:5677334d0d613330ab9852c9544d6ae0e1e410bb946c612c05e2ce15c8fcf8c5"
+      "version": "1.0.1",
+      "contentHash": "sha256:89bfe6e85d9cae02e94078a548f6ae10aa2ba83b9b310b02221fa5ec2ff735ed"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — revert last applied forge patch",
@@ -7728,8 +7728,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "[version] [--check]     — self-update from npm (also runs from the in-app banner)",
@@ -7753,8 +7753,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.worktrees",
-      "version": "1.0.0",
-      "contentHash": "sha256:6e6608e1c820fe579c83664c8a2a2cba20e3eded2fb88b6d6c33e3477903bd32"
+      "version": "1.0.1",
+      "contentHash": "sha256:4f54a38e314d81662922f9eea3bf70724c5af1fe36870272657e86af77d66849"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "add|remove|list|switch   — manage project repos",
@@ -7778,8 +7778,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.worktrees",
-      "version": "1.0.0",
-      "contentHash": "sha256:6e6608e1c820fe579c83664c8a2a2cba20e3eded2fb88b6d6c33e3477903bd32"
+      "version": "1.0.1",
+      "contentHash": "sha256:4f54a38e314d81662922f9eea3bf70724c5af1fe36870272657e86af77d66849"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "new|list|rm|prune|rehydrate <branch> — isolated per-session git worktrees",
@@ -7801,8 +7801,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.break",
-      "version": "1.0.0",
-      "contentHash": "sha256:729a3a96a3decc07a1d130d467948786e9833bdd332d6b58db4ee5b215ce7d64"
+      "version": "1.0.1",
+      "contentHash": "sha256:25a1c80ca7a956a3110842cb108f99e9ac38def9d7a1034f350a88e8f65e6a7a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "Find bugs in changed TypeScript, JavaScript, Python, Go, Rust or C# code: engines propose rules, a locked sandbox runs them, and every failure is shrunk, repeated and judged",
@@ -7824,8 +7824,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "cancelChoice",
@@ -7847,8 +7847,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "cancelOrExit",
@@ -7870,8 +7870,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "cancelQuestion",
@@ -7893,8 +7893,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "clearInput",
@@ -7916,8 +7916,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.engine-runtime",
-      "version": "1.0.0",
-      "contentHash": "sha256:425b2becc9c51393fa6390f4c7d19d816e59e3a6c4c4487bd08f5e5b348cb652"
+      "version": "1.0.1",
+      "contentHash": "sha256:47311ed47e3d06e182cb1463bc9a640dd4426e9532d14397d80bc90234f7fccf"
     },
     "ownerClass": "hidden-shared-support-package",
     "description": "closeEnginePicker",
@@ -7939,8 +7939,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "closeSlash",
@@ -7962,8 +7962,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "cyclePermissionMode",
@@ -7985,8 +7985,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "enterOther",
@@ -8008,8 +8008,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "executionRailClose",
@@ -8031,8 +8031,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "exit",
@@ -8054,8 +8054,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "exitOther",
@@ -8077,8 +8077,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "fileRailClose",
@@ -8100,8 +8100,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "fileRailSelectNext",
@@ -8123,8 +8123,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "fileRailSelectPrev",
@@ -8146,8 +8146,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "fileRailToggleExpand",
@@ -8169,8 +8169,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "ghostComplete",
@@ -8192,8 +8192,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.persistence",
-      "version": "1.0.0",
-      "contentHash": "sha256:37a1829899ea47126c1301cdfcbb0955695847bc50dab7142c448a6947089156"
+      "version": "1.0.1",
+      "contentHash": "sha256:7fcaff7cef6a1fe0846858763cd54b7357d2dc9a0b405c79e18bf09035b3f3a3"
     },
     "ownerClass": "hidden-shared-support-package",
     "description": "historySet",
@@ -8215,8 +8215,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "insertNewline",
@@ -8238,8 +8238,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "interrupt",
@@ -8261,8 +8261,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "interruptSubmit",
@@ -8284,8 +8284,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "moveChoice",
@@ -8307,8 +8307,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "movePauseCursor",
@@ -8330,8 +8330,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "movePlanApproval",
@@ -8353,8 +8353,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "none",
@@ -8376,8 +8376,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "openResults",
@@ -8399,8 +8399,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "openToolDetail",
@@ -8422,8 +8422,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "planControl",
@@ -8445,8 +8445,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "popSteering",
@@ -8468,8 +8468,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "resolveChoice",
@@ -8491,8 +8491,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "retryFailedTool",
@@ -8514,8 +8514,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "selectPauseAction",
@@ -8537,8 +8537,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "submit",
@@ -8560,8 +8560,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "swallow",
@@ -8583,8 +8583,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "toggleAutoQueued",
@@ -8606,8 +8606,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "toggleExecutionRail",
@@ -8629,8 +8629,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "toggleFileRail",
@@ -8652,8 +8652,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "toggleLiveToolTail",
@@ -8675,8 +8675,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "togglePauseMenu",
@@ -8698,8 +8698,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "togglePlanQueued",
@@ -8721,8 +8721,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "toggleToolExpand",
@@ -8744,8 +8744,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "unqueueAuto",
@@ -8767,8 +8767,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "unqueuePlan",
@@ -8790,8 +8790,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "updateBanner",
@@ -8813,8 +8813,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task>                   — autonomous agent loop (solo or shadow, auto-routed)",
@@ -8836,8 +8836,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task>                   — force solo agent mode, no shadow worker",
@@ -8859,8 +8859,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[path] [--force]       — apply winning forge patch",
@@ -8882,8 +8882,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — approve current plan",
@@ -8905,8 +8905,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[on|off|toggle|status] or <task> — autonomous mode control",
@@ -8928,8 +8928,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:073a19d4aa6e7433a7764b60efe58febf1649e0e9f80ab338daed53234373211"
+      "version": "1.0.1",
+      "contentHash": "sha256:1c163e4ba08ec156f4b40cbc675e261d738d213e2cf117e8020441ff287a8d8f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<question>              — confidence-bidding answers",
@@ -8951,8 +8951,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "<question>               — ask something while engines work (side-channel)",
@@ -8974,8 +8974,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task>                   — agent builds in cwd (reads/edits/tests)",
@@ -8999,8 +8999,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.campfire",
-      "version": "1.0.0",
-      "contentHash": "sha256:71db2f4682342b6efebb1aaec140a858e6f4ff2251c29f6403256b33582719af"
+      "version": "1.0.1",
+      "contentHash": "sha256:621764799dda9bf67ea7cddf162f98c078371962e72066dd955881d0e0330b83"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<topic>                  — think together, no competition",
@@ -9024,8 +9024,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — cancel current plan",
@@ -9047,8 +9047,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "<engine>                — set Cesar brain engine (e.g. /cesar codex)",
@@ -9072,8 +9072,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "<task>                 — inspect Cesar routing hints for a prompt",
@@ -9097,8 +9097,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                      — Cesar routing calibration report",
@@ -9120,8 +9120,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "[id|resume <id>]        — chat history or resume session",
@@ -9143,8 +9143,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                 — list recent file checkpoints",
@@ -9166,8 +9166,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.browser",
-      "version": "1.0.0",
-      "contentHash": "sha256:1e041f9dc6b3299687483180fd2aa256e8a43cc2f04930b0b3f75eef2141ac25"
+      "version": "1.0.1",
+      "contentHash": "sha256:e3c0f1fa68351fb4a1b743a2e88476806ead85fbe1b12e1f140ea0ffd948352d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task>                   — drive your browser (read/navigate/screenshot/click), result feeds Cesar",
@@ -9189,8 +9189,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — alias for /clear",
@@ -9212,8 +9212,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — reset session (saves chat, clears brain)",
@@ -9235,8 +9235,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.git-actions",
-      "version": "1.0.0",
-      "contentHash": "sha256:5677334d0d613330ab9852c9544d6ae0e1e410bb946c612c05e2ce15c8fcf8c5"
+      "version": "1.0.1",
+      "contentHash": "sha256:89bfe6e85d9cae02e94078a548f6ae10aa2ba83b9b310b02221fa5ec2ff735ed"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[message]                — stage & commit with auto-generated message",
@@ -9258,8 +9258,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — shrink Cesar context without clearing transcript",
@@ -9281,8 +9281,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "[list|get|set]          — settings",
@@ -9304,8 +9304,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.conquer",
-      "version": "1.0.0",
-      "contentHash": "sha256:85b6651d966550ace2eaf2b3d5b98444e8ac57161ec305f5d3e55cca00c01f5f"
+      "version": "1.0.1",
+      "contentHash": "sha256:57eb826d1bc1dca2ce986e093effd70ce42178d569271fa16372f7e03728dfd4"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task> --gate \"<cmd>\" [--builder X] [-e a,b] [--max-turns N] [--gate-timeout s] [--max-hours h] [--timeout s] — supervised-autonomous build: Cesar drives a builder CLI, convenes nero/tribunal/council on forks, stops at a human merge gate (background job)",
@@ -9327,8 +9327,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.council",
-      "version": "1.0.0",
-      "contentHash": "sha256:3db76282f96780b2e5b04a1edc8a9c74bdf2367b040665470f44c3836d86eb81"
+      "version": "1.0.1",
+      "contentHash": "sha256:771bdd6750c5d0130239b43ab01d8ba6b60abf75708682dc01342b7799a354e9"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<decision>               — roundtable: every engine a role, top-rated chairs",
@@ -9352,8 +9352,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "[N|last]                — copy code block N, or last response, to clipboard",
@@ -9375,8 +9375,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.skill-authoring",
-      "version": "1.0.0",
-      "contentHash": "sha256:96c183e1b8f0b03187e3dbe01d13a0452c2c00f95bd85c123da25b62aa02e6a8"
+      "version": "1.0.1",
+      "contentHash": "sha256:48d2f763ee0fcf12550548aaa376e94475cc7e404e091013c09fa47bb1868705"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<name>                  — scaffold a new skill (.agon/skills/)",
@@ -9398,8 +9398,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "[engines|harness]        — diagnose engines, worktree, or Cesar harness",
@@ -9421,8 +9421,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — select active engines",
@@ -9446,8 +9446,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — quit",
@@ -9472,8 +9472,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — toggle exploration mode (read-only)",
@@ -9495,8 +9495,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — list installed extensions",
@@ -9518,8 +9518,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.flow",
-      "version": "1.0.0",
-      "contentHash": "sha256:97c8f4972e5a72a006e55706bf448cb4b7c034051cde5dba809af863668b8e22"
+      "version": "1.0.1",
+      "contentHash": "sha256:ecc84e9d336fb3c34bb1e4b17bd6b223da5b89725667cf227c8a1b95f21540d4"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — log this session",
@@ -9541,8 +9541,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.flow",
-      "version": "1.0.0",
-      "contentHash": "sha256:97c8f4972e5a72a006e55706bf448cb4b7c034051cde5dba809af863668b8e22"
+      "version": "1.0.1",
+      "contentHash": "sha256:ecc84e9d336fb3c34bb1e4b17bd6b223da5b89725667cf227c8a1b95f21540d4"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — flow analytics dashboard",
@@ -9564,8 +9564,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<id>                    — switch to background job output",
@@ -9587,8 +9587,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:8450b8e9be2d92907ee1cd997a22821d69f4c8a40863fbf8f4813256d9b53cc8"
+      "version": "1.0.1",
+      "contentHash": "sha256:4058f37769bc11166b2913e758776523bda2807491e9e1eba510a598d13cee8a"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task> test with <cmd> [--hardened] — competitive code generation",
@@ -9610,8 +9610,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.goal",
-      "version": "1.0.0",
-      "contentHash": "sha256:2fee89267297c7b22bd38367947c9f6297645ab3040255a53529243d4d55e402"
+      "version": "1.0.1",
+      "contentHash": "sha256:f76f373d0023b04bf752b732202c1b67c1f13e1345f5c88125133ebbd6f99717"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<intent> --queue <dir> --gate \"<cmd>\" [--push] — autonomous queue: build→review(all)→judge→fix→commit→push per task (background job)",
@@ -9636,8 +9636,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "[turnId]              — replay Cesar tool timeline + approval ledger",
@@ -9659,8 +9659,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — show this help",
@@ -9682,8 +9682,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.history",
-      "version": "1.0.0",
-      "contentHash": "sha256:38553f60b55f32cc3281354219e0c30d19d18d5c5c6e2aa4cc9ff9c516eea46d"
+      "version": "1.0.1",
+      "contentHash": "sha256:37167131344ffa49f591990eab7dcc38e541f680b4ee0a0fb9c14f607c7a454f"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[id]                    — past forge runs",
@@ -9707,8 +9707,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "<path>                   — attach image to next prompt",
@@ -9730,8 +9730,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — create AGENTS.md config wizard",
@@ -9753,8 +9753,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.jobs",
-      "version": "1.0.0",
-      "contentHash": "sha256:21348585d696dcf541f52a2ee1c237815174f3c56b1f2e5384f3865edf8f1d9b"
+      "version": "1.0.1",
+      "contentHash": "sha256:9c1ed827feeac09cf9d467a2b548fb30e8f1c21c3f1c917d984fe7cc58d847aa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — list running/completed jobs",
@@ -9778,8 +9778,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.ratings",
-      "version": "1.0.0",
-      "contentHash": "sha256:75ea0fb79c652908ea9fd79bfea196b78ee1bc515287ae2e9e3b091ce618221a"
+      "version": "1.0.1",
+      "contentHash": "sha256:97baad8cb365b652ad8dd38b16831ab394b9066181d04edb8cca2244e20b3fad"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — Glicko rankings",
@@ -9801,8 +9801,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "connect <name|url> | disconnect <name> | list — manage session MCP servers",
@@ -9824,8 +9824,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "[ask|auto-edit|auto|status]  — permission mode (Shift+Tab cycles)",
@@ -9849,8 +9849,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — browse & add provider models + CLI models",
@@ -9872,8 +9872,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.mutate",
-      "version": "1.0.0",
-      "contentHash": "sha256:ecadd4dd5a2b883b420c7be2985778e659ed2e496ec8c32a5f3e91665fb29f9a"
+      "version": "1.0.1",
+      "contentHash": "sha256:4b74c1203447b7ddf83763be2af4d398b0403654a003b054c820e0d70301a574"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[path] [--diff <base>] [--test \"<cmd>\"] [--semantic] [--lens security|privacy|perf|ratelimit|concurrency|<text>] — mutation testing: which of your tests are fake?",
@@ -9895,8 +9895,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.naturalize",
-      "version": "1.0.0",
-      "contentHash": "sha256:f75f46384adff10fbbbe22aeec5558b09e44580812317e47d72031cf8c84e026"
+      "version": "1.0.1",
+      "contentHash": "sha256:dfb192a6c8514ee2bfdd70de8197d838eacbc22e3c9d7deeb0ca21f7cb326659"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<file> [--author X] [--engine Y] [--min-change N] — sanitize → non-author rewrite → re-scan",
@@ -9921,8 +9921,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.nero",
-      "version": "1.0.0",
-      "contentHash": "sha256:1a4cd3f103c53d6a8e2b00e4fa5e5a75a3b7ac92db307e2cd3c101369f7f3ba1"
+      "version": "1.0.1",
+      "contentHash": "sha256:43cdbb9a86a93a8b3909426b3309de345cc5dcd5d27b7579e9cbf452f6587d79"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[<decision>]             — toggle Nero mode, or challenge a decision (top-rated critic)",
@@ -9946,8 +9946,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — toggle the verify-before-done gate nudge for this session",
@@ -9971,8 +9971,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "[add allow|deny <rule>|remove <rule>] — list/edit permission rules",
@@ -9996,8 +9996,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.pipeline-delivery",
-      "version": "1.0.0",
-      "contentHash": "sha256:e1eca7a0bd275e8e2d2c352466ad208081486176105056cd06001f062b784f20"
+      "version": "1.0.1",
+      "contentHash": "sha256:4164e173dd2f052935905a762aac7dd9c631e3b6a2c34f6ae338a6d29db00724"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task> [test with <cmd>]  — build→review→fix loop",
@@ -10019,8 +10019,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task> or no args    — plan mode or show plan",
@@ -10042,8 +10042,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — list recent plans",
@@ -10065,8 +10065,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "add|remove|list|key      — providers & keys (key set/clear/list)",
@@ -10088,8 +10088,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                          — reprint last folded engine output (unfolded)",
@@ -10111,8 +10111,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.research",
-      "version": "1.0.0",
-      "contentHash": "sha256:12d017ed5a2e085e95ee35327cb58670cbd8b6d5234b6f8417731b889dd8dd10"
+      "version": "1.0.1",
+      "contentHash": "sha256:b9dbd638f27e889686f9be25cabd54a5494a320319aabc0254f6671903150192"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<question> [--count N] [--engine X] — keyless web-grounded cited research (npm/GitHub/MDN/IETF/SO/Wikipedia)",
@@ -10136,8 +10136,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.plan",
-      "version": "1.0.0",
-      "contentHash": "sha256:a16f7c951d97e9869767f7c730e4b9bcd18b19ed69a623e826b8e30f87dac875"
+      "version": "1.0.1",
+      "contentHash": "sha256:41dd2a9e7819a34adc7c032fc18d581e2c02f268d6581815a6d4e50a61c83e06"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — retry failed plan step",
@@ -10159,8 +10159,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.review",
-      "version": "1.0.0",
-      "contentHash": "sha256:00de01cff9c42be2f76e894cba2c94ada1f161192c5bdf29f5e6ddb529eb6b2f"
+      "version": "1.0.1",
+      "contentHash": "sha256:58078229ca651faf2250a11b4e572c53b75a557fd63a92c9d57e07852ca052fa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[with <engine>] [<target>] — code review (uncommitted|branch:NAME|commit:SHA)",
@@ -10182,8 +10182,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.review",
-      "version": "1.0.0",
-      "contentHash": "sha256:00de01cff9c42be2f76e894cba2c94ada1f161192c5bdf29f5e6ddb529eb6b2f"
+      "version": "1.0.1",
+      "contentHash": "sha256:58078229ca651faf2250a11b4e572c53b75a557fd63a92c9d57e07852ca052fa"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[security|correctness|dryness|performance] [<target>] — multi-role review: each engine a focused lens + overall backstop",
@@ -10208,8 +10208,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "<cmd>                    — run shell command inline",
@@ -10231,8 +10231,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.sanitize",
-      "version": "1.0.0",
-      "contentHash": "sha256:b62c976ab88e5566ba88b87cf627be905d18e8ad8ec066ce96cf15dbbf7c74d4"
+      "version": "1.0.1",
+      "contentHash": "sha256:39c8324d8cb7a699010e6c932c2c66aee2f8e8262149b66a8ebc43d41c78c305"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<file> [--detect] [--metadata] [--strip] [--out f] — invisible-watermark forensics, deterministic",
@@ -10254,8 +10254,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.agent",
-      "version": "1.0.0",
-      "contentHash": "sha256:89b94b1566931e31697b30cdddab63a31eb6564fe83b3339bad60550988d960e"
+      "version": "1.0.1",
+      "contentHash": "sha256:03dd7c541b5c4257d8aaa73906cc611fbc03534a47624df7b9798d08ef03f65d"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task>                   — parallel speculation: N engines race in worktrees, winner applied",
@@ -10277,8 +10277,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — live engine telemetry snapshot",
@@ -10302,8 +10302,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.synthesis",
-      "version": "1.0.0",
-      "contentHash": "sha256:7b261f6f8411e93d7f70e9e42cdb2204ab081dc6e2571c2928d6ce238ee34563"
+      "version": "1.0.1",
+      "contentHash": "sha256:b14efca642aa767e5849df8b4bb153ddd99300d442d2674d44d4e82fb53fa1ab"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<task> [--swaps 2]       — engines draft, swap, improve; judge picks winner",
@@ -10325,8 +10325,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-brainstorm",
-      "version": "1.0.0",
-      "contentHash": "sha256:3ecdf24fe2d12db500745565b8db255d6cd45f0275b1314766f1387e40caa8f4"
+      "version": "1.0.1",
+      "contentHash": "sha256:4cadc90d1a6a175b8ee4d3d674aa85ba592e203a159e214606dbf4423704361c"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[2v2|3v3] <question>            — team ideation",
@@ -10348,8 +10348,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-forge",
-      "version": "1.0.0",
-      "contentHash": "sha256:735867c0a8106ad3c8b6b94d65f8f7805e0d869fd7f612d82225a3c415542f0e"
+      "version": "1.0.1",
+      "contentHash": "sha256:2d23262f918dd541d90c3de513604178c1d44dd06492418ca1d06739f8d30d68"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[2v2|3v3] <task> test with <cmd> — team code competition",
@@ -10371,8 +10371,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.team-tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:2dfacdae6f1a9cdd61d9a6f8af3f4e76f69716d444b5ade0e33acd4e8d36e18f"
+      "version": "1.0.1",
+      "contentHash": "sha256:4cfd99bb5fd853bcc2446a0f094abb1204b9568e1b69e6a6cfb25d546d7b9785"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[2v2|3v3] [mode] <question>    — team debate",
@@ -10394,8 +10394,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.think",
-      "version": "1.0.0",
-      "contentHash": "sha256:2f252136820a213b9e394cac8f48239276f4f398c17c0a34b9b20ba2538ddd2c"
+      "version": "1.0.1",
+      "contentHash": "sha256:2f1c358020a719bd6e5fa096972c07dd7543a9b05bf7d859843380d3717e9b9b"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "<problem> [--strategy reflexion] [--steps 8] — sequential thinking, one engine",
@@ -10420,8 +10420,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     ],
     "owner": {
       "id": "agon.kernel",
-      "version": "1.0.0",
-      "contentHash": "sha256:9ef5079924964a2754bb6466a8b27374bb3f1e15a810e87c0fd651f0d3e95bc6"
+      "version": "1.0.1",
+      "contentHash": "sha256:435eb78986b7c91e86396be444cb0ccdf28c673477a956d564fbfa182681b2b1"
     },
     "ownerClass": "minimal-kernel-machinery",
     "description": "                        — show token usage & costs",
@@ -10443,8 +10443,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.tribunal",
-      "version": "1.0.0",
-      "contentHash": "sha256:42173e196620704d5c6b33f4e5fb1afcb6907f3e5b07db010bf5312dcd73fd6c"
+      "version": "1.0.1",
+      "contentHash": "sha256:222fdd5b5ceea44f7ad65a2f4edf1d3bdb613efc6a0959e9039f1bf59c390fcc"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "[mode] <question>        — debate (adversarial|socratic|red-team|steelman|synthesis|postmortem)",
@@ -10466,8 +10466,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.git-actions",
-      "version": "1.0.0",
-      "contentHash": "sha256:5677334d0d613330ab9852c9544d6ae0e1e410bb946c612c05e2ce15c8fcf8c5"
+      "version": "1.0.1",
+      "contentHash": "sha256:89bfe6e85d9cae02e94078a548f6ae10aa2ba83b9b310b02221fa5ec2ff735ed"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                        — revert the last turn or applied patch, or a checkpoint by id",
@@ -10489,8 +10489,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.worktrees",
-      "version": "1.0.0",
-      "contentHash": "sha256:6e6608e1c820fe579c83664c8a2a2cba20e3eded2fb88b6d6c33e3477903bd32"
+      "version": "1.0.1",
+      "contentHash": "sha256:4f54a38e314d81662922f9eea3bf70724c5af1fe36870272657e86af77d66849"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "add|remove|list|switch   — manage project repos",
@@ -10512,8 +10512,8 @@ export const FIRST_PARTY_SURFACE_CATALOG = Object.freeze([
     "aliases": [],
     "owner": {
       "id": "agon.worktrees",
-      "version": "1.0.0",
-      "contentHash": "sha256:6e6608e1c820fe579c83664c8a2a2cba20e3eded2fb88b6d6c33e3477903bd32"
+      "version": "1.0.1",
+      "contentHash": "sha256:4f54a38e314d81662922f9eea3bf70724c5af1fe36870272657e86af77d66849"
     },
     "ownerClass": "user-toggleable-mod-package",
     "description": "                          — list workspaces (shortcut)",

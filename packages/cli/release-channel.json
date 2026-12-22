@@ -1,162 +1,162 @@
 {
   "schemaVersion": 1,
   "channel": "latest",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "packages": [
     {
       "id": "@kernlang/agon-kernel",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api"
       ],
-      "sourceLocator": "@kernlang/agon-kernel@1.0.0",
-      "integrity": "sha512-PWebtRaSncqI/KZyujeQTy7vyhRWdfxWWZ/c+1sB6ewfgmovVGL4xR9lHq+GcXTinmwtYbbK3wrEoHhsb/adHA==",
-      "contentHash": "sha256:264c3dcd7e385ef41fcdda1354beb77d6e852e2a2b8b4871259091e03617cc00",
-      "manifestHash": "sha256:9ee85c1b0a5350661d5d135524b31ac05261d6108e6707a1745a1302aaaef56b",
-      "payloadHash": "sha256:acc13c672723f607d71c1154037355c895615dbe1576be2c9ea3395d460717cb"
+      "sourceLocator": "@kernlang/agon-kernel@1.0.1",
+      "integrity": "sha512-u3SkwNJacBoeBYWiMMCbbF2+bMMvreUS1IG/bRZr+QKFL82f5iTSPqGE0B0udwO+YwtzBe4RWvZNCnAYhMf3vw==",
+      "contentHash": "sha256:90ee223da29c7f7ab34d5d012698317096601e8b8a2e6c61ab19d3b7ebef1d5a",
+      "manifestHash": "sha256:09e5dbe7544264f7eea5777adc0eb5eea13fb50035b9617d462aa38d5063af15",
+      "payloadHash": "sha256:c1b74e65150036e5547359529ae6a53294daf592c9b5d9b36bbf2ab41a09bca8"
     },
     {
       "id": "@kernlang/agon-mod-api",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [],
-      "sourceLocator": "@kernlang/agon-mod-api@1.0.0",
-      "integrity": "sha512-YwzR+s3if1J+EzWGpXmD8sNndnPZziE8TikxccxoouSOH8BQWBzPXUGq+ud4KGqVGIHC5cQUchn2z87jh91eiA==",
-      "contentHash": "sha256:a4dd083c34e069b8c411c388d3285b3cd287321f2aa681707ad7ea58986018c6",
-      "manifestHash": "sha256:bb16ea08cb365e493be94a2e67ea90625f3358af5a1262943e09fd117d8dbe72",
-      "payloadHash": "sha256:791932f43d888bda2f9bf0e7bc75cdff5ca9713c744aab7fb3b0c2ae17799a4d"
+      "sourceLocator": "@kernlang/agon-mod-api@1.0.1",
+      "integrity": "sha512-16YhIkTQjfaKSOtR0a1AUp2aTXEFY2gJho0B5Ja8xB7hUqnzadZvhxhqjsg5fi6pQAo1CkdQxSdCMakS8b+4Ig==",
+      "contentHash": "sha256:21f7b0bd79ca4ec26a4de450be7c1ba7a99acd951e79b3a8fb60edc696924474",
+      "manifestHash": "sha256:1ee49d0f69f0b4ea7601dcabf7ac0f7e7c89ac8dee623b24c4408d5dfba56a31",
+      "payloadHash": "sha256:5333ae314d0bca717a6b8db9e2571971ee868d9196e8be047539f7a10b01c3ab"
     },
     {
       "id": "@kernlang/agon-support-engine-runtime",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-kernel"
       ],
-      "sourceLocator": "@kernlang/agon-support-engine-runtime@1.0.0",
-      "integrity": "sha512-g8k1WPMxx5EUB7OPkv7PrZCkX0mZhcCKYcu3ZsAeX5C1xnI1xKl8lqzRfD3tYbCwkRWF3/lQOolaBGx6Z+agbg==",
-      "contentHash": "sha256:a34d57c595fea4c9026a23f28c7bb11d16cd0f908ed8e2bd4577d098aaedaa89",
-      "manifestHash": "sha256:6b60420bbc1e03d68904fa6509a234506be9f9681a0196dca10fc63b0463c7e8",
-      "payloadHash": "sha256:4363291226eb18128f47748bb53fa564ce67bf7d6f8120f4778b47055fc2dd5b"
+      "sourceLocator": "@kernlang/agon-support-engine-runtime@1.0.1",
+      "integrity": "sha512-/sB/JZjIVECpGYoQdjQdKZ6MNHZBDp98yp0pAw2ejgKqzRMjzfjO8HxZl6opaQ4xZA9+wPHcx+CiOVGnG5RBZQ==",
+      "contentHash": "sha256:aecfaf9d1bf6fefbdf6b1bf7fced7dd5a6bcb75f58603e22dc464619b2debbcb",
+      "manifestHash": "sha256:09c0c167738a9a9b41ec720581e395bff537893de28227da5697f810cb1662b9",
+      "payloadHash": "sha256:19290fec9f9c6f50183db19cc0930036ccaea91cb440cafd1d2154c37648019f"
     },
     {
       "id": "@kernlang/agon-support-engine-catalog",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-support-engine-runtime"
       ],
-      "sourceLocator": "@kernlang/agon-support-engine-catalog@1.0.0",
-      "integrity": "sha512-VvHLSqCca84fr/pTAikXae4IDc7hwz98cuIy9zxBFMeUiBmg7eI4fXeyYTbINKM07Qgs8/pbgMBM/mAa6+Z6yA==",
-      "contentHash": "sha256:fd4854d0a3bbec7f7543bf0e2ed6fc0c2277d43519c93769a25d52b76a784957",
-      "manifestHash": "sha256:18ded0a86d2ff577120e91b16ca901901a2ffc66a3008181cb6bb2c651fd96a2",
-      "payloadHash": "sha256:721c4aed5441623eafefb57e9af425d239efbbc9305135b9c3e531931a28ec29"
+      "sourceLocator": "@kernlang/agon-support-engine-catalog@1.0.1",
+      "integrity": "sha512-BrCLvJqGakdkq+jXDkW+L/y6mpWYVqEJYfjuhQmp7k3MLvSVsHEmF3QYH2Xbaogr4KwmkUyCnHlfYxRnmLvyzg==",
+      "contentHash": "sha256:38695aa5ad6cd15386345157baa9b9e636603dd6c5563b323a91c58779a5f448",
+      "manifestHash": "sha256:cc89410b404ea9569e7865e77c2c161bdf94441f73c076ad34d3b8d274aec830",
+      "payloadHash": "sha256:2d888e7a5f80a129dbf32139bc9095f04e54bc44924b7749dbd7f6cd1b916a1a"
     },
     {
       "id": "@kernlang/agon-support-persistence",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-kernel",
         "@kernlang/agon-support-engine-runtime",
         "@kernlang/agon-support-browser-bridge"
       ],
-      "sourceLocator": "@kernlang/agon-support-persistence@1.0.0",
-      "integrity": "sha512-gHRgkARcBAUbLNPicD4Dxsr+43E1dhIF/nkVPO3zcgBCjE7aJ1PU9e59D0rzJ2gWwjw2pwJJJQhckCjkemWRfg==",
-      "contentHash": "sha256:1ee33cc2b66f304e0602125da21b77f36cb790be9fec309639e194c415f2a180",
-      "manifestHash": "sha256:79e34a4eb9c1df8517471ca720ab916aae91d7c6393632f9c43ed38e8b1c09bd",
-      "payloadHash": "sha256:5925211b8041cea3d16c47695d3821733d410be01e60d9820f5cf8e830cd6adf"
+      "sourceLocator": "@kernlang/agon-support-persistence@1.0.1",
+      "integrity": "sha512-q+wTklyk1PzvmI4qCkma316Qnjf232bHKdKogqb8za0VkZPP8+RSZRok10NfDJHolRanWVHDPybxegxoTYD8gQ==",
+      "contentHash": "sha256:d830067be753d3527001fa412b5b81325eaa84a7ab41590a1ee6f94a49a24b03",
+      "manifestHash": "sha256:f27d05dd409575f2bd877cab3112a1a2fc1ac84cc32a02698bd88c2ab93027f1",
+      "payloadHash": "sha256:48f071fe25a30fcd5cb89ecaae2c909add1cfca775337a9af39b2da406c13a99"
     },
     {
       "id": "@kernlang/agon-support-verification",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-kernel",
         "@kernlang/agon-support-persistence",
         "@kernlang/agon-support-engine-runtime"
       ],
-      "sourceLocator": "@kernlang/agon-support-verification@1.0.0",
-      "integrity": "sha512-kEqgdLXwDvBzxmjMB9698hQm8m3dVb2ofGfb6HhgQ+yuyZRr9jNBNKzZhgv4EI+vvP6BohEFBHs7BsJMeDvvkQ==",
-      "contentHash": "sha256:06f4f53b79c88e8fd8f98cf79aacaefb4e6de90b1009a4598805af30013f6dfc",
-      "manifestHash": "sha256:7425501ef9e93c65a0b4497e52c448126d5b013a2470a7f1462ccecce0119502",
-      "payloadHash": "sha256:86c7f6edcf3d514351a165854ccd05b41d95e9c76daea6a62b4e7c6c7aa7092d"
+      "sourceLocator": "@kernlang/agon-support-verification@1.0.1",
+      "integrity": "sha512-6T4CzcwnguYTeuKXnoV5UsRzIX0D1tUV+Gvn4ixmajsKcJ55nZJUBOJvXKAzBQkGlnIyPeUHx94ZNkhZSYc0ZA==",
+      "contentHash": "sha256:65ca08294f13775826e5f3a33cdeba3d5c7b832bfa44502ddee59177c274fd64",
+      "manifestHash": "sha256:39e5e2218df8ef92e632c4d7f5e4bede68f8e0870c0e6d83a30b5eaa6f74668d",
+      "payloadHash": "sha256:4be2a6d38b333c5e8b7e25d0ace95348ce46e1e14734391cab63984e90f5804d"
     },
     {
       "id": "@kernlang/agon-support-worktree",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-kernel",
         "@kernlang/agon-support-verification",
         "@kernlang/agon-support-engine-runtime"
       ],
-      "sourceLocator": "@kernlang/agon-support-worktree@1.0.0",
-      "integrity": "sha512-oRjY44aABMteFPzcQlvq5ZxeuJPPJ+FxdnqltseOPQCa3GUk9mMRM3Pr/abMyypkjt+jM47sqADBOy0W5+O8VA==",
-      "contentHash": "sha256:6efb6ef17d0154ffd999ed52d4c377cb4bb05fd04b459387f9f66544c98e10a2",
-      "manifestHash": "sha256:aadf423ed0b93fd854f3c33c6018b948455a2c863cf6f703844df2b518df9386",
-      "payloadHash": "sha256:fda06e19bce39b05b36d8e6a47241ea24a85bf0b2e6aacc452c162fc8018cfd5"
+      "sourceLocator": "@kernlang/agon-support-worktree@1.0.1",
+      "integrity": "sha512-wS8z+y2XX2I0EE/uaoblsp82L1Jhn0iqX82Bt4KPFi7MnuGeyLIkPStBPQYjPaxD3st44ANR4ATgBtFxPP1gZA==",
+      "contentHash": "sha256:01bbb6b74f3e65a821b59e12896afde1e44e85967bfb64c5ece38c5133f0fa99",
+      "manifestHash": "sha256:c7919b775ae1dc896a5c8c3910343fcb7075ac62b25ae878900400c94b7adea1",
+      "payloadHash": "sha256:1bd38b16dcb368202000a0e34de7c16d0c645e32f4c4c869ed14fab8bc83283a"
     },
     {
       "id": "@kernlang/agon-support-panel",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-support-engine-runtime"
       ],
-      "sourceLocator": "@kernlang/agon-support-panel@1.0.0",
-      "integrity": "sha512-Svk8bYcb+jTYASfsDA5snXLGpqEGhKcKsx2R5NY17I2GEl+aMQ5DN5oV0qhwn2jVZL6PGUVXr5mG7h0IrphaDg==",
-      "contentHash": "sha256:26b00832469137451302efa126171dce2a4973061a7653ec310a5785096d7b5c",
-      "manifestHash": "sha256:131ccd01cd9598035640d7b7ba6b786c738d3ab519cf5333bfdb67a0941557c7",
-      "payloadHash": "sha256:a6cd8464d7dc2e8753656960f13f12a1ab13fe137400d4511ccfbc062e6de367"
+      "sourceLocator": "@kernlang/agon-support-panel@1.0.1",
+      "integrity": "sha512-MP3ZuEFq0NkRrDMZRN8L6jmno7SR6jVme7Iz1Nu/aKDeUxS0qZtRKvQAn8BclnEadGb+itHCv2kdLnr/AzKbuA==",
+      "contentHash": "sha256:012ca2d391477168dc72594717ca3e46cd7a7d0cb2eb508751e3ca2be9a805c0",
+      "manifestHash": "sha256:0d3184df9371f68bbeb2fe9d3153182cd5e8ac4af899bab13b2a25bf357375cf",
+      "payloadHash": "sha256:3c7b4c0e865c60940e38ff3839a067bce96a645c90fc106b6aecb0089b7f19c5"
     },
     {
       "id": "@kernlang/agon-support-judge",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-support-panel",
         "@kernlang/agon-support-verification"
       ],
-      "sourceLocator": "@kernlang/agon-support-judge@1.0.0",
-      "integrity": "sha512-CSM41KI5JVjRJKF67W/zNYZ3WXkYFAeTfHGxfyV9jz2/pSVJAoSzzStXqYb7x+NEsXnmVAENO0nNMqG4h5Rbjg==",
-      "contentHash": "sha256:db716f8e1cc0e40c6d791b0a884265ef35e909647335a209bccc859d97c9f148",
-      "manifestHash": "sha256:3aa949ef9edc635d467f631484096086698bacbe878e920087597e185457e8d9",
-      "payloadHash": "sha256:a24b7ae6b48061c67aee1552ae5355b76cce9dc4f279c42939581222ed96e832"
+      "sourceLocator": "@kernlang/agon-support-judge@1.0.1",
+      "integrity": "sha512-1EWlAG6pN6YV/l6kD0YwjNSBw2RH5O/0agzWPnOnda5W/nmPs3arZ5Keoz1eTOdqPIidUnfPEGbo99vMQgoyPw==",
+      "contentHash": "sha256:7047dd5c6770914f96da41360b60af362b6f0f1f739227e6893f2749c7d82773",
+      "manifestHash": "sha256:2a1c151e97112f1a93377b97b169b46d0d7dd0bb0a32e8ed29229ef8ae662bb1",
+      "payloadHash": "sha256:aac8f8ea7542ac4574d30bf4176f220961657cf1de6a12a009d0158d94d01e5a"
     },
     {
       "id": "@kernlang/agon-support-agent-runtime",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-support-engine-runtime",
         "@kernlang/agon-support-persistence",
         "@kernlang/agon-support-verification"
       ],
-      "sourceLocator": "@kernlang/agon-support-agent-runtime@1.0.0",
-      "integrity": "sha512-l5qgtK9JazNJ98qvHMcrrx02oZRb7It+lZsGglt0TBiuDMyB5+MNUDEqRkYBtLfT8hmk7sLSUgd/GVMW1gYxMw==",
-      "contentHash": "sha256:9a5d419c91eae56fefa869df24b9240e3fd15f4abaa9b72ab07de78adf6709af",
-      "manifestHash": "sha256:6fa8fd3d6cf7179feed529d3906045b374dcb22ec01eb88060d9a1e3e5bc4b1d",
-      "payloadHash": "sha256:fc1105438fea3fdfff539897051093a1b6a04ece26f93dda6fe253b5238fd234"
+      "sourceLocator": "@kernlang/agon-support-agent-runtime@1.0.1",
+      "integrity": "sha512-uSw81TTf9sKC8MyUgbJFzAvDkZNX/YFpQI7T9jT2ESq5G3Dj4w7iysOKH9PKR0mGqKfCklvWjpSwBDMmxdSJcg==",
+      "contentHash": "sha256:99416871d1d0e30f80e949ed29a909179926523f61ff412d654a2332ca5f0643",
+      "manifestHash": "sha256:bc32759a254f1234bdb48ca63780ff655f0b1f045d4992dce06212e346d50dd5",
+      "payloadHash": "sha256:ab23529b6c58bb25755bcc7ea868f8b500ca70ddc8700cb76b12e9e88bc40fee"
     },
     {
       "id": "@kernlang/agon-support-dedup",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-kernel"
       ],
-      "sourceLocator": "@kernlang/agon-support-dedup@1.0.0",
-      "integrity": "sha512-An69Rfd3sXxKjYqRhyg3kBDMj6Xr44/8v2wRiBlBplAdzfvWXSEZNQ+Ey/dg19K5qzYKuUJHJHhWEXZjJNkaBA==",
-      "contentHash": "sha256:5ea6c60ffcfdc497f445d5161e44306590b567cc19d6e247fcd77a79ffe236ff",
-      "manifestHash": "sha256:473269ffac950fb35b7fe1c3a1a3a9f1a5336d3fccd3325ca97632b05074f52d",
-      "payloadHash": "sha256:c4db65eb6aaabb7248eb928dc4d7b680550931a5cc73baaa4a3cc34a3a6ab398"
+      "sourceLocator": "@kernlang/agon-support-dedup@1.0.1",
+      "integrity": "sha512-EfZw0n+O/YIqci+ctgxo/NJMKCJJfpKSf3o4G1YhoJQ/9Ve34Oyf6VMy2d9mpANAqypxsl5nuS80b9PSlVQbsA==",
+      "contentHash": "sha256:f5af6c8991ed276de9da693807bcd09ae1b0e79b111b019228d704963ba4ea36",
+      "manifestHash": "sha256:5103142dbb8860c3c949f50d85f27f3d853d6dbe7d2ad75fc6b999f7a8687fcd",
+      "payloadHash": "sha256:7368014d95be879f8997a74f8666c1412772c7878070cf882bd7db1c282860d8"
     },
     {
       "id": "@kernlang/agon-support-browser-bridge",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-kernel"
       ],
-      "sourceLocator": "@kernlang/agon-support-browser-bridge@1.0.0",
-      "integrity": "sha512-uepoxy4pH2YfCpTbHM/5VWGSy/KZkShEmgyJ9VjoxXZWkCRjwml1w0KZ+rBDZTU3srqwIoQBZ5smAgpaWUbdNg==",
-      "contentHash": "sha256:d8f6ab1fdbefac959eeadf26c8369b85e16a20352af84b9232e5c8711dc3cbf2",
-      "manifestHash": "sha256:a6f3779708d9eff72e03936d571f00811723ee29fc20c366d577e947f08669cc",
-      "payloadHash": "sha256:d03403cee45273174184808ad994a1ced7fe5a457985adeb5369cd518c7ad5d7"
+      "sourceLocator": "@kernlang/agon-support-browser-bridge@1.0.1",
+      "integrity": "sha512-AFCBbM0cclXcA3x1PZ5F6XBrYaH703UZNUWn7m1HYIin3nRat/FWsHvhYqc3X15uVRDqR0WyGRPlELVik0j9Vw==",
+      "contentHash": "sha256:03ce6b634af7953ba70e17dcbba8ffb3ebe7da28a42be553e43358bf42199fd2",
+      "manifestHash": "sha256:7f9526c0aefc7e7374a069a6e79c5d3b1f7a97706ddeead0154bc3d3adc65912",
+      "payloadHash": "sha256:7432a3f8387dfb783b73dddec8e4aae43f6c20d14ea671b441080bde1f30c5a4"
     },
     {
       "id": "@kernlang/agon-mod-ask",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime"
@@ -166,15 +166,15 @@
         "agon.api",
         "agon.engine-runtime"
       ],
-      "sourceLocator": "@kernlang/agon-mod-ask@1.0.0",
-      "integrity": "sha512-8DO8y1KLa+1yN9WF1VYp/bUgcIdYUTbTfH9q1V8bfRKeTQXbXvHQwXZuI1nAQHSjmUH1b+z8BTqIqL4NPBsztQ==",
-      "contentHash": "sha256:633f9462ee7a58f8fd6da232ea97f69969ee216e7875dc0e5037eb0c23e3e82b",
-      "manifestHash": "sha256:c540d9d571b3ad7ce39ec258525d24fd25e573e16743d92d342caa1b3ae69b39",
-      "payloadHash": "sha256:58b382f7e330de57b3c0873d8e11e20389cc25982b276910ad466d66e84290d0"
+      "sourceLocator": "@kernlang/agon-mod-ask@1.0.1",
+      "integrity": "sha512-usIp56O0LYaQrehsuuzaJDHlu46NfpJ8ZhHS7qsGLBw96c9sxHoe+SnxbzfOMeTxOgG0RJRb+Zd/Yp/ux96GVg==",
+      "contentHash": "sha256:0a8a60e1331ad193dbadb90a59f2ec161c343c50c7d839e98add7cf2f5037098",
+      "manifestHash": "sha256:8877ebc7993dda99cc40fbf820d1313ab4fa4894d39a41b4082f7963e3be6349",
+      "payloadHash": "sha256:04eac03c15d705a88be817d1c776d741f56f58c6528d147e5fbac25da78ce964"
     },
     {
       "id": "@kernlang/agon-mod-plan",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -190,15 +190,15 @@
         "agon.verification",
         "agon.worktree"
       ],
-      "sourceLocator": "@kernlang/agon-mod-plan@1.0.0",
-      "integrity": "sha512-YirL9BO1+c5sBAY4ai+KPx8GuXo1NGaWERftIPpK4191RSAMevae1nJlruAakbT9tdPJ4mysj+0+J+1lC49W0A==",
-      "contentHash": "sha256:3f81810911acee2e3f44714db2ad9a2ce4ef69dc0a0ae3b7a3b52a33ef961823",
-      "manifestHash": "sha256:14622efdc9512c5fa16a7ada5be2ae909fa2d6d4f69284f613d3b0662e23d3c7",
-      "payloadHash": "sha256:5c6a8c1d9ee000c637de59291ddb17554b8294f75f2ffbf57c99c9e25776a660"
+      "sourceLocator": "@kernlang/agon-mod-plan@1.0.1",
+      "integrity": "sha512-Hl+XyWvVVv8y0wAUUJ+wzMnCm8K27CkPO8kWYSe1VscnWSLImIBhUCXXVCjSSRNZsczl2Fpe92H2VizO1pvrLg==",
+      "contentHash": "sha256:ed8632450ea7f913ade5bb723296343150deaaae91e053df86fe253dc7ff16f0",
+      "manifestHash": "sha256:e4d0326d58f83750545444ec6fb0e65a774f90ac289f4ed5411e16b7d07427dd",
+      "payloadHash": "sha256:0d8b2bf07571beda9c5d6c2ba7df45bdd2aefb4f142959145896562081244eea"
     },
     {
       "id": "@kernlang/agon-mod-think",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime"
@@ -208,15 +208,15 @@
         "agon.api",
         "agon.engine-runtime"
       ],
-      "sourceLocator": "@kernlang/agon-mod-think@1.0.0",
-      "integrity": "sha512-GHS+25Q4U+h0eGY8FpK6VWQCaqNFFCV3oVQnXyuVV+tgFuPS7ZuzrVwVVH84HUJnmtdkeMxwBfeoeKITsAQl+A==",
-      "contentHash": "sha256:c944853ecfe0ad59501e0809165490b5ab217e72179ddb2947b263e8b7bdc2e0",
-      "manifestHash": "sha256:77dc80685bc2e775671807a34e5b773b563b7cd287a22c0e13247cbf7fe73b27",
-      "payloadHash": "sha256:fe72f6786fa19a298776e28f56fc88172e27fa286489765f71184200ed6ddc34"
+      "sourceLocator": "@kernlang/agon-mod-think@1.0.1",
+      "integrity": "sha512-3wR0kEImKClvwcESZQMrprZynBhLbtaVfjaNjvbEDizrXcCz/1ex6o84YtyExtmxgD42vwXRV5ffb3GorK5hgw==",
+      "contentHash": "sha256:e35f5221fb0d4b35ce54029154a5e2c0f0e764b695c0d4010f2d887092c410da",
+      "manifestHash": "sha256:f5a6f6ec75fa69f5513e09291927f4425137d874c55b3c4638af9d2a532b4d43",
+      "payloadHash": "sha256:845eaa67dde16e61f3b41d08164082a0ab8d881d00114b17fc51ad280e237e4a"
     },
     {
       "id": "@kernlang/agon-mod-brainstorm",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -230,15 +230,15 @@
         "agon.engine-runtime",
         "agon.panel"
       ],
-      "sourceLocator": "@kernlang/agon-mod-brainstorm@1.0.0",
-      "integrity": "sha512-oKumXdRhhUAVzHtlcV7m2+oLvc+YGaM3ZkemS/Tw/Yy9CjMID8cu0/IaZSBNRM63UXt1Wc9c5HrcQ2UNjezzjw==",
-      "contentHash": "sha256:c4d43a08b756dea141f71d03ce66fbf8236c977c00f5c36a9dbc9c9d1c58d372",
-      "manifestHash": "sha256:22b12a7f1158f5d4b4fe4e946d3d9718fb5df5242d3e4adbdc0d2f7cb67e4ecd",
-      "payloadHash": "sha256:8bc985ee66950a5ca40404049b38f1fe9a59eb27c32cab7831037675eb13fbf0"
+      "sourceLocator": "@kernlang/agon-mod-brainstorm@1.0.1",
+      "integrity": "sha512-+egt6aIO8lmDlv5IAKsa2U5cJxPp74ALgHj968GWQc9/Ncd2ru9C7GN8QNEp9glK3r1Kc6hDh6gByr3dm5dlWA==",
+      "contentHash": "sha256:ab90f6743288ce4fb5d26ef371bd9c8133e7622b742a0a0eaa225a69cf0d2c2f",
+      "manifestHash": "sha256:5d1d4e98347e7e795c962f1bdc68db3c4169f07402336929cbb342771f3604d8",
+      "payloadHash": "sha256:d41e0cee369fd96cac8f4eaaaa4bf665aaeeda6de29de2de9cfd9cb80b5f0609"
     },
     {
       "id": "@kernlang/agon-mod-team-brainstorm",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -252,15 +252,15 @@
         "agon.engine-runtime",
         "agon.panel"
       ],
-      "sourceLocator": "@kernlang/agon-mod-team-brainstorm@1.0.0",
-      "integrity": "sha512-DHQkCuHkTvk14thiX5YGvjlmyC0487TV5BQhUyQdPqE1C1xMtW/xlmOTpGxvTiKk8eQqsqQNLisfn082vVXLmQ==",
-      "contentHash": "sha256:4a31ca9cf7730e4eedd3f2f74868b7dcff1b49f047abebd5ee54fbb3dbc910d7",
-      "manifestHash": "sha256:8a3a2880ef10bc5b2341504af121e6b957e5a4029f99526d094a7d9c311e2448",
-      "payloadHash": "sha256:5454cba8821a4bd8c30744be38d437e23b9c0374b9daf3455399045e775655fe"
+      "sourceLocator": "@kernlang/agon-mod-team-brainstorm@1.0.1",
+      "integrity": "sha512-tflunpv7jKf/BBnuxngdSA7YVldDAXo9yoVtyyzQgDHZsNYKUUoTtuGfUqQiAp3f/I71SY85yeNtxGg3PQ8dtg==",
+      "contentHash": "sha256:ef22436a72bf9588cef30025d20360e52a6485c601a9dcc196d70d38560e6e43",
+      "manifestHash": "sha256:ee7719d48bc2c58c00ded4e7a0a6e2dda872cf71b6ef3b70a5a9fcbab3a031b7",
+      "payloadHash": "sha256:5df6acb991f060d406936555c596465104c2ac774e58ad2a594ed1bb511cc39b"
     },
     {
       "id": "@kernlang/agon-mod-tribunal",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -274,15 +274,15 @@
         "agon.judge",
         "agon.panel"
       ],
-      "sourceLocator": "@kernlang/agon-mod-tribunal@1.0.0",
-      "integrity": "sha512-XPadm7aYS2/ZCF2ASNB/o5xPmzRBVclEqtpJwE6fr+yCfHxp+6BDFxi+5tQs7lb0kRRFOwW2Cm1mcB6NUYYpHw==",
-      "contentHash": "sha256:2a64e7c6f215be7e2b42585d66986763a5ac6a175e95b4c8035b2ed53f81f082",
-      "manifestHash": "sha256:14766e688db041649d199e05f0b4b06622242fa22f46b5964e4a94cc63526c31",
-      "payloadHash": "sha256:755870e33a526b9364dd84f54089636731ec0231d12c50ee4c0f17d988e6fbf7"
+      "sourceLocator": "@kernlang/agon-mod-tribunal@1.0.1",
+      "integrity": "sha512-J2aGCS8YqWITOnxvef4498CzXN4ivI3c4lWZ6dyHBixk6c+q+H1vB2Lh/ofG2CU+/yS6sssah+tKok5tfVe0Bg==",
+      "contentHash": "sha256:84668cfd0315e38ee6d781cabfa8d1acda9bfd765b62db196cd8f4d123fda325",
+      "manifestHash": "sha256:f80017c79608bcac0eb2d5bfeb78abb9a1e18857b4751bfb4e61297f31589d65",
+      "payloadHash": "sha256:c6e28d748af8b3f96b87a9d81e0e86495309472c25adc8e8c13c368c9a33457e"
     },
     {
       "id": "@kernlang/agon-mod-team-tribunal",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -296,15 +296,15 @@
         "agon.panel",
         "agon.tribunal"
       ],
-      "sourceLocator": "@kernlang/agon-mod-team-tribunal@1.0.0",
-      "integrity": "sha512-5AqJJflgrtH19xgVjUF9kl3h0bmVGL0vLx/s8bjl+qIINy5P6AwXPGD2sFkZlLIY46B3G9ZfJiBrs+HIfdnArA==",
-      "contentHash": "sha256:9033e8bf1fe501f0299454bb2ce5e6648d0dfbc31bfcc7fedbf335249caf9dd5",
-      "manifestHash": "sha256:81b7ee425cd89d4d1a327918ebc2036089da6ec09a29a653ec21b5a0315dac65",
-      "payloadHash": "sha256:00f834ebba5d674895e1470eb95ce017ff776031c712435d7c08ffc17d053a40"
+      "sourceLocator": "@kernlang/agon-mod-team-tribunal@1.0.1",
+      "integrity": "sha512-Qzk6VQOUM6Co4gRnjXB4FooBkdnsRndXQPHms2c3ILtHiApmJ37/pBhtO/LvMGFQ8HdFU544QvevTKArUpXYWA==",
+      "contentHash": "sha256:7f4f1f627e12407372f319532057143e96785dbce1c1a15859817157b6d3129f",
+      "manifestHash": "sha256:a17e8674a5bac9d4d443393f3bcd3df64f56c94b628c86ad0535ddea3c4efe83",
+      "payloadHash": "sha256:d465540472ac33eb926f0c406189cdd79f6f01701e1634c96bf9288c07119351"
     },
     {
       "id": "@kernlang/agon-mod-campfire",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -316,15 +316,15 @@
         "agon.engine-runtime",
         "agon.panel"
       ],
-      "sourceLocator": "@kernlang/agon-mod-campfire@1.0.0",
-      "integrity": "sha512-np3cSkEB+4VPqxUIv0NgeiYXI86Bnqq26qIE+bKv4SUymaYDZ7ZUzR20ce3TMAUhKiqkEEI0deaIdb/VgwpflQ==",
-      "contentHash": "sha256:704896c3b27f5b5fb0dc1d5bf55085e24182a70939a4a099724e3ddbdb2d0ec9",
-      "manifestHash": "sha256:a454583f86d56394245fa375a773b9c60c7159b6703b971e3876018091f6b9dd",
-      "payloadHash": "sha256:2ec586ae6e6715e6673170961fb3fd4926ae6e4f5f838e0fd778cfd970c7f4d2"
+      "sourceLocator": "@kernlang/agon-mod-campfire@1.0.1",
+      "integrity": "sha512-mKvM4khNfOyc6gDBQAwupudJ03PLnohxLN4UPtp8jwXuiIySQStcKUYwz5bz5Q/VpZjvNpEne9ut+NLYq4M7UA==",
+      "contentHash": "sha256:fdbbb3e0ba72d6bbdd4c850497e6010c3dba5aa4a5ad6edbd088c4de82ee35d7",
+      "manifestHash": "sha256:e64a2ad83eb6732d21b403de08fa4bc20e1a19d48fae5243bdc0ec2f584427b9",
+      "payloadHash": "sha256:1d6ab7a7db8e09674fe7211099c1925ef4084ff08640720e3e8b4b5f1287f502"
     },
     {
       "id": "@kernlang/agon-mod-forge",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -342,15 +342,15 @@
         "agon.verification",
         "agon.worktree"
       ],
-      "sourceLocator": "@kernlang/agon-mod-forge@1.0.0",
-      "integrity": "sha512-kGf3dSGiOQT2SdtgR+U2mNw78A8pKgZcUAONQcfjiuThhEJidRpgKZBS7HT6T/jWcu9vytHX+kukfx9zSufXhQ==",
-      "contentHash": "sha256:e4eb00d462143617bf3939f2c65d40615116df66ae8e21b66e6a0c649beb1fe8",
-      "manifestHash": "sha256:c58b77fb423b30973a3eea5015ecbf0f8888a024d6dab336e2a87fd71f0418e0",
-      "payloadHash": "sha256:1d120e015854f346dbe36cb2e83ccc51983b25f3ff468c6fc21e2bf2d7cebbd6"
+      "sourceLocator": "@kernlang/agon-mod-forge@1.0.1",
+      "integrity": "sha512-I7nxxBu7tg/smOk8cz4qXsSUTfwprVAPkx8tflp/gAdH2UJI/EAWB50Np30k3W3QtmpH66uJ/fUcWvXJQhbfEg==",
+      "contentHash": "sha256:6d69d177b25b502f61ea11a0805af3bc2ac01cf17933d54064ec2b9b454c8fc0",
+      "manifestHash": "sha256:c42f21055307a1f013487ea4e215473d9e499a3928e17185af011aa34958f577",
+      "payloadHash": "sha256:1489d51bf7e919b4d14e13c889b2032918ef98693ffea0650e170e49ca8a2e21"
     },
     {
       "id": "@kernlang/agon-mod-team-forge",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -364,15 +364,15 @@
         "agon.forge",
         "agon.panel"
       ],
-      "sourceLocator": "@kernlang/agon-mod-team-forge@1.0.0",
-      "integrity": "sha512-e4FfiOOkfq3MXn94+h9PgGSP+aHhDpH6lk+YMsVf2smRrwAe5Y8wlRRE2qtDTB5F3aD9F3q4sDRe3nKh4p7OVQ==",
-      "contentHash": "sha256:6528bfb19b051361c18d0ec07bcbb1295bd36dad761ba04a83da3598b3b8847e",
-      "manifestHash": "sha256:4f07d53e5796f3045a245e0b97d121a01a13da383d1c8693a1482c4781031a65",
-      "payloadHash": "sha256:232b487f6eddeab2f23a080863c2b16e9dcf302a5ce2179d912d7a1389f7fdfc"
+      "sourceLocator": "@kernlang/agon-mod-team-forge@1.0.1",
+      "integrity": "sha512-fvf8CJVA9psgkOPvOn1lNtyipj9okFE9rJiZAo5wYRvX3bgPXpnrAvLUnsvN6gk+CkxZXNAJ/9H1xBObPYRsMw==",
+      "contentHash": "sha256:7ce355c3fe60ef29ffadfe223f6817fb7ec43bba5745a1581c2417d70d76c109",
+      "manifestHash": "sha256:a489674deed80c82906682b45bdf98b37ce1dcc89a38f0a5d49d447309f6ec10",
+      "payloadHash": "sha256:042dc43d9f3f02e02090293fe2ccf34c963766512680b28dce322ef09a2acfb1"
     },
     {
       "id": "@kernlang/agon-mod-synthesis",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -386,15 +386,15 @@
         "agon.judge",
         "agon.panel"
       ],
-      "sourceLocator": "@kernlang/agon-mod-synthesis@1.0.0",
-      "integrity": "sha512-34UQtK+ER9yQuEHjS+kILQ9vidzda4zcYAZj9/651g7fYx0PIqNztdHpQ2S5SvsfKCmjTauvFfitKMbwo5RWTA==",
-      "contentHash": "sha256:995608b5abf783d90057c97e2fb765689e119f7071a4eecbb1e2d9a76df53215",
-      "manifestHash": "sha256:861192fac9d6b793352bfa499db3c89188186523820776266528dd7111f086a1",
-      "payloadHash": "sha256:a99b4e9e9141c02507f1cca775c4a4a4587d4334f2da008f02bee355246fb2c1"
+      "sourceLocator": "@kernlang/agon-mod-synthesis@1.0.1",
+      "integrity": "sha512-/zTAPdmz6oBkhUthQBoM1jJvxuYBcLeP33CSQwCV9ppcTupQ1bXTFw0IO93O8bLvFApyCllquprt84Pmch7W8w==",
+      "contentHash": "sha256:6faaa6b1f40847391a3d17ce85c14b2c7bb541279ef43a6c44719b1dedf7febb",
+      "manifestHash": "sha256:256ca4d7ce06b7d748869a9ec6c9ef4d0e0efe4fa046a327c399f728d9836679",
+      "payloadHash": "sha256:c3c125980b1c30fe9406e9279697c9ad32ba8dfaebd77aa5944070dacd9162ab"
     },
     {
       "id": "@kernlang/agon-mod-review",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -410,15 +410,15 @@
         "agon.verification",
         "agon.worktree"
       ],
-      "sourceLocator": "@kernlang/agon-mod-review@1.0.0",
-      "integrity": "sha512-uPmdfqhDflySX4aY/Uz+gMG+1/ydBsHjihvCLytL/UJ4OsgZsM7fDfZTECsdUx0soQ2QAtyc3wSNniOyUT7UdA==",
-      "contentHash": "sha256:3d632b08739b78f1caa78754e72fa471f4a9ac5a71479f8dad5e1e99f5583dfe",
-      "manifestHash": "sha256:9e9c8018dbbe35a3429eb74e7ba0ac73aa87932c88dd85288f77aeb740904f91",
-      "payloadHash": "sha256:188d3f53878c9e872035fb6ba11f08900bb7d72aaa542910128ef8ba7796879e"
+      "sourceLocator": "@kernlang/agon-mod-review@1.0.1",
+      "integrity": "sha512-RhWX00G7BGnh3IgridVevSuyXaSmLoL5xofAeAULlVacL4OjpYdGdHrIyXM9U8GFJ1y3UOa7gGa+HvUSFIFcbg==",
+      "contentHash": "sha256:d46e9639573af208cd7d101631c2f013be8293c61101cb91d74a19c8473785e9",
+      "manifestHash": "sha256:7e0556dfaea59244cddd57923748b04b17b24b473ab62bc707eb2be77407f370",
+      "payloadHash": "sha256:872cbcfc603571b83d610d21ac85f38a4975cc64976eb3909e9576adb30c59e1"
     },
     {
       "id": "@kernlang/agon-mod-pipeline-orchestration",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -434,15 +434,15 @@
         "agon.forge",
         "agon.tribunal"
       ],
-      "sourceLocator": "@kernlang/agon-mod-pipeline-orchestration@1.0.0",
-      "integrity": "sha512-nPV2YSTbvus2jT1N7nyVFV+MsJfa9jH0zcqprR1roK1my8Ul8WppCoJgQI+sGsEmF6YlgoR2rG+vLhoKuPFztA==",
-      "contentHash": "sha256:2ff2ad90a939093298669452c8c6c17e766d5138d06c308410250622955a113a",
-      "manifestHash": "sha256:54b368f3f561134360382f4a8712d3a09de40597fa66928900348ff50a3c1b6c",
-      "payloadHash": "sha256:0ce64ccb51e7056a78e8d2bb22c146807a73bf20ef76e46274417126b1d66f0a"
+      "sourceLocator": "@kernlang/agon-mod-pipeline-orchestration@1.0.1",
+      "integrity": "sha512-+SxRl4vxeez9OlH3rCNlH6v767bahQVHr4PzOkqsOkFalXNqi/ynm5F4PCvWWjlaMyC8ibVyacSZF3feJaiocA==",
+      "contentHash": "sha256:02291b450bd1bda7eb7c50d5650159e79a38046c534b3654f2aae84f38d31863",
+      "manifestHash": "sha256:a23c7833d6a99790739945503586026921db51d9627ce0a1cc32efb4b4028d6b",
+      "payloadHash": "sha256:f59812334229a2ca582847e5cbc68e8339d1fdda5cd3ae1a5959718426d912f4"
     },
     {
       "id": "@kernlang/agon-mod-pipeline-delivery",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -458,15 +458,15 @@
         "agon.review",
         "agon.verification"
       ],
-      "sourceLocator": "@kernlang/agon-mod-pipeline-delivery@1.0.0",
-      "integrity": "sha512-IBnGcwIbQ08SrR4JmhI6qs1Iw1C5XVAFV1kkD7aN1QBOEaTOXVSj6FLlwz965vwRPXZTzqSZhgqEYdmrr8XLoA==",
-      "contentHash": "sha256:7b04d94e3af34474dbeeb3faa885a37ba60049c61c9ec58c0336389ea8582f16",
-      "manifestHash": "sha256:ef0c2f00633e6a666ffe8effe760e460e27a1af5649a173863e671986670fdfd",
-      "payloadHash": "sha256:0aa76a4d0f8f4d618df9a31aaca77e07308726cb73b70d2d4302edf0775ef758"
+      "sourceLocator": "@kernlang/agon-mod-pipeline-delivery@1.0.1",
+      "integrity": "sha512-VrKfatCBb1MIsSGfkeqtp30ou63BASUxNOfASg28JRDYnNs/7z/bAyf6QiVorVVqIxdLCHr+Q6CO2MXnXz01fA==",
+      "contentHash": "sha256:63ae5443868f2cc2a8c1c9ed2cdc4c07160a735dd85fef4be6d873f8a05a40e8",
+      "manifestHash": "sha256:5d070cc2dbd64a65d63386233124ac059dd9d3b67b47a850f6be92fa632ee7c5",
+      "payloadHash": "sha256:e47b4dd9c4c62d168887254d8ab48fcf54ec7956835977d04be9fa7e419565fd"
     },
     {
       "id": "@kernlang/agon-mod-agent",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -478,15 +478,15 @@
         "agon.api",
         "agon.engine-runtime"
       ],
-      "sourceLocator": "@kernlang/agon-mod-agent@1.0.0",
-      "integrity": "sha512-vQlv2ev7B0adHo/+ukke+HFSqoQlzz7SCPJMN6rI0nUP11CGHH39SGKcEWaykqDYYLe15T+sZyjN/FQoxoARWA==",
-      "contentHash": "sha256:b97ad8793764732154833c32c3925f61bb5a51f2707a9a5cadcd80bed90e560a",
-      "manifestHash": "sha256:c98675c195baaf635cba9531837cf45108b554f57c327eb45246f97ea6ec3e59",
-      "payloadHash": "sha256:a69ffeb724fc99e2c1a2f69a8544ceee0ef6187cf5fed5e17724b5c2f7bb02ab"
+      "sourceLocator": "@kernlang/agon-mod-agent@1.0.1",
+      "integrity": "sha512-MU1eC94nIS/YP3bXDv8MJmvvA1QC4QuABqPszRQuhmm4i61w6iwhIeO+2RNcfxpHbmLeuz6l5EZBa/rC8QZ9Hg==",
+      "contentHash": "sha256:cf669d61e99ba2643e99df20552e0a81fc275d82247075d6ba88d0f6a16f8875",
+      "manifestHash": "sha256:71738b01c46c3d1e3a29478c6189fbf8f4355c0547ceda391c1ba4353bd2bac9",
+      "payloadHash": "sha256:464443b657a1f9d509f626447b2417b5c5881723d47912d22a94b51831182ddc"
     },
     {
       "id": "@kernlang/agon-mod-goal",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -512,15 +512,15 @@
         "agon.verification",
         "agon.worktree"
       ],
-      "sourceLocator": "@kernlang/agon-mod-goal@1.0.0",
-      "integrity": "sha512-XnQWyAWE+s9QiOBYmInMjJ9vdcXdCZUHHL07jjkDbJzZTI800dCbRn1KYs7j0QzgnrPUqtCP5hkETKZnWQJlNQ==",
-      "contentHash": "sha256:e69900158d11a5e25b3f1dfc0804a6bd9a3846ae25ceb417021d37bb90ac2e80",
-      "manifestHash": "sha256:8c113b8a44d42a8652f5770fc33a64e8bf2b963b57fd4b8215b1c7647d8a4c6b",
-      "payloadHash": "sha256:4e9443244e2053633267371df067b8806e81c19278f12576de4068c80c0aa37a"
+      "sourceLocator": "@kernlang/agon-mod-goal@1.0.1",
+      "integrity": "sha512-gFjZGe+aEMt4W67LMU4pUR5Jy4xakNv0U6jqDvXzGH/zsiI7QX+piNWjkiGjM/gbqDrJitalLbtGV1rU2Nmgkw==",
+      "contentHash": "sha256:1d9f74f4312bcd9a8c3f947bea0b5443f91f0af2291bb1040de80b2b891ab247",
+      "manifestHash": "sha256:1bac874489369d64dd6fdaf11ee09049bec38f2765bc43423cf9ee8a1df4bcf6",
+      "payloadHash": "sha256:fd188e720c174c1fb62a5cda97dfff1a510e8adaeedcd93497f307d1541fa7aa"
     },
     {
       "id": "@kernlang/agon-mod-conquer",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -544,15 +544,15 @@
         "agon.verification",
         "agon.worktree"
       ],
-      "sourceLocator": "@kernlang/agon-mod-conquer@1.0.0",
-      "integrity": "sha512-Tb3uZNt4IEIZdr9pxD87Eh+VX/1rdpM3/Qa8iqU0DIQhwrqsebZd3CcIEuqKKBluHmXLzKzlRVif6vbsrp+Prg==",
-      "contentHash": "sha256:ef4b88349b2fcb073c6e2980b9f09a5366af0bc33df29997bf37779e6fc186ee",
-      "manifestHash": "sha256:d6c2d91fd258349edd0313f0cc6f2719dfb284675575f38307f646bbb4ed85e7",
-      "payloadHash": "sha256:c01452c75518565296d3a333aac666897d2d1f73422a141dc712c229bf9bfd8f"
+      "sourceLocator": "@kernlang/agon-mod-conquer@1.0.1",
+      "integrity": "sha512-muzFYycz8K+0aggJBp5LCnw0buiHiSlg/ElH2rpriZ2Tczwc7TnFGjRhe28EZgGlffrCSySZFvSPDN92OToYnQ==",
+      "contentHash": "sha256:68ac3c6e568bfe1995c724ba83c1a559acf221ac06697e8abeaafb04d060e79c",
+      "manifestHash": "sha256:93fd6c86bd790a6fe5436c511bf82537d702e854edaf100f4927c21e6757efdc",
+      "payloadHash": "sha256:38feaa001a559eb929e8672fafd1eab2de44a2e4461589967dc8954d1a112a7a"
     },
     {
       "id": "@kernlang/agon-mod-nero",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -564,15 +564,15 @@
         "agon.engine-runtime",
         "agon.judge"
       ],
-      "sourceLocator": "@kernlang/agon-mod-nero@1.0.0",
-      "integrity": "sha512-j4wUdfzWyuFlG/IV5QOwX9WEarNY0DEgtNn/5YSe/0DbEl8ZyD6e96JzoImeVYoSrykdQJv8ep92W0Ep6vvoCw==",
-      "contentHash": "sha256:8fd5d60c4e8f3f3bca3b1e10596b24bb8681cfbf5b18d41569c93a8f183269a2",
-      "manifestHash": "sha256:6727b3095855dafd2f13c591b5d48457d5a1c66e936844bb32c3fd46042daa75",
-      "payloadHash": "sha256:ddabfd2f3c2eb24f0120b6a0213a39986b6d6304134e415f91e028a086bbe276"
+      "sourceLocator": "@kernlang/agon-mod-nero@1.0.1",
+      "integrity": "sha512-LP9AinGlraR0sRk0PUNL6aRv/qmpgmK1IAme0wXgHbg/zlSnDxB33e/xvcKBqG/QsBqmSf/zHv25vkTfsqwCLw==",
+      "contentHash": "sha256:f137998f128ada3ae9b067322ece498730880dd4e277cef89a2d2c107eadc461",
+      "manifestHash": "sha256:d7d4052389225d2a0b173e31eb3de3dc5ab47d8a853f9afee10bfd3f389c6f88",
+      "payloadHash": "sha256:42ab4440285ae19ee49c043e47d6055df8e7ee3a0731150afce1e5f20bd54e33"
     },
     {
       "id": "@kernlang/agon-mod-council",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -586,15 +586,15 @@
         "agon.judge",
         "agon.panel"
       ],
-      "sourceLocator": "@kernlang/agon-mod-council@1.0.0",
-      "integrity": "sha512-ES/p9KHMdkKlsCsfvdVVyMIS5sek/gvpSCJT0Q3UvEmlxwdy8wT8qHbKQ85E3nlgNdk6ovqZxygAUzDtEf3uGg==",
-      "contentHash": "sha256:a03c573e103d9304216bd6a55753c3220a670469315048ec60286bc79041684c",
-      "manifestHash": "sha256:c62be20689a9375932c8b23021e40e716d1d2c898f7f6db0a7ba226f6f2eaae6",
-      "payloadHash": "sha256:fc00280950e6862553bd5de1eab9a0afd83d077cf81a248e8264c040865ec975"
+      "sourceLocator": "@kernlang/agon-mod-council@1.0.1",
+      "integrity": "sha512-bQIayCHxKOSIeWZNUQVjs1pa7VGtDalvS7hFr+wfhUJpjJIpa82u041171q0GH+N2ulAbfbg7vZ1C7b3l7Yddw==",
+      "contentHash": "sha256:c8291b894d30bccecca87dceb9ac01d09a222db823a06346c9db875224af45fd",
+      "manifestHash": "sha256:2352db0dca2246193a8ebdb564c3b093f78c092932a7cdf05937de9267644615",
+      "payloadHash": "sha256:3e40260889a1f56403a4fcbb5497d212601e5bd9d4c68dd0c3c1fb03dd10bc6e"
     },
     {
       "id": "@kernlang/agon-mod-research",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime"
@@ -604,15 +604,15 @@
         "agon.api",
         "agon.engine-runtime"
       ],
-      "sourceLocator": "@kernlang/agon-mod-research@1.0.0",
-      "integrity": "sha512-AqdiVpz+siw3uzt9SuKHYPvJOE8M2smn2n3lDXmcSarBgUmEsoUWRTeCnyactnPET6w0TJ7SvpATrTBia5CLbw==",
-      "contentHash": "sha256:2253a82f7da5e5b94fc93a2d373ce8da8ea4342f0d699e4f29223576b8ca394b",
-      "manifestHash": "sha256:16261a936aa384bc9c11e6e6a9582a2ba88267e6290b40fc9db162db07248f04",
-      "payloadHash": "sha256:1ce5e3b53ad769d19525f44c9e171701c8bcfbf3b3a8bf45138916336eb0eb31"
+      "sourceLocator": "@kernlang/agon-mod-research@1.0.1",
+      "integrity": "sha512-PjOKAKWWrvKIvx5+kHMnVyNOtDpv8Y0M5NNSVqY+osFjSp6RHT14EM0jU/7FX63ZsAVtn6d8w3bNT2qhZQekqQ==",
+      "contentHash": "sha256:5337da67b89d3a39f5612130f2683767a8043c8ab048d8201c1d096fa5819c3b",
+      "manifestHash": "sha256:a53c74e31a82d5423a597b6b0c0b2cf7d5e11b4ae5d49342eb0d82d43804b861",
+      "payloadHash": "sha256:318ba59da9a1c64aa3e31d7ea6e4fce98dfced0f2ab0a9aa5798fc459eeea0be"
     },
     {
       "id": "@kernlang/agon-mod-rag",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -626,15 +626,15 @@
         "agon.engine-runtime",
         "agon.persistence"
       ],
-      "sourceLocator": "@kernlang/agon-mod-rag@1.0.0",
-      "integrity": "sha512-nEVRogFmLNsiCaVj6FNsNpvuKqoOF6Isx0X0FpjS2GB27cowrHZaDPFEE308l/qqYtSk5/dWVMSdWUdxtsk2dg==",
-      "contentHash": "sha256:ef5a41343c4bd7c3fdce0d42bbfac65b29af43f9d646e782663f42d48b2350d5",
-      "manifestHash": "sha256:d0fd22be83ba8a86b7b3beb8f7baaa3ab972b75f09d33069e662d2111ebb000c",
-      "payloadHash": "sha256:a1eb125c2d5679628f9fe8d2ac26cbab0118877f9ac6517ddf692f4f2c59bdce"
+      "sourceLocator": "@kernlang/agon-mod-rag@1.0.1",
+      "integrity": "sha512-LZ+JmeYxUWFTOJCWcQtW2+db1stgtI/nrD5AgZJ+7LUvVKLGl4aP5y9FVc4IGI8WoCkwoP+U11AuLjFVAfIlIQ==",
+      "contentHash": "sha256:6c2036f4cdb90f07d7a13bdd21a44d107f0db3a5e7db30460b818fa8b58ffc97",
+      "manifestHash": "sha256:434bebe54989ed67b28baf4524c973be2191021412675352de42ad79c299b35b",
+      "payloadHash": "sha256:8b500813e737df0c2ae952e730eca3c8cf90d95f4befe7342a9574de88adb517"
     },
     {
       "id": "@kernlang/agon-mod-mutate",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -650,15 +650,15 @@
         "agon.verification",
         "agon.worktree"
       ],
-      "sourceLocator": "@kernlang/agon-mod-mutate@1.0.0",
-      "integrity": "sha512-wgOgxEr6S/xC7RKdcG+HaHYzHxW9DNKfRA2L9Gtij8ynGBGx/6m45ONnsxUsd8Al0gpXQTsgFnPajYUpQTBCbw==",
-      "contentHash": "sha256:e18d918bb9b9dee491d2ac3aef875ba417183ffa2deb9189a3fa150e8ead0c42",
-      "manifestHash": "sha256:ac415b59c0062f2fb54755dc4b87c4f0d438698b1a40d6c4ba905996271d6976",
-      "payloadHash": "sha256:ad322fac9de8980430e91bdce01e9b862431dbcb1bbad7171ffa85cc04763dea"
+      "sourceLocator": "@kernlang/agon-mod-mutate@1.0.1",
+      "integrity": "sha512-MnWZi9xtGsy9CF5ogb8cEaSYXzEkiUkdrTE8zEQpo21ZbU0AZKYYWnNfMhHFzfMuhxfN/Yp7z9waxP1o/VUcsQ==",
+      "contentHash": "sha256:8d45bcb0509d732d30bec58246fd9cd2a6cb66a6ed0693d7ee4a1d86e66e37dd",
+      "manifestHash": "sha256:b81aed96939a4092871e2fd644678df494a42d322ca5bf0553392e2ca60c0d2b",
+      "payloadHash": "sha256:2cc61b44a51215ca9a31066914034b53870c1564f687f1021a8ecc4db771edb1"
     },
     {
       "id": "@kernlang/agon-mod-naturalize",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -670,15 +670,15 @@
         "agon.engine-runtime",
         "agon.sanitize"
       ],
-      "sourceLocator": "@kernlang/agon-mod-naturalize@1.0.0",
-      "integrity": "sha512-6UqjFFyQ+xwdf3Qx9UvsrdImFnHsfpYD/8ZotdnukandCKA3BODqQWjc5NG1auV98iyrtUm7uUrZkcacyV50oA==",
-      "contentHash": "sha256:2e9745046d5c7c193a79e9bf3a77256cf6597c4cd8757cdf265c39845e3ab403",
-      "manifestHash": "sha256:2527cf62e4b3e46882d70cc864392155a6e1b1ead044e34550e5d8a4c8e1a358",
-      "payloadHash": "sha256:f8b7cceeb7b5d9d612bafbac71b97d598ccbc441932b2182c744ccd7191e304f"
+      "sourceLocator": "@kernlang/agon-mod-naturalize@1.0.1",
+      "integrity": "sha512-4FCK/Qh0dx1ytskKrBeMRJC79vT2374dT5PCxk2iZqikm7FAzJMpCasNLEs/4Jc5xFPdcARB9Jk4F1EkJJRCkg==",
+      "contentHash": "sha256:4e07a0da1de2f645e673b80a51f65a9b86eb30c905e75beca949e9d67f17309b",
+      "manifestHash": "sha256:675b2c83c95e514a73e40a7213cdffb763cb9079200615e5b42672da8e7fc2c9",
+      "payloadHash": "sha256:b1dc0decda972106c25a922536b8c999c286aec8640363fed5afc78a20920ddf"
     },
     {
       "id": "@kernlang/agon-mod-sanitize",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime"
@@ -688,15 +688,15 @@
         "agon.api",
         "agon.engine-runtime"
       ],
-      "sourceLocator": "@kernlang/agon-mod-sanitize@1.0.0",
-      "integrity": "sha512-ETMjoI6i5M6sxP/SCip5A50uqA5LOd7BKnXrS/LMgkmYJ2HAbBIV4V/Pmft4/jJy76RaUu3Pd0MnOeIt5c3SyA==",
-      "contentHash": "sha256:64395b042a899bef1d5733b98cfd8e224c8a2bdd397754675806c76ff0c79c01",
-      "manifestHash": "sha256:6ea8a127865d27a908d3b84de157e6fded5e289ae1cfbdb5fb9321f6433de4aa",
-      "payloadHash": "sha256:0d551538ebec00cae9536a7718ac0792f737200d4a726a366d922f32fa735a89"
+      "sourceLocator": "@kernlang/agon-mod-sanitize@1.0.1",
+      "integrity": "sha512-Izui1CrR8aG9VwdWE0YtmxHFvCs7TqczXEtZlLOMIBvOG6L25rrWHneM99MvqICkEiNvAnXf7G7LX/D1gyooLg==",
+      "contentHash": "sha256:8b89f4fbff0cd5debc80f141c90aaceca12298a873bf95ba19f25ed9a31436a9",
+      "manifestHash": "sha256:a0f0870958d3ac3855f62895fb86dd2d1df626de2f4cecc76551638d6aea4cdf",
+      "payloadHash": "sha256:792c9935560d70f2f65dc3c3d9d62559e4dd4154664fbedf2865b81e6dad5e1c"
     },
     {
       "id": "@kernlang/agon-mod-rooms",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -708,15 +708,15 @@
         "agon.engine-runtime",
         "agon.persistence"
       ],
-      "sourceLocator": "@kernlang/agon-mod-rooms@1.0.0",
-      "integrity": "sha512-MsX11gHVQo1NKuZzFrTgGCVI6qaGNdYLeLrryjvh6murcXNsqPULDynY1M2lHxVwkRaiLow05o27MjCmKU/aoA==",
-      "contentHash": "sha256:affdbb6e8282a6b6c38ada5b4e5c7f1f060cbabd630df7b8013a1ab0decd4232",
-      "manifestHash": "sha256:46a0023ba13b480dd0d94edcffc17405504a4560db4b2cf634a957b4b064cfed",
-      "payloadHash": "sha256:c0cba72564a3a8a37a3bbaa8518c4e20fed54f04da7a7fcedf27aea8f495ca5d"
+      "sourceLocator": "@kernlang/agon-mod-rooms@1.0.1",
+      "integrity": "sha512-hjK7UMVLmAoj6utewflk5E+M4Te7YgjrF9hg0aPojO5dWfEFokISrRAb978BRlzrJpl2n08rxfPECCmqzAxuKQ==",
+      "contentHash": "sha256:5437a1ae23c043be2ebbbe43aec150f422079ff2ac9553356d46d638c98ed666",
+      "manifestHash": "sha256:ad574dc5d6adb157543420afe2054be166fb2799127e5925b3ab3094931be5eb",
+      "payloadHash": "sha256:5e773ae4be637a3295224c63a02549f96af4bdcdec4c9e1d7dfa3e42b730fdd3"
     },
     {
       "id": "@kernlang/agon-mod-jobs",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -728,15 +728,15 @@
         "agon.engine-runtime",
         "agon.persistence"
       ],
-      "sourceLocator": "@kernlang/agon-mod-jobs@1.0.0",
-      "integrity": "sha512-jhp0ULOi60rdTu2Dj9fcWNST1F15pDw79rp46daDzW/s0fc/eCHo9BdYEqZZpunlE6y53LEvP3aLQD834ZEMxw==",
-      "contentHash": "sha256:c8c38d5a851b8a3680f56f415ebe17664ca10d8baeafe25c3a66953b190315a8",
-      "manifestHash": "sha256:f188e2a149095e0fcad41fd4d209ed1a94d6e678192ada0eaed3476461fef0b7",
-      "payloadHash": "sha256:4034095f0feaad32a5f487e84c378265550c3ce3f59c81d5544b59a4d6773686"
+      "sourceLocator": "@kernlang/agon-mod-jobs@1.0.1",
+      "integrity": "sha512-iJ3HDwvPc+nYJKM7V7P5RPgpcMBrQx5vVKDqcok+LKM1I941Duj1u9bHmmIYtnK1pn1634NEzvOOb5Q8yfOGVA==",
+      "contentHash": "sha256:5b73bbe83a41e1315b20cf25e1f0384cb44d1731b8b206a3971689120500a8c8",
+      "manifestHash": "sha256:e01cbaeb7649c9636777154813953218238e323ff8bd81d189d79268e6588f2e",
+      "payloadHash": "sha256:236db2a783bf4de6cabc7c972dd2766be3b09828e4d9f18e46cac56d12bd5fe2"
     },
     {
       "id": "@kernlang/agon-mod-browser",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -750,15 +750,15 @@
         "agon.browser-bridge",
         "agon.engine-runtime"
       ],
-      "sourceLocator": "@kernlang/agon-mod-browser@1.0.0",
-      "integrity": "sha512-iUj7htnpqyAn7yPoFlYNtFWAoTvn+1cfuK0thaAwrNx45XetyW8gIvA9WUdIeJOZQ3uiKPMIEi1CJQIyvKNmbw==",
-      "contentHash": "sha256:75f5966e693e88ef90b9b04e30ea5d16519a4e74d593a1db229b03c30ac8b0f5",
-      "manifestHash": "sha256:5211e1ebd8e777f0649a9b858c3ac7eb13bb1fa300332099d4f63221a83c0ecf",
-      "payloadHash": "sha256:096737326553bb216f4e3f3f10b508e1b89832a448a7ab401cb0828e5ef77d76"
+      "sourceLocator": "@kernlang/agon-mod-browser@1.0.1",
+      "integrity": "sha512-ZjdalvUgbc/gzjzoCcTg2fVwxNKX7rJLCqlx+FDFtBBuh6k0wZa2T2Ore1bEcLMOyx7K9FiW0hZAExfK09SCtQ==",
+      "contentHash": "sha256:2e4da3dbd7a6bf02c4e4556752d93ecb9d32fb62abe85b680eb1755102834518",
+      "manifestHash": "sha256:b1c676fd8a21b9a039aab70bb8995816155d0f2de4c9cc4537af67d4abd5b000",
+      "payloadHash": "sha256:5f54277a6e2532a80d745c0c8460b7e8d0174f63746ec29f34d08339a1270d03"
     },
     {
       "id": "@kernlang/agon-mod-ratings",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -770,15 +770,15 @@
         "agon.engine-runtime",
         "agon.persistence"
       ],
-      "sourceLocator": "@kernlang/agon-mod-ratings@1.0.0",
-      "integrity": "sha512-SfBFpcN68pg5b4jjvhzHV0qzMbY+LcnWorRK/dnuc/YLCxD4Mp3fR4C7nqpPJzmmQkCalpxYqzBz2JZ5+6Vlcg==",
-      "contentHash": "sha256:0ce6c655091113bb6d38e16c7f8c3af682fdada9f845d64e8149816e26d64d49",
-      "manifestHash": "sha256:496f2005d5c5a4349ebd284a4972de640788837190efbe369dd59a3c89b51d28",
-      "payloadHash": "sha256:e1bb8365adcfe956263eb5fe49f701881306cec759a0d395b308524f08456cec"
+      "sourceLocator": "@kernlang/agon-mod-ratings@1.0.1",
+      "integrity": "sha512-ZnrfRL+mZRRkrqF8s0g12dkFOQBRO7SdP06xWKsHaYWRDUBRxFRZFFErO6AzWIbJNaHuVhsqia1izOz3ltkTYg==",
+      "contentHash": "sha256:c19fcb0ad6a8466cdbf164f563900595c7d1c8a19ab04f2f0718215280ff721b",
+      "manifestHash": "sha256:ce4a6856f7a88ad62757f7f9a979aa93e8f535e8993c58654cd46fbad4f43563",
+      "payloadHash": "sha256:9b15306fa5f47e75326abaede1f38455562a8e5954539211873b6ec1360fa843"
     },
     {
       "id": "@kernlang/agon-mod-history",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -790,15 +790,15 @@
         "agon.engine-runtime",
         "agon.persistence"
       ],
-      "sourceLocator": "@kernlang/agon-mod-history@1.0.0",
-      "integrity": "sha512-Ymj2BUe+fIZxUIQTXNUuxv+m3Va8fqpTgryiJcVpXLchklqMiKtRpTCWK30WA5sN7RJ+IksWXBvPROQEp5/vVw==",
-      "contentHash": "sha256:468b4c97fffbff3b03550c117f0ad8835483ee07aad0d3f0e7ca9b16af9d1101",
-      "manifestHash": "sha256:31b601e355462563bf5f896a5cf1ce420c4c6d341ec377da0af5356d2ca6614d",
-      "payloadHash": "sha256:4edb2498b797f8c6a4bea617a0642cfb79b1a89a1d708da69842a4e109b3ad29"
+      "sourceLocator": "@kernlang/agon-mod-history@1.0.1",
+      "integrity": "sha512-NXFkuwRI8TV50HJqoBm6raT/dRWNxLAwLFtN9WpRXKxkHrGhhH1mWARIzwESY5n+sZesehRkeGY8aDneEIQszg==",
+      "contentHash": "sha256:1127b70dd0a9f4ab4185acf86694f0c8705e95e3607f9238518f3a0674c40422",
+      "manifestHash": "sha256:bf2a58241f03c46795e196d160123e04791f5dd7003e87183e420b9678bc0c9b",
+      "payloadHash": "sha256:2caf14fe568a1d161c8fd604856559c4f305f2c8c99b6097de01acc1c981433e"
     },
     {
       "id": "@kernlang/agon-mod-provenance",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -810,15 +810,15 @@
         "agon.engine-runtime",
         "agon.persistence"
       ],
-      "sourceLocator": "@kernlang/agon-mod-provenance@1.0.0",
-      "integrity": "sha512-zXJ91d5Oyf1ypHeUMlM0BSBUKEbUamtdJ7Y5AeVnwMrtlKnnVTmlmk/z2210gYhU4rtC3rG+q+7ARRcfChOEig==",
-      "contentHash": "sha256:cff498a3cd1172babd6d4b0df9a8fa71c1314ac6d930620d143d4cfa3fa3d999",
-      "manifestHash": "sha256:d273a0b66a12b126509e31c826af1371a668730335b737a7abd09d4979d0ddc3",
-      "payloadHash": "sha256:d9703bafe5ce2a987897c8f4191d2543356b387c7de0ebf32d3445413671bb75"
+      "sourceLocator": "@kernlang/agon-mod-provenance@1.0.1",
+      "integrity": "sha512-vDk+DxnH1D7woI5B+Sbox45OI0SHVk2RerTTY1uoKddpeKZghQMrvgShnoxtCg6bIvxdxi63kx90Uq5mDt9jDg==",
+      "contentHash": "sha256:37247b4b0de79ea44c3f95318bb46252827af53562e3696df494d438547d8fb0",
+      "manifestHash": "sha256:69a68373995009218804cc8cf9659f1bc481e93ce871abbc53ef9fcef37ccf85",
+      "payloadHash": "sha256:428180099307f5a2d83b3b58acbcb91a8b91310fb8ee66b2447c5c3e3645eebe"
     },
     {
       "id": "@kernlang/agon-mod-flow",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -830,15 +830,15 @@
         "agon.engine-runtime",
         "agon.persistence"
       ],
-      "sourceLocator": "@kernlang/agon-mod-flow@1.0.0",
-      "integrity": "sha512-BgtLtvZHGW8mI2w6RP1T5IotUOwN8kHf1ZNfRi0jT0JTOSF+20/OhhO7ClA+YFzItZiV84DJh53W53YevFrPNw==",
-      "contentHash": "sha256:70caabff989dba1e24d513819e93bd701f172b95b60853c55134ad34b1489625",
-      "manifestHash": "sha256:6a9c6056aa87fccbfc8558f7e6556015c9a8f29fb47f5b04326f8a266e19f8ea",
-      "payloadHash": "sha256:ce95f56dc9ac474eba58c38ab6fb9f673e3a6ae8e5deb340a14c875690575c9f"
+      "sourceLocator": "@kernlang/agon-mod-flow@1.0.1",
+      "integrity": "sha512-xZQg6eIbNov4JdJkAErMK3PLIdM7sUFDOK8BaKsG4FUwlnrIm5vrQtnjNjSyI8rXBSVF9kreIitmNZVoq/HIdQ==",
+      "contentHash": "sha256:fe8318e985f851380eaf827cf0213be8ab2ecb71ab244213d775eab9d4cb5abc",
+      "manifestHash": "sha256:c2a341e8abbfba3aa4146f066cb587d5a8c6f1a3cb573a2efbf682f317b5370e",
+      "payloadHash": "sha256:12a0ba8b7d469d2c8bc7bd8d59b1729e8fee6d9e55913bff1b4bfe80d991c441"
     },
     {
       "id": "@kernlang/agon-mod-memory",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -850,15 +850,15 @@
         "agon.engine-runtime",
         "agon.persistence"
       ],
-      "sourceLocator": "@kernlang/agon-mod-memory@1.0.0",
-      "integrity": "sha512-EOSfb/pZYYHqEh6ac15vO6p4T+l4lIWBovUXHdLV06Xi//vpaqJkNj0380FlQQLqRfjsIFp1Ytndg9+OFlRnzw==",
-      "contentHash": "sha256:7351fecb88b0d4882281a36632faae7df7672c0c4db27730e2f11f56a32edb22",
-      "manifestHash": "sha256:db313f07924bf0be4c5663cc9fc99cd8dd840943b3e1b5fbb65af079bc866c51",
-      "payloadHash": "sha256:c3ed1d0f7bf40c1b0c3c1537ed4c8d646a5c7e51bf5f32fd7175780286484ea8"
+      "sourceLocator": "@kernlang/agon-mod-memory@1.0.1",
+      "integrity": "sha512-qRDh6epO1D9Kew9xlLWSVTWbmE/tLcHfVBS1WzYacmLDjJqDGc9sabXWsPATNPNAys6LMH3q+XjnpJUA+6yGrw==",
+      "contentHash": "sha256:6a87ce2f6d64fbd74ef2b46dff09550be1e1383c8b48453857ba3fb378e4c429",
+      "manifestHash": "sha256:62e5152dc55cb4a5f0b146ca0ce34af28b3255c1054afd8da18403a8e700e08a",
+      "payloadHash": "sha256:252e9676613918984335ae3ebd26a5d2c1d0875495bb4715c015d302af4d4ce1"
     },
     {
       "id": "@kernlang/agon-mod-worktrees",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -870,15 +870,15 @@
         "agon.engine-runtime",
         "agon.worktree"
       ],
-      "sourceLocator": "@kernlang/agon-mod-worktrees@1.0.0",
-      "integrity": "sha512-ISg5zMbSS9/qsPIlmEGuHrs7xKc3g2iFRLFgP5uDrYuE4j3pmzX0sJolpbPDJwFEwdo/PLonqOsznHvVmf2U/w==",
-      "contentHash": "sha256:991ee44068912a00f3098fef5d93ec65885f5b8cae3d138eba73fbaac4858ba2",
-      "manifestHash": "sha256:a0785a7392c4ef0fae2ca1403ce756a293f44b6dd28c786d400e9cd8a1c60660",
-      "payloadHash": "sha256:c46097ebfd062fa41ee2750c9d0593c801fb7427987dba47013ceace167aa82a"
+      "sourceLocator": "@kernlang/agon-mod-worktrees@1.0.1",
+      "integrity": "sha512-A1H/XgsM9OGnC72Te/jxUzjrQQ4MgCtC/4l9182rmVdt9rKySXecv1gj/hGT8OrF9COu48FJ/HtHqn22ier8cA==",
+      "contentHash": "sha256:da8100a09fb8e023aac98f84e882a11f1d9fcbf18343a6491d23dad9ed847d00",
+      "manifestHash": "sha256:7db946077cf3adc91ebc5dda49a2c52426ad219f21df0a7c52053a4f5c316862",
+      "payloadHash": "sha256:8eb810ea6e25835769a7578e7b2f9414a3c8c68000b0fbe5ab101ef0defdd07e"
     },
     {
       "id": "@kernlang/agon-mod-skill-authoring",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -890,15 +890,15 @@
         "agon.engine-runtime",
         "agon.persistence"
       ],
-      "sourceLocator": "@kernlang/agon-mod-skill-authoring@1.0.0",
-      "integrity": "sha512-OBVRS/8Piq8pyFFDm7Y8Vyt35oRJD+lEjopTDzHO/G1ja0T2Fm6RMOYIBOD+sstO9isqiakko14Z/ioXvqaiBw==",
-      "contentHash": "sha256:ab31966b26d12bf0564dcf67315dd10d4256f998ea2075f6a45a6e150d1f1562",
-      "manifestHash": "sha256:2039534dea86be8614e0803e01a09f533bcdfaa0b2f40c5f2078340e0e3bc88f",
-      "payloadHash": "sha256:0b262fade85bd6cc40b661fc078be8e9a4d701a758ff6e8e97d12069c93e7c68"
+      "sourceLocator": "@kernlang/agon-mod-skill-authoring@1.0.1",
+      "integrity": "sha512-GJt3SjwwtzSeduzpOeOhwLF+S0KCQSeJL2L7KCpcHmK6w3dNjc7J4IaZcdxjykjEz4dZw4+pnT2JoVWXr3lfIw==",
+      "contentHash": "sha256:4217b306e1a0d317e59dd0f0781cc6f922ae81a01f69635aabaf6ae25dade86a",
+      "manifestHash": "sha256:9d320bcb84df0f465c4b61e171a50855b50bd5066cd84aed78d0ec43f5660816",
+      "payloadHash": "sha256:31640444f3820893e929318f70405c075c87ce0fdbd25a3bbc9c3ad5c5c7c525"
     },
     {
       "id": "@kernlang/agon-mod-git-actions",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -910,15 +910,15 @@
         "agon.engine-runtime",
         "agon.verification"
       ],
-      "sourceLocator": "@kernlang/agon-mod-git-actions@1.0.0",
-      "integrity": "sha512-ochLY6Ot9cXpJB9hx5GUaKZ100dF+3Lmkkfu7A3jgCymiocwlkAwe7OZq5dLWkgC7u+oVkybHyLwCH8TeH+38g==",
-      "contentHash": "sha256:458b716acbd3d8acd09b885946b7f59069cb27f6d0fe20232f30d621e6cdc356",
-      "manifestHash": "sha256:051d01490f326a5b1a946149550f4f798d2debbd7be6fb3149d939c43b48c66e",
-      "payloadHash": "sha256:b0a7bc82ead9c303c902fd4d4c25f690c72bc0e1e464c1b73d68520c411b87ec"
+      "sourceLocator": "@kernlang/agon-mod-git-actions@1.0.1",
+      "integrity": "sha512-t1DeIQ1yWWSRDqMvt3qe9lOmg85l78ouY2hwXyPGa0HRvs5USz61eSUIz/p2aQtK0EyYXHjpz1/qjSQxeacelg==",
+      "contentHash": "sha256:4570cd69f2cb43c0947046453d218d0737863a9b37165d9a64c35d5d2c2b9a1c",
+      "manifestHash": "sha256:793fbf6fa0fce00d77d782d74a07333e2585cd633b873394b2d2e75be9c4a919",
+      "payloadHash": "sha256:f58f2e754875f35233851144f0580da3fb25a2a32de8c2fc6b0359ba7dd4a214"
     },
     {
       "id": "@kernlang/agon-mod-routing-docs",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -930,15 +930,15 @@
         "agon.engine-runtime",
         "agon.persistence"
       ],
-      "sourceLocator": "@kernlang/agon-mod-routing-docs@1.0.0",
-      "integrity": "sha512-wqcdqM3cqu8UfvTeP00J1D1iiBwxiFw9aydZZXBrVUmXlVHH1Rgg2FYR1/HgH8LNcKS+UkrS7C73FazGBnxPcA==",
-      "contentHash": "sha256:7726da57879aa8677e68b9514423c3ce72bee1946a639eedda64fbaf1cfff90d",
-      "manifestHash": "sha256:2394786341508fa10e770bcdad612766b361965574cf1bb9ee68d7acdf399ca5",
-      "payloadHash": "sha256:40e573d09b02fd93ce17c08920025250f641ea94fcd0bde6b800048185d91e68"
+      "sourceLocator": "@kernlang/agon-mod-routing-docs@1.0.1",
+      "integrity": "sha512-+nP4Qz2wMPPRnHlMT4wCFEX+oZhbp3ivhHHY0zxqjuroRnwILu+iT5WQ3E+wSXYwGnrebxcgcvqxBYSXB5Yr2Q==",
+      "contentHash": "sha256:4be41ccbd6cbea344aafd7d5d5a465450d3f5d00263ecfa3282b0b924b57547e",
+      "manifestHash": "sha256:2f69651c31bc488695a89c039898ed7ba0b7975d561895a62e44a561300c161b",
+      "payloadHash": "sha256:0c3f37d14c83112146a100642cb29d44532412e9cf73cebea936b95e41bea090"
     },
     {
       "id": "@kernlang/agon-mod-break",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "dependencies": [
         "@kernlang/agon-mod-api",
         "@kernlang/agon-support-engine-runtime",
@@ -954,11 +954,11 @@
         "agon.verification",
         "agon.worktree"
       ],
-      "sourceLocator": "@kernlang/agon-mod-break@1.0.0",
-      "integrity": "sha512-pfw91+A7h8/8JomnwUGIUdE0R8FhGdZz2WHtCC3OOPZXtXTt8rzHGBWqqZ7M/K9bLvLa8NQ+tKyKAVdufNOfrg==",
-      "contentHash": "sha256:6dd4ad374f756f8ed8d9679cdf2b71191218bad7164d76981768bfcaab9b1a4a",
-      "manifestHash": "sha256:f1cf74c5e4462f33653831d22185bb366244053b9023ab64e5e3ec355f25cc79",
-      "payloadHash": "sha256:13cd1965fa6df363260a9528f6922c7f3b62ffd98b468a0467ad667bfc6bb59b"
+      "sourceLocator": "@kernlang/agon-mod-break@1.0.1",
+      "integrity": "sha512-N8JTELzb8uAfyV9Dxj6tT2Qh1cCLEGq/f9Z0JLP4/8OTPyqCErv0iRmFCciJRY9JiapyP0Xvqa+694r0Bhu4OA==",
+      "contentHash": "sha256:be29634c0f2330242f77e58c663754ddeaac31238e1dd9f5736d2416549e9674",
+      "manifestHash": "sha256:2754ff2ba980800e83256591e172db9806678001e207cde8fb65d8560d56a1f7",
+      "payloadHash": "sha256:09ee0bdd1e29a24d226b539b1e5dfd6a953a2e03347599b959fae5512ffe4bf3"
     }
   ],
   "launcherFiles": [
@@ -966,142 +966,142 @@
     "README.md",
     "dist/agon-orchestration-3FHZ62KI.js",
     "dist/agon-orchestration-3FHZ62KI.js.map",
-    "dist/app-4CIAZOJH.js",
-    "dist/app-4CIAZOJH.js.map",
-    "dist/attach-6SSKNP7S.js",
-    "dist/attach-6SSKNP7S.js.map",
+    "dist/app-4BXWIMLL.js",
+    "dist/app-4BXWIMLL.js.map",
+    "dist/attach-2PDM5SCV.js",
+    "dist/attach-2PDM5SCV.js.map",
     "dist/browser-host.js",
     "dist/browser-host.js.map",
-    "dist/call-UTHKLD2K.js",
-    "dist/call-UTHKLD2K.js.map",
+    "dist/call-B7HXVLDK.js",
+    "dist/call-B7HXVLDK.js.map",
+    "dist/chunk-2NAC4NHF.js",
+    "dist/chunk-2NAC4NHF.js.map",
+    "dist/chunk-2TWURFEM.js",
+    "dist/chunk-2TWURFEM.js.map",
+    "dist/chunk-2UDAHTL2.js",
+    "dist/chunk-2UDAHTL2.js.map",
     "dist/chunk-37LCQRNC.js",
     "dist/chunk-37LCQRNC.js.map",
     "dist/chunk-3G43QNFV.js",
     "dist/chunk-3G43QNFV.js.map",
-    "dist/chunk-7Q64FVSN.js",
-    "dist/chunk-7Q64FVSN.js.map",
-    "dist/chunk-AIMUU52B.js",
-    "dist/chunk-AIMUU52B.js.map",
-    "dist/chunk-APOEEI2A.js",
-    "dist/chunk-APOEEI2A.js.map",
-    "dist/chunk-AQ3E3YAX.js",
-    "dist/chunk-AQ3E3YAX.js.map",
+    "dist/chunk-4THOCM2P.js",
+    "dist/chunk-4THOCM2P.js.map",
+    "dist/chunk-7LLCBEIC.js",
+    "dist/chunk-7LLCBEIC.js.map",
+    "dist/chunk-7NY2B3NJ.js",
+    "dist/chunk-7NY2B3NJ.js.map",
+    "dist/chunk-BTYJM3VZ.js",
+    "dist/chunk-BTYJM3VZ.js.map",
     "dist/chunk-C4OUBIJA.js",
     "dist/chunk-C4OUBIJA.js.map",
+    "dist/chunk-C7OM6TOT.js",
+    "dist/chunk-C7OM6TOT.js.map",
     "dist/chunk-CXMRO3WZ.js",
     "dist/chunk-CXMRO3WZ.js.map",
-    "dist/chunk-D5XB3WNT.js",
-    "dist/chunk-D5XB3WNT.js.map",
-    "dist/chunk-E6HGXLU7.js",
-    "dist/chunk-E6HGXLU7.js.map",
-    "dist/chunk-G6STHHRI.js",
-    "dist/chunk-G6STHHRI.js.map",
-    "dist/chunk-H56WL2X7.js",
-    "dist/chunk-H56WL2X7.js.map",
-    "dist/chunk-HZQJ6MNN.js",
-    "dist/chunk-HZQJ6MNN.js.map",
-    "dist/chunk-IFVA4ZJ4.js",
-    "dist/chunk-IFVA4ZJ4.js.map",
-    "dist/chunk-IH5DHBGL.js",
-    "dist/chunk-IH5DHBGL.js.map",
+    "dist/chunk-D2P6Y4ME.js",
+    "dist/chunk-D2P6Y4ME.js.map",
+    "dist/chunk-DHSILVVW.js",
+    "dist/chunk-DHSILVVW.js.map",
+    "dist/chunk-ECY7BE5A.js",
+    "dist/chunk-ECY7BE5A.js.map",
+    "dist/chunk-EWXJFUIO.js",
+    "dist/chunk-EWXJFUIO.js.map",
+    "dist/chunk-G5MBBAUO.js",
+    "dist/chunk-G5MBBAUO.js.map",
+    "dist/chunk-H5WJKIQ2.js",
+    "dist/chunk-H5WJKIQ2.js.map",
+    "dist/chunk-IF5L6URY.js",
+    "dist/chunk-IF5L6URY.js.map",
+    "dist/chunk-IHBTFOQJ.js",
+    "dist/chunk-IHBTFOQJ.js.map",
     "dist/chunk-IUXC7V6V.js",
     "dist/chunk-IUXC7V6V.js.map",
-    "dist/chunk-J5VPET4G.js",
-    "dist/chunk-J5VPET4G.js.map",
-    "dist/chunk-KFGU5BFU.js",
-    "dist/chunk-KFGU5BFU.js.map",
+    "dist/chunk-J6CTUZU5.js",
+    "dist/chunk-J6CTUZU5.js.map",
+    "dist/chunk-LAYZBYWB.js",
+    "dist/chunk-LAYZBYWB.js.map",
     "dist/chunk-LRUN32H4.js",
     "dist/chunk-LRUN32H4.js.map",
-    "dist/chunk-M4KKKTYF.js",
-    "dist/chunk-M4KKKTYF.js.map",
-    "dist/chunk-NBED4RJL.js",
-    "dist/chunk-NBED4RJL.js.map",
-    "dist/chunk-NUONYFBR.js",
-    "dist/chunk-NUONYFBR.js.map",
-    "dist/chunk-OBWIPWWZ.js",
-    "dist/chunk-OBWIPWWZ.js.map",
-    "dist/chunk-OMVQR5TO.js",
-    "dist/chunk-OMVQR5TO.js.map",
-    "dist/chunk-P35PUTPE.js",
-    "dist/chunk-P35PUTPE.js.map",
-    "dist/chunk-P5AQDCKT.js",
-    "dist/chunk-P5AQDCKT.js.map",
-    "dist/chunk-Q524TPOS.js",
-    "dist/chunk-Q524TPOS.js.map",
-    "dist/chunk-QBSUTLTV.js",
-    "dist/chunk-QBSUTLTV.js.map",
-    "dist/chunk-RFUG7R7K.js",
-    "dist/chunk-RFUG7R7K.js.map",
-    "dist/chunk-RIWO7QOE.js",
-    "dist/chunk-RIWO7QOE.js.map",
-    "dist/chunk-RYB6FVPK.js",
-    "dist/chunk-RYB6FVPK.js.map",
-    "dist/chunk-S4RA2EYD.js",
-    "dist/chunk-S4RA2EYD.js.map",
-    "dist/chunk-TEFXOBLO.js",
-    "dist/chunk-TEFXOBLO.js.map",
-    "dist/chunk-TO3SELXU.js",
-    "dist/chunk-TO3SELXU.js.map",
-    "dist/chunk-UPDQKGNO.js",
-    "dist/chunk-UPDQKGNO.js.map",
-    "dist/chunk-X6M6VIBQ.js",
-    "dist/chunk-X6M6VIBQ.js.map",
-    "dist/cli-host-YWJR2RVP.js",
-    "dist/cli-host-YWJR2RVP.js.map",
-    "dist/config-V4APLNIN.js",
-    "dist/config-V4APLNIN.js.map",
-    "dist/daemon-JH7M4ES6.js",
-    "dist/daemon-JH7M4ES6.js.map",
+    "dist/chunk-NZEVD2N7.js",
+    "dist/chunk-NZEVD2N7.js.map",
+    "dist/chunk-PK5FOYCH.js",
+    "dist/chunk-PK5FOYCH.js.map",
+    "dist/chunk-Q2LB4WL4.js",
+    "dist/chunk-Q2LB4WL4.js.map",
+    "dist/chunk-R2XUCZ73.js",
+    "dist/chunk-R2XUCZ73.js.map",
+    "dist/chunk-T5YRFCED.js",
+    "dist/chunk-T5YRFCED.js.map",
+    "dist/chunk-TJNPFQUP.js",
+    "dist/chunk-TJNPFQUP.js.map",
+    "dist/chunk-VBIWKC5N.js",
+    "dist/chunk-VBIWKC5N.js.map",
+    "dist/chunk-VKGRP4LS.js",
+    "dist/chunk-VKGRP4LS.js.map",
+    "dist/chunk-WKVFMYQL.js",
+    "dist/chunk-WKVFMYQL.js.map",
+    "dist/chunk-XA66BTSI.js",
+    "dist/chunk-XA66BTSI.js.map",
+    "dist/chunk-Y65XYAN6.js",
+    "dist/chunk-Y65XYAN6.js.map",
+    "dist/chunk-YQBDALS5.js",
+    "dist/chunk-YQBDALS5.js.map",
+    "dist/cli-host-4ULMW33L.js",
+    "dist/cli-host-4ULMW33L.js.map",
+    "dist/config-EMMM6CGI.js",
+    "dist/config-EMMM6CGI.js.map",
+    "dist/daemon-FDT55XXG.js",
+    "dist/daemon-FDT55XXG.js.map",
     "dist/dispatch-IPS7SH4A.js",
     "dist/dispatch-IPS7SH4A.js.map",
-    "dist/dist-72KTFEHJ.js",
-    "dist/dist-72KTFEHJ.js.map",
-    "dist/dist-7IRBBZQF.js",
-    "dist/dist-7IRBBZQF.js.map",
-    "dist/dist-JCFURNBO.js",
-    "dist/dist-JCFURNBO.js.map",
-    "dist/dist-W3BSQ2XB.js",
-    "dist/dist-W3BSQ2XB.js.map",
-    "dist/doctor-QIIUGNID.js",
-    "dist/doctor-QIIUGNID.js.map",
-    "dist/engine-NETKBL3D.js",
-    "dist/engine-NETKBL3D.js.map",
-    "dist/first-party-services-4YPTVVOU.js",
-    "dist/first-party-services-4YPTVVOU.js.map",
-    "dist/first-party-services-66PHHFTZ.js",
-    "dist/first-party-services-66PHHFTZ.js.map",
-    "dist/forge-SHCXJ23E.js",
-    "dist/forge-SHCXJ23E.js.map",
+    "dist/dist-2Q7LIUYV.js",
+    "dist/dist-2Q7LIUYV.js.map",
+    "dist/dist-FSMCEAEI.js",
+    "dist/dist-FSMCEAEI.js.map",
+    "dist/dist-JUAH5UZQ.js",
+    "dist/dist-JUAH5UZQ.js.map",
+    "dist/dist-L5XNTTLM.js",
+    "dist/dist-L5XNTTLM.js.map",
+    "dist/doctor-BG4SNSJ4.js",
+    "dist/doctor-BG4SNSJ4.js.map",
+    "dist/engine-SCYC7TUT.js",
+    "dist/engine-SCYC7TUT.js.map",
+    "dist/first-party-services-DSBWDJMS.js",
+    "dist/first-party-services-DSBWDJMS.js.map",
+    "dist/first-party-services-QBBDYJQ7.js",
+    "dist/first-party-services-QBBDYJQ7.js.map",
+    "dist/forge-VFFFB5N5.js",
+    "dist/forge-VFFFB5N5.js.map",
     "dist/index.js",
     "dist/index.js.map",
-    "dist/intent-skills-GDAS2AO7.js",
-    "dist/intent-skills-GDAS2AO7.js.map",
-    "dist/lazy-commands-73YRMU4D.js",
-    "dist/lazy-commands-73YRMU4D.js.map",
-    "dist/login-NJEBKZPA.js",
-    "dist/login-NJEBKZPA.js.map",
+    "dist/intent-skills-G5LF3YTT.js",
+    "dist/intent-skills-G5LF3YTT.js.map",
+    "dist/lazy-commands-CCC62G2T.js",
+    "dist/lazy-commands-CCC62G2T.js.map",
+    "dist/login-CONV2SJR.js",
+    "dist/login-CONV2SJR.js.map",
     "dist/mcp/index.js",
     "dist/mcp/index.js.map",
-    "dist/mod-LKDUQY7W.js",
-    "dist/mod-LKDUQY7W.js.map",
-    "dist/models-N5GI7TZ2.js",
-    "dist/models-N5GI7TZ2.js.map",
-    "dist/onboarding-643FYCGH.js",
-    "dist/onboarding-643FYCGH.js.map",
-    "dist/plan-mode-MHCINLP2.js",
-    "dist/plan-mode-MHCINLP2.js.map",
-    "dist/provider-VSIQYWPU.js",
-    "dist/provider-VSIQYWPU.js.map",
+    "dist/mod-62CEODVK.js",
+    "dist/mod-62CEODVK.js.map",
+    "dist/models-4IYOEZCR.js",
+    "dist/models-4IYOEZCR.js.map",
+    "dist/onboarding-GE4YYTE3.js",
+    "dist/onboarding-GE4YYTE3.js.map",
+    "dist/plan-mode-RATBT5SV.js",
+    "dist/plan-mode-RATBT5SV.js.map",
+    "dist/provider-VCS3LNQQ.js",
+    "dist/provider-VCS3LNQQ.js.map",
     "dist/release-channel.json",
-    "dist/setup-47FEPOJQ.js",
-    "dist/setup-47FEPOJQ.js.map",
-    "dist/src-2G5KQWM2.js",
-    "dist/src-2G5KQWM2.js.map",
+    "dist/setup-JO2AYNZ2.js",
+    "dist/setup-JO2AYNZ2.js.map",
+    "dist/src-QGXYYSR7.js",
+    "dist/src-QGXYYSR7.js.map",
     "dist/stable-launcher.js",
-    "dist/surface-authority-runtime-VTGIKGTQ.js",
-    "dist/surface-authority-runtime-VTGIKGTQ.js.map",
-    "dist/update-PE3TGLWJ.js",
-    "dist/update-PE3TGLWJ.js.map",
+    "dist/surface-authority-runtime-Z3DQ4O6L.js",
+    "dist/surface-authority-runtime-Z3DQ4O6L.js.map",
+    "dist/update-HCYG6C6U.js",
+    "dist/update-HCYG6C6U.js.map",
     "package.json",
     "py/agon-model-probe-wrapper.py",
     "py/agon-tui-probe.py",
@@ -1231,22 +1231,22 @@
       },
       "node_modules/@kernlang/agon": {
         "name": "@kernlang/agon",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
           "@ai-sdk/anthropic": "^3.0.67",
           "@ai-sdk/openai-compatible": "^2.0.40",
-          "@kernlang/agon-dedup": "1.0.0",
+          "@kernlang/agon-dedup": "1.0.1",
           "@kernlang/agon-engines": "^0.1.2",
-          "@kernlang/agon-kernel": "1.0.0",
-          "@kernlang/agon-support-browser-bridge": "1.0.0",
-          "@kernlang/agon-support-dedup": "1.0.0",
-          "@kernlang/agon-support-engine-catalog": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-judge": "1.0.0",
-          "@kernlang/agon-support-persistence": "1.0.0",
-          "@kernlang/agon-support-verification": "1.0.0",
-          "@kernlang/agon-support-worktree": "1.0.0",
+          "@kernlang/agon-kernel": "1.0.1",
+          "@kernlang/agon-support-browser-bridge": "1.0.1",
+          "@kernlang/agon-support-dedup": "1.0.1",
+          "@kernlang/agon-support-engine-catalog": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-judge": "1.0.1",
+          "@kernlang/agon-support-persistence": "1.0.1",
+          "@kernlang/agon-support-verification": "1.0.1",
+          "@kernlang/agon-support-worktree": "1.0.1",
           "@kernlang/protocol": "~4.5.0",
           "ai": "^6.0.149",
           "chalk": "4.1.2",
@@ -1264,52 +1264,52 @@
           "node": ">=22"
         },
         "optionalDependencies": {
-          "@kernlang/agon-mod-agent": "1.0.0",
-          "@kernlang/agon-mod-ask": "1.0.0",
-          "@kernlang/agon-mod-brainstorm": "1.0.0",
-          "@kernlang/agon-mod-break": "1.0.0",
-          "@kernlang/agon-mod-browser": "1.0.0",
-          "@kernlang/agon-mod-campfire": "1.0.0",
-          "@kernlang/agon-mod-conquer": "1.0.0",
-          "@kernlang/agon-mod-council": "1.0.0",
-          "@kernlang/agon-mod-flow": "1.0.0",
-          "@kernlang/agon-mod-forge": "1.0.0",
-          "@kernlang/agon-mod-git-actions": "1.0.0",
-          "@kernlang/agon-mod-goal": "1.0.0",
-          "@kernlang/agon-mod-history": "1.0.0",
-          "@kernlang/agon-mod-jobs": "1.0.0",
-          "@kernlang/agon-mod-memory": "1.0.0",
-          "@kernlang/agon-mod-mutate": "1.0.0",
-          "@kernlang/agon-mod-naturalize": "1.0.0",
-          "@kernlang/agon-mod-nero": "1.0.0",
-          "@kernlang/agon-mod-pipeline-delivery": "1.0.0",
-          "@kernlang/agon-mod-pipeline-orchestration": "1.0.0",
-          "@kernlang/agon-mod-plan": "1.0.0",
-          "@kernlang/agon-mod-provenance": "1.0.0",
-          "@kernlang/agon-mod-rag": "1.0.0",
-          "@kernlang/agon-mod-ratings": "1.0.0",
-          "@kernlang/agon-mod-research": "1.0.0",
-          "@kernlang/agon-mod-review": "1.0.0",
-          "@kernlang/agon-mod-rooms": "1.0.0",
-          "@kernlang/agon-mod-routing-docs": "1.0.0",
-          "@kernlang/agon-mod-sanitize": "1.0.0",
-          "@kernlang/agon-mod-skill-authoring": "1.0.0",
-          "@kernlang/agon-mod-synthesis": "1.0.0",
-          "@kernlang/agon-mod-team-brainstorm": "1.0.0",
-          "@kernlang/agon-mod-team-forge": "1.0.0",
-          "@kernlang/agon-mod-team-tribunal": "1.0.0",
-          "@kernlang/agon-mod-think": "1.0.0",
-          "@kernlang/agon-mod-tribunal": "1.0.0",
-          "@kernlang/agon-mod-worktrees": "1.0.0"
+          "@kernlang/agon-mod-agent": "1.0.1",
+          "@kernlang/agon-mod-ask": "1.0.1",
+          "@kernlang/agon-mod-brainstorm": "1.0.1",
+          "@kernlang/agon-mod-break": "1.0.1",
+          "@kernlang/agon-mod-browser": "1.0.1",
+          "@kernlang/agon-mod-campfire": "1.0.1",
+          "@kernlang/agon-mod-conquer": "1.0.1",
+          "@kernlang/agon-mod-council": "1.0.1",
+          "@kernlang/agon-mod-flow": "1.0.1",
+          "@kernlang/agon-mod-forge": "1.0.1",
+          "@kernlang/agon-mod-git-actions": "1.0.1",
+          "@kernlang/agon-mod-goal": "1.0.1",
+          "@kernlang/agon-mod-history": "1.0.1",
+          "@kernlang/agon-mod-jobs": "1.0.1",
+          "@kernlang/agon-mod-memory": "1.0.1",
+          "@kernlang/agon-mod-mutate": "1.0.1",
+          "@kernlang/agon-mod-naturalize": "1.0.1",
+          "@kernlang/agon-mod-nero": "1.0.1",
+          "@kernlang/agon-mod-pipeline-delivery": "1.0.1",
+          "@kernlang/agon-mod-pipeline-orchestration": "1.0.1",
+          "@kernlang/agon-mod-plan": "1.0.1",
+          "@kernlang/agon-mod-provenance": "1.0.1",
+          "@kernlang/agon-mod-rag": "1.0.1",
+          "@kernlang/agon-mod-ratings": "1.0.1",
+          "@kernlang/agon-mod-research": "1.0.1",
+          "@kernlang/agon-mod-review": "1.0.1",
+          "@kernlang/agon-mod-rooms": "1.0.1",
+          "@kernlang/agon-mod-routing-docs": "1.0.1",
+          "@kernlang/agon-mod-sanitize": "1.0.1",
+          "@kernlang/agon-mod-skill-authoring": "1.0.1",
+          "@kernlang/agon-mod-synthesis": "1.0.1",
+          "@kernlang/agon-mod-team-brainstorm": "1.0.1",
+          "@kernlang/agon-mod-team-forge": "1.0.1",
+          "@kernlang/agon-mod-team-tribunal": "1.0.1",
+          "@kernlang/agon-mod-think": "1.0.1",
+          "@kernlang/agon-mod-tribunal": "1.0.1",
+          "@kernlang/agon-mod-worktrees": "1.0.1"
         },
-        "resolved": "https://registry.npmjs.org/@kernlang/agon/-/agon-1.0.0.tgz"
+        "resolved": "https://registry.npmjs.org/@kernlang/agon/-/agon-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-dedup": {
         "name": "@kernlang/agon-dedup",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
-        "integrity": "sha512-ZeHQmcUrTSqq4InpcrXpXezmNt4i15A9V9jeqtdpwT1t13HYoCTx2wVPcjqqaZmeKbgNdiFbDsCf50jOBSOXZw==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-dedup/-/agon-dedup-1.0.0.tgz"
+        "integrity": "sha512-y02LABiVVC01lupzvhnPNHTVeupafJb4RhuFaxYn8al7+T29y1Tmpr6ns64kDwMmhdQ0LjBA/r6oNTJIfADCBA==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-dedup/-/agon-dedup-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-engines": {
         "version": "0.1.3",
@@ -1319,670 +1319,670 @@
       },
       "node_modules/@kernlang/agon-kernel": {
         "name": "@kernlang/agon-kernel",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
+          "@kernlang/agon-mod-api": "1.0.1",
           "semver": "^7.7.4"
         },
-        "integrity": "sha512-PWebtRaSncqI/KZyujeQTy7vyhRWdfxWWZ/c+1sB6ewfgmovVGL4xR9lHq+GcXTinmwtYbbK3wrEoHhsb/adHA==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-kernel/-/agon-kernel-1.0.0.tgz"
+        "integrity": "sha512-u3SkwNJacBoeBYWiMMCbbF2+bMMvreUS1IG/bRZr+QKFL82f5iTSPqGE0B0udwO+YwtzBe4RWvZNCnAYhMf3vw==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-kernel/-/agon-kernel-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-agent": {
         "name": "@kernlang/agon-mod-agent",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-agent-runtime": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-agent-runtime": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-vQlv2ev7B0adHo/+ukke+HFSqoQlzz7SCPJMN6rI0nUP11CGHH39SGKcEWaykqDYYLe15T+sZyjN/FQoxoARWA==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-agent/-/agon-mod-agent-1.0.0.tgz"
+        "integrity": "sha512-MU1eC94nIS/YP3bXDv8MJmvvA1QC4QuABqPszRQuhmm4i61w6iwhIeO+2RNcfxpHbmLeuz6l5EZBa/rC8QZ9Hg==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-agent/-/agon-mod-agent-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-api": {
         "name": "@kernlang/agon-mod-api",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
           "semver": "^7.7.4",
           "zod": "^4.3.6"
         },
-        "integrity": "sha512-YwzR+s3if1J+EzWGpXmD8sNndnPZziE8TikxccxoouSOH8BQWBzPXUGq+ud4KGqVGIHC5cQUchn2z87jh91eiA==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-api/-/agon-mod-api-1.0.0.tgz"
+        "integrity": "sha512-16YhIkTQjfaKSOtR0a1AUp2aTXEFY2gJho0B5Ja8xB7hUqnzadZvhxhqjsg5fi6pQAo1CkdQxSdCMakS8b+4Ig==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-api/-/agon-mod-api-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-ask": {
         "name": "@kernlang/agon-mod-ask",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-8DO8y1KLa+1yN9WF1VYp/bUgcIdYUTbTfH9q1V8bfRKeTQXbXvHQwXZuI1nAQHSjmUH1b+z8BTqIqL4NPBsztQ==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-ask/-/agon-mod-ask-1.0.0.tgz"
+        "integrity": "sha512-usIp56O0LYaQrehsuuzaJDHlu46NfpJ8ZhHS7qsGLBw96c9sxHoe+SnxbzfOMeTxOgG0RJRb+Zd/Yp/ux96GVg==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-ask/-/agon-mod-ask-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-brainstorm": {
         "name": "@kernlang/agon-mod-brainstorm",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-dedup": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-panel": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-dedup": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-panel": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-oKumXdRhhUAVzHtlcV7m2+oLvc+YGaM3ZkemS/Tw/Yy9CjMID8cu0/IaZSBNRM63UXt1Wc9c5HrcQ2UNjezzjw==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-brainstorm/-/agon-mod-brainstorm-1.0.0.tgz"
+        "integrity": "sha512-+egt6aIO8lmDlv5IAKsa2U5cJxPp74ALgHj968GWQc9/Ncd2ru9C7GN8QNEp9glK3r1Kc6hDh6gByr3dm5dlWA==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-brainstorm/-/agon-mod-brainstorm-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-break": {
         "name": "@kernlang/agon-mod-break",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-persistence": "1.0.0",
-          "@kernlang/agon-support-verification": "1.0.0",
-          "@kernlang/agon-support-worktree": "1.0.0",
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-persistence": "1.0.1",
+          "@kernlang/agon-support-verification": "1.0.1",
+          "@kernlang/agon-support-worktree": "1.0.1",
           "esbuild-wasm": "0.28.2",
           "fast-check": "4.11.0"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-pfw91+A7h8/8JomnwUGIUdE0R8FhGdZz2WHtCC3OOPZXtXTt8rzHGBWqqZ7M/K9bLvLa8NQ+tKyKAVdufNOfrg==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-break/-/agon-mod-break-1.0.0.tgz"
+        "integrity": "sha512-N8JTELzb8uAfyV9Dxj6tT2Qh1cCLEGq/f9Z0JLP4/8OTPyqCErv0iRmFCciJRY9JiapyP0Xvqa+694r0Bhu4OA==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-break/-/agon-mod-break-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-browser": {
         "name": "@kernlang/agon-mod-browser",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-agent-runtime": "1.0.0",
-          "@kernlang/agon-support-browser-bridge": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-agent-runtime": "1.0.1",
+          "@kernlang/agon-support-browser-bridge": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-iUj7htnpqyAn7yPoFlYNtFWAoTvn+1cfuK0thaAwrNx45XetyW8gIvA9WUdIeJOZQ3uiKPMIEi1CJQIyvKNmbw==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-browser/-/agon-mod-browser-1.0.0.tgz"
+        "integrity": "sha512-ZjdalvUgbc/gzjzoCcTg2fVwxNKX7rJLCqlx+FDFtBBuh6k0wZa2T2Ore1bEcLMOyx7K9FiW0hZAExfK09SCtQ==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-browser/-/agon-mod-browser-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-campfire": {
         "name": "@kernlang/agon-mod-campfire",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-panel": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-panel": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-np3cSkEB+4VPqxUIv0NgeiYXI86Bnqq26qIE+bKv4SUymaYDZ7ZUzR20ce3TMAUhKiqkEEI0deaIdb/VgwpflQ==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-campfire/-/agon-mod-campfire-1.0.0.tgz"
+        "integrity": "sha512-mKvM4khNfOyc6gDBQAwupudJ03PLnohxLN4UPtp8jwXuiIySQStcKUYwz5bz5Q/VpZjvNpEne9ut+NLYq4M7UA==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-campfire/-/agon-mod-campfire-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-conquer": {
         "name": "@kernlang/agon-mod-conquer",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-agent": "1.0.0",
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-mod-brainstorm": "1.0.0",
-          "@kernlang/agon-mod-council": "1.0.0",
-          "@kernlang/agon-mod-nero": "1.0.0",
-          "@kernlang/agon-mod-tribunal": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-verification": "1.0.0",
-          "@kernlang/agon-support-worktree": "1.0.0"
+          "@kernlang/agon-mod-agent": "1.0.1",
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-mod-brainstorm": "1.0.1",
+          "@kernlang/agon-mod-council": "1.0.1",
+          "@kernlang/agon-mod-nero": "1.0.1",
+          "@kernlang/agon-mod-tribunal": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-verification": "1.0.1",
+          "@kernlang/agon-support-worktree": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-Tb3uZNt4IEIZdr9pxD87Eh+VX/1rdpM3/Qa8iqU0DIQhwrqsebZd3CcIEuqKKBluHmXLzKzlRVif6vbsrp+Prg==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-conquer/-/agon-mod-conquer-1.0.0.tgz"
+        "integrity": "sha512-muzFYycz8K+0aggJBp5LCnw0buiHiSlg/ElH2rpriZ2Tczwc7TnFGjRhe28EZgGlffrCSySZFvSPDN92OToYnQ==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-conquer/-/agon-mod-conquer-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-council": {
         "name": "@kernlang/agon-mod-council",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-judge": "1.0.0",
-          "@kernlang/agon-support-panel": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-judge": "1.0.1",
+          "@kernlang/agon-support-panel": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-ES/p9KHMdkKlsCsfvdVVyMIS5sek/gvpSCJT0Q3UvEmlxwdy8wT8qHbKQ85E3nlgNdk6ovqZxygAUzDtEf3uGg==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-council/-/agon-mod-council-1.0.0.tgz"
+        "integrity": "sha512-bQIayCHxKOSIeWZNUQVjs1pa7VGtDalvS7hFr+wfhUJpjJIpa82u041171q0GH+N2ulAbfbg7vZ1C7b3l7Yddw==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-council/-/agon-mod-council-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-flow": {
         "name": "@kernlang/agon-mod-flow",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-persistence": "1.0.0",
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-persistence": "1.0.1",
           "zod": "^4.3.6"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-BgtLtvZHGW8mI2w6RP1T5IotUOwN8kHf1ZNfRi0jT0JTOSF+20/OhhO7ClA+YFzItZiV84DJh53W53YevFrPNw==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-flow/-/agon-mod-flow-1.0.0.tgz"
+        "integrity": "sha512-xZQg6eIbNov4JdJkAErMK3PLIdM7sUFDOK8BaKsG4FUwlnrIm5vrQtnjNjSyI8rXBSVF9kreIitmNZVoq/HIdQ==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-flow/-/agon-mod-flow-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-forge": {
         "name": "@kernlang/agon-mod-forge",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-judge": "1.0.0",
-          "@kernlang/agon-support-panel": "1.0.0",
-          "@kernlang/agon-support-verification": "1.0.0",
-          "@kernlang/agon-support-worktree": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-judge": "1.0.1",
+          "@kernlang/agon-support-panel": "1.0.1",
+          "@kernlang/agon-support-verification": "1.0.1",
+          "@kernlang/agon-support-worktree": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-kGf3dSGiOQT2SdtgR+U2mNw78A8pKgZcUAONQcfjiuThhEJidRpgKZBS7HT6T/jWcu9vytHX+kukfx9zSufXhQ==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-forge/-/agon-mod-forge-1.0.0.tgz"
+        "integrity": "sha512-I7nxxBu7tg/smOk8cz4qXsSUTfwprVAPkx8tflp/gAdH2UJI/EAWB50Np30k3W3QtmpH66uJ/fUcWvXJQhbfEg==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-forge/-/agon-mod-forge-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-git-actions": {
         "name": "@kernlang/agon-mod-git-actions",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-verification": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-verification": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-ochLY6Ot9cXpJB9hx5GUaKZ100dF+3Lmkkfu7A3jgCymiocwlkAwe7OZq5dLWkgC7u+oVkybHyLwCH8TeH+38g==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-git-actions/-/agon-mod-git-actions-1.0.0.tgz"
+        "integrity": "sha512-t1DeIQ1yWWSRDqMvt3qe9lOmg85l78ouY2hwXyPGa0HRvs5USz61eSUIz/p2aQtK0EyYXHjpz1/qjSQxeacelg==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-git-actions/-/agon-mod-git-actions-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-goal": {
         "name": "@kernlang/agon-mod-goal",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-agent": "1.0.0",
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-mod-forge": "1.0.0",
-          "@kernlang/agon-mod-git-actions": "1.0.0",
-          "@kernlang/agon-mod-jobs": "1.0.0",
-          "@kernlang/agon-mod-plan": "1.0.0",
-          "@kernlang/agon-mod-review": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-verification": "1.0.0",
-          "@kernlang/agon-support-worktree": "1.0.0"
+          "@kernlang/agon-mod-agent": "1.0.1",
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-mod-forge": "1.0.1",
+          "@kernlang/agon-mod-git-actions": "1.0.1",
+          "@kernlang/agon-mod-jobs": "1.0.1",
+          "@kernlang/agon-mod-plan": "1.0.1",
+          "@kernlang/agon-mod-review": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-verification": "1.0.1",
+          "@kernlang/agon-support-worktree": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-XnQWyAWE+s9QiOBYmInMjJ9vdcXdCZUHHL07jjkDbJzZTI800dCbRn1KYs7j0QzgnrPUqtCP5hkETKZnWQJlNQ==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-goal/-/agon-mod-goal-1.0.0.tgz"
+        "integrity": "sha512-gFjZGe+aEMt4W67LMU4pUR5Jy4xakNv0U6jqDvXzGH/zsiI7QX+piNWjkiGjM/gbqDrJitalLbtGV1rU2Nmgkw==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-goal/-/agon-mod-goal-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-history": {
         "name": "@kernlang/agon-mod-history",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-persistence": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-persistence": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-Ymj2BUe+fIZxUIQTXNUuxv+m3Va8fqpTgryiJcVpXLchklqMiKtRpTCWK30WA5sN7RJ+IksWXBvPROQEp5/vVw==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-history/-/agon-mod-history-1.0.0.tgz"
+        "integrity": "sha512-NXFkuwRI8TV50HJqoBm6raT/dRWNxLAwLFtN9WpRXKxkHrGhhH1mWARIzwESY5n+sZesehRkeGY8aDneEIQszg==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-history/-/agon-mod-history-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-jobs": {
         "name": "@kernlang/agon-mod-jobs",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-persistence": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-persistence": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-jhp0ULOi60rdTu2Dj9fcWNST1F15pDw79rp46daDzW/s0fc/eCHo9BdYEqZZpunlE6y53LEvP3aLQD834ZEMxw==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-jobs/-/agon-mod-jobs-1.0.0.tgz"
+        "integrity": "sha512-iJ3HDwvPc+nYJKM7V7P5RPgpcMBrQx5vVKDqcok+LKM1I941Duj1u9bHmmIYtnK1pn1634NEzvOOb5Q8yfOGVA==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-jobs/-/agon-mod-jobs-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-memory": {
         "name": "@kernlang/agon-mod-memory",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-persistence": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-persistence": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-EOSfb/pZYYHqEh6ac15vO6p4T+l4lIWBovUXHdLV06Xi//vpaqJkNj0380FlQQLqRfjsIFp1Ytndg9+OFlRnzw==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-memory/-/agon-mod-memory-1.0.0.tgz"
+        "integrity": "sha512-qRDh6epO1D9Kew9xlLWSVTWbmE/tLcHfVBS1WzYacmLDjJqDGc9sabXWsPATNPNAys6LMH3q+XjnpJUA+6yGrw==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-memory/-/agon-mod-memory-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-mutate": {
         "name": "@kernlang/agon-mod-mutate",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-panel": "1.0.0",
-          "@kernlang/agon-support-verification": "1.0.0",
-          "@kernlang/agon-support-worktree": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-panel": "1.0.1",
+          "@kernlang/agon-support-verification": "1.0.1",
+          "@kernlang/agon-support-worktree": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-wgOgxEr6S/xC7RKdcG+HaHYzHxW9DNKfRA2L9Gtij8ynGBGx/6m45ONnsxUsd8Al0gpXQTsgFnPajYUpQTBCbw==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-mutate/-/agon-mod-mutate-1.0.0.tgz"
+        "integrity": "sha512-MnWZi9xtGsy9CF5ogb8cEaSYXzEkiUkdrTE8zEQpo21ZbU0AZKYYWnNfMhHFzfMuhxfN/Yp7z9waxP1o/VUcsQ==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-mutate/-/agon-mod-mutate-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-naturalize": {
         "name": "@kernlang/agon-mod-naturalize",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-mod-sanitize": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-mod-sanitize": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-6UqjFFyQ+xwdf3Qx9UvsrdImFnHsfpYD/8ZotdnukandCKA3BODqQWjc5NG1auV98iyrtUm7uUrZkcacyV50oA==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-naturalize/-/agon-mod-naturalize-1.0.0.tgz"
+        "integrity": "sha512-4FCK/Qh0dx1ytskKrBeMRJC79vT2374dT5PCxk2iZqikm7FAzJMpCasNLEs/4Jc5xFPdcARB9Jk4F1EkJJRCkg==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-naturalize/-/agon-mod-naturalize-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-nero": {
         "name": "@kernlang/agon-mod-nero",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-judge": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-judge": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-j4wUdfzWyuFlG/IV5QOwX9WEarNY0DEgtNn/5YSe/0DbEl8ZyD6e96JzoImeVYoSrykdQJv8ep92W0Ep6vvoCw==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-nero/-/agon-mod-nero-1.0.0.tgz"
+        "integrity": "sha512-LP9AinGlraR0sRk0PUNL6aRv/qmpgmK1IAme0wXgHbg/zlSnDxB33e/xvcKBqG/QsBqmSf/zHv25vkTfsqwCLw==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-nero/-/agon-mod-nero-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-pipeline-delivery": {
         "name": "@kernlang/agon-mod-pipeline-delivery",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-agent": "1.0.0",
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-mod-review": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-verification": "1.0.0"
+          "@kernlang/agon-mod-agent": "1.0.1",
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-mod-review": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-verification": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-IBnGcwIbQ08SrR4JmhI6qs1Iw1C5XVAFV1kkD7aN1QBOEaTOXVSj6FLlwz965vwRPXZTzqSZhgqEYdmrr8XLoA==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-pipeline-delivery/-/agon-mod-pipeline-delivery-1.0.0.tgz"
+        "integrity": "sha512-VrKfatCBb1MIsSGfkeqtp30ou63BASUxNOfASg28JRDYnNs/7z/bAyf6QiVorVVqIxdLCHr+Q6CO2MXnXz01fA==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-pipeline-delivery/-/agon-mod-pipeline-delivery-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-pipeline-orchestration": {
         "name": "@kernlang/agon-mod-pipeline-orchestration",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-mod-brainstorm": "1.0.0",
-          "@kernlang/agon-mod-forge": "1.0.0",
-          "@kernlang/agon-mod-tribunal": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-mod-brainstorm": "1.0.1",
+          "@kernlang/agon-mod-forge": "1.0.1",
+          "@kernlang/agon-mod-tribunal": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-nPV2YSTbvus2jT1N7nyVFV+MsJfa9jH0zcqprR1roK1my8Ul8WppCoJgQI+sGsEmF6YlgoR2rG+vLhoKuPFztA==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-pipeline-orchestration/-/agon-mod-pipeline-orchestration-1.0.0.tgz"
+        "integrity": "sha512-+SxRl4vxeez9OlH3rCNlH6v767bahQVHr4PzOkqsOkFalXNqi/ynm5F4PCvWWjlaMyC8ibVyacSZF3feJaiocA==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-pipeline-orchestration/-/agon-mod-pipeline-orchestration-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-plan": {
         "name": "@kernlang/agon-mod-plan",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-persistence": "1.0.0",
-          "@kernlang/agon-support-verification": "1.0.0",
-          "@kernlang/agon-support-worktree": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-persistence": "1.0.1",
+          "@kernlang/agon-support-verification": "1.0.1",
+          "@kernlang/agon-support-worktree": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-YirL9BO1+c5sBAY4ai+KPx8GuXo1NGaWERftIPpK4191RSAMevae1nJlruAakbT9tdPJ4mysj+0+J+1lC49W0A==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-plan/-/agon-mod-plan-1.0.0.tgz"
+        "integrity": "sha512-Hl+XyWvVVv8y0wAUUJ+wzMnCm8K27CkPO8kWYSe1VscnWSLImIBhUCXXVCjSSRNZsczl2Fpe92H2VizO1pvrLg==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-plan/-/agon-mod-plan-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-provenance": {
         "name": "@kernlang/agon-mod-provenance",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-persistence": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-persistence": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-zXJ91d5Oyf1ypHeUMlM0BSBUKEbUamtdJ7Y5AeVnwMrtlKnnVTmlmk/z2210gYhU4rtC3rG+q+7ARRcfChOEig==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-provenance/-/agon-mod-provenance-1.0.0.tgz"
+        "integrity": "sha512-vDk+DxnH1D7woI5B+Sbox45OI0SHVk2RerTTY1uoKddpeKZghQMrvgShnoxtCg6bIvxdxi63kx90Uq5mDt9jDg==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-provenance/-/agon-mod-provenance-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-rag": {
         "name": "@kernlang/agon-mod-rag",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-dedup": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-persistence": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-dedup": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-persistence": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-nEVRogFmLNsiCaVj6FNsNpvuKqoOF6Isx0X0FpjS2GB27cowrHZaDPFEE308l/qqYtSk5/dWVMSdWUdxtsk2dg==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-rag/-/agon-mod-rag-1.0.0.tgz"
+        "integrity": "sha512-LZ+JmeYxUWFTOJCWcQtW2+db1stgtI/nrD5AgZJ+7LUvVKLGl4aP5y9FVc4IGI8WoCkwoP+U11AuLjFVAfIlIQ==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-rag/-/agon-mod-rag-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-ratings": {
         "name": "@kernlang/agon-mod-ratings",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-persistence": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-persistence": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-SfBFpcN68pg5b4jjvhzHV0qzMbY+LcnWorRK/dnuc/YLCxD4Mp3fR4C7nqpPJzmmQkCalpxYqzBz2JZ5+6Vlcg==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-ratings/-/agon-mod-ratings-1.0.0.tgz"
+        "integrity": "sha512-ZnrfRL+mZRRkrqF8s0g12dkFOQBRO7SdP06xWKsHaYWRDUBRxFRZFFErO6AzWIbJNaHuVhsqia1izOz3ltkTYg==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-ratings/-/agon-mod-ratings-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-research": {
         "name": "@kernlang/agon-mod-research",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
           "undici": "^6.28.0"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-AqdiVpz+siw3uzt9SuKHYPvJOE8M2smn2n3lDXmcSarBgUmEsoUWRTeCnyactnPET6w0TJ7SvpATrTBia5CLbw==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-research/-/agon-mod-research-1.0.0.tgz"
+        "integrity": "sha512-PjOKAKWWrvKIvx5+kHMnVyNOtDpv8Y0M5NNSVqY+osFjSp6RHT14EM0jU/7FX63ZsAVtn6d8w3bNT2qhZQekqQ==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-research/-/agon-mod-research-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-review": {
         "name": "@kernlang/agon-mod-review",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-panel": "1.0.0",
-          "@kernlang/agon-support-verification": "1.0.0",
-          "@kernlang/agon-support-worktree": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-panel": "1.0.1",
+          "@kernlang/agon-support-verification": "1.0.1",
+          "@kernlang/agon-support-worktree": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-uPmdfqhDflySX4aY/Uz+gMG+1/ydBsHjihvCLytL/UJ4OsgZsM7fDfZTECsdUx0soQ2QAtyc3wSNniOyUT7UdA==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-review/-/agon-mod-review-1.0.0.tgz"
+        "integrity": "sha512-RhWX00G7BGnh3IgridVevSuyXaSmLoL5xofAeAULlVacL4OjpYdGdHrIyXM9U8GFJ1y3UOa7gGa+HvUSFIFcbg==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-review/-/agon-mod-review-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-rooms": {
         "name": "@kernlang/agon-mod-rooms",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-persistence": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-persistence": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-MsX11gHVQo1NKuZzFrTgGCVI6qaGNdYLeLrryjvh6murcXNsqPULDynY1M2lHxVwkRaiLow05o27MjCmKU/aoA==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-rooms/-/agon-mod-rooms-1.0.0.tgz"
+        "integrity": "sha512-hjK7UMVLmAoj6utewflk5E+M4Te7YgjrF9hg0aPojO5dWfEFokISrRAb978BRlzrJpl2n08rxfPECCmqzAxuKQ==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-rooms/-/agon-mod-rooms-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-routing-docs": {
         "name": "@kernlang/agon-mod-routing-docs",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-persistence": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-persistence": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-wqcdqM3cqu8UfvTeP00J1D1iiBwxiFw9aydZZXBrVUmXlVHH1Rgg2FYR1/HgH8LNcKS+UkrS7C73FazGBnxPcA==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-routing-docs/-/agon-mod-routing-docs-1.0.0.tgz"
+        "integrity": "sha512-+nP4Qz2wMPPRnHlMT4wCFEX+oZhbp3ivhHHY0zxqjuroRnwILu+iT5WQ3E+wSXYwGnrebxcgcvqxBYSXB5Yr2Q==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-routing-docs/-/agon-mod-routing-docs-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-sanitize": {
         "name": "@kernlang/agon-mod-sanitize",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-ETMjoI6i5M6sxP/SCip5A50uqA5LOd7BKnXrS/LMgkmYJ2HAbBIV4V/Pmft4/jJy76RaUu3Pd0MnOeIt5c3SyA==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-sanitize/-/agon-mod-sanitize-1.0.0.tgz"
+        "integrity": "sha512-Izui1CrR8aG9VwdWE0YtmxHFvCs7TqczXEtZlLOMIBvOG6L25rrWHneM99MvqICkEiNvAnXf7G7LX/D1gyooLg==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-sanitize/-/agon-mod-sanitize-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-skill-authoring": {
         "name": "@kernlang/agon-mod-skill-authoring",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-persistence": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-persistence": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-OBVRS/8Piq8pyFFDm7Y8Vyt35oRJD+lEjopTDzHO/G1ja0T2Fm6RMOYIBOD+sstO9isqiakko14Z/ioXvqaiBw==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-skill-authoring/-/agon-mod-skill-authoring-1.0.0.tgz"
+        "integrity": "sha512-GJt3SjwwtzSeduzpOeOhwLF+S0KCQSeJL2L7KCpcHmK6w3dNjc7J4IaZcdxjykjEz4dZw4+pnT2JoVWXr3lfIw==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-skill-authoring/-/agon-mod-skill-authoring-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-synthesis": {
         "name": "@kernlang/agon-mod-synthesis",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-judge": "1.0.0",
-          "@kernlang/agon-support-panel": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-judge": "1.0.1",
+          "@kernlang/agon-support-panel": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-34UQtK+ER9yQuEHjS+kILQ9vidzda4zcYAZj9/651g7fYx0PIqNztdHpQ2S5SvsfKCmjTauvFfitKMbwo5RWTA==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-synthesis/-/agon-mod-synthesis-1.0.0.tgz"
+        "integrity": "sha512-/zTAPdmz6oBkhUthQBoM1jJvxuYBcLeP33CSQwCV9ppcTupQ1bXTFw0IO93O8bLvFApyCllquprt84Pmch7W8w==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-synthesis/-/agon-mod-synthesis-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-team-brainstorm": {
         "name": "@kernlang/agon-mod-team-brainstorm",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-mod-brainstorm": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-panel": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-mod-brainstorm": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-panel": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-DHQkCuHkTvk14thiX5YGvjlmyC0487TV5BQhUyQdPqE1C1xMtW/xlmOTpGxvTiKk8eQqsqQNLisfn082vVXLmQ==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-team-brainstorm/-/agon-mod-team-brainstorm-1.0.0.tgz"
+        "integrity": "sha512-tflunpv7jKf/BBnuxngdSA7YVldDAXo9yoVtyyzQgDHZsNYKUUoTtuGfUqQiAp3f/I71SY85yeNtxGg3PQ8dtg==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-team-brainstorm/-/agon-mod-team-brainstorm-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-team-forge": {
         "name": "@kernlang/agon-mod-team-forge",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-mod-forge": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-panel": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-mod-forge": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-panel": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-e4FfiOOkfq3MXn94+h9PgGSP+aHhDpH6lk+YMsVf2smRrwAe5Y8wlRRE2qtDTB5F3aD9F3q4sDRe3nKh4p7OVQ==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-team-forge/-/agon-mod-team-forge-1.0.0.tgz"
+        "integrity": "sha512-fvf8CJVA9psgkOPvOn1lNtyipj9okFE9rJiZAo5wYRvX3bgPXpnrAvLUnsvN6gk+CkxZXNAJ/9H1xBObPYRsMw==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-team-forge/-/agon-mod-team-forge-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-team-tribunal": {
         "name": "@kernlang/agon-mod-team-tribunal",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-mod-tribunal": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-panel": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-mod-tribunal": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-panel": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-5AqJJflgrtH19xgVjUF9kl3h0bmVGL0vLx/s8bjl+qIINy5P6AwXPGD2sFkZlLIY46B3G9ZfJiBrs+HIfdnArA==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-team-tribunal/-/agon-mod-team-tribunal-1.0.0.tgz"
+        "integrity": "sha512-Qzk6VQOUM6Co4gRnjXB4FooBkdnsRndXQPHms2c3ILtHiApmJ37/pBhtO/LvMGFQ8HdFU544QvevTKArUpXYWA==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-team-tribunal/-/agon-mod-team-tribunal-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-think": {
         "name": "@kernlang/agon-mod-think",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-GHS+25Q4U+h0eGY8FpK6VWQCaqNFFCV3oVQnXyuVV+tgFuPS7ZuzrVwVVH84HUJnmtdkeMxwBfeoeKITsAQl+A==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-think/-/agon-mod-think-1.0.0.tgz"
+        "integrity": "sha512-3wR0kEImKClvwcESZQMrprZynBhLbtaVfjaNjvbEDizrXcCz/1ex6o84YtyExtmxgD42vwXRV5ffb3GorK5hgw==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-think/-/agon-mod-think-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-tribunal": {
         "name": "@kernlang/agon-mod-tribunal",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-judge": "1.0.0",
-          "@kernlang/agon-support-panel": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-judge": "1.0.1",
+          "@kernlang/agon-support-panel": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-XPadm7aYS2/ZCF2ASNB/o5xPmzRBVclEqtpJwE6fr+yCfHxp+6BDFxi+5tQs7lb0kRRFOwW2Cm1mcB6NUYYpHw==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-tribunal/-/agon-mod-tribunal-1.0.0.tgz"
+        "integrity": "sha512-J2aGCS8YqWITOnxvef4498CzXN4ivI3c4lWZ6dyHBixk6c+q+H1vB2Lh/ofG2CU+/yS6sssah+tKok5tfVe0Bg==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-tribunal/-/agon-mod-tribunal-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-mod-worktrees": {
         "name": "@kernlang/agon-mod-worktrees",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-mod-api": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-worktree": "1.0.0"
+          "@kernlang/agon-mod-api": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-worktree": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-ISg5zMbSS9/qsPIlmEGuHrs7xKc3g2iFRLFgP5uDrYuE4j3pmzX0sJolpbPDJwFEwdo/PLonqOsznHvVmf2U/w==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-worktrees/-/agon-mod-worktrees-1.0.0.tgz"
+        "integrity": "sha512-A1H/XgsM9OGnC72Te/jxUzjrQQ4MgCtC/4l9182rmVdt9rKySXecv1gj/hGT8OrF9COu48FJ/HtHqn22ier8cA==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-mod-worktrees/-/agon-mod-worktrees-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-support-agent-runtime": {
         "name": "@kernlang/agon-support-agent-runtime",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-persistence": "1.0.0",
-          "@kernlang/agon-support-verification": "1.0.0"
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-persistence": "1.0.1",
+          "@kernlang/agon-support-verification": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-l5qgtK9JazNJ98qvHMcrrx02oZRb7It+lZsGglt0TBiuDMyB5+MNUDEqRkYBtLfT8hmk7sLSUgd/GVMW1gYxMw==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-agent-runtime/-/agon-support-agent-runtime-1.0.0.tgz"
+        "integrity": "sha512-uSw81TTf9sKC8MyUgbJFzAvDkZNX/YFpQI7T9jT2ESq5G3Dj4w7iysOKH9PKR0mGqKfCklvWjpSwBDMmxdSJcg==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-agent-runtime/-/agon-support-agent-runtime-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-support-browser-bridge": {
         "name": "@kernlang/agon-support-browser-bridge",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-uepoxy4pH2YfCpTbHM/5VWGSy/KZkShEmgyJ9VjoxXZWkCRjwml1w0KZ+rBDZTU3srqwIoQBZ5smAgpaWUbdNg==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-browser-bridge/-/agon-support-browser-bridge-1.0.0.tgz"
+        "integrity": "sha512-AFCBbM0cclXcA3x1PZ5F6XBrYaH703UZNUWn7m1HYIin3nRat/FWsHvhYqc3X15uVRDqR0WyGRPlELVik0j9Vw==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-browser-bridge/-/agon-support-browser-bridge-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-support-dedup": {
         "name": "@kernlang/agon-support-dedup",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-An69Rfd3sXxKjYqRhyg3kBDMj6Xr44/8v2wRiBlBplAdzfvWXSEZNQ+Ey/dg19K5qzYKuUJHJHhWEXZjJNkaBA==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-dedup/-/agon-support-dedup-1.0.0.tgz"
+        "integrity": "sha512-EfZw0n+O/YIqci+ctgxo/NJMKCJJfpKSf3o4G1YhoJQ/9Ve34Oyf6VMy2d9mpANAqypxsl5nuS80b9PSlVQbsA==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-dedup/-/agon-support-dedup-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-support-engine-catalog": {
         "name": "@kernlang/agon-support-engine-catalog",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
           "@kernlang/agon-engines": "^0.1.2",
-          "@kernlang/agon-support-engine-runtime": "1.0.0"
+          "@kernlang/agon-support-engine-runtime": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=1.0.0 <2"
         },
-        "integrity": "sha512-VvHLSqCca84fr/pTAikXae4IDc7hwz98cuIy9zxBFMeUiBmg7eI4fXeyYTbINKM07Qgs8/pbgMBM/mAa6+Z6yA==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-engine-catalog/-/agon-support-engine-catalog-1.0.0.tgz"
+        "integrity": "sha512-BrCLvJqGakdkq+jXDkW+L/y6mpWYVqEJYfjuhQmp7k3MLvSVsHEmF3QYH2Xbaogr4KwmkUyCnHlfYxRnmLvyzg==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-engine-catalog/-/agon-support-engine-catalog-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-support-engine-runtime": {
         "name": "@kernlang/agon-support-engine-runtime",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
           "zod": "^4.3.6"
@@ -1990,78 +1990,78 @@
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=1.0.0 <2"
         },
-        "integrity": "sha512-g8k1WPMxx5EUB7OPkv7PrZCkX0mZhcCKYcu3ZsAeX5C1xnI1xKl8lqzRfD3tYbCwkRWF3/lQOolaBGx6Z+agbg==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-engine-runtime/-/agon-support-engine-runtime-1.0.0.tgz"
+        "integrity": "sha512-/sB/JZjIVECpGYoQdjQdKZ6MNHZBDp98yp0pAw2ejgKqzRMjzfjO8HxZl6opaQ4xZA9+wPHcx+CiOVGnG5RBZQ==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-engine-runtime/-/agon-support-engine-runtime-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-support-judge": {
         "name": "@kernlang/agon-support-judge",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-support-panel": "1.0.0",
-          "@kernlang/agon-support-verification": "1.0.0"
+          "@kernlang/agon-support-panel": "1.0.1",
+          "@kernlang/agon-support-verification": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-CSM41KI5JVjRJKF67W/zNYZ3WXkYFAeTfHGxfyV9jz2/pSVJAoSzzStXqYb7x+NEsXnmVAENO0nNMqG4h5Rbjg==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-judge/-/agon-support-judge-1.0.0.tgz"
+        "integrity": "sha512-1EWlAG6pN6YV/l6kD0YwjNSBw2RH5O/0agzWPnOnda5W/nmPs3arZ5Keoz1eTOdqPIidUnfPEGbo99vMQgoyPw==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-judge/-/agon-support-judge-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-support-panel": {
         "name": "@kernlang/agon-support-panel",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-support-engine-runtime": "1.0.0"
+          "@kernlang/agon-support-engine-runtime": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-Svk8bYcb+jTYASfsDA5snXLGpqEGhKcKsx2R5NY17I2GEl+aMQ5DN5oV0qhwn2jVZL6PGUVXr5mG7h0IrphaDg==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-panel/-/agon-support-panel-1.0.0.tgz"
+        "integrity": "sha512-MP3ZuEFq0NkRrDMZRN8L6jmno7SR6jVme7Iz1Nu/aKDeUxS0qZtRKvQAn8BclnEadGb+itHCv2kdLnr/AzKbuA==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-panel/-/agon-support-panel-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-support-persistence": {
         "name": "@kernlang/agon-support-persistence",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
           "@kernlang/agon-engines": "^0.1.2",
-          "@kernlang/agon-support-browser-bridge": "1.0.0",
-          "@kernlang/agon-support-engine-runtime": "1.0.0"
+          "@kernlang/agon-support-browser-bridge": "1.0.1",
+          "@kernlang/agon-support-engine-runtime": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-gHRgkARcBAUbLNPicD4Dxsr+43E1dhIF/nkVPO3zcgBCjE7aJ1PU9e59D0rzJ2gWwjw2pwJJJQhckCjkemWRfg==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-persistence/-/agon-support-persistence-1.0.0.tgz"
+        "integrity": "sha512-q+wTklyk1PzvmI4qCkma316Qnjf232bHKdKogqb8za0VkZPP8+RSZRok10NfDJHolRanWVHDPybxegxoTYD8gQ==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-persistence/-/agon-support-persistence-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-support-verification": {
         "name": "@kernlang/agon-support-verification",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-persistence": "1.0.0"
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-persistence": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=0.0.0-0 <2"
         },
-        "integrity": "sha512-kEqgdLXwDvBzxmjMB9698hQm8m3dVb2ofGfb6HhgQ+yuyZRr9jNBNKzZhgv4EI+vvP6BohEFBHs7BsJMeDvvkQ==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-verification/-/agon-support-verification-1.0.0.tgz"
+        "integrity": "sha512-6T4CzcwnguYTeuKXnoV5UsRzIX0D1tUV+Gvn4ixmajsKcJ55nZJUBOJvXKAzBQkGlnIyPeUHx94ZNkhZSYc0ZA==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-verification/-/agon-support-verification-1.0.1.tgz"
       },
       "node_modules/@kernlang/agon-support-worktree": {
         "name": "@kernlang/agon-support-worktree",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "license": "MIT",
         "dependencies": {
-          "@kernlang/agon-support-engine-runtime": "1.0.0",
-          "@kernlang/agon-support-verification": "1.0.0"
+          "@kernlang/agon-support-engine-runtime": "1.0.1",
+          "@kernlang/agon-support-verification": "1.0.1"
         },
         "peerDependencies": {
           "@kernlang/agon-kernel": ">=1.0.0 <2"
         },
-        "integrity": "sha512-oRjY44aABMteFPzcQlvq5ZxeuJPPJ+FxdnqltseOPQCa3GUk9mMRM3Pr/abMyypkjt+jM47sqADBOy0W5+O8VA==",
-        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-worktree/-/agon-support-worktree-1.0.0.tgz"
+        "integrity": "sha512-wS8z+y2XX2I0EE/uaoblsp82L1Jhn0iqX82Bt4KPFi7MnuGeyLIkPStBPQYjPaxD3st44ANR4ATgBtFxPP1gZA==",
+        "resolved": "https://registry.npmjs.org/@kernlang/agon-support-worktree/-/agon-support-worktree-1.0.1.tgz"
       },
       "node_modules/@kernlang/protocol": {
         "version": "4.5.0",
@@ -3028,11 +3028,11 @@
   "compatibilityArtifacts": [
     {
       "id": "@kernlang/agon-dedup",
-      "version": "1.0.0",
-      "sourceLocator": "@kernlang/agon-dedup@1.0.0",
-      "contentHash": "sha256:fe71b8e39f8e943f4ac2c862304e2ec5d8ccdc93167524e1632734afea804beb",
-      "integrity": "sha512-ZeHQmcUrTSqq4InpcrXpXezmNt4i15A9V9jeqtdpwT1t13HYoCTx2wVPcjqqaZmeKbgNdiFbDsCf50jOBSOXZw==",
-      "payloadHash": "sha256:468f87421b3ef1cd9f6337cf0e71ee90a97eff2d0aa59627717af4bbb04f5092"
+      "version": "1.0.1",
+      "sourceLocator": "@kernlang/agon-dedup@1.0.1",
+      "contentHash": "sha256:160067aea6ace1393539ce9afbc3d47c62b2b74268ff2279be7df55214ba3b90",
+      "integrity": "sha512-y02LABiVVC01lupzvhnPNHTVeupafJb4RhuFaxYn8al7+T29y1Tmpr6ns64kDwMmhdQ0LjBA/r6oNTJIfADCBA==",
+      "payloadHash": "sha256:e4d17e7f4a30b5b3b4d382b7739455e9d792b4a641a2274dda84fad97468d964"
     }
   ]
 }

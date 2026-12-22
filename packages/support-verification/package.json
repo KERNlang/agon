@@ -1,6 +1,6 @@
 {
   "name": "@kernlang/agon-support-verification",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": false,
   "license": "MIT",
   "repository": {
@@ -31,7 +31,7 @@
     "@kernlang/agon-kernel": ">=0.0.0-0 <2"
   },
   "dependencies": {
-    "@kernlang/agon-support-engine-runtime": "1.0.0",
-    "@kernlang/agon-support-persistence": "1.0.0"
+    "@kernlang/agon-support-engine-runtime": "1.0.1",
+    "@kernlang/agon-support-persistence": "1.0.1"
   }
 }

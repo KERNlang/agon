@@ -1,6 +1,6 @@
 {
   "name": "@kernlang/agon-kernel",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/KERNlang/agon.git",
@@ -27,7 +27,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@kernlang/agon-mod-api": "1.0.0",
+    "@kernlang/agon-mod-api": "1.0.1",
     "semver": "^7.7.4"
   },
   "license": "MIT"

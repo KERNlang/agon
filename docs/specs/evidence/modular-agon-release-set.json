@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "releaseSet": "@kernlang/agon-modular",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "packageCount": 49,
   "artifactCount": 51,
   "dependencyEdgeCount": 164,
   "launcher": {
     "id": "@kernlang/agon",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "role": "managed-launcher",
     "dependencies": [
       {
@@ -20,7 +20,7 @@
       },
       {
         "id": "@kernlang/agon-dedup",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-engines",
@@ -28,187 +28,187 @@
       },
       {
         "id": "@kernlang/agon-kernel",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-agent",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-ask",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-brainstorm",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-break",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-browser",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-campfire",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-conquer",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-council",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-flow",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-forge",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-git-actions",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-goal",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-history",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-jobs",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-memory",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-mutate",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-naturalize",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-nero",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-pipeline-delivery",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-pipeline-orchestration",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-plan",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-provenance",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-rag",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-ratings",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-research",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-review",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-rooms",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-routing-docs",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-sanitize",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-skill-authoring",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-synthesis",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-team-brainstorm",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-team-forge",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-team-tribunal",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-think",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-tribunal",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-mod-worktrees",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-support-browser-bridge",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-support-dedup",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-support-engine-catalog",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-support-engine-runtime",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-support-judge",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-support-persistence",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-support-verification",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/agon-support-worktree",
-        "range": "1.0.1"
+        "range": "1.0.2"
       },
       {
         "id": "@kernlang/protocol",
@@ -247,8 +247,8 @@
         "range": "^19.2.0"
       }
     ],
-    "packedBytes": 1579591,
-    "unpackedBytes": 7329209,
+    "packedBytes": 1580845,
+    "unpackedBytes": 7329829,
     "fileCount": 144,
     "files": [
       {
@@ -260,19 +260,19 @@
         "size": 51
       },
       {
-        "path": "dist/app-4BXWIMLL.js",
+        "path": "dist/app-KXNF5MKW.js",
         "size": 383839
       },
       {
-        "path": "dist/app-4BXWIMLL.js.map",
+        "path": "dist/app-KXNF5MKW.js.map",
         "size": 256938
       },
       {
-        "path": "dist/attach-2PDM5SCV.js",
+        "path": "dist/attach-HAY3E7WE.js",
         "size": 6683
       },
       {
-        "path": "dist/attach-2PDM5SCV.js.map",
+        "path": "dist/attach-HAY3E7WE.js.map",
         "size": 4711
       },
       {
@@ -284,36 +284,12 @@
         "size": 386
       },
       {
-        "path": "dist/call-B7HXVLDK.js",
+        "path": "dist/call-P2VF6RDH.js",
         "size": 678
       },
       {
-        "path": "dist/call-B7HXVLDK.js.map",
+        "path": "dist/call-P2VF6RDH.js.map",
         "size": 51
-      },
-      {
-        "path": "dist/chunk-2NAC4NHF.js",
-        "size": 15247
-      },
-      {
-        "path": "dist/chunk-2NAC4NHF.js.map",
-        "size": 8786
-      },
-      {
-        "path": "dist/chunk-2TWURFEM.js",
-        "size": 26650
-      },
-      {
-        "path": "dist/chunk-2TWURFEM.js.map",
-        "size": 16685
-      },
-      {
-        "path": "dist/chunk-2UDAHTL2.js",
-        "size": 828527
-      },
-      {
-        "path": "dist/chunk-2UDAHTL2.js.map",
-        "size": 496596
       },
       {
         "path": "dist/chunk-37LCQRNC.js",
@@ -332,36 +308,84 @@
         "size": 51
       },
       {
-        "path": "dist/chunk-4THOCM2P.js",
-        "size": 111580
+        "path": "dist/chunk-4G7RZPGI.js",
+        "size": 15228
       },
       {
-        "path": "dist/chunk-4THOCM2P.js.map",
-        "size": 74496
+        "path": "dist/chunk-4G7RZPGI.js.map",
+        "size": 9984
       },
       {
-        "path": "dist/chunk-7LLCBEIC.js",
-        "size": 14986
+        "path": "dist/chunk-4MEN2ZOI.js",
+        "size": 92366
       },
       {
-        "path": "dist/chunk-7LLCBEIC.js.map",
-        "size": 9394
+        "path": "dist/chunk-4MEN2ZOI.js.map",
+        "size": 60573
       },
       {
-        "path": "dist/chunk-7NY2B3NJ.js",
-        "size": 726419
+        "path": "dist/chunk-5R4BD2DU.js",
+        "size": 25465
       },
       {
-        "path": "dist/chunk-7NY2B3NJ.js.map",
-        "size": 472209
+        "path": "dist/chunk-5R4BD2DU.js.map",
+        "size": 16640
       },
       {
-        "path": "dist/chunk-BTYJM3VZ.js",
+        "path": "dist/chunk-5WYWIDMM.js",
+        "size": 26650
+      },
+      {
+        "path": "dist/chunk-5WYWIDMM.js.map",
+        "size": 16685
+      },
+      {
+        "path": "dist/chunk-62Y4HIJ5.js",
         "size": 171966
       },
       {
-        "path": "dist/chunk-BTYJM3VZ.js.map",
+        "path": "dist/chunk-62Y4HIJ5.js.map",
         "size": 101910
+      },
+      {
+        "path": "dist/chunk-6ZTZ4J3D.js",
+        "size": 4793
+      },
+      {
+        "path": "dist/chunk-6ZTZ4J3D.js.map",
+        "size": 2830
+      },
+      {
+        "path": "dist/chunk-76WLQDMV.js",
+        "size": 21076
+      },
+      {
+        "path": "dist/chunk-76WLQDMV.js.map",
+        "size": 14380
+      },
+      {
+        "path": "dist/chunk-7NAQOVHL.js",
+        "size": 46752
+      },
+      {
+        "path": "dist/chunk-7NAQOVHL.js.map",
+        "size": 28851
+      },
+      {
+        "path": "dist/chunk-AKRA5LNJ.js",
+        "size": 8041
+      },
+      {
+        "path": "dist/chunk-AKRA5LNJ.js.map",
+        "size": 6122
+      },
+      {
+        "path": "dist/chunk-B4ADSZOR.js",
+        "size": 83942
+      },
+      {
+        "path": "dist/chunk-B4ADSZOR.js.map",
+        "size": 51545
       },
       {
         "path": "dist/chunk-C4OUBIJA.js",
@@ -372,12 +396,20 @@
         "size": 140
       },
       {
-        "path": "dist/chunk-C7OM6TOT.js",
-        "size": 161628
+        "path": "dist/chunk-C6UGKDY3.js",
+        "size": 303985
       },
       {
-        "path": "dist/chunk-C7OM6TOT.js.map",
-        "size": 95444
+        "path": "dist/chunk-C6UGKDY3.js.map",
+        "size": 197607
+      },
+      {
+        "path": "dist/chunk-CWUDVNR6.js",
+        "size": 14986
+      },
+      {
+        "path": "dist/chunk-CWUDVNR6.js.map",
+        "size": 9394
       },
       {
         "path": "dist/chunk-CXMRO3WZ.js",
@@ -388,68 +420,20 @@
         "size": 6700
       },
       {
-        "path": "dist/chunk-D2P6Y4ME.js",
-        "size": 83942
+        "path": "dist/chunk-E4ZHJIUK.js",
+        "size": 55316
       },
       {
-        "path": "dist/chunk-D2P6Y4ME.js.map",
-        "size": 51545
+        "path": "dist/chunk-E4ZHJIUK.js.map",
+        "size": 36690
       },
       {
-        "path": "dist/chunk-DHSILVVW.js",
-        "size": 24322
+        "path": "dist/chunk-FFQQ23HA.js",
+        "size": 111580
       },
       {
-        "path": "dist/chunk-DHSILVVW.js.map",
-        "size": 15137
-      },
-      {
-        "path": "dist/chunk-ECY7BE5A.js",
-        "size": 105025
-      },
-      {
-        "path": "dist/chunk-ECY7BE5A.js.map",
-        "size": 58399
-      },
-      {
-        "path": "dist/chunk-EWXJFUIO.js",
-        "size": 25465
-      },
-      {
-        "path": "dist/chunk-EWXJFUIO.js.map",
-        "size": 16640
-      },
-      {
-        "path": "dist/chunk-G5MBBAUO.js",
-        "size": 35957
-      },
-      {
-        "path": "dist/chunk-G5MBBAUO.js.map",
-        "size": 23370
-      },
-      {
-        "path": "dist/chunk-H5WJKIQ2.js",
-        "size": 46752
-      },
-      {
-        "path": "dist/chunk-H5WJKIQ2.js.map",
-        "size": 28851
-      },
-      {
-        "path": "dist/chunk-IF5L6URY.js",
-        "size": 4188
-      },
-      {
-        "path": "dist/chunk-IF5L6URY.js.map",
-        "size": 3151
-      },
-      {
-        "path": "dist/chunk-IHBTFOQJ.js",
-        "size": 303985
-      },
-      {
-        "path": "dist/chunk-IHBTFOQJ.js.map",
-        "size": 197607
+        "path": "dist/chunk-FFQQ23HA.js.map",
+        "size": 74496
       },
       {
         "path": "dist/chunk-IUXC7V6V.js",
@@ -460,20 +444,36 @@
         "size": 475
       },
       {
-        "path": "dist/chunk-J6CTUZU5.js",
-        "size": 15228
+        "path": "dist/chunk-JCTK5A2U.js",
+        "size": 105025
       },
       {
-        "path": "dist/chunk-J6CTUZU5.js.map",
-        "size": 9984
+        "path": "dist/chunk-JCTK5A2U.js.map",
+        "size": 58399
       },
       {
-        "path": "dist/chunk-LAYZBYWB.js",
-        "size": 8041
+        "path": "dist/chunk-JGZOD34Q.js",
+        "size": 58756
       },
       {
-        "path": "dist/chunk-LAYZBYWB.js.map",
-        "size": 6122
+        "path": "dist/chunk-JGZOD34Q.js.map",
+        "size": 33572
+      },
+      {
+        "path": "dist/chunk-KRMVNNKP.js",
+        "size": 15006
+      },
+      {
+        "path": "dist/chunk-KRMVNNKP.js.map",
+        "size": 10118
+      },
+      {
+        "path": "dist/chunk-LGDZJQH3.js",
+        "size": 726419
+      },
+      {
+        "path": "dist/chunk-LGDZJQH3.js.map",
+        "size": 472209
       },
       {
         "path": "dist/chunk-LRUN32H4.js",
@@ -484,123 +484,123 @@
         "size": 10167
       },
       {
-        "path": "dist/chunk-NZEVD2N7.js",
+        "path": "dist/chunk-LVQXYF6S.js",
         "size": 27772
       },
       {
-        "path": "dist/chunk-NZEVD2N7.js.map",
+        "path": "dist/chunk-LVQXYF6S.js.map",
         "size": 16761
       },
       {
-        "path": "dist/chunk-PK5FOYCH.js",
-        "size": 55316
+        "path": "dist/chunk-NIYLF7GT.js",
+        "size": 15247
       },
       {
-        "path": "dist/chunk-PK5FOYCH.js.map",
-        "size": 36690
+        "path": "dist/chunk-NIYLF7GT.js.map",
+        "size": 8786
       },
       {
-        "path": "dist/chunk-Q2LB4WL4.js",
+        "path": "dist/chunk-O4SIWQWQ.js",
         "size": 6582
       },
       {
-        "path": "dist/chunk-Q2LB4WL4.js.map",
+        "path": "dist/chunk-O4SIWQWQ.js.map",
         "size": 4857
       },
       {
-        "path": "dist/chunk-R2XUCZ73.js",
+        "path": "dist/chunk-P7B4D3RI.js",
         "size": 2574
       },
       {
-        "path": "dist/chunk-R2XUCZ73.js.map",
+        "path": "dist/chunk-P7B4D3RI.js.map",
         "size": 1366
       },
       {
-        "path": "dist/chunk-T5YRFCED.js",
-        "size": 92366
+        "path": "dist/chunk-PEUZX5QM.js",
+        "size": 35957
       },
       {
-        "path": "dist/chunk-T5YRFCED.js.map",
-        "size": 60573
+        "path": "dist/chunk-PEUZX5QM.js.map",
+        "size": 23370
       },
       {
-        "path": "dist/chunk-TJNPFQUP.js",
-        "size": 58756
-      },
-      {
-        "path": "dist/chunk-TJNPFQUP.js.map",
-        "size": 33572
-      },
-      {
-        "path": "dist/chunk-VBIWKC5N.js",
-        "size": 151740
-      },
-      {
-        "path": "dist/chunk-VBIWKC5N.js.map",
-        "size": 96819
-      },
-      {
-        "path": "dist/chunk-VKGRP4LS.js",
-        "size": 4793
-      },
-      {
-        "path": "dist/chunk-VKGRP4LS.js.map",
-        "size": 2830
-      },
-      {
-        "path": "dist/chunk-WKVFMYQL.js",
-        "size": 21076
-      },
-      {
-        "path": "dist/chunk-WKVFMYQL.js.map",
-        "size": 14380
-      },
-      {
-        "path": "dist/chunk-XA66BTSI.js",
-        "size": 54194
-      },
-      {
-        "path": "dist/chunk-XA66BTSI.js.map",
-        "size": 31823
-      },
-      {
-        "path": "dist/chunk-Y65XYAN6.js",
-        "size": 15006
-      },
-      {
-        "path": "dist/chunk-Y65XYAN6.js.map",
-        "size": 10118
-      },
-      {
-        "path": "dist/chunk-YQBDALS5.js",
+        "path": "dist/chunk-QIWEFOMX.js",
         "size": 149663
       },
       {
-        "path": "dist/chunk-YQBDALS5.js.map",
+        "path": "dist/chunk-QIWEFOMX.js.map",
         "size": 100403
       },
       {
-        "path": "dist/cli-host-4ULMW33L.js",
+        "path": "dist/chunk-R4EO6YOA.js",
+        "size": 24322
+      },
+      {
+        "path": "dist/chunk-R4EO6YOA.js.map",
+        "size": 15137
+      },
+      {
+        "path": "dist/chunk-REWUJMI6.js",
+        "size": 54194
+      },
+      {
+        "path": "dist/chunk-REWUJMI6.js.map",
+        "size": 31823
+      },
+      {
+        "path": "dist/chunk-RME7FKMN.js",
+        "size": 828527
+      },
+      {
+        "path": "dist/chunk-RME7FKMN.js.map",
+        "size": 496596
+      },
+      {
+        "path": "dist/chunk-UNWGWKJX.js",
+        "size": 4188
+      },
+      {
+        "path": "dist/chunk-UNWGWKJX.js.map",
+        "size": 3151
+      },
+      {
+        "path": "dist/chunk-VIPJAIOA.js",
+        "size": 151740
+      },
+      {
+        "path": "dist/chunk-VIPJAIOA.js.map",
+        "size": 96819
+      },
+      {
+        "path": "dist/chunk-VX5E6TSN.js",
+        "size": 161628
+      },
+      {
+        "path": "dist/chunk-VX5E6TSN.js.map",
+        "size": 95444
+      },
+      {
+        "path": "dist/cli-host-5BQCAAZR.js",
         "size": 1565
       },
       {
-        "path": "dist/cli-host-4ULMW33L.js.map",
+        "path": "dist/cli-host-5BQCAAZR.js.map",
         "size": 813
       },
       {
-        "path": "dist/config-EMMM6CGI.js",
+        "path": "dist/config-G6NVQ5W4.js",
         "size": 2705
       },
       {
-        "path": "dist/config-EMMM6CGI.js.map",
+        "path": "dist/config-G6NVQ5W4.js.map",
         "size": 1697
       },
       {
-        "path": "dist/daemon-FDT55XXG.js",
+        "path": "dist/daemon-VEGRXHB6.js",
         "size": 1196
       },
       {
-        "path": "dist/daemon-FDT55XXG.js.map",
+        "path": "dist/daemon-VEGRXHB6.js.map",
         "size": 51
       },
       {
@@ -612,75 +612,75 @@
         "size": 14734
       },
       {
-        "path": "dist/dist-2Q7LIUYV.js",
-        "size": 2204
-      },
-      {
-        "path": "dist/dist-2Q7LIUYV.js.map",
-        "size": 51
-      },
-      {
-        "path": "dist/dist-FSMCEAEI.js",
-        "size": 2200
-      },
-      {
-        "path": "dist/dist-FSMCEAEI.js.map",
-        "size": 51
-      },
-      {
-        "path": "dist/dist-JUAH5UZQ.js",
-        "size": 3770
-      },
-      {
-        "path": "dist/dist-JUAH5UZQ.js.map",
-        "size": 51
-      },
-      {
-        "path": "dist/dist-L5XNTTLM.js",
+        "path": "dist/dist-7MULLTNI.js",
         "size": 1848
       },
       {
-        "path": "dist/dist-L5XNTTLM.js.map",
+        "path": "dist/dist-7MULLTNI.js.map",
         "size": 51
       },
       {
-        "path": "dist/doctor-BG4SNSJ4.js",
+        "path": "dist/dist-DTTAINMG.js",
+        "size": 2204
+      },
+      {
+        "path": "dist/dist-DTTAINMG.js.map",
+        "size": 51
+      },
+      {
+        "path": "dist/dist-FL2M7RXJ.js",
+        "size": 3770
+      },
+      {
+        "path": "dist/dist-FL2M7RXJ.js.map",
+        "size": 51
+      },
+      {
+        "path": "dist/dist-OVHXT2BP.js",
+        "size": 2200
+      },
+      {
+        "path": "dist/dist-OVHXT2BP.js.map",
+        "size": 51
+      },
+      {
+        "path": "dist/doctor-2F6S4WHF.js",
         "size": 1258
       },
       {
-        "path": "dist/doctor-BG4SNSJ4.js.map",
+        "path": "dist/doctor-2F6S4WHF.js.map",
         "size": 51
       },
       {
-        "path": "dist/engine-SCYC7TUT.js",
+        "path": "dist/engine-45C44AEI.js",
         "size": 6837
       },
       {
-        "path": "dist/engine-SCYC7TUT.js.map",
+        "path": "dist/engine-45C44AEI.js.map",
         "size": 4260
       },
       {
-        "path": "dist/first-party-services-DSBWDJMS.js",
+        "path": "dist/first-party-services-C6TWJS4G.js",
         "size": 14745
       },
       {
-        "path": "dist/first-party-services-DSBWDJMS.js.map",
+        "path": "dist/first-party-services-C6TWJS4G.js.map",
         "size": 8611
       },
       {
-        "path": "dist/first-party-services-QBBDYJQ7.js",
+        "path": "dist/first-party-services-GHIKVAV2.js",
         "size": 52529
       },
       {
-        "path": "dist/first-party-services-QBBDYJQ7.js.map",
+        "path": "dist/first-party-services-GHIKVAV2.js.map",
         "size": 31666
       },
       {
-        "path": "dist/forge-VFFFB5N5.js",
+        "path": "dist/forge-KPR6MV73.js",
         "size": 1447
       },
       {
-        "path": "dist/forge-VFFFB5N5.js.map",
+        "path": "dist/forge-KPR6MV73.js.map",
         "size": 51
       },
       {
@@ -692,27 +692,27 @@
         "size": 4203
       },
       {
-        "path": "dist/intent-skills-G5LF3YTT.js",
+        "path": "dist/intent-skills-GHWGXBWX.js",
         "size": 981
       },
       {
-        "path": "dist/intent-skills-G5LF3YTT.js.map",
+        "path": "dist/intent-skills-GHWGXBWX.js.map",
         "size": 51
       },
       {
-        "path": "dist/lazy-commands-CCC62G2T.js",
+        "path": "dist/lazy-commands-L7GLFKVD.js",
         "size": 433
       },
       {
-        "path": "dist/lazy-commands-CCC62G2T.js.map",
+        "path": "dist/lazy-commands-L7GLFKVD.js.map",
         "size": 51
       },
       {
-        "path": "dist/login-CONV2SJR.js",
+        "path": "dist/login-FLRLEQSB.js",
         "size": 5013
       },
       {
-        "path": "dist/login-CONV2SJR.js.map",
+        "path": "dist/login-FLRLEQSB.js.map",
         "size": 2871
       },
       {
@@ -724,43 +724,43 @@
         "size": 153
       },
       {
-        "path": "dist/mod-62CEODVK.js",
+        "path": "dist/mod-3DBRWVBY.js",
         "size": 42651
       },
       {
-        "path": "dist/mod-62CEODVK.js.map",
+        "path": "dist/mod-3DBRWVBY.js.map",
         "size": 25577
       },
       {
-        "path": "dist/models-4IYOEZCR.js",
+        "path": "dist/models-DYPBLWRC.js",
         "size": 9410
       },
       {
-        "path": "dist/models-4IYOEZCR.js.map",
+        "path": "dist/models-DYPBLWRC.js.map",
         "size": 6094
       },
       {
-        "path": "dist/onboarding-GE4YYTE3.js",
+        "path": "dist/onboarding-3EKVOL6Y.js",
         "size": 6210
       },
       {
-        "path": "dist/onboarding-GE4YYTE3.js.map",
+        "path": "dist/onboarding-3EKVOL6Y.js.map",
         "size": 3696
       },
       {
-        "path": "dist/plan-mode-RATBT5SV.js",
+        "path": "dist/plan-mode-CVB6XE7C.js",
         "size": 815
       },
       {
-        "path": "dist/plan-mode-RATBT5SV.js.map",
+        "path": "dist/plan-mode-CVB6XE7C.js.map",
         "size": 51
       },
       {
-        "path": "dist/provider-VCS3LNQQ.js",
+        "path": "dist/provider-4FEOUNKR.js",
         "size": 15012
       },
       {
-        "path": "dist/provider-VCS3LNQQ.js.map",
+        "path": "dist/provider-4FEOUNKR.js.map",
         "size": 9366
       },
       {
@@ -768,39 +768,39 @@
         "size": 131373
       },
       {
-        "path": "dist/setup-JO2AYNZ2.js",
+        "path": "dist/setup-G26OH3US.js",
         "size": 285
       },
       {
-        "path": "dist/setup-JO2AYNZ2.js.map",
+        "path": "dist/setup-G26OH3US.js.map",
         "size": 51
       },
       {
-        "path": "dist/src-QGXYYSR7.js",
+        "path": "dist/src-SD56VTI2.js",
         "size": 38382
       },
       {
-        "path": "dist/src-QGXYYSR7.js.map",
+        "path": "dist/src-SD56VTI2.js.map",
         "size": 51
       },
       {
         "path": "dist/stable-launcher.js",
-        "size": 526313
+        "size": 526933
       },
       {
-        "path": "dist/surface-authority-runtime-Z3DQ4O6L.js",
+        "path": "dist/surface-authority-runtime-V7WWN2JE.js",
         "size": 1169
       },
       {
-        "path": "dist/surface-authority-runtime-Z3DQ4O6L.js.map",
+        "path": "dist/surface-authority-runtime-V7WWN2JE.js.map",
         "size": 51
       },
       {
-        "path": "dist/update-HCYG6C6U.js",
+        "path": "dist/update-FKESGTHA.js",
         "size": 3094
       },
       {
-        "path": "dist/update-HCYG6C6U.js.map",
+        "path": "dist/update-FKESGTHA.js.map",
         "size": 1447
       },
       {
@@ -828,11 +828,11 @@
         "size": 131373
       }
     ],
-    "payloadHash": "sha256:376061b27984bf3745a61434cf294b357f80da52bb52597d14865eea9be79a0b",
-    "integrity": "sha512-p1H8F0dvPiqbhqsIeODRu4Euo4kOkigh8mv3fZbF+BBF3jGfxXGZDeQ3A7DvCjd93UP1WNazraFfaMpubp6O+A==",
-    "shasum": "8a4cd0eab80b97205a5b2ac4c2b2a189b2fe9d19",
-    "tarballHash": "sha256:d503b7071b15ebf70db054c21d7d0fc5a8a2e7f95e1420ac4589b46ce9b859d1",
-    "packageJsonHash": "sha256:b4099e21f6478c763057abbe80ff3197ff3d1c3c81c78d0f471ab4f4462a942a"
+    "payloadHash": "sha256:6ac4fb2d51d20300619fee2ff45db8329f559f78263bc721a0ac2761c9f1a8f5",
+    "integrity": "sha512-NlvJIIAvmeNeVm+IDsYvWg8S3xGaZ+ld1m3n7ALQnsu84fvLmu5+9jqgL5A13lwnBdzPUg2k5F3Jws2wsNYoog==",
+    "shasum": "6cb0fba5877000ef7f53204dc50c055e93d87e5a",
+    "tarballHash": "sha256:c24166a96a4737b7b6434bd478fdc16a281d809bc8d0863f9cf0fba3a60a5a56",
+    "packageJsonHash": "sha256:750abd8138ae27bee5f194e1190558cf30c541b96f9570ce3e3357c7b23ff188"
   },
   "packages": [
     {
@@ -840,15 +840,15 @@
       "modId": null,
       "manifestDependencies": [],
       "directory": "packages/mod-kernel",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "minimal-kernel-machinery",
       "dependencies": [
         "@kernlang/agon-mod-api"
       ],
       "peerDependencies": {},
-      "packedBytes": 197733,
-      "unpackedBytes": 1607108,
-      "fileCount": 78,
+      "packedBytes": 198089,
+      "unpackedBytes": 1608183,
+      "fileCount": 79,
       "files": [
         {
           "path": "dist/activated-surface-generation.d.ts",
@@ -1008,11 +1008,15 @@
         },
         {
           "path": "dist/index.js",
-          "size": 1051622
+          "size": 1052361
         },
         {
           "path": "dist/json-schema-input.d.ts",
           "size": 328
+        },
+        {
+          "path": "dist/kernel-compatibility.d.ts",
+          "size": 336
         },
         {
           "path": "dist/kernel-management-surfaces.d.ts",
@@ -1163,19 +1167,19 @@
           "size": 709
         }
       ],
-      "payloadHash": "sha256:c1b74e65150036e5547359529ae6a53294daf592c9b5d9b36bbf2ab41a09bca8",
-      "integrity": "sha512-u3SkwNJacBoeBYWiMMCbbF2+bMMvreUS1IG/bRZr+QKFL82f5iTSPqGE0B0udwO+YwtzBe4RWvZNCnAYhMf3vw==",
-      "shasum": "de956a7a389e2479c2b511a29eccfb0852353ba4",
-      "tarballHash": "sha256:90ee223da29c7f7ab34d5d012698317096601e8b8a2e6c61ab19d3b7ebef1d5a",
-      "packageJsonHash": "sha256:09e5dbe7544264f7eea5777adc0eb5eea13fb50035b9617d462aa38d5063af15",
-      "manifestHash": "sha256:09e5dbe7544264f7eea5777adc0eb5eea13fb50035b9617d462aa38d5063af15"
+      "payloadHash": "sha256:871c45953172d178edb0ebb958b085d94c009fc1a4164b02657c0fbb1087699e",
+      "integrity": "sha512-Xu1ukojIyDbMnOODV8veyNdRqCuwbnhaD6sg6hoG82jVjol1WE5bFWycaAzDeXjoPvbCF/IY60i01zVhREQuFA==",
+      "shasum": "14f0c2d36a3d376a7e4660a7fe2e6b1e516ae5eb",
+      "tarballHash": "sha256:f5bf05968352bc5a46d257cfd1c29cb1344b7a2dbfc5fdb1c1d5e76203c9688c",
+      "packageJsonHash": "sha256:6a00bc3a5f20bfa5f9a794428e21ac690d07ebab2567476f2b4f9939cd5e94a0",
+      "manifestHash": "sha256:6a00bc3a5f20bfa5f9a794428e21ac690d07ebab2567476f2b4f9939cd5e94a0"
     },
     {
       "id": "@kernlang/agon-mod-api",
       "modId": null,
       "manifestDependencies": [],
       "directory": "packages/mod-api",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "minimal-kernel-machinery",
       "dependencies": [],
       "peerDependencies": {},
@@ -1292,19 +1296,19 @@
           "size": 4164
         }
       ],
-      "payloadHash": "sha256:5333ae314d0bca717a6b8db9e2571971ee868d9196e8be047539f7a10b01c3ab",
-      "integrity": "sha512-16YhIkTQjfaKSOtR0a1AUp2aTXEFY2gJho0B5Ja8xB7hUqnzadZvhxhqjsg5fi6pQAo1CkdQxSdCMakS8b+4Ig==",
-      "shasum": "f6ec78a8dd8ba9992ada103fc50add1e6fbb91d6",
-      "tarballHash": "sha256:21f7b0bd79ca4ec26a4de450be7c1ba7a99acd951e79b3a8fb60edc696924474",
-      "packageJsonHash": "sha256:1ee49d0f69f0b4ea7601dcabf7ac0f7e7c89ac8dee623b24c4408d5dfba56a31",
-      "manifestHash": "sha256:1ee49d0f69f0b4ea7601dcabf7ac0f7e7c89ac8dee623b24c4408d5dfba56a31"
+      "payloadHash": "sha256:2a3ba75832e4e7472c91235a58a449fe6fd53c005ee42e0cd9a18f6f0aaa4b0c",
+      "integrity": "sha512-XFpOXnn8VtVgprF5W3BN2kvZH9FH7Hn2wJzfhpDJGui/E4cns8PgS9FB1uffxGfZlJ9W9jnbCuAUiYYgHJ/zBw==",
+      "shasum": "9c3a2908d0c4ca1cfe13586d3943c49b2e16de03",
+      "tarballHash": "sha256:fa569bfb9a2f5ea2b194f9583e21a82b1632b3cf086752de1c6d1efaa579012b",
+      "packageJsonHash": "sha256:857c3aa717bf1975317595cc76e3601b498a05325e093f92d3bc383d9af34631",
+      "manifestHash": "sha256:857c3aa717bf1975317595cc76e3601b498a05325e093f92d3bc383d9af34631"
     },
     {
       "id": "@kernlang/agon-support-engine-runtime",
       "modId": null,
       "manifestDependencies": [],
       "directory": "packages/support-engine-runtime",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "hidden-shared-support-package",
       "dependencies": [
         "@kernlang/agon-kernel"
@@ -1312,7 +1316,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=1.0.0 <2"
       },
-      "packedBytes": 40589,
+      "packedBytes": 40588,
       "unpackedBytes": 148346,
       "fileCount": 39,
       "files": [
@@ -1473,19 +1477,19 @@
           "size": 3622
         }
       ],
-      "payloadHash": "sha256:19290fec9f9c6f50183db19cc0930036ccaea91cb440cafd1d2154c37648019f",
-      "integrity": "sha512-/sB/JZjIVECpGYoQdjQdKZ6MNHZBDp98yp0pAw2ejgKqzRMjzfjO8HxZl6opaQ4xZA9+wPHcx+CiOVGnG5RBZQ==",
-      "shasum": "baff836434a35bf3c766e57b70da4101f15257b2",
-      "tarballHash": "sha256:aecfaf9d1bf6fefbdf6b1bf7fced7dd5a6bcb75f58603e22dc464619b2debbcb",
-      "packageJsonHash": "sha256:09c0c167738a9a9b41ec720581e395bff537893de28227da5697f810cb1662b9",
-      "manifestHash": "sha256:09c0c167738a9a9b41ec720581e395bff537893de28227da5697f810cb1662b9"
+      "payloadHash": "sha256:01645ce93a236f2a9a865d30d23570ffd83b8328081e864681465052e1b47b67",
+      "integrity": "sha512-pGFRNG2PdOYDoQF0rPdliaDon6/+TyU9EFSRbUb+cwfnz+qVFVYqU5Xd/Haun3nZQNYvVXcOoJaVBm2kyUaEgA==",
+      "shasum": "35be20d059976a8e9795c165e9e339a916a4648a",
+      "tarballHash": "sha256:81964568b1b8e21a0a5c3759db917eca76cb98a56b07ae092be40ba08c7744d0",
+      "packageJsonHash": "sha256:544d2050ccf56ebb688f11dd03e3402c5382d32789410f1b2c33a64d89eca3b8",
+      "manifestHash": "sha256:544d2050ccf56ebb688f11dd03e3402c5382d32789410f1b2c33a64d89eca3b8"
     },
     {
       "id": "@kernlang/agon-support-engine-catalog",
       "modId": null,
       "manifestDependencies": [],
       "directory": "packages/support-engine-catalog",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "hidden-shared-support-package",
       "dependencies": [
         "@kernlang/agon-support-engine-runtime"
@@ -1538,19 +1542,19 @@
           "size": 814
         }
       ],
-      "payloadHash": "sha256:2d888e7a5f80a129dbf32139bc9095f04e54bc44924b7749dbd7f6cd1b916a1a",
-      "integrity": "sha512-BrCLvJqGakdkq+jXDkW+L/y6mpWYVqEJYfjuhQmp7k3MLvSVsHEmF3QYH2Xbaogr4KwmkUyCnHlfYxRnmLvyzg==",
-      "shasum": "ffdb5c9544c914dc5ffecf10b1c5f0b86d5431b2",
-      "tarballHash": "sha256:38695aa5ad6cd15386345157baa9b9e636603dd6c5563b323a91c58779a5f448",
-      "packageJsonHash": "sha256:cc89410b404ea9569e7865e77c2c161bdf94441f73c076ad34d3b8d274aec830",
-      "manifestHash": "sha256:cc89410b404ea9569e7865e77c2c161bdf94441f73c076ad34d3b8d274aec830"
+      "payloadHash": "sha256:c8dc1cd846d72fd9434e7dcf6c74574405a7373dadce20451cf768321532321d",
+      "integrity": "sha512-/iG6YmHJvjQUWuhiTui0ijDW4ZvDDIUGPQqzJ7Tj4r4r1P1z+P62zE7zkdaEtXxnT2KLVrpQth2wAiF+P4ZX9w==",
+      "shasum": "860034240e61564f5368e988ea21230ac94b1969",
+      "tarballHash": "sha256:8f0a4955b28d37a969fa254f4f32349ba5c4eee119e9564de4b9d23d5d533c4f",
+      "packageJsonHash": "sha256:984393a0d976db1b4283b043793d1c88441eb3a277f9e9f1010542039b08a909",
+      "manifestHash": "sha256:984393a0d976db1b4283b043793d1c88441eb3a277f9e9f1010542039b08a909"
     },
     {
       "id": "@kernlang/agon-support-persistence",
       "modId": null,
       "manifestDependencies": [],
       "directory": "packages/support-persistence",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "hidden-shared-support-package",
       "dependencies": [
         "@kernlang/agon-kernel",
@@ -1717,19 +1721,19 @@
           "size": 5246
         }
       ],
-      "payloadHash": "sha256:48f071fe25a30fcd5cb89ecaae2c909add1cfca775337a9af39b2da406c13a99",
-      "integrity": "sha512-q+wTklyk1PzvmI4qCkma316Qnjf232bHKdKogqb8za0VkZPP8+RSZRok10NfDJHolRanWVHDPybxegxoTYD8gQ==",
-      "shasum": "d26d8fcee83630cf0a6a3f767691263aa0515836",
-      "tarballHash": "sha256:d830067be753d3527001fa412b5b81325eaa84a7ab41590a1ee6f94a49a24b03",
-      "packageJsonHash": "sha256:f27d05dd409575f2bd877cab3112a1a2fc1ac84cc32a02698bd88c2ab93027f1",
-      "manifestHash": "sha256:f27d05dd409575f2bd877cab3112a1a2fc1ac84cc32a02698bd88c2ab93027f1"
+      "payloadHash": "sha256:1cb6986c36249e7f65af35df2386772b58c0e8f4c37db62afe534aa6d5cc9f93",
+      "integrity": "sha512-u9THp4dZGcYdJ7bt2bkEJRzloFU3CWV2QhNY4K34U97oN7KHLjh/4KWXw6J5EpxSQkqIP+lrzLXmredmKB4I+w==",
+      "shasum": "98caed891a9cef8be5083bd0271c789cd984a8b5",
+      "tarballHash": "sha256:62740c0a1b0eb2a1f60fb93d45cf7418235320a740fdbcfbe049178797aa690c",
+      "packageJsonHash": "sha256:24d1a1f05c7ce81322a3797614e7b0ef76e53090a570039ec9104ae55dad05bd",
+      "manifestHash": "sha256:24d1a1f05c7ce81322a3797614e7b0ef76e53090a570039ec9104ae55dad05bd"
     },
     {
       "id": "@kernlang/agon-support-verification",
       "modId": null,
       "manifestDependencies": [],
       "directory": "packages/support-verification",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "hidden-shared-support-package",
       "dependencies": [
         "@kernlang/agon-kernel",
@@ -1840,19 +1844,19 @@
           "size": 12905
         }
       ],
-      "payloadHash": "sha256:4be2a6d38b333c5e8b7e25d0ace95348ce46e1e14734391cab63984e90f5804d",
-      "integrity": "sha512-6T4CzcwnguYTeuKXnoV5UsRzIX0D1tUV+Gvn4ixmajsKcJ55nZJUBOJvXKAzBQkGlnIyPeUHx94ZNkhZSYc0ZA==",
-      "shasum": "914f1573c0e273ff52048e84276b7b6ed5ebfc89",
-      "tarballHash": "sha256:65ca08294f13775826e5f3a33cdeba3d5c7b832bfa44502ddee59177c274fd64",
-      "packageJsonHash": "sha256:39e5e2218df8ef92e632c4d7f5e4bede68f8e0870c0e6d83a30b5eaa6f74668d",
-      "manifestHash": "sha256:39e5e2218df8ef92e632c4d7f5e4bede68f8e0870c0e6d83a30b5eaa6f74668d"
+      "payloadHash": "sha256:a1f2de48d5e9bd230a350dd3e5a3da1eec56c3597d42496d3994359f7d4e5687",
+      "integrity": "sha512-LJp8CHxD4/X/4zNN8AfRboPl7k7Qhj4zUTex5sPU5ze4uI5Yyf4bUNOGgiKCKgh+NKxeHXB+QRDbZ/ipukPhrQ==",
+      "shasum": "d001d9a14864e137413159a0290867fe3304f840",
+      "tarballHash": "sha256:c201dedb1d5be38d2c415d1cbe3326ca6ebdf86ddbec3aa13d3f032c8c7d4edc",
+      "packageJsonHash": "sha256:609237689bf130437dda94a5f8fd582fc29ad7dca3e05104fe2cfda6427bbc69",
+      "manifestHash": "sha256:609237689bf130437dda94a5f8fd582fc29ad7dca3e05104fe2cfda6427bbc69"
     },
     {
       "id": "@kernlang/agon-support-worktree",
       "modId": null,
       "manifestDependencies": [],
       "directory": "packages/support-worktree",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "hidden-shared-support-package",
       "dependencies": [
         "@kernlang/agon-kernel",
@@ -1862,7 +1866,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=1.0.0 <2"
       },
-      "packedBytes": 79189,
+      "packedBytes": 79192,
       "unpackedBytes": 280539,
       "fileCount": 45,
       "files": [
@@ -2047,19 +2051,19 @@
           "size": 814
         }
       ],
-      "payloadHash": "sha256:1bd38b16dcb368202000a0e34de7c16d0c645e32f4c4c869ed14fab8bc83283a",
-      "integrity": "sha512-wS8z+y2XX2I0EE/uaoblsp82L1Jhn0iqX82Bt4KPFi7MnuGeyLIkPStBPQYjPaxD3st44ANR4ATgBtFxPP1gZA==",
-      "shasum": "4e97b68ee8dd019d5b34f8a1a130fc0082fa2a08",
-      "tarballHash": "sha256:01bbb6b74f3e65a821b59e12896afde1e44e85967bfb64c5ece38c5133f0fa99",
-      "packageJsonHash": "sha256:c7919b775ae1dc896a5c8c3910343fcb7075ac62b25ae878900400c94b7adea1",
-      "manifestHash": "sha256:c7919b775ae1dc896a5c8c3910343fcb7075ac62b25ae878900400c94b7adea1"
+      "payloadHash": "sha256:f335047746a3a07df163f8ff9d857516284b2ebfd3e1ea15fb4214bbcd9e9491",
+      "integrity": "sha512-eMqOhDPPtgvBk9T76OWxZxHAs4+HgXOzG3FFKrG7siRH42dgucHoC4rTnBBLZ072Z8mwojV7VnMOSwZ8wbjvtQ==",
+      "shasum": "0ac053b6f0315ab8d65316d56a3f41aa00d5f3e5",
+      "tarballHash": "sha256:8a0ddab8df1766af4c20bce33bea7ebaf6d0b24fa64b4f12ec2246540e3b0fb3",
+      "packageJsonHash": "sha256:d39b7108fa115f098416586c9e26b7f66a67775cdcac8b79d8624a2ccdef2734",
+      "manifestHash": "sha256:d39b7108fa115f098416586c9e26b7f66a67775cdcac8b79d8624a2ccdef2734"
     },
     {
       "id": "@kernlang/agon-support-panel",
       "modId": null,
       "manifestDependencies": [],
       "directory": "packages/support-panel",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "hidden-shared-support-package",
       "dependencies": [
         "@kernlang/agon-support-engine-runtime"
@@ -2108,19 +2112,19 @@
           "size": 758
         }
       ],
-      "payloadHash": "sha256:3c7b4c0e865c60940e38ff3839a067bce96a645c90fc106b6aecb0089b7f19c5",
-      "integrity": "sha512-MP3ZuEFq0NkRrDMZRN8L6jmno7SR6jVme7Iz1Nu/aKDeUxS0qZtRKvQAn8BclnEadGb+itHCv2kdLnr/AzKbuA==",
-      "shasum": "9bd9014e7d9e0d5aaa22866fb7883bd55c7584ff",
-      "tarballHash": "sha256:012ca2d391477168dc72594717ca3e46cd7a7d0cb2eb508751e3ca2be9a805c0",
-      "packageJsonHash": "sha256:0d3184df9371f68bbeb2fe9d3153182cd5e8ac4af899bab13b2a25bf357375cf",
-      "manifestHash": "sha256:0d3184df9371f68bbeb2fe9d3153182cd5e8ac4af899bab13b2a25bf357375cf"
+      "payloadHash": "sha256:d27f70e0d1b757e798b0f445a425b8f94e5f28430e9b98c32fe6c0a8abe1f48d",
+      "integrity": "sha512-PtcxMNikR/hBwvVW2gBNpO6VlBrG0zYQG04GCZBMPRR2nkpvZBvHdYzhGPpCx8w7Thco0XQVqLlc9Sd1u5f4Pw==",
+      "shasum": "dbfba8a0705626e0dbc97e6e5013ade5f6fb66c7",
+      "tarballHash": "sha256:6e63457c941a175540aae16fb975dc07e73374a6c20474e5cc40df72a83e7677",
+      "packageJsonHash": "sha256:25dfe556df96f59a24131223e8e1cb6fb557e890a5bbee2ba2e89a21fba94773",
+      "manifestHash": "sha256:25dfe556df96f59a24131223e8e1cb6fb557e890a5bbee2ba2e89a21fba94773"
     },
     {
       "id": "@kernlang/agon-support-judge",
       "modId": null,
       "manifestDependencies": [],
       "directory": "packages/support-judge",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "hidden-shared-support-package",
       "dependencies": [
         "@kernlang/agon-support-panel",
@@ -2166,19 +2170,19 @@
           "size": 801
         }
       ],
-      "payloadHash": "sha256:aac8f8ea7542ac4574d30bf4176f220961657cf1de6a12a009d0158d94d01e5a",
-      "integrity": "sha512-1EWlAG6pN6YV/l6kD0YwjNSBw2RH5O/0agzWPnOnda5W/nmPs3arZ5Keoz1eTOdqPIidUnfPEGbo99vMQgoyPw==",
-      "shasum": "dbbb7d3a71a43ba0dfdf315ce95937364c4f9993",
-      "tarballHash": "sha256:7047dd5c6770914f96da41360b60af362b6f0f1f739227e6893f2749c7d82773",
-      "packageJsonHash": "sha256:2a1c151e97112f1a93377b97b169b46d0d7dd0bb0a32e8ed29229ef8ae662bb1",
-      "manifestHash": "sha256:2a1c151e97112f1a93377b97b169b46d0d7dd0bb0a32e8ed29229ef8ae662bb1"
+      "payloadHash": "sha256:5eb33dab2dbf0687e837989a1c19625d1da6721279194a31e3d0a9847970dbdc",
+      "integrity": "sha512-Gk91x242HUn6IjqCX6OiAQGyGKgwUItuo/f7iS9o3MSBHG0GXQpLCT1YYqgGh1pOeR4k4SOIclHmeAqhWvTtSQ==",
+      "shasum": "c2a9c31e42718b630d5f8bfc812331c25e494a7c",
+      "tarballHash": "sha256:50308588d2e46557b7dbabb48faf6729cbaf8f524db1f02717eafd5ddaee75ee",
+      "packageJsonHash": "sha256:366a9af8be543d8888decfef012689b35348e5fe04f3c755e8203502f5fffb60",
+      "manifestHash": "sha256:366a9af8be543d8888decfef012689b35348e5fe04f3c755e8203502f5fffb60"
     },
     {
       "id": "@kernlang/agon-support-agent-runtime",
       "modId": null,
       "manifestDependencies": [],
       "directory": "packages/support-agent-runtime",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "hidden-shared-support-package",
       "dependencies": [
         "@kernlang/agon-support-engine-runtime",
@@ -2221,19 +2225,19 @@
           "size": 877
         }
       ],
-      "payloadHash": "sha256:ab23529b6c58bb25755bcc7ea868f8b500ca70ddc8700cb76b12e9e88bc40fee",
-      "integrity": "sha512-uSw81TTf9sKC8MyUgbJFzAvDkZNX/YFpQI7T9jT2ESq5G3Dj4w7iysOKH9PKR0mGqKfCklvWjpSwBDMmxdSJcg==",
-      "shasum": "c71b869655a7621c9eb99373493a3ff6bc0d2215",
-      "tarballHash": "sha256:99416871d1d0e30f80e949ed29a909179926523f61ff412d654a2332ca5f0643",
-      "packageJsonHash": "sha256:bc32759a254f1234bdb48ca63780ff655f0b1f045d4992dce06212e346d50dd5",
-      "manifestHash": "sha256:bc32759a254f1234bdb48ca63780ff655f0b1f045d4992dce06212e346d50dd5"
+      "payloadHash": "sha256:f76d8bcf51f8d4aaa7a2fa95aeb2cf259288378a9f34304e781928f2a5010cac",
+      "integrity": "sha512-bGNKGGwImvChnhsVDjUFlCujyGMzDdCBBldT3SSwYZycwSss1Osu1JBHt9h/NrMgodvErL6kf8axNldR+v1XBg==",
+      "shasum": "02122a9ce1ac2b1ef277efc4d73523b9bc5ddcf3",
+      "tarballHash": "sha256:81f9a75aaf696812bc59c8f25f4158921c19dfe31076774753a6c6c9c7752c7f",
+      "packageJsonHash": "sha256:ddde8aaf1e41733f45c3d87a313d091481b8cb69ab1965a7bf29160929294763",
+      "manifestHash": "sha256:ddde8aaf1e41733f45c3d87a313d091481b8cb69ab1965a7bf29160929294763"
     },
     {
       "id": "@kernlang/agon-support-dedup",
       "modId": null,
       "manifestDependencies": [],
       "directory": "packages/support-dedup",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "hidden-shared-support-package",
       "dependencies": [
         "@kernlang/agon-kernel"
@@ -2302,19 +2306,19 @@
           "size": 11579
         }
       ],
-      "payloadHash": "sha256:7368014d95be879f8997a74f8666c1412772c7878070cf882bd7db1c282860d8",
-      "integrity": "sha512-EfZw0n+O/YIqci+ctgxo/NJMKCJJfpKSf3o4G1YhoJQ/9Ve34Oyf6VMy2d9mpANAqypxsl5nuS80b9PSlVQbsA==",
-      "shasum": "2798f51e7b9ea632e00d4e29d84fdd0bf3478860",
-      "tarballHash": "sha256:f5af6c8991ed276de9da693807bcd09ae1b0e79b111b019228d704963ba4ea36",
-      "packageJsonHash": "sha256:5103142dbb8860c3c949f50d85f27f3d853d6dbe7d2ad75fc6b999f7a8687fcd",
-      "manifestHash": "sha256:5103142dbb8860c3c949f50d85f27f3d853d6dbe7d2ad75fc6b999f7a8687fcd"
+      "payloadHash": "sha256:6c2c8bdc634a0d737b7f8e219f4f088ba60a9e5f92d7df947d3fba409a3a98fc",
+      "integrity": "sha512-3OdlN/zl8HnELyargy4zYesLtgHXVh2kPxPHYdakTLmb+lfWpjtFbNi/gU+jXkFuCbicSQL+K1UcaEIN+Fu0NA==",
+      "shasum": "68d8aef9a963e910592a9f3c2bc428cef3a43516",
+      "tarballHash": "sha256:564fc479d9054b7b652eba50725a5d181ac39abf0b67d4f55768d24ee158b9dd",
+      "packageJsonHash": "sha256:9177191094c04c55c87e3a96b0ac28aea87e2a1cc6e9c3d0255dd38d9af727d0",
+      "manifestHash": "sha256:9177191094c04c55c87e3a96b0ac28aea87e2a1cc6e9c3d0255dd38d9af727d0"
     },
     {
       "id": "@kernlang/agon-support-browser-bridge",
       "modId": null,
       "manifestDependencies": [],
       "directory": "packages/support-browser-bridge",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "hidden-shared-support-package",
       "dependencies": [
         "@kernlang/agon-kernel"
@@ -2363,12 +2367,12 @@
           "size": 720
         }
       ],
-      "payloadHash": "sha256:7432a3f8387dfb783b73dddec8e4aae43f6c20d14ea671b441080bde1f30c5a4",
-      "integrity": "sha512-AFCBbM0cclXcA3x1PZ5F6XBrYaH703UZNUWn7m1HYIin3nRat/FWsHvhYqc3X15uVRDqR0WyGRPlELVik0j9Vw==",
-      "shasum": "b70da9e538f9bbd24b953f97d383715ee3f6f180",
-      "tarballHash": "sha256:03ce6b634af7953ba70e17dcbba8ffb3ebe7da28a42be553e43358bf42199fd2",
-      "packageJsonHash": "sha256:7f9526c0aefc7e7374a069a6e79c5d3b1f7a97706ddeead0154bc3d3adc65912",
-      "manifestHash": "sha256:7f9526c0aefc7e7374a069a6e79c5d3b1f7a97706ddeead0154bc3d3adc65912"
+      "payloadHash": "sha256:06aff6abfcc6f70f0cf18ef75495cf67ccaaeff56b5b434119ede6fb0286548c",
+      "integrity": "sha512-bYUZ0VRlDHrPTvls4BGTbzj2vfq7oSP+2zFnO28UvW88tzy0DpA7Mxrsp4Ix/cIGbksI+tqzqbvdbODPVgErIA==",
+      "shasum": "2db1a3604dd59d8a12af4bac4192cf692c9ef6a4",
+      "tarballHash": "sha256:c4f35e1d676cd83ac6e13b1aae7332a32edae8ed9927047289fc69ccb11e2d80",
+      "packageJsonHash": "sha256:3d0882965e53d5c6b14c865b5b7c745868708d893969e8a2326c4aec4fe90b57",
+      "manifestHash": "sha256:3d0882965e53d5c6b14c865b5b7c745868708d893969e8a2326c4aec4fe90b57"
     },
     {
       "id": "@kernlang/agon-mod-ask",
@@ -2378,7 +2382,7 @@
         "agon.engine-runtime"
       ],
       "directory": "packages/mod-ask",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -2387,7 +2391,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 4609,
+      "packedBytes": 4608,
       "unpackedBytes": 14858,
       "fileCount": 8,
       "files": [
@@ -2424,12 +2428,12 @@
           "size": 212
         }
       ],
-      "payloadHash": "sha256:04eac03c15d705a88be817d1c776d741f56f58c6528d147e5fbac25da78ce964",
-      "integrity": "sha512-usIp56O0LYaQrehsuuzaJDHlu46NfpJ8ZhHS7qsGLBw96c9sxHoe+SnxbzfOMeTxOgG0RJRb+Zd/Yp/ux96GVg==",
-      "shasum": "d2c2f182083f4e94d98230c4f2d35ebed5b7292e",
-      "tarballHash": "sha256:0a8a60e1331ad193dbadb90a59f2ec161c343c50c7d839e98add7cf2f5037098",
-      "packageJsonHash": "sha256:98443844c909810e851a38d8d995e981da744ccbc8b4f675663c7a3bb2a8ece1",
-      "manifestHash": "sha256:8877ebc7993dda99cc40fbf820d1313ab4fa4894d39a41b4082f7963e3be6349"
+      "payloadHash": "sha256:08dc6e76ae4a78a3df394c9cc1b5fc161477b2c2ce83cab5cc7a1ead661cf32b",
+      "integrity": "sha512-jRR1aKZBH52llydnj7VA6iUdJKFYfkkqYI2rbVAVMoIsJGpNDfnAC4t2OU49X+iPX5M/6GA6dYLKnz2fD+xTMw==",
+      "shasum": "c80fc67e7da3c8b127d25d657af6fac1601a17e8",
+      "tarballHash": "sha256:11ff22c2415ae06994b4c1af72505dd1063e379a5b0bc76ff22b5c2d6843f161",
+      "packageJsonHash": "sha256:699646cdf50a645098af450fcaf351cac9ba0dc0e069f318821758a80d7838ca",
+      "manifestHash": "sha256:b1523a792f2e32abe77118610a40f93f9c528eb7109ae74526b3ea91150247b9"
     },
     {
       "id": "@kernlang/agon-mod-plan",
@@ -2442,7 +2446,7 @@
         "agon.worktree"
       ],
       "directory": "packages/mod-plan",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -2454,7 +2458,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 46902,
+      "packedBytes": 46900,
       "unpackedBytes": 216676,
       "fileCount": 33,
       "files": [
@@ -2591,12 +2595,12 @@
           "size": 214
         }
       ],
-      "payloadHash": "sha256:0d8b2bf07571beda9c5d6c2ba7df45bdd2aefb4f142959145896562081244eea",
-      "integrity": "sha512-Hl+XyWvVVv8y0wAUUJ+wzMnCm8K27CkPO8kWYSe1VscnWSLImIBhUCXXVCjSSRNZsczl2Fpe92H2VizO1pvrLg==",
-      "shasum": "6b942f335d7156f2fda6d943526f81a0ce72a5d5",
-      "tarballHash": "sha256:ed8632450ea7f913ade5bb723296343150deaaae91e053df86fe253dc7ff16f0",
-      "packageJsonHash": "sha256:cf1baa80e038fbd2662e0035563d6a8a13d67847c78a42062c8288be6ff59889",
-      "manifestHash": "sha256:e4d0326d58f83750545444ec6fb0e65a774f90ac289f4ed5411e16b7d07427dd"
+      "payloadHash": "sha256:6430765292de232896344791b1780c903b9d80489eb6c10616708fe8cfddbef5",
+      "integrity": "sha512-siVCtVAWn+2PCeKur6EQ1Da2PnSbd7L0AY8gzOgaPrFMCksccym2a8wGFPnUpTROF/P3dz+GTTy2WlPPgptPXw==",
+      "shasum": "ee851e206b78b85b9c2c1238b856302b240254e9",
+      "tarballHash": "sha256:f5f50fb8e4f37eb1083a5d95ae2d447e19e7bc1805a324cffd67d01d5da67f5d",
+      "packageJsonHash": "sha256:f4e8a24e21e3dfc5232142d2bc7827d538625d14fa12413f00f9cff032aeb0bb",
+      "manifestHash": "sha256:113a8c1c1ad6172f2e743caea4d5a9b488d1b625123249d1e4e6eee3308853db"
     },
     {
       "id": "@kernlang/agon-mod-think",
@@ -2606,7 +2610,7 @@
         "agon.engine-runtime"
       ],
       "directory": "packages/mod-think",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -2615,7 +2619,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 17883,
+      "packedBytes": 17881,
       "unpackedBytes": 61797,
       "fileCount": 13,
       "files": [
@@ -2672,12 +2676,12 @@
           "size": 216
         }
       ],
-      "payloadHash": "sha256:845eaa67dde16e61f3b41d08164082a0ab8d881d00114b17fc51ad280e237e4a",
-      "integrity": "sha512-3wR0kEImKClvwcESZQMrprZynBhLbtaVfjaNjvbEDizrXcCz/1ex6o84YtyExtmxgD42vwXRV5ffb3GorK5hgw==",
-      "shasum": "e9514ceaa47305c2f87155d09e21dbe40cb56daa",
-      "tarballHash": "sha256:e35f5221fb0d4b35ce54029154a5e2c0f0e764b695c0d4010f2d887092c410da",
-      "packageJsonHash": "sha256:fed1b1bbfdc200b507ad263bb6dd002c7d84fb6d1209957e1204f03923d0e150",
-      "manifestHash": "sha256:f5a6f6ec75fa69f5513e09291927f4425137d874c55b3c4638af9d2a532b4d43"
+      "payloadHash": "sha256:93b121971dc97a8866b15cc0bba55a7fc035cc92e842e8569544eac522776fb3",
+      "integrity": "sha512-1bKhVZJbmhSV2vlQjuyWaEC6PcIa977j3XzNu/QbnGNE1Cjff4kDUdjoFVeeu+gMJhrgztuXRAExvN4k4xhvnQ==",
+      "shasum": "37ee0cddd3ee122b0d2fdaa88eb10aa6cea438de",
+      "tarballHash": "sha256:8b6d9804b715bd77dea9a084d528d65d287ae31cfc3047524cb093083038a958",
+      "packageJsonHash": "sha256:a311d65bac97e54303f676af64e17aa142564052d402aa7f05ab4ec616f82a31",
+      "manifestHash": "sha256:a043965078ac6c33616552b26ae5792f58bc2a8632d31c4efcf27dab2a3fe5df"
     },
     {
       "id": "@kernlang/agon-mod-brainstorm",
@@ -2689,7 +2693,7 @@
         "agon.panel"
       ],
       "directory": "packages/mod-brainstorm",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -2700,7 +2704,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 20661,
+      "packedBytes": 20658,
       "unpackedBytes": 85462,
       "fileCount": 18,
       "files": [
@@ -2777,12 +2781,12 @@
           "size": 226
         }
       ],
-      "payloadHash": "sha256:d41e0cee369fd96cac8f4eaaaa4bf665aaeeda6de29de2de9cfd9cb80b5f0609",
-      "integrity": "sha512-+egt6aIO8lmDlv5IAKsa2U5cJxPp74ALgHj968GWQc9/Ncd2ru9C7GN8QNEp9glK3r1Kc6hDh6gByr3dm5dlWA==",
-      "shasum": "dc539ea9fd7aaa1b7f2a77587771f37054ef3a72",
-      "tarballHash": "sha256:ab90f6743288ce4fb5d26ef371bd9c8133e7622b742a0a0eaa225a69cf0d2c2f",
-      "packageJsonHash": "sha256:d0f0d0b7781b9d216d43d1ba320992ee10461cec50b9aa4b86408e36d2c7790b",
-      "manifestHash": "sha256:5d1d4e98347e7e795c962f1bdc68db3c4169f07402336929cbb342771f3604d8"
+      "payloadHash": "sha256:e66fe3cb7fd7f67e86f32c02ad2927b856e1a5fdfe40b08c42f994a35ad3ce55",
+      "integrity": "sha512-7dIyoqYIOOo/x6ONZuCV36x2g+XakEHR5g21vqqHeHzz6B/F8O40itGQtgJ2T1mF0l3n5e9nHWtgl3MH6Jpdww==",
+      "shasum": "8b8f027479e18bd1916101205961983fe6ac8dbd",
+      "tarballHash": "sha256:4e6a81b2808e42d144ccf16c6b3fec18c1388b44eca5740227c3d131695eb1a6",
+      "packageJsonHash": "sha256:dc3e98043c97f91c659b2cae43e4d8e1176700d5ad8e1916fddc5aaeabdd0b7c",
+      "manifestHash": "sha256:8a7c67d571772c036696ad6763342dc4687a32c408a4b25a3ec55724d419ac90"
     },
     {
       "id": "@kernlang/agon-mod-team-brainstorm",
@@ -2794,7 +2798,7 @@
         "agon.panel"
       ],
       "directory": "packages/mod-team-brainstorm",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -2805,7 +2809,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 12123,
+      "packedBytes": 12122,
       "unpackedBytes": 47848,
       "fileCount": 12,
       "files": [
@@ -2858,12 +2862,12 @@
           "size": 236
         }
       ],
-      "payloadHash": "sha256:5df6acb991f060d406936555c596465104c2ac774e58ad2a594ed1bb511cc39b",
-      "integrity": "sha512-tflunpv7jKf/BBnuxngdSA7YVldDAXo9yoVtyyzQgDHZsNYKUUoTtuGfUqQiAp3f/I71SY85yeNtxGg3PQ8dtg==",
-      "shasum": "69c0264bbfe7faeb1df16c68f4aa1f7cc46d611e",
-      "tarballHash": "sha256:ef22436a72bf9588cef30025d20360e52a6485c601a9dcc196d70d38560e6e43",
-      "packageJsonHash": "sha256:ca854dbd2ada04b86a2d86f54318f079a62680fa0b567b2f337c4d35fc9364d8",
-      "manifestHash": "sha256:ee7719d48bc2c58c00ded4e7a0a6e2dda872cf71b6ef3b70a5a9fcbab3a031b7"
+      "payloadHash": "sha256:2aad00ec2f0dbf3b6dfcf7d4556daf8c750c3131be98279ec4546df8b596de13",
+      "integrity": "sha512-pf5wBWucsfXIj8exC0LeavHHc8KSQXTodI43KfViBGeoBSOVQU44MX/sOlG9q8nxLhI9LYN8xiv3/SayEC9hbA==",
+      "shasum": "feee2d174bcad2ef10727d363c5de014128b011c",
+      "tarballHash": "sha256:b1ec836b42d676c1457e007bbd66e65efbf73cd1ec463cb50b0d3dd4665fc652",
+      "packageJsonHash": "sha256:7acb33db68cb7901410b80feb52635f9eb4e6847e230b9a2329c63df14e30c83",
+      "manifestHash": "sha256:1397a83c64c5624df176b124b1373b157ec5d69aab02c5ff67553d6d46a026b3"
     },
     {
       "id": "@kernlang/agon-mod-tribunal",
@@ -2875,7 +2879,7 @@
         "agon.panel"
       ],
       "directory": "packages/mod-tribunal",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -2886,7 +2890,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 19737,
+      "packedBytes": 19735,
       "unpackedBytes": 75451,
       "fileCount": 14,
       "files": [
@@ -2947,12 +2951,12 @@
           "size": 222
         }
       ],
-      "payloadHash": "sha256:c6e28d748af8b3f96b87a9d81e0e86495309472c25adc8e8c13c368c9a33457e",
-      "integrity": "sha512-J2aGCS8YqWITOnxvef4498CzXN4ivI3c4lWZ6dyHBixk6c+q+H1vB2Lh/ofG2CU+/yS6sssah+tKok5tfVe0Bg==",
-      "shasum": "ef9b10a59f6ca578751392f157b076797f80e13d",
-      "tarballHash": "sha256:84668cfd0315e38ee6d781cabfa8d1acda9bfd765b62db196cd8f4d123fda325",
-      "packageJsonHash": "sha256:61d78d47477da52afdbfb9dd7ea44dc0c71bcae82c24801c8ef71e456383a73d",
-      "manifestHash": "sha256:f80017c79608bcac0eb2d5bfeb78abb9a1e18857b4751bfb4e61297f31589d65"
+      "payloadHash": "sha256:86b0d6d0e6eabaed33361fa5c1d4aadced1d019f0360bd7db8896e3f2425f87d",
+      "integrity": "sha512-8vAtYhvbNi2A8MHo2dUMAWO3ESp16qkoTgCd0XSfTmdHeFaol4NEnHgdL6dbMvP4mln8JSKSxdwT4sGdpx1cXQ==",
+      "shasum": "bcd4112e2a729dbc668dfcbd1994d17b520cbfb9",
+      "tarballHash": "sha256:5c17e9113538f70f21a9224336dd5381dbf5e867aa12f204a11c7adaaf63ab98",
+      "packageJsonHash": "sha256:2e00fb758b6a628b01fcaeb2d8995736b7039c4bc9440e1bf6564e56355f17cc",
+      "manifestHash": "sha256:3f81c8f877a178732095407ef31e6936e0df7b7c7a07596c58f80b9fa2fa1fa9"
     },
     {
       "id": "@kernlang/agon-mod-team-tribunal",
@@ -2964,7 +2968,7 @@
         "agon.tribunal"
       ],
       "directory": "packages/mod-team-tribunal",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -3016,12 +3020,12 @@
           "size": 232
         }
       ],
-      "payloadHash": "sha256:d465540472ac33eb926f0c406189cdd79f6f01701e1634c96bf9288c07119351",
-      "integrity": "sha512-Qzk6VQOUM6Co4gRnjXB4FooBkdnsRndXQPHms2c3ILtHiApmJ37/pBhtO/LvMGFQ8HdFU544QvevTKArUpXYWA==",
-      "shasum": "ce7715855953b6615d29798df189d9eb5ed6c554",
-      "tarballHash": "sha256:7f4f1f627e12407372f319532057143e96785dbce1c1a15859817157b6d3129f",
-      "packageJsonHash": "sha256:fd98d9f80af89046b837e0e9af4c9be7c23303e62d16956e3049899682afd23d",
-      "manifestHash": "sha256:a17e8674a5bac9d4d443393f3bcd3df64f56c94b628c86ad0535ddea3c4efe83"
+      "payloadHash": "sha256:18a66a3e9e28b90122d8bb8af23004ef2db537a4416597ec810d16c10b9831ac",
+      "integrity": "sha512-5HPZ+bBiWVOAZHkAvYYFljj5YUr7ZPvSSA1W9qLxOVlSzXOvxSxRRIM9AJQFPYODToebtbGzkK6LiYlyJWFvBg==",
+      "shasum": "2caf7df72d116abdfe5d5bd80f868f8de334c6fc",
+      "tarballHash": "sha256:348f3c85104d363503e9af30f4927df30684f1860a6e223f55a819c0ba0f4dc6",
+      "packageJsonHash": "sha256:82fdc0449e21c086d7041e4bb0680692833e52860e2c62fa4fa65053d9419f1f",
+      "manifestHash": "sha256:63efbd8ffb69204b1f3243cd126c99c2f5eedcb3a0fc6aba8e30c63c7c3194d6"
     },
     {
       "id": "@kernlang/agon-mod-campfire",
@@ -3032,7 +3036,7 @@
         "agon.panel"
       ],
       "directory": "packages/mod-campfire",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -3042,7 +3046,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 10713,
+      "packedBytes": 10712,
       "unpackedBytes": 43140,
       "fileCount": 12,
       "files": [
@@ -3095,12 +3099,12 @@
           "size": 222
         }
       ],
-      "payloadHash": "sha256:1d6ab7a7db8e09674fe7211099c1925ef4084ff08640720e3e8b4b5f1287f502",
-      "integrity": "sha512-mKvM4khNfOyc6gDBQAwupudJ03PLnohxLN4UPtp8jwXuiIySQStcKUYwz5bz5Q/VpZjvNpEne9ut+NLYq4M7UA==",
-      "shasum": "4f8ce2b0c9b71ab25bae3f95487e8b0d0f0636b5",
-      "tarballHash": "sha256:fdbbb3e0ba72d6bbdd4c850497e6010c3dba5aa4a5ad6edbd088c4de82ee35d7",
-      "packageJsonHash": "sha256:e157e3684f522f38ebd8d90ba948686c526f521369d2d78d8121a39ed70d8479",
-      "manifestHash": "sha256:e64a2ad83eb6732d21b403de08fa4bc20e1a19d48fae5243bdc0ec2f584427b9"
+      "payloadHash": "sha256:f1b794e7aa61e3a9405b44c1d486cbfdc52f67d53eeb00bb8960b802e96330ae",
+      "integrity": "sha512-kY8T13UMFBXS1Qmo6I94Ilc7WLSiSSapNhitNDmzzT56Vqv0ver3n5g6egOh4hF2zh0bCkXSNPQzvWoGW6onAw==",
+      "shasum": "38632d630b7b87f377de1e5ad9f4d9ff36b7edeb",
+      "tarballHash": "sha256:e8b2c90d778a2b7a78bf1b778d2ba50c6a709aed7506c63b3a626530eca9c479",
+      "packageJsonHash": "sha256:e34ad8db4e56b645ef23f69a789ca8c32756fd8a76433429a9141a56bb2b6554",
+      "manifestHash": "sha256:97f2b46541b1b2ac3590a0cff0001c73313a2e1c864f06e29ce3e967d04df501"
     },
     {
       "id": "@kernlang/agon-mod-forge",
@@ -3114,7 +3118,7 @@
         "agon.worktree"
       ],
       "directory": "packages/mod-forge",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -3127,7 +3131,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 50886,
+      "packedBytes": 50884,
       "unpackedBytes": 225013,
       "fileCount": 29,
       "files": [
@@ -3248,12 +3252,12 @@
           "size": 1002
         }
       ],
-      "payloadHash": "sha256:1489d51bf7e919b4d14e13c889b2032918ef98693ffea0650e170e49ca8a2e21",
-      "integrity": "sha512-I7nxxBu7tg/smOk8cz4qXsSUTfwprVAPkx8tflp/gAdH2UJI/EAWB50Np30k3W3QtmpH66uJ/fUcWvXJQhbfEg==",
-      "shasum": "20b3875f85a00bfa964a9a5a0c5b1e244d0184f8",
-      "tarballHash": "sha256:6d69d177b25b502f61ea11a0805af3bc2ac01cf17933d54064ec2b9b454c8fc0",
-      "packageJsonHash": "sha256:6b0932b16fb6d17c706d75410a19de1650c2d4d3c4785e53de58a3b726bffb5a",
-      "manifestHash": "sha256:c42f21055307a1f013487ea4e215473d9e499a3928e17185af011aa34958f577"
+      "payloadHash": "sha256:49ba65741893fb7e5842f0b389aebc3fd4e6e50784ed88e5ac9cd4f900431b87",
+      "integrity": "sha512-bGCtFMaUDOHQBjpTI6el5pxgHeOAcxYTBLS3SvOqOOLVSDpxZOfrj/trPOuOfBlE0wzOzogdhItaJ5dBWzwjuQ==",
+      "shasum": "12541b2d2866ad14238d16e4b22f997e23d32cfb",
+      "tarballHash": "sha256:f931e754add36548d0bd225ec313847005973fcd6e16c17e6483f63997118e85",
+      "packageJsonHash": "sha256:44a0815c33dd1cc6e719cedfa9dc5a5984d8ffe5f027aa592bba9632a45af1af",
+      "manifestHash": "sha256:7d49a7cbcdb4097d01449c4bbc745d66cd10b837efa9c440fe77fd5a9291791a"
     },
     {
       "id": "@kernlang/agon-mod-team-forge",
@@ -3265,7 +3269,7 @@
         "agon.panel"
       ],
       "directory": "packages/mod-team-forge",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -3276,7 +3280,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 6351,
+      "packedBytes": 6350,
       "unpackedBytes": 23277,
       "fileCount": 8,
       "files": [
@@ -3313,12 +3317,12 @@
           "size": 226
         }
       ],
-      "payloadHash": "sha256:042dc43d9f3f02e02090293fe2ccf34c963766512680b28dce322ef09a2acfb1",
-      "integrity": "sha512-fvf8CJVA9psgkOPvOn1lNtyipj9okFE9rJiZAo5wYRvX3bgPXpnrAvLUnsvN6gk+CkxZXNAJ/9H1xBObPYRsMw==",
-      "shasum": "a9f4a6b56d7220acce099f5e7019a254e64a7f7b",
-      "tarballHash": "sha256:7ce355c3fe60ef29ffadfe223f6817fb7ec43bba5745a1581c2417d70d76c109",
-      "packageJsonHash": "sha256:971d9bf75371d5b26434625c0ca782a9fe8558be7d576d7064ed395aac8e131d",
-      "manifestHash": "sha256:a489674deed80c82906682b45bdf98b37ce1dcc89a38f0a5d49d447309f6ec10"
+      "payloadHash": "sha256:905f2710de961e855bf1932e314243425b1d77007ca941c167ceb835a4699dcd",
+      "integrity": "sha512-U+Wr6JVqk2MJbFB+4zb6BEjdLcbGYOESiAY92boKn57NU6X96U5RsSYgoTOy1kf3LiO9+9RZrKTbsXBMy6UEDg==",
+      "shasum": "6b59e2f1bfdaa4cc9c1a5526c1f92739d1ebf8bf",
+      "tarballHash": "sha256:84a10540b78bc8106507bca8078ae4b528bfcb83688784b56510d97f8dceafe0",
+      "packageJsonHash": "sha256:39e04b493bff3c8de5561125f525a02477a888971bb3fb64e204711ac6128dc6",
+      "manifestHash": "sha256:86cf17c0aaec3093bcaf2d4878e8257c4121f13b27cdf9b458ebc2f4eba5de62"
     },
     {
       "id": "@kernlang/agon-mod-synthesis",
@@ -3330,7 +3334,7 @@
         "agon.panel"
       ],
       "directory": "packages/mod-synthesis",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -3341,7 +3345,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 15225,
+      "packedBytes": 15224,
       "unpackedBytes": 54414,
       "fileCount": 14,
       "files": [
@@ -3402,12 +3406,12 @@
           "size": 396
         }
       ],
-      "payloadHash": "sha256:c3c125980b1c30fe9406e9279697c9ad32ba8dfaebd77aa5944070dacd9162ab",
-      "integrity": "sha512-/zTAPdmz6oBkhUthQBoM1jJvxuYBcLeP33CSQwCV9ppcTupQ1bXTFw0IO93O8bLvFApyCllquprt84Pmch7W8w==",
-      "shasum": "9fee5f929c460d02ba5de0a972f5ecc86f562b96",
-      "tarballHash": "sha256:6faaa6b1f40847391a3d17ce85c14b2c7bb541279ef43a6c44719b1dedf7febb",
-      "packageJsonHash": "sha256:9f0ac12f6c64d146382e5e3635266cba8ab55bf6c56edbf8a8ed1d9fc3ebc69a",
-      "manifestHash": "sha256:256ca4d7ce06b7d748869a9ec6c9ef4d0e0efe4fa046a327c399f728d9836679"
+      "payloadHash": "sha256:194ba74818d9316f26b03902d0ee8f60094779d591db352b4428b53f14232fc3",
+      "integrity": "sha512-yesL0AkznbJjo93BB/TyzdCU9zkigVulAp+7fC989NIRS9LXd6GSKVDOvBV+FwyVj0GHJportRoR8qw1onFDaA==",
+      "shasum": "128c04710b4274830b2749d7419b9df4628943c9",
+      "tarballHash": "sha256:994eb888876bf170606fe696b63f7f666593d49827040adb43c56b32e8c86e7c",
+      "packageJsonHash": "sha256:339fc853b0ad465537a4b53061f2257c531487119c3cb0808d372c3999d910c8",
+      "manifestHash": "sha256:3e370e3093f231997c9c3e058e5d74bd19afefceead9e895774c9da5bfe68dbc"
     },
     {
       "id": "@kernlang/agon-mod-review",
@@ -3420,7 +3424,7 @@
         "agon.worktree"
       ],
       "directory": "packages/mod-review",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -3525,12 +3529,12 @@
           "size": 844
         }
       ],
-      "payloadHash": "sha256:872cbcfc603571b83d610d21ac85f38a4975cc64976eb3909e9576adb30c59e1",
-      "integrity": "sha512-RhWX00G7BGnh3IgridVevSuyXaSmLoL5xofAeAULlVacL4OjpYdGdHrIyXM9U8GFJ1y3UOa7gGa+HvUSFIFcbg==",
-      "shasum": "32a68278a20b2c6f0aca9f61cb4240051188b032",
-      "tarballHash": "sha256:d46e9639573af208cd7d101631c2f013be8293c61101cb91d74a19c8473785e9",
-      "packageJsonHash": "sha256:145251fcbb32ee05228267ba09110354cf81abb82d827121b0580271fcbbcf45",
-      "manifestHash": "sha256:7e0556dfaea59244cddd57923748b04b17b24b473ab62bc707eb2be77407f370"
+      "payloadHash": "sha256:c7cc9b7a6a684c88534a5d297308b58326836381a5f0f9be32af6afc3b3eb0a5",
+      "integrity": "sha512-yr7qGu9kB71jrKCUdZvAW/S+bz3UXm846JD7rPHElU1C/DwLYnsaMioQzvYT2FbFIQVLEVcjG46/kaTLJA98xA==",
+      "shasum": "c35954196596a32cc598f27f2fa1cc4f43d81449",
+      "tarballHash": "sha256:c8804adf82e974e598a82312f318fbec30f2edd06367af166ecc9662631645f4",
+      "packageJsonHash": "sha256:b8825a6f3e245fb264f0a5d442b48e666f6f972863c9aa8afb928e10caff4074",
+      "manifestHash": "sha256:011dfabebe76fa2469889dbf433caf0ba8d8480c300142fa31c359c09e3ce6c8"
     },
     {
       "id": "@kernlang/agon-mod-pipeline-orchestration",
@@ -3543,7 +3547,7 @@
         "agon.tribunal"
       ],
       "directory": "packages/mod-pipeline-orchestration",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -3555,7 +3559,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 4672,
+      "packedBytes": 4671,
       "unpackedBytes": 15808,
       "fileCount": 8,
       "files": [
@@ -3592,12 +3596,12 @@
           "size": 250
         }
       ],
-      "payloadHash": "sha256:f59812334229a2ca582847e5cbc68e8339d1fdda5cd3ae1a5959718426d912f4",
-      "integrity": "sha512-+SxRl4vxeez9OlH3rCNlH6v767bahQVHr4PzOkqsOkFalXNqi/ynm5F4PCvWWjlaMyC8ibVyacSZF3feJaiocA==",
-      "shasum": "9b964256e4d482795937ee29e2071b6435ad60e7",
-      "tarballHash": "sha256:02291b450bd1bda7eb7c50d5650159e79a38046c534b3654f2aae84f38d31863",
-      "packageJsonHash": "sha256:54632d09e6843d07c3709c391864db27867863daa0bf318a31d5d1f42e2831c0",
-      "manifestHash": "sha256:a23c7833d6a99790739945503586026921db51d9627ce0a1cc32efb4b4028d6b"
+      "payloadHash": "sha256:08f69dd9b0d5cd93f56a432f9411bbdb79d2c9894ccc626632168b15f214d88d",
+      "integrity": "sha512-GqgofocCtQNYN/mqkMs8QZ3AlIqGVdF3jL11bxBb9YAMMFX2/ob6rKAQdTXnwbx9uVLT37RIB1I3mq6/ijwzwA==",
+      "shasum": "d7f74a297faed312bd748526cc453d92d66befe0",
+      "tarballHash": "sha256:4050d88d72d249c893df379be338df04c218aa951892e0a085f80f7049a6e053",
+      "packageJsonHash": "sha256:1458195a5ca6e8d8a64df077c08d4bbc89f8a15db8e834cc25e06605bb4860c4",
+      "manifestHash": "sha256:8529d32ddadf071225db233539ea97eed3bb6293fb6f5dccc1b050099c9f8ac4"
     },
     {
       "id": "@kernlang/agon-mod-pipeline-delivery",
@@ -3610,7 +3614,7 @@
         "agon.verification"
       ],
       "directory": "packages/mod-pipeline-delivery",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -3622,7 +3626,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 6268,
+      "packedBytes": 6267,
       "unpackedBytes": 23193,
       "fileCount": 8,
       "files": [
@@ -3659,12 +3663,12 @@
           "size": 240
         }
       ],
-      "payloadHash": "sha256:e47b4dd9c4c62d168887254d8ab48fcf54ec7956835977d04be9fa7e419565fd",
-      "integrity": "sha512-VrKfatCBb1MIsSGfkeqtp30ou63BASUxNOfASg28JRDYnNs/7z/bAyf6QiVorVVqIxdLCHr+Q6CO2MXnXz01fA==",
-      "shasum": "cca33db44fb832fac8a9c16b147198e3ce11b495",
-      "tarballHash": "sha256:63ae5443868f2cc2a8c1c9ed2cdc4c07160a735dd85fef4be6d873f8a05a40e8",
-      "packageJsonHash": "sha256:a69d436870e93773f71f51742041e82f16c7b77b4ee792d0491061c0b73d4f86",
-      "manifestHash": "sha256:5d070cc2dbd64a65d63386233124ac059dd9d3b67b47a850f6be92fa632ee7c5"
+      "payloadHash": "sha256:91053573871b4bf8494909432d54d9563c584871da55432438fb970c18cb91c9",
+      "integrity": "sha512-wui6BRKwQNXpkA0MsaP/j5M5vkPw/PTxqAZ4xUFn4WDpOSBci25SZeVpKUODqI3SE4QOU+wK7Pn/mrw3abLf/Q==",
+      "shasum": "698a74d5e9f3c88cda759f2fe8edd2b416f92da9",
+      "tarballHash": "sha256:f4fb902dce10b5a43ec4c6b4238093b116692751827e0d43deae7b04a4c52e0d",
+      "packageJsonHash": "sha256:b8728d837753111ea4ed3c47bbb0c47b6886eb5b0ebcae22b72835dc0f626c98",
+      "manifestHash": "sha256:c387545a71b32a5a1cf2a38def57c3fda6e02f44a72e5f6bd930b521a224267e"
     },
     {
       "id": "@kernlang/agon-mod-agent",
@@ -3675,7 +3679,7 @@
         "agon.engine-runtime"
       ],
       "directory": "packages/mod-agent",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -3685,7 +3689,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 21642,
+      "packedBytes": 21641,
       "unpackedBytes": 97699,
       "fileCount": 13,
       "files": [
@@ -3742,12 +3746,12 @@
           "size": 401
         }
       ],
-      "payloadHash": "sha256:464443b657a1f9d509f626447b2417b5c5881723d47912d22a94b51831182ddc",
-      "integrity": "sha512-MU1eC94nIS/YP3bXDv8MJmvvA1QC4QuABqPszRQuhmm4i61w6iwhIeO+2RNcfxpHbmLeuz6l5EZBa/rC8QZ9Hg==",
-      "shasum": "4ee5a8603d7c92eeeafca00d2e6479591bbb99a9",
-      "tarballHash": "sha256:cf669d61e99ba2643e99df20552e0a81fc275d82247075d6ba88d0f6a16f8875",
-      "packageJsonHash": "sha256:923fb308e4ba9cd75e3d0be33cdbe699971f9f8aa463ecad1776ef974661fe30",
-      "manifestHash": "sha256:71738b01c46c3d1e3a29478c6189fbf8f4355c0547ceda391c1ba4353bd2bac9"
+      "payloadHash": "sha256:684d3b3b36eab1130a9d51b92ef3648744ff460ed6f96027091b636e0ee8aa96",
+      "integrity": "sha512-7mdqhS1ngh9QIxdUkBcWO/j3W67yzs1M5RoPvp5QZ5ghvsHqcLcY0DNadDin8DOZtAKgFMsc6Aos8vMGP6L8qg==",
+      "shasum": "53aa7eb0242862d3113f8a4dcb03aafaf728d642",
+      "tarballHash": "sha256:bd340b28c185ecba074f15e60c99319d32800b6d61d55732f7d97084831a77bd",
+      "packageJsonHash": "sha256:c0673f565b13db03d32dae82e04f265c93e29eb580437b2193b47e9ccfd48d30",
+      "manifestHash": "sha256:616d7ab1c5445c6b3a61c04f2b825a1a801826c2152a6c072184ef837f420cba"
     },
     {
       "id": "@kernlang/agon-mod-goal",
@@ -3765,7 +3769,7 @@
         "agon.worktree"
       ],
       "directory": "packages/mod-goal",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -3782,7 +3786,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 54718,
+      "packedBytes": 54716,
       "unpackedBytes": 213686,
       "fileCount": 24,
       "files": [
@@ -3883,12 +3887,12 @@
           "size": 214
         }
       ],
-      "payloadHash": "sha256:fd188e720c174c1fb62a5cda97dfff1a510e8adaeedcd93497f307d1541fa7aa",
-      "integrity": "sha512-gFjZGe+aEMt4W67LMU4pUR5Jy4xakNv0U6jqDvXzGH/zsiI7QX+piNWjkiGjM/gbqDrJitalLbtGV1rU2Nmgkw==",
-      "shasum": "5e99755b75baa6acb54b379c2c3ab408b03109c3",
-      "tarballHash": "sha256:1d9f74f4312bcd9a8c3f947bea0b5443f91f0af2291bb1040de80b2b891ab247",
-      "packageJsonHash": "sha256:95777a6ee605723ee427481ea74dfe986a34a783f41d97f201d86ee45705ca0e",
-      "manifestHash": "sha256:1bac874489369d64dd6fdaf11ee09049bec38f2765bc43423cf9ee8a1df4bcf6"
+      "payloadHash": "sha256:5818d08126c33be5644b75e07b4ad8e28979fee601f606af12c1e15350b2bece",
+      "integrity": "sha512-Hv0+rXN8eTef+FLOgqY8RbucHvQxK6+PWP2K5L2RAjBz2/EHx3tUiHgUGXTAszA1mTIWMEdjLMNdnuGnY09CAA==",
+      "shasum": "d6729521b7e227f7f65b4fa754615d28cd708e69",
+      "tarballHash": "sha256:89ef3966738f80f7698fbb39daf459a5e5fc90401d4d0e7009ef3bef69a4d598",
+      "packageJsonHash": "sha256:4fa21868980d24749a6d17195052af22d6e6b71d952bf1112c3eca6e1b1426b4",
+      "manifestHash": "sha256:8c187fde230c3b11cc61437dc4ecd9dc98934b4d8aa32d63d8edaab0e794894f"
     },
     {
       "id": "@kernlang/agon-mod-conquer",
@@ -3905,7 +3909,7 @@
         "agon.worktree"
       ],
       "directory": "packages/mod-conquer",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -3921,7 +3925,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 29979,
+      "packedBytes": 29977,
       "unpackedBytes": 105448,
       "fileCount": 18,
       "files": [
@@ -3998,12 +4002,12 @@
           "size": 220
         }
       ],
-      "payloadHash": "sha256:38feaa001a559eb929e8672fafd1eab2de44a2e4461589967dc8954d1a112a7a",
-      "integrity": "sha512-muzFYycz8K+0aggJBp5LCnw0buiHiSlg/ElH2rpriZ2Tczwc7TnFGjRhe28EZgGlffrCSySZFvSPDN92OToYnQ==",
-      "shasum": "715c8171ec5ab00931577aa91a1b86fcf0aadb35",
-      "tarballHash": "sha256:68ac3c6e568bfe1995c724ba83c1a559acf221ac06697e8abeaafb04d060e79c",
-      "packageJsonHash": "sha256:3e43e0c3341ac60355dd8e5dd2c14d2517d84236273681e2dce6986a594b5734",
-      "manifestHash": "sha256:93fd6c86bd790a6fe5436c511bf82537d702e854edaf100f4927c21e6757efdc"
+      "payloadHash": "sha256:6a8e7ab25848419e52b00912e925635aab9d5bcfb2d928f447e4bff53051ea27",
+      "integrity": "sha512-ujPMdsHlQopmlPfJhIrNKGbEj2jUu14ZE7yrMjz/VxK361IOlC7B6kNGg+w7FEbDAgrZBg4gWJ7PSI4b6EuotA==",
+      "shasum": "29b0765e0fb1ae11ef58bd225250d732072fb689",
+      "tarballHash": "sha256:32ce1cd435fb87620443e1d84bd4bf7e2a01c261b03643bd294a1cb255aba971",
+      "packageJsonHash": "sha256:279ed2e5940735a37922756fa6bbcbfc904117c96c26386b71230d2b263f0403",
+      "manifestHash": "sha256:7b0eca2e30f28a5cf7e393dd65165b23c791bc5b182ec7024bac8cb17fcb7814"
     },
     {
       "id": "@kernlang/agon-mod-nero",
@@ -4014,7 +4018,7 @@
         "agon.judge"
       ],
       "directory": "packages/mod-nero",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -4024,7 +4028,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 7598,
+      "packedBytes": 7597,
       "unpackedBytes": 26400,
       "fileCount": 10,
       "files": [
@@ -4069,12 +4073,12 @@
           "size": 214
         }
       ],
-      "payloadHash": "sha256:42ab4440285ae19ee49c043e47d6055df8e7ee3a0731150afce1e5f20bd54e33",
-      "integrity": "sha512-LP9AinGlraR0sRk0PUNL6aRv/qmpgmK1IAme0wXgHbg/zlSnDxB33e/xvcKBqG/QsBqmSf/zHv25vkTfsqwCLw==",
-      "shasum": "6c93d65dd7c1917875ecc5a6d029adae7922b32e",
-      "tarballHash": "sha256:f137998f128ada3ae9b067322ece498730880dd4e277cef89a2d2c107eadc461",
-      "packageJsonHash": "sha256:efdeb88605f727b215e5b98826c9cba34497ac739614cd5bfdd1c72b3e301e5e",
-      "manifestHash": "sha256:d7d4052389225d2a0b173e31eb3de3dc5ab47d8a853f9afee10bfd3f389c6f88"
+      "payloadHash": "sha256:f0c80f6e009ae83d1aeb1fa996c8f46b9aed5d509d5727a2a25bb60d92639c3e",
+      "integrity": "sha512-RjpBMiZTNhZ2gj1Rq65UIBnFmo6Q4hAer32Zw57gboi7NyN1BPK6hoBjvl7qnurubLFMVGTT/e0mgfJbBGGmsQ==",
+      "shasum": "726dcd0a335ab9f87cc1b0c770ec91329cf37a13",
+      "tarballHash": "sha256:8c9668724a20a3e8c4715159ee7b4de74b587dc34512de0887cf49096651d9f4",
+      "packageJsonHash": "sha256:6a56bba323d09a8402fa5803ea904489488abb7406de513e75dbfd14bcc947e2",
+      "manifestHash": "sha256:3455085592111a08acfefe7c152958ad55d402d8c1a6311f14cfd9a98c7346b1"
     },
     {
       "id": "@kernlang/agon-mod-council",
@@ -4086,7 +4090,7 @@
         "agon.panel"
       ],
       "directory": "packages/mod-council",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -4097,7 +4101,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 19929,
+      "packedBytes": 19927,
       "unpackedBytes": 70765,
       "fileCount": 13,
       "files": [
@@ -4154,12 +4158,12 @@
           "size": 382
         }
       ],
-      "payloadHash": "sha256:3e40260889a1f56403a4fcbb5497d212601e5bd9d4c68dd0c3c1fb03dd10bc6e",
-      "integrity": "sha512-bQIayCHxKOSIeWZNUQVjs1pa7VGtDalvS7hFr+wfhUJpjJIpa82u041171q0GH+N2ulAbfbg7vZ1C7b3l7Yddw==",
-      "shasum": "017476a4d0bc10ae0f8e4e8d3248404feb8e8600",
-      "tarballHash": "sha256:c8291b894d30bccecca87dceb9ac01d09a222db823a06346c9db875224af45fd",
-      "packageJsonHash": "sha256:92d391d1b39ebb1ec42e126c2105252898fb722ea026583429f3c71925030945",
-      "manifestHash": "sha256:2352db0dca2246193a8ebdb564c3b093f78c092932a7cdf05937de9267644615"
+      "payloadHash": "sha256:20efaf04b15803c95fb936ae20120dafbec4422e07a2075cc8875ff39e3aa694",
+      "integrity": "sha512-y1QLXZzBZ4ltxEi3e69lVPpy44zcYhzTCIW6r6akazVqpzQ/4BJcIWMRSarZ9DztbzubIvrM24yyUQQv19GT7Q==",
+      "shasum": "13cce4b0d2feed6f48f545b9f81ba4c45c66abc5",
+      "tarballHash": "sha256:c39ef18095edd7246b5cb8b202a555a55bab498531a6ce2df98438812845fd88",
+      "packageJsonHash": "sha256:8151d23f441ce1b5d20c1b2e14f4d5effb767a1928e8bb170b2ac23b0609ed7a",
+      "manifestHash": "sha256:433fed34cb05e2430aa96453406edcba8a0f18d63709da44bb7f2fbaa54506b5"
     },
     {
       "id": "@kernlang/agon-mod-research",
@@ -4169,7 +4173,7 @@
         "agon.engine-runtime"
       ],
       "directory": "packages/mod-research",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -4267,12 +4271,12 @@
           "size": 222
         }
       ],
-      "payloadHash": "sha256:318ba59da9a1c64aa3e31d7ea6e4fce98dfced0f2ab0a9aa5798fc459eeea0be",
-      "integrity": "sha512-PjOKAKWWrvKIvx5+kHMnVyNOtDpv8Y0M5NNSVqY+osFjSp6RHT14EM0jU/7FX63ZsAVtn6d8w3bNT2qhZQekqQ==",
-      "shasum": "a666be8e219718e673adfa026ab4e04184e735f3",
-      "tarballHash": "sha256:5337da67b89d3a39f5612130f2683767a8043c8ab048d8201c1d096fa5819c3b",
-      "packageJsonHash": "sha256:fcd237cea43c8ae74e1b94d6bee88136aedbe43adab71d25ac1e780c335e8a1f",
-      "manifestHash": "sha256:a53c74e31a82d5423a597b6b0c0b2cf7d5e11b4ae5d49342eb0d82d43804b861"
+      "payloadHash": "sha256:d415c0d7ec527d3fe8e700ec9f6dd7ec5a690aa689a8fe62b1d4a876bc4b29f2",
+      "integrity": "sha512-Ae4pTiworN5ItywDNDh8/XNy7wfWI/Bht1TjO4I/cCNm4TMCzAYeFZFyLw7+0FHLx+HYs5Z20SVJtCEkQeqbew==",
+      "shasum": "bf669b6c1ccd46f7dfb04454d51a0a24e6412484",
+      "tarballHash": "sha256:ebf262d446abf30603dbdf9db96b138a63de2b1bc09e215eb64a37e50f8a772c",
+      "packageJsonHash": "sha256:aec975cf1d6ca21bcdf5cba86f8455b2cbf6ff1bbb2d5f83990441718da25517",
+      "manifestHash": "sha256:13969d21ebad4eec33a4c564809a0fd6ad0251fd17b74e471db5b6cb7b6b0c3b"
     },
     {
       "id": "@kernlang/agon-mod-rag",
@@ -4284,7 +4288,7 @@
         "agon.persistence"
       ],
       "directory": "packages/mod-rag",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -4295,7 +4299,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 9465,
+      "packedBytes": 9464,
       "unpackedBytes": 33619,
       "fileCount": 12,
       "files": [
@@ -4348,12 +4352,12 @@
           "size": 212
         }
       ],
-      "payloadHash": "sha256:8b500813e737df0c2ae952e730eca3c8cf90d95f4befe7342a9574de88adb517",
-      "integrity": "sha512-LZ+JmeYxUWFTOJCWcQtW2+db1stgtI/nrD5AgZJ+7LUvVKLGl4aP5y9FVc4IGI8WoCkwoP+U11AuLjFVAfIlIQ==",
-      "shasum": "4659c9f7bf93d12fc720c0c3ef309f751b4c5098",
-      "tarballHash": "sha256:6c2036f4cdb90f07d7a13bdd21a44d107f0db3a5e7db30460b818fa8b58ffc97",
-      "packageJsonHash": "sha256:70084df3874bc63eb8fd8d3ca1db1e50a73f7575663d646e75e86e4d8dada07e",
-      "manifestHash": "sha256:434bebe54989ed67b28baf4524c973be2191021412675352de42ad79c299b35b"
+      "payloadHash": "sha256:201aaddd7a5aeb5f1a48eaba23ba3fdef6ec6a7dd210ce65badfbcf6da2a63fc",
+      "integrity": "sha512-MV8gOcfm5nguciTiee1uctDyQYkBSgYUl4HLKPYTTe2XctOd+Gmh5aqa9U4RaekeRk9djmn2O2EJVaBLLXJ1Zg==",
+      "shasum": "a1ea57f04d71e4a545ba01849491132b7b7eb60e",
+      "tarballHash": "sha256:73a3e6eb560ade61f9d8889a5d8b68965c2dde476635219e77cdf5d2700adb29",
+      "packageJsonHash": "sha256:2d595af112cd3635aa0f6189ca1051d76d97bffd97133e91a47610d5b24fc839",
+      "manifestHash": "sha256:7fe0054c18898b8e16fea2ccdd95e74b0848019ea1aa79cbf6269fe9dae0992c"
     },
     {
       "id": "@kernlang/agon-mod-mutate",
@@ -4366,7 +4370,7 @@
         "agon.worktree"
       ],
       "directory": "packages/mod-mutate",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -4378,7 +4382,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 17674,
+      "packedBytes": 17671,
       "unpackedBytes": 58765,
       "fileCount": 11,
       "files": [
@@ -4427,12 +4431,12 @@
           "size": 382
         }
       ],
-      "payloadHash": "sha256:2cc61b44a51215ca9a31066914034b53870c1564f687f1021a8ecc4db771edb1",
-      "integrity": "sha512-MnWZi9xtGsy9CF5ogb8cEaSYXzEkiUkdrTE8zEQpo21ZbU0AZKYYWnNfMhHFzfMuhxfN/Yp7z9waxP1o/VUcsQ==",
-      "shasum": "8a83bf07400d686b682587b6d800a94192474393",
-      "tarballHash": "sha256:8d45bcb0509d732d30bec58246fd9cd2a6cb66a6ed0693d7ee4a1d86e66e37dd",
-      "packageJsonHash": "sha256:8fa2e69ddd92d86232598f1349cd31b59b63c714d2d8fb9527b602382ebdfd0d",
-      "manifestHash": "sha256:b81aed96939a4092871e2fd644678df494a42d322ca5bf0553392e2ca60c0d2b"
+      "payloadHash": "sha256:77e9eaab09b472a8aea89c45fca81bb596039d58e6a4591973084fde060bed29",
+      "integrity": "sha512-6HSJLyzev+hZKVmX22q0R7ZJXp+apeGs74fBmR+nMj02m1jhWOkKKCjTIiqeMeUABjCACOX25jf+srDICoIzMw==",
+      "shasum": "568bdc8f888fe9e56afbd2618d168c6b1fd45703",
+      "tarballHash": "sha256:5f0c1414922e42bada4ab9cb077830f8e68cdab2677c899a4476748b1f81e1c5",
+      "packageJsonHash": "sha256:35ff15dbf899ccad1288d1ca52ac3f31fdf72115458b2a706a97413df4d28117",
+      "manifestHash": "sha256:44b7c18b3cf43b844e60d5b3072e79674b1a0ce45021ce6c1e5a26ff9affa5ff"
     },
     {
       "id": "@kernlang/agon-mod-naturalize",
@@ -4443,7 +4447,7 @@
         "agon.sanitize"
       ],
       "directory": "packages/mod-naturalize",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -4506,12 +4510,12 @@
           "size": 226
         }
       ],
-      "payloadHash": "sha256:b1dc0decda972106c25a922536b8c999c286aec8640363fed5afc78a20920ddf",
-      "integrity": "sha512-4FCK/Qh0dx1ytskKrBeMRJC79vT2374dT5PCxk2iZqikm7FAzJMpCasNLEs/4Jc5xFPdcARB9Jk4F1EkJJRCkg==",
-      "shasum": "2b7ce6ad1f40c25d4c184b177bef72659d0c0948",
-      "tarballHash": "sha256:4e07a0da1de2f645e673b80a51f65a9b86eb30c905e75beca949e9d67f17309b",
-      "packageJsonHash": "sha256:5885bbdbbc8cd2144ce5851410d3b03847d499b3d44d9d5693fdbb68520ae85f",
-      "manifestHash": "sha256:675b2c83c95e514a73e40a7213cdffb763cb9079200615e5b42672da8e7fc2c9"
+      "payloadHash": "sha256:2e32d0bf3f3fd4639772bc66744f4797e3a3ffb04cbe4a81adfb035020d7db65",
+      "integrity": "sha512-DETszU87O93vYvGi3bR8nksPpLGS+tY1hYUNCsWynM6z6k6ku3ol/aUOwG8OfT5rxE6CbB7gzGNXe/WSv0E+pw==",
+      "shasum": "48abd83e0af1751a3e36a26412ce7e25d0c6ea70",
+      "tarballHash": "sha256:b90c2990c90d82d701c995b815e8419c31a1f74851c5ee8b7cf6dc012185de13",
+      "packageJsonHash": "sha256:dd416a9ee8b3974672eec4c558cac3b13f1c2dba96e9e35fb800c5058cfd020c",
+      "manifestHash": "sha256:96626f4c8e80a1d90258776881a37931cb2db9fc56fa8344616c9ce9d8ea91b3"
     },
     {
       "id": "@kernlang/agon-mod-sanitize",
@@ -4521,7 +4525,7 @@
         "agon.engine-runtime"
       ],
       "directory": "packages/mod-sanitize",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -4530,7 +4534,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 9911,
+      "packedBytes": 9910,
       "unpackedBytes": 34176,
       "fileCount": 11,
       "files": [
@@ -4579,12 +4583,12 @@
           "size": 222
         }
       ],
-      "payloadHash": "sha256:792c9935560d70f2f65dc3c3d9d62559e4dd4154664fbedf2865b81e6dad5e1c",
-      "integrity": "sha512-Izui1CrR8aG9VwdWE0YtmxHFvCs7TqczXEtZlLOMIBvOG6L25rrWHneM99MvqICkEiNvAnXf7G7LX/D1gyooLg==",
-      "shasum": "e9e8b1df460905ba73608e56cc3485deb1d169fb",
-      "tarballHash": "sha256:8b89f4fbff0cd5debc80f141c90aaceca12298a873bf95ba19f25ed9a31436a9",
-      "packageJsonHash": "sha256:19b58c146b45071d860b4ee1020aa52f2efc342dd477458bcb623f0410702979",
-      "manifestHash": "sha256:a0f0870958d3ac3855f62895fb86dd2d1df626de2f4cecc76551638d6aea4cdf"
+      "payloadHash": "sha256:4d94f979db502699c3b6d4ec7a7f19b44302bd28b019ca73fe9fab00088d1254",
+      "integrity": "sha512-4KP5GiKFSWgajOEozoOzi7h7dinAILLRThw5+bxUXLUqh5PT4fL/ilQr/yZL6q3aA3pk1CyRMcX8GrsrLlvukQ==",
+      "shasum": "f2a0bd7e735ea61c39c788c5b12e82e9332219ee",
+      "tarballHash": "sha256:fa5e2e987d168d8fb807bffed59a55aa1efbb3cdc8522b6329edbed7486d5484",
+      "packageJsonHash": "sha256:73f61fe16ec2ee2a654e5eb0fc5b0b2a06ab4f1cd6692ec025bee3ca01167cea",
+      "manifestHash": "sha256:925dc0aad2eb66df692ecdb9f0798218a70ab3db71ffa477885e6de73126b0fe"
     },
     {
       "id": "@kernlang/agon-mod-rooms",
@@ -4595,7 +4599,7 @@
         "agon.persistence"
       ],
       "directory": "packages/mod-rooms",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -4605,7 +4609,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 23498,
+      "packedBytes": 23496,
       "unpackedBytes": 90939,
       "fileCount": 20,
       "files": [
@@ -4690,12 +4694,12 @@
           "size": 216
         }
       ],
-      "payloadHash": "sha256:5e773ae4be637a3295224c63a02549f96af4bdcdec4c9e1d7dfa3e42b730fdd3",
-      "integrity": "sha512-hjK7UMVLmAoj6utewflk5E+M4Te7YgjrF9hg0aPojO5dWfEFokISrRAb978BRlzrJpl2n08rxfPECCmqzAxuKQ==",
-      "shasum": "3c812df6dc354f1b9ded4b3f6ee06e8fb2852cc6",
-      "tarballHash": "sha256:5437a1ae23c043be2ebbbe43aec150f422079ff2ac9553356d46d638c98ed666",
-      "packageJsonHash": "sha256:7e39dd276ef4968557ef25440055cf7d38739ae669554b83a243ed94a6291708",
-      "manifestHash": "sha256:ad574dc5d6adb157543420afe2054be166fb2799127e5925b3ab3094931be5eb"
+      "payloadHash": "sha256:86f5ede1aae37116935a7da8f81be075f2ac59d4b02f3820ed33b3261eb67fb0",
+      "integrity": "sha512-7ZT90ZjvATE2uB2Ud6QSOYQ3gEMt117jzuXFaswnepWkFuV45edPsJ7bQ0yPy+nOgBIV6skWWnaEADDmZTckDQ==",
+      "shasum": "ca9d2e015e126918a8e765537771fc96317da49e",
+      "tarballHash": "sha256:bf0167d141af5faedcbf272c9b840abd9e33d90e5bf27fbba89bfe6ee31fe821",
+      "packageJsonHash": "sha256:446d808a15448441b97fa4f0e36b0e09b7b1516a20e0940d0e5f40f2360b7606",
+      "manifestHash": "sha256:852cf010f131c9c3563c28637c32a9d030612501b54ff404f90bfbb17e95c670"
     },
     {
       "id": "@kernlang/agon-mod-jobs",
@@ -4706,7 +4710,7 @@
         "agon.persistence"
       ],
       "directory": "packages/mod-jobs",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -4716,7 +4720,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 31274,
+      "packedBytes": 31271,
       "unpackedBytes": 139978,
       "fileCount": 23,
       "files": [
@@ -4813,12 +4817,12 @@
           "size": 214
         }
       ],
-      "payloadHash": "sha256:236db2a783bf4de6cabc7c972dd2766be3b09828e4d9f18e46cac56d12bd5fe2",
-      "integrity": "sha512-iJ3HDwvPc+nYJKM7V7P5RPgpcMBrQx5vVKDqcok+LKM1I941Duj1u9bHmmIYtnK1pn1634NEzvOOb5Q8yfOGVA==",
-      "shasum": "349c77c54230b52b5c349d639ea70817b516902d",
-      "tarballHash": "sha256:5b73bbe83a41e1315b20cf25e1f0384cb44d1731b8b206a3971689120500a8c8",
-      "packageJsonHash": "sha256:3476106f93b187c62bcb2c30c16320608e4edca1247416b97242ca7f603b88f7",
-      "manifestHash": "sha256:e01cbaeb7649c9636777154813953218238e323ff8bd81d189d79268e6588f2e"
+      "payloadHash": "sha256:987dde1782d1b65f82499ec6b6ece49aff949e28a47807400e501169953a0b69",
+      "integrity": "sha512-KX/DUv6tqrkm4s+6YDaBl7objggeaT3pxnr4fiDr4z/+f00t8ul8YEM1He/yEF9wkwf3iYpnb1Wp7Lj51d93DQ==",
+      "shasum": "d60842386e46b5d5986cc3c08210e3334ba914b1",
+      "tarballHash": "sha256:0f1179b8e507cac1236a451629554b7dccb9320e0c8a1f2f3f755fedbca1da00",
+      "packageJsonHash": "sha256:cf8a82a5f5a3aed5c77567c430849d4240ed50e3edd80b38eb59572109b9d311",
+      "manifestHash": "sha256:08c3ba86b2de53db365b2398073cc4c4beba47bd787f06edb9f32834fe20c7f1"
     },
     {
       "id": "@kernlang/agon-mod-browser",
@@ -4830,7 +4834,7 @@
         "agon.engine-runtime"
       ],
       "directory": "packages/mod-browser",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -4878,12 +4882,12 @@
           "size": 220
         }
       ],
-      "payloadHash": "sha256:5f54277a6e2532a80d745c0c8460b7e8d0174f63746ec29f34d08339a1270d03",
-      "integrity": "sha512-ZjdalvUgbc/gzjzoCcTg2fVwxNKX7rJLCqlx+FDFtBBuh6k0wZa2T2Ore1bEcLMOyx7K9FiW0hZAExfK09SCtQ==",
-      "shasum": "84c8b379859f5efcc75e6691bd3127eac7e701e2",
-      "tarballHash": "sha256:2e4da3dbd7a6bf02c4e4556752d93ecb9d32fb62abe85b680eb1755102834518",
-      "packageJsonHash": "sha256:1ba78dbde1c69100b0b1370f09dfbe08a6e8ac9b0d8cd5a1a7f5244b65de46c9",
-      "manifestHash": "sha256:b1c676fd8a21b9a039aab70bb8995816155d0f2de4c9cc4537af67d4abd5b000"
+      "payloadHash": "sha256:309f31f9e2d0d4d9b03c9a2f716357b8bb36db5a9d36a26aba809a347fdddd15",
+      "integrity": "sha512-4ylVOkxghfF1dHMSeG5nFiS8wYDreKWhHMFaUWlWZqLo3ck7jZUJ2keOwWansULRGk5GLT6K673+tqGFEZ1CHA==",
+      "shasum": "9cd523e5227d18474247e6b69198f97981011b77",
+      "tarballHash": "sha256:104cf41ba388531333e012b8a6d1f3be9c3b22c6c746fd72d3da572b97632815",
+      "packageJsonHash": "sha256:a6feff726e9ae83d7c355512c3755f98fbce824143bd0d798d03f653d24c9e46",
+      "manifestHash": "sha256:821a7adc027dd04a458e3937e2cb9dab13f06aae0a1a896606b0f31cee8a9082"
     },
     {
       "id": "@kernlang/agon-mod-ratings",
@@ -4894,7 +4898,7 @@
         "agon.persistence"
       ],
       "directory": "packages/mod-ratings",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -4904,7 +4908,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 30533,
+      "packedBytes": 30531,
       "unpackedBytes": 108590,
       "fileCount": 19,
       "files": [
@@ -4985,12 +4989,12 @@
           "size": 867
         }
       ],
-      "payloadHash": "sha256:9b15306fa5f47e75326abaede1f38455562a8e5954539211873b6ec1360fa843",
-      "integrity": "sha512-ZnrfRL+mZRRkrqF8s0g12dkFOQBRO7SdP06xWKsHaYWRDUBRxFRZFFErO6AzWIbJNaHuVhsqia1izOz3ltkTYg==",
-      "shasum": "0d746251b5161d1c353cb2958db8b14db87d9d79",
-      "tarballHash": "sha256:c19fcb0ad6a8466cdbf164f563900595c7d1c8a19ab04f2f0718215280ff721b",
-      "packageJsonHash": "sha256:d2b7e5bbb18975737184e7fe30ba92d9c384641250f3075e02124b4d05f1a5ce",
-      "manifestHash": "sha256:ce4a6856f7a88ad62757f7f9a979aa93e8f535e8993c58654cd46fbad4f43563"
+      "payloadHash": "sha256:0e969a963990339f43c9fe80a32ffaa7b8013e7232aeb045e02a36ae7239fc12",
+      "integrity": "sha512-HyOC0OLYPSwpncD2PjG5gPNkjpIuIQ1hAJ7VK5QKkk5qc7a9jZl24G3K2t1Vi7flisy/32Kw7pSO2woF2zRAcw==",
+      "shasum": "8c94b46f8766611a1ec50c3616a27e235c357f93",
+      "tarballHash": "sha256:e1bef359e49e14fd142e9a4efc89265e002a7a558f5b4759be88e6b65f63c066",
+      "packageJsonHash": "sha256:f17e0c1f220dcd505d750f5e212a3c1bc2ca975671fae7c9a326a582f9dfec80",
+      "manifestHash": "sha256:f2d0db3daa15debd9ab24adccd8d287821cdce9d740fb9d992781014b640d1d0"
     },
     {
       "id": "@kernlang/agon-mod-history",
@@ -5001,7 +5005,7 @@
         "agon.persistence"
       ],
       "directory": "packages/mod-history",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -5011,7 +5015,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 5723,
+      "packedBytes": 5722,
       "unpackedBytes": 20093,
       "fileCount": 8,
       "files": [
@@ -5048,12 +5052,12 @@
           "size": 220
         }
       ],
-      "payloadHash": "sha256:2caf14fe568a1d161c8fd604856559c4f305f2c8c99b6097de01acc1c981433e",
-      "integrity": "sha512-NXFkuwRI8TV50HJqoBm6raT/dRWNxLAwLFtN9WpRXKxkHrGhhH1mWARIzwESY5n+sZesehRkeGY8aDneEIQszg==",
-      "shasum": "82c31eb9ab05feccd85d10001c6e7cbc09db161a",
-      "tarballHash": "sha256:1127b70dd0a9f4ab4185acf86694f0c8705e95e3607f9238518f3a0674c40422",
-      "packageJsonHash": "sha256:858cf3559b855cc49525a6ff8171985b67eab98e930db9ad7bb457cb26e62834",
-      "manifestHash": "sha256:bf2a58241f03c46795e196d160123e04791f5dd7003e87183e420b9678bc0c9b"
+      "payloadHash": "sha256:c266291137216d87082374cbe94ff9abad22cf314f1d40863a7af519119a7181",
+      "integrity": "sha512-MXzPYBCyveU/rOEP5EBgJIurJIIUqD5whHVT5JLwW0TmMj8vMSWLFSEhPX0mEJ/VUoZSDGbE71DM5DMwqOM6Kg==",
+      "shasum": "57e079b5624594342773695af2d6f7efd0f117ed",
+      "tarballHash": "sha256:cc56badf3e67c88ef3053a2bae421a2bd6296c5de6503d43ba6237c90ea88ebe",
+      "packageJsonHash": "sha256:ed904505df5bc18736c3dc082e5ca2a5c953343cd38d0cc4dd44654540fca0f3",
+      "manifestHash": "sha256:87668422eda9ff4c9479e5bcf55b566f151862274f05fde70187bc92f6992d48"
     },
     {
       "id": "@kernlang/agon-mod-provenance",
@@ -5064,7 +5068,7 @@
         "agon.persistence"
       ],
       "directory": "packages/mod-provenance",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -5074,7 +5078,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 8691,
+      "packedBytes": 8690,
       "unpackedBytes": 29406,
       "fileCount": 10,
       "files": [
@@ -5119,12 +5123,12 @@
           "size": 226
         }
       ],
-      "payloadHash": "sha256:428180099307f5a2d83b3b58acbcb91a8b91310fb8ee66b2447c5c3e3645eebe",
-      "integrity": "sha512-vDk+DxnH1D7woI5B+Sbox45OI0SHVk2RerTTY1uoKddpeKZghQMrvgShnoxtCg6bIvxdxi63kx90Uq5mDt9jDg==",
-      "shasum": "a43336f748f98775336de85b4bc0deeb57760d51",
-      "tarballHash": "sha256:37247b4b0de79ea44c3f95318bb46252827af53562e3696df494d438547d8fb0",
-      "packageJsonHash": "sha256:806efa5f1bea4e52599e86b60746cc2c7f9ced70d051d0d442f09604d0762219",
-      "manifestHash": "sha256:69a68373995009218804cc8cf9659f1bc481e93ce871abbc53ef9fcef37ccf85"
+      "payloadHash": "sha256:78f00275aff94049715ee09fc18875c9c7da76c95cea492c81f49ba8aa579ee2",
+      "integrity": "sha512-sJhAFvXuDaUSfF4hnODJUcEVNGmSyeQbI8HfX3dJJiZwsPFq6UPz5CVYd7vh6qA6kr5iTuDZ2P3RHW0w3c9Ong==",
+      "shasum": "f21c945d6ccbc2ff617ccfee2262eea4c5eabd66",
+      "tarballHash": "sha256:3ec928ba1f063b1af854f6878ca0fc6b084100a8eb3990959e7e51293a2f405c",
+      "packageJsonHash": "sha256:b24d289bdd9e7efc6c53e141577cf4d966a201ad4690fcad23abc50374237c1e",
+      "manifestHash": "sha256:dbd65fe6ee965fcb8e6894e01e6662990f1eb493449b1e444a70776b3d924053"
     },
     {
       "id": "@kernlang/agon-mod-flow",
@@ -5135,7 +5139,7 @@
         "agon.persistence"
       ],
       "directory": "packages/mod-flow",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -5145,7 +5149,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 28677,
+      "packedBytes": 28675,
       "unpackedBytes": 104992,
       "fileCount": 25,
       "files": [
@@ -5250,12 +5254,12 @@
           "size": 214
         }
       ],
-      "payloadHash": "sha256:12a0ba8b7d469d2c8bc7bd8d59b1729e8fee6d9e55913bff1b4bfe80d991c441",
-      "integrity": "sha512-xZQg6eIbNov4JdJkAErMK3PLIdM7sUFDOK8BaKsG4FUwlnrIm5vrQtnjNjSyI8rXBSVF9kreIitmNZVoq/HIdQ==",
-      "shasum": "84b0e5b61e8308d2186c3962371061d9fbe5e2d7",
-      "tarballHash": "sha256:fe8318e985f851380eaf827cf0213be8ab2ecb71ab244213d775eab9d4cb5abc",
-      "packageJsonHash": "sha256:f390dadc88286276fb71b9bfedf1c2934a25a238d7f4a8d411623eda0322fab5",
-      "manifestHash": "sha256:c2a341e8abbfba3aa4146f066cb587d5a8c6f1a3cb573a2efbf682f317b5370e"
+      "payloadHash": "sha256:034ba132a95bbe2fb40806ba925f9a041222dc925f6f36cd92ce74448ca4933f",
+      "integrity": "sha512-5BjTszMs/b6Fop41Td6TQHpZbW6m6XUCGrQWfmLGg9cQ9jtqPpq6hsXF77HoDD/njBTDTxrd3Hi6D5BhoAmCjw==",
+      "shasum": "f7f4d52b595df7de7745219199e512133e22c151",
+      "tarballHash": "sha256:dc92acfcb28729530b1c5193fa826b750d3b91d62f0d0d9b23eb06c2ff629915",
+      "packageJsonHash": "sha256:e9c11e94278e66b4e3512be6109bebc126a9d122d7aeb82064f108490a14fdaf",
+      "manifestHash": "sha256:cfc9c6f8c4727304a7f85bf59990a64c0c0a5d673344c85e51c6fe200b320312"
     },
     {
       "id": "@kernlang/agon-mod-memory",
@@ -5266,7 +5270,7 @@
         "agon.persistence"
       ],
       "directory": "packages/mod-memory",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -5276,7 +5280,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 4460,
+      "packedBytes": 4459,
       "unpackedBytes": 14686,
       "fileCount": 8,
       "files": [
@@ -5313,12 +5317,12 @@
           "size": 218
         }
       ],
-      "payloadHash": "sha256:252e9676613918984335ae3ebd26a5d2c1d0875495bb4715c015d302af4d4ce1",
-      "integrity": "sha512-qRDh6epO1D9Kew9xlLWSVTWbmE/tLcHfVBS1WzYacmLDjJqDGc9sabXWsPATNPNAys6LMH3q+XjnpJUA+6yGrw==",
-      "shasum": "67a053044ea790f6999942a79872ab1eecc32119",
-      "tarballHash": "sha256:6a87ce2f6d64fbd74ef2b46dff09550be1e1383c8b48453857ba3fb378e4c429",
-      "packageJsonHash": "sha256:97b0b2b319137572674b6f9ebc40adc4b6ba43ee691f240cbd967f53509b4267",
-      "manifestHash": "sha256:62e5152dc55cb4a5f0b146ca0ce34af28b3255c1054afd8da18403a8e700e08a"
+      "payloadHash": "sha256:468a73bfd1b776927a8e6957aa1a6ae189b3975c0622253965723921242ea8cf",
+      "integrity": "sha512-ld926zHf5hbHMRTLS2EnNS+7P3x+GbBgeR78JMwUX+EP71SIYdOI8uu97PdL3W23hdYeHZtnaJS1M0uTj7rNOw==",
+      "shasum": "4153d81bd446f7119257919d8c7573d72c64642e",
+      "tarballHash": "sha256:2cb55be915c38c8ee9d451b99c4354fa910d9342dd7b16fac6b2182339cf88c0",
+      "packageJsonHash": "sha256:16cd0a95725b0b89a934bb435689e37792ad4b039b6c926d0a70575861080b65",
+      "manifestHash": "sha256:75188b69880a46ae66457e12ea4db0c2ecab553eb24ef8fe8719e081227784d1"
     },
     {
       "id": "@kernlang/agon-mod-worktrees",
@@ -5329,7 +5333,7 @@
         "agon.worktree"
       ],
       "directory": "packages/mod-worktrees",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -5339,7 +5343,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 7738,
+      "packedBytes": 7737,
       "unpackedBytes": 31215,
       "fileCount": 10,
       "files": [
@@ -5384,12 +5388,12 @@
           "size": 224
         }
       ],
-      "payloadHash": "sha256:8eb810ea6e25835769a7578e7b2f9414a3c8c68000b0fbe5ab101ef0defdd07e",
-      "integrity": "sha512-A1H/XgsM9OGnC72Te/jxUzjrQQ4MgCtC/4l9182rmVdt9rKySXecv1gj/hGT8OrF9COu48FJ/HtHqn22ier8cA==",
-      "shasum": "652979c9011f3edd14c6f92e48e97abb65b3c073",
-      "tarballHash": "sha256:da8100a09fb8e023aac98f84e882a11f1d9fcbf18343a6491d23dad9ed847d00",
-      "packageJsonHash": "sha256:7923a53c471677a2022169cf8ad4bf2202c09cbea6d2c30184bfe1f1864b14d4",
-      "manifestHash": "sha256:7db946077cf3adc91ebc5dda49a2c52426ad219f21df0a7c52053a4f5c316862"
+      "payloadHash": "sha256:17af126ea06170ef96434d80498acc94432e81e5783456abc223c9b08c443b2f",
+      "integrity": "sha512-4mgSERFvK3Ubb4aM5mZjnWCSDCxDwetseNjISokNuFzt+Hgx0hdyXyIoEssJh+x3B4DBmNHpT328tDKWJTk1QA==",
+      "shasum": "9325f84dbf381041d1f3596dac08153570ecc846",
+      "tarballHash": "sha256:788f461c60e46fd0f413bfbcefd43f91bd5511bc6e7a64bd1341f26e08809119",
+      "packageJsonHash": "sha256:01dffc701a5661b2f4fd5ee606cda0a6d39b20722257b810ee5b83bf26bb9520",
+      "manifestHash": "sha256:0bc658df3668bb0eabb8afa9d5bb623b7841c9d4a0fe4592c131431ece1d1deb"
     },
     {
       "id": "@kernlang/agon-mod-skill-authoring",
@@ -5400,7 +5404,7 @@
         "agon.persistence"
       ],
       "directory": "packages/mod-skill-authoring",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -5410,7 +5414,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 4709,
+      "packedBytes": 4708,
       "unpackedBytes": 15705,
       "fileCount": 8,
       "files": [
@@ -5447,12 +5451,12 @@
           "size": 236
         }
       ],
-      "payloadHash": "sha256:31640444f3820893e929318f70405c075c87ce0fdbd25a3bbc9c3ad5c5c7c525",
-      "integrity": "sha512-GJt3SjwwtzSeduzpOeOhwLF+S0KCQSeJL2L7KCpcHmK6w3dNjc7J4IaZcdxjykjEz4dZw4+pnT2JoVWXr3lfIw==",
-      "shasum": "ea24d0ddd5eb832f55f395a556b179ff22b3b90d",
-      "tarballHash": "sha256:4217b306e1a0d317e59dd0f0781cc6f922ae81a01f69635aabaf6ae25dade86a",
-      "packageJsonHash": "sha256:b908667e12e9096262f07473b9c2b9b701ceed85a58f092691315ced10175df9",
-      "manifestHash": "sha256:9d320bcb84df0f465c4b61e171a50855b50bd5066cd84aed78d0ec43f5660816"
+      "payloadHash": "sha256:f3da596f834e2930bb679b17ad869da490a13a8d1b096528a41829105888aa1f",
+      "integrity": "sha512-OVb0FWE4P9EtcCH37LeeVo4KYJ9inDxYbsYh9J8a6mI+erhrDTUA/mDH2aIqCwkKP/2pDj8Dv0Ycb3iZL3oqeQ==",
+      "shasum": "a52132435575aacd8436a82583e7b2d522d24aad",
+      "tarballHash": "sha256:7f76605665248a1d1cfb4848c407b4541353dd241e7a3f7a170a7086cd816904",
+      "packageJsonHash": "sha256:7475949bb12021ce31f5c6ddd8d2867fb6a073dbe2c97a79e53943f7b5d8113c",
+      "manifestHash": "sha256:1d007c618bc78f4cdddd5d937b872667e872b642b95f501743bcd89deb3c6fab"
     },
     {
       "id": "@kernlang/agon-mod-git-actions",
@@ -5463,7 +5467,7 @@
         "agon.verification"
       ],
       "directory": "packages/mod-git-actions",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -5510,12 +5514,12 @@
           "size": 228
         }
       ],
-      "payloadHash": "sha256:f58f2e754875f35233851144f0580da3fb25a2a32de8c2fc6b0359ba7dd4a214",
-      "integrity": "sha512-t1DeIQ1yWWSRDqMvt3qe9lOmg85l78ouY2hwXyPGa0HRvs5USz61eSUIz/p2aQtK0EyYXHjpz1/qjSQxeacelg==",
-      "shasum": "893dbda711291692ce687e19f4e0203699dc3aad",
-      "tarballHash": "sha256:4570cd69f2cb43c0947046453d218d0737863a9b37165d9a64c35d5d2c2b9a1c",
-      "packageJsonHash": "sha256:d88667b41b1683973283e37cd8b59b9b82d64cc6e81a7c384aad0154faeffc72",
-      "manifestHash": "sha256:793fbf6fa0fce00d77d782d74a07333e2585cd633b873394b2d2e75be9c4a919"
+      "payloadHash": "sha256:6f775e7253d40a4f2d19de9134341bd30d14fc9695816768bfb50a36eafda321",
+      "integrity": "sha512-3Taow1JRByWsGqDZyqGsAZzQTZGBV8rXnnlTFUCb8ngu893HiWqibIEXVg8f3OcAt6LVP2VIPOG5oZtvDkXQ6Q==",
+      "shasum": "bf70237325240a920d2972d7e333c3b07a80a6cc",
+      "tarballHash": "sha256:2ed5d1ac7a5955a51c014cf961f5445d4c12e174c259f1e4ab8860fadc458d18",
+      "packageJsonHash": "sha256:57eda5a200e4371f878332ee00a2e9cad021d0f3884ef9a25be96e76f79c06a1",
+      "manifestHash": "sha256:e5e0dde45cd6d9ed7422fb039141f622d68c0b743c02a3bd6c5bb51b61f48eb8"
     },
     {
       "id": "@kernlang/agon-mod-routing-docs",
@@ -5526,7 +5530,7 @@
         "agon.persistence"
       ],
       "directory": "packages/mod-routing-docs",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -5536,7 +5540,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 15149,
+      "packedBytes": 15147,
       "unpackedBytes": 43747,
       "fileCount": 9,
       "files": [
@@ -5577,12 +5581,12 @@
           "size": 230
         }
       ],
-      "payloadHash": "sha256:0c3f37d14c83112146a100642cb29d44532412e9cf73cebea936b95e41bea090",
-      "integrity": "sha512-+nP4Qz2wMPPRnHlMT4wCFEX+oZhbp3ivhHHY0zxqjuroRnwILu+iT5WQ3E+wSXYwGnrebxcgcvqxBYSXB5Yr2Q==",
-      "shasum": "91a2c541823547d623992fba2f25bc409f099ef1",
-      "tarballHash": "sha256:4be41ccbd6cbea344aafd7d5d5a465450d3f5d00263ecfa3282b0b924b57547e",
-      "packageJsonHash": "sha256:9a7bebc07ac4944c08bc013597310d0ec25d7d561055cd138949b4a8950523e7",
-      "manifestHash": "sha256:2f69651c31bc488695a89c039898ed7ba0b7975d561895a62e44a561300c161b"
+      "payloadHash": "sha256:47dc0fe8955d3d281b2020fdc7bed0e7d93f5b62cc2fcaaa24eaf87ec8f7eb59",
+      "integrity": "sha512-syS0uhCQekltVM0xU2F8pghVD2I+Jwqvqk7kqCOQiUQ/Zrr/+7Df99ghHBjsWdmyIqerT5BMwypR3pAyHRrfXw==",
+      "shasum": "afe0d1b8f854a26c0d7bff21f2bb8e02e5de9b93",
+      "tarballHash": "sha256:9aaf3ee2031a30bd3fcee53a9efe4393e12e72c75fcf310c878579525c7307ae",
+      "packageJsonHash": "sha256:ab1127144a8ee0b63b1eb5563506b01639d09f0a8daeba2130adf4d363105137",
+      "manifestHash": "sha256:a2a673d0972ed1810816095e9e9f63fb10a114c473853fdb8fa77e80f13b48b1"
     },
     {
       "id": "@kernlang/agon-mod-break",
@@ -5595,7 +5599,7 @@
         "agon.worktree"
       ],
       "directory": "packages/mod-break",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "class": "user-toggleable-mod-package",
       "dependencies": [
         "@kernlang/agon-mod-api",
@@ -5607,7 +5611,7 @@
       "peerDependencies": {
         "@kernlang/agon-kernel": ">=0.0.0-0 <2"
       },
-      "packedBytes": 140735,
+      "packedBytes": 140732,
       "unpackedBytes": 471726,
       "fileCount": 77,
       "files": [
@@ -5920,18 +5924,18 @@
           "size": 216
         }
       ],
-      "payloadHash": "sha256:09ee0bdd1e29a24d226b539b1e5dfd6a953a2e03347599b959fae5512ffe4bf3",
-      "integrity": "sha512-N8JTELzb8uAfyV9Dxj6tT2Qh1cCLEGq/f9Z0JLP4/8OTPyqCErv0iRmFCciJRY9JiapyP0Xvqa+694r0Bhu4OA==",
-      "shasum": "a41833cbe94454a42dc449ed6e42ea22415fa89c",
-      "tarballHash": "sha256:be29634c0f2330242f77e58c663754ddeaac31238e1dd9f5736d2416549e9674",
-      "packageJsonHash": "sha256:65921be77bac103e90f439ac1a79af7081871587c74422e4d0b4e01df1ef309b",
-      "manifestHash": "sha256:2754ff2ba980800e83256591e172db9806678001e207cde8fb65d8560d56a1f7"
+      "payloadHash": "sha256:ca6be7f78645a1cb1cbfa3b5c5768abe992d668c0162e666462dcb7e2bd8d287",
+      "integrity": "sha512-g+2YNC9txdVUSamxZrc/TmI8SBTOvXeI4Irnpac3djO1Ek28uloBsV9j/B+jNJl8dPg6RwP+x9Sy5S8fAVzhwQ==",
+      "shasum": "26e68a76d9eae2ae1663951bbd1e6a4242d7af8f",
+      "tarballHash": "sha256:d5b3ca870f68279fb436b2e580bc00f60a051b3030127725395411a49e3b888f",
+      "packageJsonHash": "sha256:8e332076961115a33a89b474d282dc82b2bc55fc77b1a5482fd663aef0cb0205",
+      "manifestHash": "sha256:6517c8378e6d983c4a4982b1c4ad3dbee4f942ebe07168e3075709effc39341a"
     }
   ],
   "compatibilityArtifacts": [
     {
       "id": "@kernlang/agon-dedup",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "directory": "packages/dedup",
       "class": "legacy-sidecar-compatibility",
       "files": [
@@ -5978,10 +5982,10 @@
       ],
       "dependencies": [],
       "peerDependencies": {},
-      "integrity": "sha512-y02LABiVVC01lupzvhnPNHTVeupafJb4RhuFaxYn8al7+T29y1Tmpr6ns64kDwMmhdQ0LjBA/r6oNTJIfADCBA==",
-      "tarballHash": "sha256:160067aea6ace1393539ce9afbc3d47c62b2b74268ff2279be7df55214ba3b90",
-      "payloadHash": "sha256:e4d17e7f4a30b5b3b4d382b7739455e9d792b4a641a2274dda84fad97468d964",
-      "manifestHash": "sha256:42b115117891b2b17c81133596c41c5db5ee32470227671f2e761f63b20e854c",
+      "integrity": "sha512-cTYIaJBGb3fLWdU3Yx9OGxYbc9ZheZ/qXsPUX6MVxJTPbxxbHP+u2gMQ8CgdcbfJK3WnANPMBNcvLdEAH86FpA==",
+      "tarballHash": "sha256:80ac930f1e66570423ff9d58026478bcfc3c04c00b5b6c2ca1fa8898b1ce94bc",
+      "payloadHash": "sha256:ceff3cc80956018d454de5da01129c2e2c006a6098ff2d0bccb10adfc1f82ce6",
+      "manifestHash": "sha256:2a4db7e4f9a9605a5b24a7f99a98882ea1651a83cdb7bb6fbaaee7f1c782c34f",
       "packedBytes": 11431
     }
   ]

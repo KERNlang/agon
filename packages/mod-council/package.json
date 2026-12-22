@@ -1,6 +1,6 @@
 {
   "name": "@kernlang/agon-mod-council",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": false,
   "license": "MIT",
   "repository": {
@@ -35,9 +35,9 @@
     "@kernlang/agon-kernel": ">=0.0.0-0 <2"
   },
   "dependencies": {
-    "@kernlang/agon-mod-api": "1.0.1",
-    "@kernlang/agon-support-engine-runtime": "1.0.1",
-    "@kernlang/agon-support-panel": "1.0.1",
-    "@kernlang/agon-support-judge": "1.0.1"
+    "@kernlang/agon-mod-api": "1.0.2",
+    "@kernlang/agon-support-engine-runtime": "1.0.2",
+    "@kernlang/agon-support-panel": "1.0.2",
+    "@kernlang/agon-support-judge": "1.0.2"
   }
 }

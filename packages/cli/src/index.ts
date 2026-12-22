@@ -173,7 +173,7 @@ if (process.env.AGON_JOB_GENERATION !== undefined) {
 const main = defineCommand({
   meta: {
     name: 'agon',
-    version: '1.0.1',
+    version: '1.0.2',
     description: 'Any AI can join. They compete. You ship.',
   },
   subCommands: createGeneratedLazySubCommands(processSurfacePublicIds('cli')),

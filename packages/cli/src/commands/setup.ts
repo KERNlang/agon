@@ -39,7 +39,7 @@ import { modularHostRoot } from '../surface-authority-runtime.js';
 import { publishStableLauncher } from '../stable-launcher-publication.js';
 
 const PROFILE_IDS = new Set(['minimal', 'maker', 'reviewer', 'researcher', 'full-compat', 'custom']);
-const VERSION = '1.0.1';
+const VERSION = '1.0.2';
 interface ReleaseEntry { id: string; modId?: string; manifestDependencies?: string[]; version: string; dependencies: string[]; sourceLocator: string; integrity: `sha512-${string}`; contentHash: `sha256:${string}`; manifestHash: `sha256:${string}`; payloadHash: `sha256:${string}` }
 interface CompatibilityArtifact { id: string; version: string; sourceLocator: string; contentHash: `sha256:${string}`; integrity: string; payloadHash: `sha256:${string}` }
 interface ReleaseChannel { schemaVersion: 1; channel: string; version: string; packages: ReleaseEntry[]; launcherFiles: string[]; npmCatalog: FrozenNpmCatalog; npmPayloads: Readonly<Record<string, `sha256:${string}`>>; compatibilityArtifacts: CompatibilityArtifact[] }

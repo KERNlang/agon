@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { DurableModHost, createFirstPartyModCatalog, createFullCompatDesiredState, planDesiredStateChange } from '../../packages/mod-kernel/src/index.js';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 import { disposeProcessSurfaceAuthority, initializeProcessSurfaceAuthority, assertProcessSurfaceAvailable } from '../../packages/cli/src/surface-authority-runtime.js';
 import { detectIntent } from '../../packages/cli/src/signals/intent.js';
 import { dispatchIntent } from '../../packages/cli/src/signals/dispatch/intent-router.js';
@@ -27,7 +28,7 @@ beforeEach(async () => {
   effects.team.mockResolvedValue(null);
   effects.brain.mockResolvedValue({ responded: true, delegated: false });
   root = await mkdtemp(join(tmpdir(), 'agon-agent-shortcut-'));
-  host = new DurableModHost(root, { kernelVersion: '1.0.0', processIdentity: 'agent-shortcut-test' });
+  host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'agent-shortcut-test' });
 });
 afterEach(async () => {
   await disposeProcessSurfaceAuthority();

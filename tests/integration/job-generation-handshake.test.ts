@@ -28,7 +28,7 @@ describe('real job generation handshake', () => {
         const catalog = createFirstPartyModCatalog();
         const full = createFullCompatDesiredState(catalog, '2026-10-11T10:00:00.000Z');
         const desired = planDesiredStateChange(catalog, full, { kind: 'disable', id: 'agon.review' }, '2026-10-11T10:00:01.000Z').nextState;
-        const host = new DurableModHost(hostRoot, { kernelVersion: '1.0.0', processIdentity: 'handshake-availability-test' });
+        const host = new DurableModHost(hostRoot, { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'handshake-availability-test' });
         await host.commitGeneration({ operation: 'disable', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {} });
       }
       await initializeProcessSurfaceAuthority();

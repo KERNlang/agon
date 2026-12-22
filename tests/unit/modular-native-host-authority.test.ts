@@ -12,6 +12,7 @@ import {
 } from '../../packages/mod-kernel/src/index.js';
 import { decodeFrames, encodeFrame } from '@kernlang/agon-support-browser-bridge';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 
 const roots: string[] = [];
 const origin = `chrome-extension://${'a'.repeat(32)}`;
@@ -38,7 +39,7 @@ async function selectGeneration(root: string, disabled: boolean): Promise<void> 
     ? planDesiredStateChange(catalog, full, { kind: 'disable', id: 'agon.browser' }, '2026-10-30T00:00:01.000Z').nextState
     : full;
   const host = new DurableModHost(join(root, 'modular-host'), {
-    kernelVersion: '1.0.0', processIdentity: 'native-host-authority-test',
+    kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'native-host-authority-test',
   });
   await host.commitGeneration({ operation: disabled ? 'disable' : 'install',
     lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {} });
@@ -146,7 +147,7 @@ describe('native Browser Host durable authority', () => {
     const root = await fixture(false);
     expect(await pair(root)).toMatchObject({ ok: true, token, started: false, protocol: 1,
       generation: expect.stringMatching(/^generated:1:/) });
-    const host = new DurableModHost(join(root, 'modular-host'), { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(join(root, 'modular-host'), { kernelVersion: AGON_RUNTIME_VERSION });
     expect(await readdir(host.paths.leases)).toHaveLength(1);
     expect(await host.activeGenerationLeases()).toEqual([]);
   });
@@ -162,7 +163,7 @@ describe('native Browser Host durable authority', () => {
     const response = await pair(root, { afterFirst: () => selectGeneration(root, true) });
     expect(response).toMatchObject({ ok: false, code: 'MOD_GENERATION_MISMATCH', protocol: 1 });
     expect(response).not.toHaveProperty('token');
-    const host = new DurableModHost(join(root, 'modular-host'), { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(join(root, 'modular-host'), { kernelVersion: AGON_RUNTIME_VERSION });
     expect(await readdir(host.paths.leases)).toHaveLength(1);
     expect(await host.activeGenerationLeases()).toEqual([]);
   });
@@ -193,7 +194,7 @@ describe('native Browser Host durable authority', () => {
       require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'unexpected spawn');
       throw new Error('fixture blocks detached spawn');
     }; require('node:module').syncBuiltinESMExports();`);
-    const host = new DurableModHost(join(root, 'modular-host'), { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(join(root, 'modular-host'), { kernelVersion: AGON_RUNTIME_VERSION });
     const response = await pair(root, { preload, afterSend: async () => {
       // Lease publication precedes writer release. Observe the later pair-lock entry.
       try {
@@ -223,7 +224,7 @@ describe('native Browser Host durable authority', () => {
         allowedOrigins: [origin],
       }), { mode: 0o600 });
     } });
-    const host = new DurableModHost(join(root, 'modular-host'), { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(join(root, 'modular-host'), { kernelVersion: AGON_RUNTIME_VERSION });
     expect(await readdir(host.paths.leases)).toHaveLength(1);
     expect(await host.activeGenerationLeases()).toEqual([]);
   });

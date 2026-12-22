@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DurableModHost, createFirstPartyModCatalog, createFullCompatDesiredState, planDesiredStateChange } from '../../packages/mod-kernel/src/index.js';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 import { disposeProcessSurfaceAuthority, initializeProcessSurfaceAuthority } from '../../packages/cli/src/surface-authority-runtime.js';
 import { patchApplicationHost, withPatchApplication } from '../../packages/cli/src/patch-application-host.js';
 import { dispatchSessionInfoIntent } from '../../packages/cli/src/signals/dispatch/intent-session.js';
@@ -34,7 +35,7 @@ describe.each([true, false])('Apply host authority with disabled=%s', disabled =
     const catalog = createFirstPartyModCatalog();
     const full = createFullCompatDesiredState(catalog, NOW);
     const desired = disabled ? planDesiredStateChange(catalog, full, { kind: 'disable', id: 'agon.forge' }, NOW).nextState : full;
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0', processIdentity: 'apply-authority-test' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'apply-authority-test' });
     await host.commitGeneration({ operation: disabled ? 'disable' : 'install', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {} });
     await initializeProcessSurfaceAuthority(root);
   });
@@ -140,7 +141,7 @@ describe.each([true, false])('Apply host authority with disabled=%s', disabled =
       const catalog = createFirstPartyModCatalog();
       const desired = planDesiredStateChange(catalog, createFullCompatDesiredState(catalog, NOW),
         { kind: 'disable', id: 'agon.forge' }, NOW).nextState;
-      const host = new DurableModHost(root, { kernelVersion: '1.0.0', processIdentity: 'apply-disable-test' });
+      const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'apply-disable-test' });
       await host.commitGeneration({ operation: 'disable', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {} });
       return 'yes';
     } };

@@ -21,6 +21,7 @@ import { DurableModHost } from '../../packages/mod-kernel/src/durable-host.js';
 import { WriterFence } from '../../packages/mod-kernel/src/writer-lock.js';
 import { createFirstPartyModCatalog, createFullCompatDesiredState } from '../../packages/mod-kernel/src/desired-state.js';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 import { manifest } from '../helpers/modular-agon.js';
 
 const hash = (character: string): `sha256:${string}` => `sha256:${character.repeat(64)}`;
@@ -330,7 +331,7 @@ describe('S8 independent review acceptance controls', () => {
     for (const corruptPointer of [false, true]) {
       const root = await mkdtemp(join(tmpdir(), 'agon-s8-safe-pointer-'));
       const desired = createFullCompatDesiredState(createFirstPartyModCatalog(), '2026-09-04T00:00:00.000Z');
-      const host = new DurableModHost(root, { kernelVersion: '1.0.0' });
+      const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
       await host.commitGeneration({ operation: 'install', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {} });
       if (corruptPointer) await writeFile(host.paths.current, '{malformed');
       const boot = await bootstrapFirstPartySurfaceGeneration({ hostRoot: root, safeMode: true, runtime });
@@ -343,7 +344,7 @@ describe('S8 independent review acceptance controls', () => {
 
   it('keeps kernel recovery callable without reclaiming a live writer during safe-mode bootstrap', async () => {
     const root = await mkdtemp(join(tmpdir(), 'agon-safe-busy-writer-'));
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
     const fence = await WriterFence.acquire(host.paths.writerLock, 'test.live-writer');
     const bytes = await readFile(host.paths.writerLock, 'utf8');
     try {

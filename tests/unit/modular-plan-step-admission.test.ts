@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { DurableModHost, createFirstPartyModCatalog, createFullCompatDesiredState, planDesiredStateChange } from '../../packages/mod-kernel/src/index.js';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 import { GenerationLeaseStore } from '../../packages/mod-kernel/src/generation-leases.js';
 import { assertProcessPlanStepAvailable, disposeProcessSurfaceAuthority, guardProcessEngineAdapter, initializeProcessSurfaceAuthority, processSurfaceCatalog, withProcessSurfaceAuthority, withProcessInvocationScope } from '../../packages/cli/src/surface-authority-runtime.js';
 import { DurableModHost as RuntimeDurableModHost, ModRegistry, SurfaceGeneration, currentInvocationOwnerAvailable } from '@kernlang/agon-kernel';
@@ -89,7 +90,7 @@ beforeEach(async () => {
   await writeFile(join(root, 'empty.patch'), '');
   effects.other.mockResolvedValue({ winner: 'fixture', patches: { fixture: join(root, 'empty.patch') }, summary: 'review', status: 'completed' });
   vi.stubEnv('AGON_HOME', join(root, 'execution-home'));
-  host = new DurableModHost(root, { kernelVersion: '1.0.0', processIdentity: 'step-admission-test' });
+  host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'step-admission-test' });
 });
 afterEach(async () => {
   _resetSessionRootForTests();

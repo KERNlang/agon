@@ -33,7 +33,7 @@ async function previewAndApprove(command: any, target: string) {
 describe('first-party safe-mode CLI recovery', () => {
   it.each(['sequential', 'concurrent'])('preserves approvals across %s repeated recovery previews', async mode => {
     const root = await mkdtemp(join(tmpdir(), 'agon-repeat-recovery-'));
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
     const service = new ManagedLifecycleService(host);
     const installed = await service.apply(await createManagedLifecyclePlan(host, request([artifact('@test/app')])), installer, verifier);
     process.env.AGON_MODULAR_HOST_ROOT = root;
@@ -64,7 +64,7 @@ describe('first-party safe-mode CLI recovery', () => {
     ['missing-prefix', true], ['changed-record', true], ['none', true],
   ] as const)('validates managed recovery with %s (invalid current=%s)', async (fault, invalidCurrent) => {
     const root = await mkdtemp(join(tmpdir(), 'agon-recover-installation-'));
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
     const service = new ManagedLifecycleService(host);
     const first = await service.apply(await createManagedLifecyclePlan(host, request([artifact('@test/app')])), installer, verifier);
     const artifacts = await host.readGenerationArtifacts(first.pointer, ['installation.json']);
@@ -201,7 +201,7 @@ describe('first-party safe-mode CLI recovery', () => {
   it.each(['cache-first', 'missing-home'])('runs quota child plans with %s through the built CLI', async mode => {
     const root = await mkdtemp(join(tmpdir(), 'agon-cli-quota-children-'));
     const home = join(root, 'separate', 'home');
-    const host = new DurableModHost(join(root, 'host'), { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(join(root, 'host'), { kernelVersion: AGON_RUNTIME_VERSION });
     const service = new ManagedLifecycleService(host);
     const largeInstaller = { install: async (...args: Parameters<typeof installer.install>) => {
       await installer.install(...args);
@@ -275,7 +275,7 @@ describe('first-party safe-mode CLI recovery', () => {
 
   it('previews, cancels and applies generation collection through the built CLI', async () => {
     const root = await mkdtemp(join(tmpdir(), 'agon-cli-generation-collection '));
-    const host = new DurableModHost(join(root, 'host'), { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(join(root, 'host'), { kernelVersion: AGON_RUNTIME_VERSION });
     const service = new ManagedLifecycleService(host);
     const desiredState = createFullCompatDesiredState(createFirstPartyModCatalog(), '2026-09-04T00:00:00.000Z');
     const first = await service.apply(await createManagedLifecyclePlan(host, request([artifact('@test/app')], { desiredState })), installer, verifier);
@@ -340,7 +340,7 @@ describe('first-party safe-mode CLI recovery', () => {
 
   it('reports both retained installations through the built CLI after rollback', async () => {
     const root = await mkdtemp(join(tmpdir(), 'agon-cli-retention-rollback-'));
-    const host = new DurableModHost(join(root, 'host'), { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(join(root, 'host'), { kernelVersion: AGON_RUNTIME_VERSION });
     const service = new ManagedLifecycleService(host);
     const desiredState = createFullCompatDesiredState(createFirstPartyModCatalog(), '2026-09-04T00:00:00.000Z');
     const first = await service.apply(await createManagedLifecyclePlan(host, request([artifact('@test/app')], { desiredState })), installer, verifier);
@@ -385,7 +385,7 @@ describe('first-party safe-mode CLI recovery', () => {
 
   it('previews exact purge targets through the built CLI and never replays deletion against replacement data', async () => {
     const root = await mkdtemp(join(tmpdir(), 'agon-cli-purge '));
-    const host = new DurableModHost(join(root, 'host'), { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(join(root, 'host'), { kernelVersion: AGON_RUNTIME_VERSION });
     const desiredState = createFullCompatDesiredState(createFirstPartyModCatalog(), '2026-09-04T00:00:00.000Z');
     const installed = await new ManagedLifecycleService(host).apply(
       await createManagedLifecyclePlan(host, request([artifact('@test/app')], { desiredState })), installer, verifier);
@@ -453,7 +453,7 @@ describe('first-party safe-mode CLI recovery', () => {
 
   it('previews and exactly approves artifact retention and release without deleting data', async () => {
     const root = await mkdtemp(join(tmpdir(), 'agon-artifact-cli-'));
-    const host = new DurableModHost(join(root, 'host'), { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(join(root, 'host'), { kernelVersion: AGON_RUNTIME_VERSION });
     const installed = await new ManagedLifecycleService(host).apply(
       await createManagedLifecyclePlan(host, request([artifact('@test/app')])), installer, verifier);
     process.env.AGON_MODULAR_HOST_ROOT = host.root;
@@ -514,7 +514,7 @@ describe('first-party safe-mode CLI recovery', () => {
 
   it('reports retention through the built safe-mode CLI without releasing a lease', async () => {
     const root = await mkdtemp(join(tmpdir(), 'agon-cli-retention-'));
-    const host = new DurableModHost(join(root, 'host'), { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(join(root, 'host'), { kernelVersion: AGON_RUNTIME_VERSION });
     const desiredState = createFullCompatDesiredState(createFirstPartyModCatalog(), '2026-09-04T00:00:00.000Z');
     const installed = await new ManagedLifecycleService(host).apply(
       await createManagedLifecyclePlan(host, request([artifact('@test/app')], { desiredState })), installer, verifier);
@@ -523,7 +523,7 @@ describe('first-party safe-mode CLI recovery', () => {
     const publisher = spawnSync(process.execPath, ['--input-type=module', '-e', `
       import { DurableModHost } from ${JSON.stringify(kernel)};
       import { writeSync } from 'node:fs';
-      const host = new DurableModHost(process.argv[1], { kernelVersion: '1.0.0' });
+      const host = new DurableModHost(process.argv[1], { kernelVersion: ${JSON.stringify(AGON_RUNTIME_VERSION)} });
       const lease = await host.leaseArtifactGeneration(Number(process.argv[2]),
         { ownerId: 'agon.plan', artifactId: 'result:retained', artifactHash: 'sha256:' + 'a'.repeat(64) });
       writeSync(1, JSON.stringify(lease));
@@ -597,7 +597,7 @@ describe('first-party safe-mode CLI recovery', () => {
 
   it.each(['marker-published', 'writer-removed'])('recovers after SIGKILL of the recovery process at %s', async point => {
     const root = await mkdtemp(join(tmpdir(), 'agon-reclaimer-crash-'));
-    const host = new DurableModHost(join(root, 'host'), { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(join(root, 'host'), { kernelVersion: AGON_RUNTIME_VERSION });
     await host.initialize();
     await WriterFence.acquire(host.paths.writerLock, 'dead-fixture', { pid: 999999 });
     const env = { ...process.env, HOME: root, AGON_HOME: root, AGON_MODULAR_HOST_ROOT: host.root, AGON_MOD_SAFE_MODE: '1' };
@@ -616,7 +616,7 @@ describe('first-party safe-mode CLI recovery', () => {
           if (point === 'writer-removed' && path === lock) process.kill(process.pid, 'SIGKILL');
         }
       };
-      await new DurableModHost(${JSON.stringify(host.root)}, { kernelVersion: '1.0.0', io }).recoverStaleWriter(async () => false);`;
+      await new DurableModHost(${JSON.stringify(host.root)}, { kernelVersion: ${JSON.stringify(AGON_RUNTIME_VERSION)}, io }).recoverStaleWriter(async () => false);`;
     const killed = spawnSync(process.execPath, ['--input-type=module', '-e', code], { env, cwd: root, encoding: 'utf8', timeout: 10_000 });
     expect(killed.error).toBeUndefined();
     expect(killed.signal, killed.stderr).toBe('SIGKILL');
@@ -636,7 +636,7 @@ describe('first-party safe-mode CLI recovery', () => {
     ['after-installed-index', 2], ['after-final-journal', 2],
   ] as const)('recovers through the built safe-mode CLI after SIGKILL at %s', async (point, generation) => {
     const root = await mkdtemp(join(tmpdir(), 'agon-cli-real-crash-'));
-    const host = new DurableModHost(join(root, 'host'), { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(join(root, 'host'), { kernelVersion: AGON_RUNTIME_VERSION });
     const desiredState = createFullCompatDesiredState(createFirstPartyModCatalog(), '2026-09-04T00:00:00.000Z');
     const plan = await createManagedLifecyclePlan(host, request([artifact('@test/app')], { desiredState }));
     await new ManagedLifecycleService(host).apply(plan, installer, verifier);
@@ -646,7 +646,7 @@ describe('first-party safe-mode CLI recovery', () => {
     };
     const env = { ...process.env, HOME: root, AGON_HOME: root, AGON_MODULAR_HOST_ROOT: host.root, AGON_MOD_SAFE_MODE: '1' };
     const code = `import { DurableModHost } from ${JSON.stringify(new URL('../../packages/mod-kernel/dist/index.js', import.meta.url).href)};
-      const host = new DurableModHost(${JSON.stringify(host.root)}, { kernelVersion: '1.0.0',
+      const host = new DurableModHost(${JSON.stringify(host.root)}, { kernelVersion: ${JSON.stringify(AGON_RUNTIME_VERSION)},
         fault(point) { if (point === ${JSON.stringify(point)}) process.kill(process.pid, 'SIGKILL'); } });
       await host.commitGeneration(${JSON.stringify(input)});`;
     const killed = spawnSync(process.execPath, ['--input-type=module', '-e', code], { env, cwd: root, encoding: 'utf8', timeout: 10_000 });
@@ -695,7 +695,7 @@ describe('first-party safe-mode CLI recovery', () => {
   it('refuses transaction recovery while a live host writer owns the state', async () => {
     const root = await mkdtemp(join(tmpdir(), 'agon-cli-recovery-busy-'));
     process.env.AGON_MODULAR_HOST_ROOT = root;
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
     const fence = await WriterFence.acquire(host.paths.writerLock, 'test.live-writer');
     const before = await readFile(host.paths.writerLock, 'utf8');
     try {

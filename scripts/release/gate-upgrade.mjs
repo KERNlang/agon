@@ -9,7 +9,7 @@ const compare = (left, right) => numeric(left).reduce((order, part, index) => or
 
 export function previousRelease(published, version) {
   return published.filter((candidate) => /^\d+\.\d+\.\d+$/.test(candidate)
-    && numeric(candidate)[0] === numeric(version)[0] && compare(candidate, version) < 0).sort(compare).at(-1) ?? null;
+    && compare(candidate, version) < 0).sort(compare).at(-1) ?? null;
 }
 
 /** Install the previous npm release, run its setup, then start and update that state with the release under test. */
@@ -25,21 +25,24 @@ export function checkUpgrade({ check, entries, env, launcher, newBinary, tarball
     timeout: 10 * 60_000, stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
   const step = (id, result, passed = true) => {
     const ok = check(id, result.status === 0 && passed, `exit=${result.status}`);
-    if (!ok) console.log(`${result.stdout}${result.stderr}`.slice(-1500));
+    if (!ok) console.log(`${result.stdout ?? ''}${result.stderr ?? ''}${result.error?.message ?? ''}`.slice(-1500));
     return ok;
   };
 
   const published = run('npm', ['view', LAUNCHER, 'versions', '--json', '--loglevel=error', REGISTRY]);
   if (!step('published releases are readable', published)) return;
   const previous = previousRelease([JSON.parse(published.stdout)].flat(), launcher.version);
-  if (!previous) { console.log(`SKIP upgrade: no earlier ${numeric(launcher.version)[0]}.x release`); return; }
+  if (!previous) { console.log(`SKIP upgrade: no earlier release`); return; }
 
   writeFileSync(join(consumer, 'package.json'), '{"name":"agon-upgrade-gate","version":"0.0.0","private":true}\n');
   if (!step(`npm install ${LAUNCHER}@${previous}`, run('npm', ['install', `${LAUNCHER}@${previous}`, '--no-audit', '--no-fund', REGISTRY]))) return;
   if (!step(`${previous} setup`, run(join(consumer, 'node_modules/.bin/agon'), ['setup', '--profile', 'minimal']))) return;
 
-  const generation = () => JSON.parse(readFileSync(join(home, '.agon/modular-host/current-generation.json'), 'utf8')).generation;
-  const before = generation();
+  const selectedKernel = () => {
+    const host = join(home, '.agon/modular-host');
+    const { generation } = JSON.parse(readFileSync(join(host, 'current-generation.json'), 'utf8'));
+    return JSON.parse(readFileSync(join(host, 'generations', String(generation).padStart(16, '0'), 'generation.json'), 'utf8')).kernelVersion;
+  };
   step(`starts on ${previous} state`, run(newBinary, ['doctor', 'mods']));
 
   const channel = JSON.parse(readFileSync(join(newBinary, '../../@kernlang/agon/release-channel.json'), 'utf8'));
@@ -50,8 +53,8 @@ export function checkUpgrade({ check, entries, env, launcher, newBinary, tarball
   // The version under test is not on npm yet, so `update` takes its packages from the tarballs and skips the registry probe.
   const local = { AGON_SETUP_PACKAGE_SPECS_FILE: specs, AGON_SETUP_LAUNCHER_SPEC: `file:${join(tarballDir, launcher.filename)}` };
   const updated = run(newBinary, ['update', launcher.version], local);
-  if (!step(`updates ${previous} state to ${launcher.version}`, updated, generation() > before)) return;
+  if (!step(`updates ${previous} state to ${launcher.version}`, updated, updated.status === 0 && selectedKernel() === launcher.version)) return;
   step('starts on updated state', run(newBinary, ['doctor', 'mods']));
   const stable = run(join(home, '.agon/bin/agon'), ['--version']);
-  step('stable launcher runs the updated version', stable, `${stable.stdout}`.includes(launcher.version));
+  step('stable launcher runs the updated version', stable, `${stable.stdout}`.trim().split(/\s+/).at(-1) === launcher.version);
 }

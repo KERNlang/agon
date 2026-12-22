@@ -9,6 +9,7 @@ import { DurableModHost, SurfaceGenerationError, createFirstPartyModCatalog, cre
 import { createAgonServe } from '../../packages/cli/src/bridge/agon-serve.js';
 import { disposeProcessSurfaceAuthority, initializeProcessSurfaceAuthority } from '../../packages/cli/src/surface-authority-runtime.js';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 
 describe('Browser HTTP admission authority', () => {
   let home: string;
@@ -47,7 +48,7 @@ describe('Browser HTTP admission authority', () => {
     const now = '2026-10-31T00:00:00.000Z';
     const desired = planDesiredStateChange(catalog, createFullCompatDesiredState(catalog, now),
       { kind: 'disable', id: 'agon.browser' }, now).nextState;
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0', processIdentity: 'browser-http-test' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'browser-http-test' });
     await host.commitGeneration({ operation: 'disable', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {} });
   }
 

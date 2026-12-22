@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DurableModHost, createFirstPartyModCatalog, createFullCompatDesiredState, planDesiredStateChange } from '../../packages/mod-kernel/src/index.js';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 
 import { dynamicMcpToolOwnsExecution, listMcpTools } from '../../packages/mcp/src/agon-orchestration.js';
 let {
@@ -39,7 +40,7 @@ describe('production MCP surface authority', () => {
       const now = '2026-10-24T00:00:00.000Z';
       const desired = planDesiredStateChange(catalog, createFullCompatDesiredState(catalog, now),
         { kind: 'disable', id: 'agon.council' }, now).nextState;
-      const host = new DurableModHost(hostRoot, { kernelVersion: '1.0.0', processIdentity: 'council-test' });
+      const host = new DurableModHost(hostRoot, { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'council-test' });
       await host.commitGeneration({ operation: 'disable', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {} });
       await initializeMcpSurfaceAuthority();
       expect(mcpSurfacePublicIds().has('RoomList')).toBe(true);

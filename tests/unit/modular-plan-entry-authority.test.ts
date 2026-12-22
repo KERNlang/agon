@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { DurableModHost, createFirstPartyModCatalog, createFullCompatDesiredState, planDesiredStateChange } from '../../packages/mod-kernel/src/index.js';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 import { disposeProcessSurfaceAuthority, initializeProcessSurfaceAuthority } from '../../packages/cli/src/surface-authority-runtime.js';
 import * as authority from '../../packages/cli/src/surface-authority-runtime.js';
 import { approveCesarPlan, createCesarPlan } from '@kernlang/agon-mod-plan';
@@ -41,7 +42,7 @@ beforeEach(async () => {
   }));
   effects.execute.mockImplementation(async plan => ({ ...plan, state: 'done' }));
   root = await mkdtemp(join(tmpdir(), 'agon-plan-entry-'));
-  host = new DurableModHost(root, { kernelVersion: '1.0.0', processIdentity: 'entry-test' });
+  host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'entry-test' });
 });
 afterEach(async () => {
   await disposeProcessSurfaceAuthority();

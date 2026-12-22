@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import type { AgonModV1, Awaitable, Json, ModManifest, ModServices, Registrar } from '@kernlang/agon-mod-api';
 
 import { activateFirstPartySurfaceGeneration } from './activated-surface-generation.js';
+import { canReadKernelGeneration, isEarlierCompatibleKernel } from './kernel-compatibility.js';
 import type { ActivatedSurfaceGeneration, FirstPartySurfacePackage } from './activated-surface-generation.js';
 import { createFirstPartyModCatalog, createFullCompatDesiredState, parseDesiredState, resolveDesiredState } from './desired-state.js';
 import type { DesiredModState } from './desired-state.js';
@@ -110,7 +111,10 @@ async function selectedDesiredState(hostRoot: string, candidate?: CandidateSurfa
   const generationRoot = join(hostRoot, 'generations', String(pointer.generation).padStart(16, '0'));
   const manifestInput = await readJsonIfPresent(join(generationRoot, 'generation.json')) as Record<string, unknown> | undefined;
   if (!manifestInput || typeof manifestInput.kernelVersion !== 'string') throw new Error('selected generation manifest is missing or malformed');
-  const host = new DurableModHost(hostRoot, { kernelVersion: manifestInput.kernelVersion });
+  if (!canReadKernelGeneration(manifestInput.kernelVersion, AGON_RUNTIME_VERSION)) {
+    throw new Error(`the selected Modular Agon state was saved by Agon ${manifestInput.kernelVersion}, which Agon ${AGON_RUNTIME_VERSION} cannot read; run npm install -g @kernlang/agon@${manifestInput.kernelVersion} to use it`);
+  }
+  const host = new DurableModHost(hostRoot, { kernelVersion: AGON_RUNTIME_VERSION });
   const parsedPointer = await host.readCurrentPointer();
   if (!parsedPointer) throw new Error('canonical generation pointer disappeared during bootstrap');
   if (canonicalJson(parsedPointer) !== canonicalJson(pointerInput)) throw new Error('canonical generation pointer changed during bootstrap');
@@ -118,6 +122,7 @@ async function selectedDesiredState(hostRoot: string, candidate?: CandidateSurfa
   const lock = await readJsonIfPresent(join(generationRoot, 'mods.lock.json')) as CanonicalModLock | undefined;
   if (!lock) throw new Error('selected generation lock is missing');
   assertSelectedLockIntegrity(lock, generationDesired);
+  if (lock.kernelVersion !== manifestInput.kernelVersion) throw new Error('selected canonical lock and generation manifest name different kernel versions');
   return {
     state: parseDesiredState(generationDesired),
     generationId: `generated:${parsedPointer.generation}:${parsedPointer.graphHash}`,
@@ -218,12 +223,15 @@ export async function bootstrapFirstPartySurfaceGeneration(options: {
   const selection = await selectedDesiredState(options.hostRoot, options.candidateSelection);
   const catalog = createFirstPartyModCatalog();
   const resolved = resolveDesiredState(catalog, selection.state);
-  if (selection.lock) assertSelectedLockPackageClosure(selection.lock, resolved.effectivePackages);
+  // The lock of an earlier release cannot describe the packages bundled with this one.
+  const bindingLock = selection.lock && (options.candidateSelection || !isEarlierCompatibleKernel(selection.lock.kernelVersion, AGON_RUNTIME_VERSION))
+    ? selection.lock : null;
+  if (bindingLock) assertSelectedLockPackageClosure(bindingLock, resolved.effectivePackages);
   const activePackageIds = catalog.mods.map(({ id }) => id).filter((id) => resolved.effectivePackages.includes(id)).sort();
   const activeOwners = new Set(catalog.mods.filter(({ id }) => activePackageIds.includes(id)).map(({ modId }) => modId));
   const disabledOwnerIds = catalog.mods.map(({ modId }) => modId).filter((id) => !activeOwners.has(id)).sort();
   const firstPartyPackages = await Promise.all(activePackageIds.map((id) => loadPackage(options.hostRoot, id, options.decorateFirstPartyServices)));
-  if (selection.lock) assertFirstPartyPackagesMatchLock(activePackageIds, firstPartyPackages, selection.lock);
+  if (bindingLock) assertFirstPartyPackagesMatchLock(activePackageIds, firstPartyPackages, bindingLock);
 
   const modsRoot = options.modsRoot ?? join(dirname(options.hostRoot), 'mods');
   const discovery = options.candidateSelection ? { candidates: [], diagnostics: [] }
@@ -264,7 +272,7 @@ export async function bootstrapFirstPartySurfaceGeneration(options: {
     return allowed && latest?.enabled === true;
   });
   const resolution = resolveExternalFolderModsIsolated({ candidates: allowedCandidates, hostPackages: firstPartyPackages,
-    kernelVersion: selection.lock?.kernelVersion ?? AGON_RUNTIME_VERSION });
+    kernelVersion: bindingLock?.kernelVersion ?? AGON_RUNTIME_VERSION });
   externalDiagnostics.push(...resolution.diagnostics);
   const prepared: Awaited<ReturnType<typeof prepareTrustedFolderMod>>[] = [];
   const failedPreparation = new Set<string>();

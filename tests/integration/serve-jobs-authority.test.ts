@@ -10,6 +10,7 @@ import { DurableModHost, createFirstPartyModCatalog, createFullCompatDesiredStat
 import { createAgonServe } from '../../packages/cli/src/bridge/agon-serve.js';
 import { disposeProcessSurfaceAuthority, initializeProcessSurfaceAuthority } from '../../packages/cli/src/surface-authority-runtime.js';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 
 let root: string;
 let serve: ReturnType<typeof createAgonServe> | undefined;
@@ -18,7 +19,7 @@ async function disableJobs(): Promise<void> {
   const catalog = createFirstPartyModCatalog();
   const full = createFullCompatDesiredState(catalog, '2026-10-10T10:00:00.000Z');
   const desired = planDesiredStateChange(catalog, full, { kind: 'disable', id: 'agon.jobs' }, '2026-10-10T10:00:01.000Z').nextState;
-  const host = new DurableModHost(join(root, 'host'), { kernelVersion: '1.0.0', processIdentity: 'http-jobs-test' });
+  const host = new DurableModHost(join(root, 'host'), { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'http-jobs-test' });
   await host.commitGeneration({ operation: 'disable', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {} });
 }
 beforeEach(() => {

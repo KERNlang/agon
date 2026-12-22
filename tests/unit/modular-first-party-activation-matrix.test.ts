@@ -11,6 +11,7 @@ import {
 } from '../../packages/mod-kernel/src/index.js';
 import { nodeHostIo } from '../../packages/mod-kernel/src/host-io.js';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 
 const catalog = createFirstPartyModCatalog();
 const runtime = { command() { throw new Error('no workflow execution in activation fixture'); },
@@ -24,7 +25,7 @@ describe('every first-party mod through durable activation and fresh surface boo
     let armed = false;
     let copying = false;
     let reads = 0;
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0', io: { ...nodeHostIo,
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION, io: { ...nodeHostIo,
       readFile: async path => {
         const bytes = await nodeHostIo.readFile(path);
         if (copying && path.endsWith('/' + name)) { reads++; return Buffer.from('{"version":999}'); }
@@ -52,7 +53,7 @@ describe('every first-party mod through durable activation and fresh surface boo
   it('rejects a plan after selection changes away and back during artifact construction', async () => {
     const root = await mkdtemp(join(tmpdir(), 'agon-mod-activation-aba-'));
     const desired = createFullCompatDesiredState(catalog, '2026-09-05T00:00:00.000Z');
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
     await host.commitGeneration({ operation: 'install', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {} });
     const normal = createFirstPartyActivationService(host);
     const raced = new ModActivationService(host, catalog, async (...args) => {
@@ -69,7 +70,7 @@ describe('every first-party mod through durable activation and fresh surface boo
     const root = await mkdtemp(join(tmpdir(), 'agon-mod-artifacts-'));
     const desired = createFullCompatDesiredState(catalog, '2026-09-05T00:00:00.000Z');
     const lock = await surfaceLockFor(desired);
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
     const files = {
       'settings/snapshot.json': Buffer.from('{ "schemaVersion": 1, "mods": { "agon.forge": { "future": true } } }\n'),
       'migration/original.bin': Buffer.from([0, 255, 128, 13, 10]),
@@ -101,7 +102,7 @@ describe('every first-party mod through durable activation and fresh surface boo
   it.each(['missing', 'corrupt'])('refuses a %s retained artifact without changing selection', async fault => {
     const root = await mkdtemp(join(tmpdir(), 'agon-mod-artifact-invalid-'));
     const desired = createFullCompatDesiredState(catalog, '2026-09-05T00:00:00.000Z');
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
     await host.commitGeneration({ operation: 'install', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {}, files: { 'snapshot.json': '{"version":1}' } });
     const service = createFirstPartyActivationService(host);
     const plan = await service.preview({ kind: 'disable', id: 'agon.forge' });
@@ -121,7 +122,7 @@ describe('every first-party mod through durable activation and fresh surface boo
   it('refuses an installed index whose descriptor is missing', async () => {
     const root = await mkdtemp(join(tmpdir(), 'agon-mod-installation-missing-'));
     const desired = createFullCompatDesiredState(catalog, '2026-09-05T00:00:00.000Z');
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
     await host.commitGeneration({ operation: 'install', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: { installationId: 'missing' } });
     const service = createFirstPartyActivationService(host);
     await expect(service.apply(await service.preview({ kind: 'disable', id: 'agon.forge' }))).rejects.toThrow(/descriptor.*missing/);
@@ -135,7 +136,7 @@ describe('every first-party mod through durable activation and fresh surface boo
     const desired = parseDesiredState({ ...createFullCompatDesiredState(catalog, '2026-09-05T00:00:00.000Z'),
       selected: catalog.mods.map(({ modId }) => modId).sort(), profile: null });
     const original = await surfaceLockFor(desired);
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
     await host.commitGeneration({ operation: 'install', lock: original, desiredState: desired, installedIndex: {} });
     const service = createFirstPartyActivationService(host);
     await service.apply(await service.preview({ kind: 'disable', id }));

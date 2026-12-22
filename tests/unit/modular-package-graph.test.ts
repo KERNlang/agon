@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { FIRST_PARTY_PACKAGE_GRAPH } from '../../packages/mod-kernel/src/generated/first-party-package-graph.js';
 import { collectSupportSourceRelocations } from '../../scripts/spec/modular-support-source-relocations.mjs';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 
 function duplicateMetadataKeys(text: string): string[] {
   JSON.parse(text);
@@ -285,7 +286,7 @@ describe('frozen first-party package graph', () => {
     const manifest = JSON.parse(readFileSync(new URL('../../packages/mod-goal/agon.mod.json', import.meta.url), 'utf8'));
     expect(manifest.dependencies.required).toContainEqual({ id: 'agon.forge', range: '>=0.0.0-0' });
     const metadata = JSON.parse(readFileSync(new URL('../../packages/mod-goal/package.json', import.meta.url), 'utf8'));
-    expect(metadata.dependencies['@kernlang/agon-mod-forge']).toBe('1.0.0');
+    expect(metadata.dependencies['@kernlang/agon-mod-forge']).toBe(AGON_RUNTIME_VERSION);
   });
 
   it('is acyclic and keeps user mods dependent on the public protocol rather than private source paths', () => {

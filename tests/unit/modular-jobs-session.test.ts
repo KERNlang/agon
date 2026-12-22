@@ -14,6 +14,7 @@ import { detectIntent } from '../../packages/cli/src/signals/intent.js';
 import { initializeProcessSurfaceAuthority, disposeProcessSurfaceAuthority } from '../../packages/cli/src/surface-authority-runtime.js';
 import { DurableModHost, createFirstPartyModCatalog, createFullCompatDesiredState, planDesiredStateChange } from '../../packages/mod-kernel/src/index.js';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 import { chmodSync, existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -147,7 +148,7 @@ it('routes real generated session actions without creating jobs and refuses a ca
     const catalog = createFirstPartyModCatalog();
     const now = '2026-10-10T12:00:00.000Z';
     const desired = planDesiredStateChange(catalog, createFullCompatDesiredState(catalog, now), { kind: 'disable', id: 'agon.jobs' }, now).nextState;
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0', processIdentity: 'jobs-session-test' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'jobs-session-test' });
     await host.commitGeneration({ operation: 'disable', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {} });
     await disposeProcessSurfaceAuthority();
     await initializeProcessSurfaceAuthority(root);

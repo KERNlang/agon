@@ -7,14 +7,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DurableModHost as SetupHost, ManagedLifecycleService as SetupLifecycleService,
   bootstrapFirstPartySurfaceGeneration, currentInvocationConfiguration } from '@kernlang/agon-kernel';
 import { invalidateConfigCache, loadConfig } from '@kernlang/agon-core';
-import { DurableModHost, ManagedLifecycleService, createManagedLifecyclePlan,
+import { AGON_RUNTIME_VERSION, DurableModHost, ManagedLifecycleService, createManagedLifecyclePlan,
   hashInstalledPackagePayload,
   createReleaseSetupSelection, createFirstPartyModCatalog, runBoundedCandidateProcess, sha256Canonical } from '../../packages/mod-kernel/src/index.js';
 import { stageConfigurationMigration } from '../../packages/mod-kernel/src/configuration-migration.js';
 import { nodeHostIo } from '../../packages/mod-kernel/src/host-io.js';
 import type { CommandContribution } from '../../packages/mod-api/src/index.js';
 import { runManagedSetup, ReleaseSetVerifier } from '../../packages/cli/src/commands/setup.js';
-import { artifact, installer, request, verifier } from '../helpers/modular-lifecycle.js';
+import { artifact, installer, lifecycleLock, request, verifier } from '../helpers/modular-lifecycle.js';
 import { manifest } from '../helpers/modular-agon.js';
 import { buildStableLauncherForTest } from '../helpers/stable-launcher.js';
 
@@ -128,13 +128,13 @@ describe('setup preserves selected desired state', () => {
           `import ${JSON.stringify(new URL('../../packages/mod-kernel/dist/candidate-activation-runner.js', import.meta.url).href)};`);
         const launcherRoot = join(prefix, 'node_modules/@kernlang/agon');
         await mkdir(join(launcherRoot, 'dist'), { recursive: true });
-        await writeFile(join(launcherRoot, 'package.json'), '{"name":"@kernlang/agon","version":"1.0.0"}');
-        await writeFile(join(launcherRoot, 'dist/index.js'), 'console.log("1.0.0");');
+        await writeFile(join(launcherRoot, 'package.json'), JSON.stringify({ name: '@kernlang/agon', version: AGON_RUNTIME_VERSION }));
+        await writeFile(join(launcherRoot, 'dist/index.js'), `console.log(${JSON.stringify(AGON_RUNTIME_VERSION)});`);
         const { planHash: _hash, ...unsigned } = original;
         const packages = await Promise.all(original.packages.map(async (entry: { id: string }) => ({
           ...entry, payloadHash: await hashInstalledPackagePayload(join(prefix, 'node_modules', entry.id)),
         })));
-        const subject = { ...unsigned, packages, launcher: { version: '1.0.0', sourceLocator: '@kernlang/agon@1.0.0',
+        const subject = { ...unsigned, packages, launcher: { version: AGON_RUNTIME_VERSION, sourceLocator: `@kernlang/agon@${AGON_RUNTIME_VERSION}`,
           payloadHash: await hashInstalledPackagePayload(launcherRoot) } };
         const plan = { ...subject, planHash: sha256Canonical(subject) };
         const configurationFiles = await stageConfigurationMigration(plan, prefix, nodeHostIo);
@@ -159,7 +159,7 @@ describe('setup preserves selected desired state', () => {
             runtime: { command: unexpected, tool: unexpected, parseIntent: unexpected, renderDocs: unexpected } });
           try {
             // Inspect the invocation scope without dispatching a real workflow.
-            const registration = boot.activated.generation.registry.beginRegistration(manifest('agon.forge', '1.0.0', { contributes: {
+            const registration = boot.activated.generation.registry.beginRegistration(manifest('agon.forge', AGON_RUNTIME_VERSION, { contributes: {
               cliCommands: [{ id: 'fixture-config-observer', aliases: [] }], tuiActions: [], mcpTools: [], cesarTools: [],
               lifecycleHooks: [], resultTypes: [], configKeys: [], generatedDocs: [],
             } }));
@@ -282,7 +282,7 @@ describe('setup preserves selected desired state', () => {
     }
     if (scenario === 'launcher-modified') {
       await chmod(join(launcherRoot, 'dist/index.js'), 0o600);
-      await writeFile(join(launcherRoot, 'dist/index.js'), 'console.log("1.0.0");');
+      await writeFile(join(launcherRoot, 'dist/index.js'), `console.log(${JSON.stringify(AGON_RUNTIME_VERSION)});`);
     } else if (scenario === 'launcher-extra') {
       await chmod(launcherRoot, 0o700);
       await writeFile(join(launcherRoot, 'unexpected.js'), 'export {};');
@@ -370,24 +370,24 @@ describe('setup preserves selected desired state', () => {
       if (fault === 'runtime-valid-hash') await writeFile(join(app, 'dist/index.js'), 'throw new Error("hash-matched broken runtime");');
       await writeFile(join(app, 'dist/index.d.ts'), 'export {};');
       await writeFile(join(support, 'package.json'), metadata);
-      await writeFile(join(launcher, 'package.json'), JSON.stringify({ name: '@kernlang/agon', version: '1.0.0' }));
+      await writeFile(join(launcher, 'package.json'), JSON.stringify({ name: '@kernlang/agon', version: AGON_RUNTIME_VERSION }));
       const marker = join(root, 'executed');
-      await writeFile(join(launcher, 'dist/index.js'), `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'yes'); console.log('1.0.0');`);
+      await writeFile(join(launcher, 'dist/index.js'), `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'yes'); console.log('${AGON_RUNTIME_VERSION}');`);
       if (fault === 'launcher-wrong-version' || fault === 'launcher-prerelease-version') {
-        await writeFile(join(launcher, 'dist/index.js'), `console.log(${JSON.stringify(fault === 'launcher-wrong-version' ? '11.0.0' : '1.0.0-beta')});`);
+        await writeFile(join(launcher, 'dist/index.js'), `console.log(${JSON.stringify(fault === 'launcher-wrong-version' ? `1${AGON_RUNTIME_VERSION}` : `${AGON_RUNTIME_VERSION}-beta`)});`);
       }
       if (fault === 'launcher-payload-write') await writeFile(join(launcher, 'dist/index.js'),
-        `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'yes'); console.log('1.0.0');
+        `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'yes'); console.log('${AGON_RUNTIME_VERSION}');
         require('node:fs').writeFileSync(require('node:path').join(__dirname, '../../../@test/app/dist/index.js'), 'export const changed = true;');`);
-      if (fault === 'launcher-output') await writeFile(join(launcher, 'dist/index.js'), `console.log('1.0.0'); process.stdout.write('x'.repeat(128 * 1024));`);
+      if (fault === 'launcher-output') await writeFile(join(launcher, 'dist/index.js'), `console.log('${AGON_RUNTIME_VERSION}'); process.stdout.write('x'.repeat(128 * 1024));`);
       if (fault === 'launcher-self-write') await writeFile(join(launcher, 'dist/index.js'),
-        `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'yes'); console.log('1.0.0');
+        `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'yes'); console.log('${AGON_RUNTIME_VERSION}');
         require('node:fs').appendFileSync(__filename, '\\n// changed during smoke');`);
       if (fault === 'launcher-singleton-write') await writeFile(join(launcher, 'dist/index.js'),
-        `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'yes'); console.log('1.0.0');
+        `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'yes'); console.log('${AGON_RUNTIME_VERSION}');
         require('node:fs').mkdirSync(require('node:path').join(__dirname, '../node_modules/@kernlang/agon-kernel'), {recursive:true});`);
       if (fault === 'launcher-dependency-write') await writeFile(join(launcher, 'dist/index.js'),
-        `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'yes'); console.log('1.0.0');
+        `require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'yes'); console.log('${AGON_RUNTIME_VERSION}');
         require('node:fs').appendFileSync(require('node:path').join(__dirname, '../../../@test/app/node_modules/library/package.json'), ' ');`);
       // This fixture tests the verifier protocol. Real bootstrap tests cover registration.
       const kernelMetadata = JSON.stringify({ name: '@kernlang/agon-kernel', version: '1.0.0', type: 'module' });
@@ -436,7 +436,7 @@ describe('setup preserves selected desired state', () => {
           { path: 'dist/candidate-activation-runner.js', size: Buffer.byteLength(runner), contentHash: hash(runner) },
           { path: 'package.json', size: Buffer.byteLength(kernelMetadata), contentHash: hash(kernelMetadata) },
         ]) })];
-      const host = new DurableModHost(join(root, 'host'), { kernelVersion: '1.0.0' });
+      const host = new DurableModHost(join(root, 'host'), { kernelVersion: AGON_RUNTIME_VERSION });
       const dependencyPayloads: Record<string, `sha256:${string}`> = {};
       if (['nested-library', 'nested-library-modified', 'missing-dependency', 'dependency-link', 'activation-dependency-write', 'launcher-dependency-write'].includes(fault)) {
         const location = 'node_modules/@test/app/node_modules/library';
@@ -445,8 +445,10 @@ describe('setup preserves selected desired state', () => {
         dependencyPayloads[location] = await hashInstalledPackagePayload(join(prefix, location));
       }
       const plan = await createManagedLifecyclePlan(host, request(entries, { requestedPackageIds: entries.map(({ id }) => id),
+        kernelVersion: AGON_RUNTIME_VERSION, apiVersion: AGON_RUNTIME_VERSION,
+        lock: { ...lifecycleLock(entries), kernelVersion: AGON_RUNTIME_VERSION, apiVersion: AGON_RUNTIME_VERSION },
         ...(fault === 'missing-launcher-identity' ? {} : {
-          launcher: { version: '1.0.0', sourceLocator: '@kernlang/agon@1.0.0', payloadHash: await hashInstalledPackagePayload(launcher) },
+          launcher: { version: AGON_RUNTIME_VERSION, sourceLocator: `@kernlang/agon@${AGON_RUNTIME_VERSION}`, payloadHash: await hashInstalledPackagePayload(launcher) },
         }) }));
       if (fault === 'runtime') await writeFile(join(app, 'dist/index.js'), 'throw new Error("corrupt runtime");');
       if (fault === 'extra-file') await writeFile(join(app, 'dist/injected.js'), 'export {};');
@@ -482,7 +484,7 @@ describe('setup preserves selected desired state', () => {
         await symlink(join(prefix, 'app-copy'), app);
       }
       if (fault === 'launcher-name') await writeFile(join(launcher, 'package.json'), '{"name":"@wrong/launcher","version":"1.0.0"}');
-      if (fault === 'launcher-runtime') await writeFile(join(launcher, 'dist/index.js'), `console.log('1.0.0');`);
+      if (fault === 'launcher-runtime') await writeFile(join(launcher, 'dist/index.js'), `console.log('${AGON_RUNTIME_VERSION}');`);
       if (fault === 'launcher-escape') {
         const executable = await readFile(join(launcher, 'dist/index.js'));
         await writeFile(join(root, 'outside.cjs'), executable);

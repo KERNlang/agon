@@ -1,6 +1,6 @@
 {
   "name": "@kernlang/agon-support-judge",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "private": false,
   "license": "MIT",
   "repository": {
@@ -30,7 +30,7 @@
     "@kernlang/agon-kernel": ">=0.0.0-0 <2"
   },
   "dependencies": {
-    "@kernlang/agon-support-panel": "1.0.0",
-    "@kernlang/agon-support-verification": "1.0.0"
+    "@kernlang/agon-support-panel": "1.0.2",
+    "@kernlang/agon-support-verification": "1.0.2"
   }
 }

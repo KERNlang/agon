@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '../..');
-const version = '1.0.0';
+const version = '1.0.2';
 const packages = [
   ['engine-runtime', []],
   ['persistence', ['engine-runtime', 'browser-bridge']],

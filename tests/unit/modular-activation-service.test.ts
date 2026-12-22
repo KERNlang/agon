@@ -14,13 +14,14 @@ import {
   sha256Canonical,
 } from '../../packages/mod-kernel/src/index.js';
 import { surfaceLockFor as lockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 
 const NOW = '2026-08-23T20:00:00.000Z';
 
 describe('transactional modular activation service', () => {
   it.each(['missing', 'corrupt'])('preserves typed errors for a %s pointer', async state => {
     const root = await mkdtemp(join(tmpdir(), 'agon-activation-pointer-'));
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
     if (state === 'corrupt') await writeFile(host.paths.current, '{broken');
     const service = new ModActivationService(host, createFirstPartyModCatalog(), async () => { throw new Error('must not build'); });
     await expect(service.readDesiredState()).rejects.toMatchObject({ code: state === 'missing' ? 'MOD_SAFE_MODE' : 'MOD_POINTER_CORRUPT' });
@@ -31,8 +32,8 @@ describe('transactional modular activation service', () => {
     const catalog = createFirstPartyModCatalog();
     const initial = createFullCompatDesiredState(catalog, NOW);
     const next = planDesiredStateChange(catalog, initial, { kind: 'disable', id: 'agon.forge' }, NOW).nextState;
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0' });
-    const writer = new DurableModHost(root, { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
+    const writer = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
     await writer.commitGeneration({ operation: 'install', lock: await lockFor(initial), desiredState: initial, installedIndex: {} });
     const validate = host.validateGeneration.bind(host);
     let switched = false;
@@ -54,7 +55,7 @@ describe('transactional modular activation service', () => {
     const root = await mkdtemp(join(tmpdir(), 'agon-activation-closure-'));
     const catalog = createFirstPartyModCatalog();
     const desired = createFullCompatDesiredState(catalog, NOW);
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
     await host.commitGeneration({ operation: 'install', lock: await lockFor(desired), desiredState: desired, installedIndex: {} });
     const service = new ModActivationService(host, catalog, async (state) => {
       const valid = await lockFor(state);
@@ -72,7 +73,7 @@ describe('transactional modular activation service', () => {
     const root = await mkdtemp(join(tmpdir(), 'agon-s3-activation-'));
     const catalog = createFirstPartyModCatalog();
     const initial = createFullCompatDesiredState(catalog, NOW);
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0', processIdentity: 's3-test' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 's3-test' });
     await host.commitGeneration({
       operation: 'install', lock: await lockFor(initial), desiredState: initial, installedIndex: { packages: [] },
     });
@@ -101,7 +102,7 @@ describe('transactional modular activation service', () => {
     const root = await mkdtemp(join(tmpdir(), 'agon-s3-stale-'));
     const catalog = createFirstPartyModCatalog();
     const initial = createFullCompatDesiredState(catalog, NOW);
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0', processIdentity: 's3-stale-test' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 's3-stale-test' });
     await host.commitGeneration({ operation: 'install', lock: await lockFor(initial), desiredState: initial, installedIndex: {} });
     const service = new ModActivationService(host, catalog, async (state) => ({ lock: await lockFor(state), installedIndex: {} }));
     const stale = await service.preview({ kind: 'disable', id: 'agon.think' }, '2026-08-23T20:00:01.000Z');
@@ -120,7 +121,7 @@ describe('transactional modular activation service', () => {
     const root = await mkdtemp(join(tmpdir(), 'agon-s3-lock-bind-'));
     const catalog = createFirstPartyModCatalog();
     const initial = createFullCompatDesiredState(catalog, NOW);
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0', processIdentity: 's3-lock-test' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 's3-lock-test' });
     await host.commitGeneration({ operation: 'install', lock: await lockFor(initial), desiredState: initial, installedIndex: {} });
     const service = new ModActivationService(host, catalog, async () => ({ lock: await lockFor(initial), installedIndex: {} }));
     const plan = await service.preview({ kind: 'disable', id: 'agon.think' }, '2026-08-23T20:00:01.000Z');

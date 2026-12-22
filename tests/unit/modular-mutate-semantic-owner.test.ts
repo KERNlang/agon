@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as owner from '@kernlang/agon-mod-mutate';
 import * as legacy from '../../packages/forge/src/mutate-semantic.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 
 describe('Mutate semantic policy owner', () => {
   it('declares the package dependency and build reference used by the facade', () => {
@@ -9,8 +10,8 @@ describe('Mutate semantic policy owner', () => {
     const manifest = read('../../packages/forge/package.json');
     const lock = read('../../package-lock.json');
     const config = read('../../packages/forge/tsconfig.json');
-    expect(manifest.dependencies['@kernlang/agon-mod-mutate']).toBe('1.0.0');
-    expect(lock.packages['packages/forge'].dependencies['@kernlang/agon-mod-mutate']).toBe('1.0.0');
+    expect(manifest.dependencies['@kernlang/agon-mod-mutate']).toBe(AGON_RUNTIME_VERSION);
+    expect(lock.packages['packages/forge'].dependencies['@kernlang/agon-mod-mutate']).toBe(AGON_RUNTIME_VERSION);
     expect(config.references).toContainEqual({ path: '../mod-mutate' });
   });
 

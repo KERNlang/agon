@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { DurableModHost, createFirstPartyModCatalog, createFullCompatDesiredState, planDesiredStateChange } from '@kernlang/agon-kernel';
 import { createCesarPlan, loadCesarPlan, saveCesarPlan } from '@kernlang/agon-mod-plan';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 import { setupTestAgonHome, cleanupTestAgonHome } from '../helpers/agon-home.js';
 import { disposeProcessSurfaceAuthority, initializeProcessSurfaceAuthority } from '../../packages/cli/src/surface-authority-runtime.js';
 import { handleProposePlan, handleExitPlanMode } from '../../packages/cli/src/handlers/plan-mode.js';
@@ -33,7 +34,7 @@ it.each((['enabled', 'disabled', 'stale'] as const).flatMap(selection =>
   'checks proposal publication before effects ($selection, $route)', async ({ selection, route }) => {
     root = setupTestAgonHome('plan-publication-authority');
     const hostRoot = join(root, 'host');
-    const host = new DurableModHost(hostRoot, { kernelVersion: '1.0.0', processIdentity: 'publication-test' });
+    const host = new DurableModHost(hostRoot, { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'publication-test' });
     const catalog = createFirstPartyModCatalog();
     const full = createFullCompatDesiredState(catalog, NOW);
     const disabled = planDesiredStateChange(catalog, full, { kind: 'disable', id: 'agon.plan' }, NOW).nextState;

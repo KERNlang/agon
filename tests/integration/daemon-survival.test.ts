@@ -11,6 +11,7 @@ import { initializeMcpSurfaceAuthority, disposeMcpSurfaceAuthority, invokeActive
 import { handleJobToolCall } from '../../packages/mcp/src/job-tools.js';
 import { DurableModHost, createFirstPartyModCatalog, createFullCompatDesiredState, planDesiredStateChange } from '../../packages/mod-kernel/src/index.js';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 import {
   encodeDaemonRequest,
   parseDaemonResponse,
@@ -330,7 +331,7 @@ describeMaybe('agond survival — the daemon outlives its launcher', () => {
     const daemon = JSON.parse(readFileSync(pidPath, 'utf8')) as { pid: number; sessionId: string };
     const full = createFullCompatDesiredState(catalog, '2026-10-10T10:00:00.000Z');
     const desired = planDesiredStateChange(catalog, full, { kind: 'disable', id: 'agon.jobs' }, '2026-10-10T10:00:01.000Z').nextState;
-    const host = new DurableModHost(join(home, 'modular-host'), { kernelVersion: '1.0.0', processIdentity: 'daemon-disable-test' });
+    const host = new DurableModHost(join(home, 'modular-host'), { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'daemon-disable-test' });
     await host.commitGeneration({ operation: 'disable', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {} });
     const requests: DaemonRequest[] = [
       { type: 'job-submit', kind: 'brainstorm', payload: { input: 'must not start', cwd: process.cwd() } },

@@ -8,6 +8,7 @@ import { DurableModHost, createFirstPartyModCatalog, createFullCompatDesiredStat
 import { disposeProcessSurfaceAuthority, initializeProcessSurfaceAuthority } from '../../packages/cli/src/surface-authority-runtime.js';
 import * as authority from '../../packages/cli/src/surface-authority-runtime.js';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 import { replay } from '../../packages/core/src/sessions/event-log.js';
 
 const effects = vi.hoisted(() => ({ execute: vi.fn(), dispatch: vi.fn() }));
@@ -83,7 +84,7 @@ it.each(['disable', 'replace', 'unchanged', 'replace-after-guard', 'reject-on-ab
       const catalog = createFirstPartyModCatalog();
       const full = createFullCompatDesiredState(catalog, '2026-10-10T10:00:00.000Z');
       const desired = planDesiredStateChange(catalog, full, { kind: 'disable', id: 'agon.jobs' }, '2026-10-10T10:00:01.000Z').nextState;
-      const host = new DurableModHost(join(root, 'host'), { kernelVersion: '1.0.0', processIdentity: 'daemon-prompt-test' });
+      const host = new DurableModHost(join(root, 'host'), { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'daemon-prompt-test' });
       await host.commitGeneration({ operation: 'disable', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {} });
     } else if (change === 'replace') {
       await disposeProcessSurfaceAuthority();
@@ -335,7 +336,7 @@ it.each(['disable', 'replace', 'cancel', 'return-after-revoke'] as const)('enfor
       const catalog = createFirstPartyModCatalog();
       const full = createFullCompatDesiredState(catalog, '2026-10-10T10:00:00.000Z');
       const desired = planDesiredStateChange(catalog, full, { kind: 'disable', id: 'agon.jobs' }, '2026-10-10T10:00:01.000Z').nextState;
-      const host = new DurableModHost(join(root, 'host'), { kernelVersion: '1.0.0', processIdentity: 'daemon-job-test' });
+      const host = new DurableModHost(join(root, 'host'), { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'daemon-job-test' });
       await host.commitGeneration({ operation: 'disable', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {} });
     } else if (change === 'replace') {
       await disposeProcessSurfaceAuthority();

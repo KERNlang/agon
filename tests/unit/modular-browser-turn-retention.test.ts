@@ -9,6 +9,7 @@ import { createAgonServe } from '../../packages/cli/src/bridge/agon-serve.js';
 import { AgenticTurnBrainClient } from '../../packages/cli/src/bridge/agentic-brain-client.js';
 import { disposeProcessSurfaceAuthority, initializeProcessSurfaceAuthority } from '../../packages/cli/src/surface-authority-runtime.js';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 
 describe('Browser turn generation retention', () => {
   let home: string;
@@ -24,7 +25,7 @@ describe('Browser turn generation retention', () => {
     root = join(home, 'host');
     vi.stubEnv('AGON_HOME', home);
     vi.stubEnv('AGON_MODULAR_HOST_ROOT', root);
-    host = new DurableModHost(root, { kernelVersion: '1.0.0' });
+    host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION });
     await host.commitGeneration({ operation: 'install', lock: await surfaceLockFor(enabled), desiredState: enabled, installedIndex: {} });
   });
 

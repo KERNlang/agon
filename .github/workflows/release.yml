@@ -68,14 +68,14 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      # Before the stamp: the suite pins the committed version in fixtures.
-      - name: Run tests
-        run: npm run test
-
       # Stamps the tag version, reconciles the lockfile, rebuilds, and writes the
       # release channel and SBOM that pin the built tarballs.
       - name: Prepare release from tag
         run: node scripts/release/prepare.mjs "${GITHUB_REF_NAME}"
+
+      # After the stamp, so the suite covers the version that ships.
+      - name: Run tests
+        run: npm run test
 
       - name: Verify release SBOM
         run: npm run test:modular-supply-chain

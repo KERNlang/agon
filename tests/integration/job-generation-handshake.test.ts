@@ -11,6 +11,7 @@ import { captureProcessSurfaceAuthority, disposeProcessSurfaceAuthority, initial
 import { resolveDaemonWorkflowJob } from '../../packages/cli/src/jobs/workflow-job.js';
 import { DurableModHost, createFirstPartyModCatalog, createFullCompatDesiredState, planDesiredStateChange } from '../../packages/mod-kernel/src/index.js';
 import { surfaceLockFor } from '../helpers/modular-surface-lock.js';
+import { AGON_RUNTIME_VERSION } from '../../packages/mod-kernel/src/runtime-version.js';
 
 const workerModule = new URL('../../packages/mod-jobs/dist/index.js', import.meta.url).href;
 
@@ -27,7 +28,7 @@ describe('real job generation handshake', () => {
         const catalog = createFirstPartyModCatalog();
         const full = createFullCompatDesiredState(catalog, '2026-10-11T10:00:00.000Z');
         const desired = planDesiredStateChange(catalog, full, { kind: 'disable', id: 'agon.review' }, '2026-10-11T10:00:01.000Z').nextState;
-        const host = new DurableModHost(hostRoot, { kernelVersion: '1.0.0', processIdentity: 'handshake-availability-test' });
+        const host = new DurableModHost(hostRoot, { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 'handshake-availability-test' });
         await host.commitGeneration({ operation: 'disable', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {} });
       }
       await initializeProcessSurfaceAuthority();
@@ -215,7 +216,7 @@ describe('real job generation handshake', () => {
         expect(output.join('')).toBe('');
       } else {
         await expect(run).resolves.toBe(0);
-        expect(output.join('')).toContain('1.0.0');
+        expect(output.join('')).toContain(AGON_RUNTIME_VERSION);
       }
     } finally {
       await disposeProcessSurfaceAuthority();

@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "agon.plan",
   "name": "Plan",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "apiRange": ">=1.0.0 <2",
   "execution": "executable",
   "compatibility": {

@@ -7,6 +7,7 @@ import * as askPackage from '@kernlang/agon-mod-ask';
 import { loadModManagementView } from '../../packages/cli/src/commands/mod.js';
 
 import {
+  AGON_RUNTIME_VERSION,
   DurableModHost,
   createFirstPartyModCatalog,
   createFullCompatDesiredState,
@@ -27,6 +28,7 @@ import {
 import { createCesarToolRegistry } from '../../packages/cli/src/cesar/tools.js';
 import { detectIntent } from '../../packages/cli/src/signals/intent.js';
 
+const MAJOR = Number(AGON_RUNTIME_VERSION.split('.')[0]);
 const NOW = '2026-08-23T20:00:00.000Z';
 afterEach(async () => {
   await disposeProcessSurfaceAuthority();
@@ -81,7 +83,7 @@ describe('production physical surface bootstrap', () => {
       },
     })).rejects.toThrow('fixture host import failed');
     expect(factory).not.toHaveBeenCalled();
-    expect(await new DurableModHost(root, { kernelVersion: '1.0.0' }).readCurrentPointer()).toBeNull();
+    expect(await new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION }).readCurrentPointer()).toBeNull();
   });
 
   it('boots kernel safe mode without importing feature host services', async () => {
@@ -123,7 +125,7 @@ describe('production physical surface bootstrap', () => {
         expect(projection.entries.some(entry => entry.owner.id === 'agon.think'), surface).toBe(surface === 'cli' || surface === 'tui');
         expect(projection.entries.some(entry => entry.owner.id === 'agon.brainstorm')).toBe(false);
       }
-      expect(await new DurableModHost(root, { kernelVersion: '1.0.0' }).readCurrentPointer()).toBeNull();
+      expect(await new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION }).readCurrentPointer()).toBeNull();
     } finally { await boot.activated.dispose(); }
   });
 
@@ -140,7 +142,7 @@ describe('production physical surface bootstrap', () => {
           configurationFiles: fault === 'partial-config' ? { 'config/index.json': new TextEncoder().encode('{}') } : {} },
         runtime: { command: unexpectedExecution, tool: unexpectedExecution, parseIntent: unexpectedExecution, renderDocs: unexpectedExecution } });
       await expect(operation).rejects.toThrow(fault === 'safe-mode' ? /safe mode/ : fault === 'bad-lock' ? /hash/ : /configuration/);
-      expect(await new DurableModHost(root, { kernelVersion: '1.0.0' }).readCurrentPointer()).toBeNull();
+      expect(await new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION }).readCurrentPointer()).toBeNull();
     });
 
   it.each(['{}', '{broken'])('refuses orphan management state without a pointer: %s', async bytes => {
@@ -173,7 +175,7 @@ describe('production physical surface bootstrap', () => {
     const catalog = createFirstPartyModCatalog();
     const full = createFullCompatDesiredState(catalog, NOW);
     const desired = planDesiredStateChange(catalog, full, { kind: 'disable', id: 'agon.brainstorm' }, '2026-08-23T20:00:01.000Z').nextState;
-    const host = new DurableModHost(root, { kernelVersion: '1.0.0', processIdentity: 's6-production-test' });
+    const host = new DurableModHost(root, { kernelVersion: AGON_RUNTIME_VERSION, processIdentity: 's6-production-test' });
     await host.commitGeneration({ operation: 'disable', lock: await surfaceLockFor(desired), desiredState: desired, installedIndex: {} });
     if (mirror === 'stale') await writeFile(host.paths.desiredState, JSON.stringify(full));
     if (mirror === 'missing') await unlink(host.paths.desiredState);
@@ -192,6 +194,24 @@ describe('production physical surface bootstrap', () => {
     }
     expect(detectIntent('/brainstorm ideas')).toMatchObject({ type: 'unknown' });
     expect(processSurfaceClient('docs').project().entries.some(({ owner }) => owner.id === 'agon.brainstorm')).toBe(false);
+  });
+
+  it.each([
+    { state: 'an earlier release', kernelVersion: `${MAJOR}.0.0-0`, packageVersion: '0.0.1', refusal: null },
+    { state: 'this release with drifted packages', kernelVersion: AGON_RUNTIME_VERSION, packageVersion: '0.0.1', refusal: 'does not match canonical lock' },
+    { state: 'a later release', kernelVersion: `${MAJOR}.999.0`, packageVersion: undefined, refusal: 'cannot read' },
+    { state: 'another major release', kernelVersion: `${MAJOR + 1}.0.0`, packageVersion: undefined, refusal: 'cannot read' },
+  ])('after an npm upgrade or downgrade, handles state from $state', async ({ refusal, ...release }) => {
+    const root = await mkdtemp(join(tmpdir(), 'agon-upgrade-state-'));
+    const { desiredState } = createReleaseSetupSelection({ profile: 'minimal', now: NOW });
+    const host = new DurableModHost(root, { kernelVersion: release.kernelVersion });
+    await host.commitGeneration({ operation: 'install', lock: await surfaceLockFor(desiredState, release), desiredState, installedIndex: {} });
+    if (refusal) {
+      await expect(initializeProcessSurfaceAuthority(root)).rejects.toThrow(refusal);
+    } else {
+      await initializeProcessSurfaceAuthority(root);
+      expect(processSurfaceClient('cli').generation).toContain('generated:1:');
+    }
   });
 
   it('gives every enabled first-party TUI command a synchronous physical parser', async () => {

@@ -8,9 +8,11 @@ export function parseReviewFormat(raw: unknown): ReviewFormat | null {
   return (REVIEW_FORMATS as readonly string[]).includes(value) ? (value as ReviewFormat) : null;
 }
 
-interface ReportSeat {
+export interface ReportSeat {
   readonly engineId: string;
   readonly status: string;
+  readonly ok?: boolean;
+  readonly partial?: boolean;
   readonly role?: string;
   readonly error?: string;
   readonly output?: string;
@@ -18,7 +20,7 @@ interface ReportSeat {
   readonly tree?: string;
 }
 
-interface TreeSummary {
+export interface TreeSummary {
   readonly tree: string;
   readonly status: string;
   readonly sameAs?: string;
@@ -28,16 +30,17 @@ interface TreeSummary {
   readonly head?: string;
   readonly base?: string;
   readonly diffChars?: number;
+  readonly split?: { readonly batches: number; readonly incomplete?: number };
 }
 
 const shortRef = (ref: string) => (/^[0-9a-f]{40,64}$/.test(ref) ? ref.slice(0, 8) : ref);
 
-interface TreePair {
+export interface TreePair {
   readonly trees: readonly string[];
   readonly files: readonly string[];
 }
 
-type TreeFinding = ConsensusFinding & { readonly tree?: string };
+export type TreeFinding = ConsensusFinding & { readonly tree?: string; readonly batch?: number };
 
 export const SPLIT_CAVEAT = 'cross-file issues between batches may be missed';
 
@@ -52,6 +55,7 @@ export interface ReviewReport {
   readonly consensus?: ConsensusReport;
   readonly warnings?: readonly string[];
   readonly runDir?: string;
+  readonly cardPath?: string;
   readonly panelHealth?: { readonly requested: number; readonly responded: number; readonly degraded: boolean };
   readonly split?: { readonly batches: number; readonly files: number; readonly incomplete?: number; readonly note: string; readonly details: readonly unknown[] };
   readonly trees?: readonly TreeSummary[];
@@ -192,6 +196,7 @@ export function formatText(report: ReviewReport, options: ReviewTextOptions = {}
     lines.push('');
   }
   if (report.runDir) lines.push(`AGON_RUN: ${report.runDir}`);
+  if (report.cardPath) lines.push(`AGON_CARD: ${report.cardPath}`);
   lines.push(formatSummaryLine(report));
   return `${lines.join('\n')}\n`;
 }

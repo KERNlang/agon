@@ -9,6 +9,7 @@ export type Finding = {
   severity: 'blocking' | 'important' | 'nit';
   blocking: boolean;
   confidence: number;
+  title?: string;
   problem: string;
   minimalFix: string;
   existingCode?: string;
@@ -26,16 +27,20 @@ export function parseFindings(output: string): { valid: boolean; findings: Findi
   if (raw === null) return { valid: false, findings: [] };
   const findings = raw
       .filter((v) => v && typeof v === 'object' && !Array.isArray(v))
-      .map((v: any) => ({
-        file: text(v.file),
-        lines: text(v.lines),
-        severity: ['blocking', 'important', 'nit'].includes(v.severity) ? v.severity : v.blocking ? 'blocking' : 'important',
-        blocking: v.blocking === true,
-        confidence: Math.max(0, Math.min(1, Number(v.confidence) || 0)),
-        problem: text(v.problem),
-        minimalFix: text(v.minimalFix),
-        ...(snippet(v.existingCode) ? { existingCode: snippet(v.existingCode) } : {}),
-      }))
+      .map((v: any) => {
+        const title = text(v.title);
+        return {
+          file: text(v.file),
+          lines: text(v.lines),
+          severity: ['blocking', 'important', 'nit'].includes(v.severity) ? v.severity : v.blocking ? 'blocking' : 'important',
+          blocking: v.blocking === true,
+          confidence: Math.max(0, Math.min(1, Number(v.confidence) || 0)),
+          ...(title ? { title } : {}),
+          problem: text(v.problem),
+          minimalFix: text(v.minimalFix),
+          ...(snippet(v.existingCode) ? { existingCode: snippet(v.existingCode) } : {}),
+        };
+      })
       .filter((v) => v.file && v.problem);
   const hasFindingShape = raw.some((v: any) => v && typeof v === 'object' && text(v.problem));
   return { valid: raw.length === 0 || hasFindingShape, findings };
@@ -45,7 +50,7 @@ export function buildRepairPrompt(priorReview: string): string {
   return [
     'You previously produced this code review:',
     priorReview,
-    `Now convert the findings above into a JSON array — output ONLY the array, nothing else. Your entire response must be valid JSON: start with [ and end with ]. No prose, no explanation, no markdown, no code fence. Include every verified blocking finding, then at most the 8 highest-priority, best-verified non-blocking findings; omit duplicates and weak speculation.\n\nEach element: {"file":"path","lines":"10-12","severity":"blocking|important|nit","blocking":true,"confidence":0.0,"problem":"what is wrong","minimalFix":"smallest fix","existingCode":"the exact current line(s), verbatim, if the review quoted them"}\n\nconfidence is your 0.00-1.00 certainty the issue is real and correctly diagnosed (1.0 = you verified it in the code; lower it when you are guessing).\n\nExample of a valid response:\n[{"file":"src/auth.ts","lines":"42","severity":"important","blocking":false,"confidence":0.7,"problem":"missing null check","minimalFix":"guard before deref"}]\n\nIf the review found no issues, your entire response must be exactly: []\nDerive the findings from the review above — do not re-analyze.`,
+    `Now convert the findings above into a JSON array — output ONLY the array, nothing else. Your entire response must be valid JSON: start with [ and end with ]. No prose, no explanation, no markdown, no code fence. Include every verified blocking finding, then at most the 8 highest-priority, best-verified non-blocking findings; omit duplicates and weak speculation.\n\nEach element: {"file":"path","lines":"10-12","severity":"blocking|important|nit","blocking":true,"confidence":0.0,"title":"plain-language headline, max 80 characters, says what goes wrong for the user or the code","problem":"what is wrong","minimalFix":"smallest fix","existingCode":"the exact current line(s), verbatim, if the review quoted them"}\n\nconfidence is your 0.00-1.00 certainty the issue is real and correctly diagnosed (1.0 = you verified it in the code; lower it when you are guessing).\n\nExample of a valid response:\n[{"file":"src/auth.ts","lines":"42","severity":"important","blocking":false,"confidence":0.7,"title":"Missing null check before reading user profile","problem":"missing null check","minimalFix":"guard before deref"}]\n\nIf the review found no issues, your entire response must be exactly: []\nDerive the findings from the review above — do not re-analyze.`,
   ].join('\n\n');
 }
 

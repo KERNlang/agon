@@ -17,6 +17,7 @@ import { join } from "node:path";
 import { guardEngines, mergeLimits, redactSecretsDeep, redactSecretsPreservingLines, repositoryEngineLimits, resolveReviewTarget, type EngineLimit, reviewMaxDiffChars, type ReviewTarget } from "@kernlang/agon-support-verification";
 import { runMutationAssessment } from "@kernlang/agon-support-worktree";
 import { buildConsensus } from "./consensus.js";
+import { saveReport } from "./card.js";
 import { annotateExistingCode, existingCodeReader } from "./existing-code.js";
 import { formatReport, formatSummaryLine, parseReviewFormat, type ReviewReport } from "./report.js";
 import { mapWithLimit } from "./parallel.js";
@@ -331,10 +332,10 @@ export async function runReview(
     blocking: consensus.blockers.length,
   });
   const exitCode = usable.length ? (consensus.blockers.length ? 2 : 0) : 1;
-  const report = redactSecretsDeep(result);
+  let report: Record<string, unknown> = redactSecretsDeep(result);
   if (run) {
     await services.runs!.writeArtifact(run, 'diff.patch', diff, context);
-    await services.runs!.writeArtifact(run, 'report.json', `${JSON.stringify(report, null, 2)}\n`, context);
+    report = await saveReport(run, report, context, services);
   }
   if (run)
     await services.runs?.finish(

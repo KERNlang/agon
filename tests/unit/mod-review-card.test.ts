@@ -261,6 +261,7 @@ describe('mod-review HTML review card', () => {
     expect(JSON.parse(hWriteFail.artifacts.find((a) => a.name === 'report.json')!.content).cardPath).toBeUndefined();
 
     const hRenderFail = host();
+    hRenderFail.warn.mockRejectedValue(new Error('logger down'));
     const run = { id: 'r1', path: '/runs/r1', mode: 'review', startedAt: '2026-01-01T00:00:00Z' };
     const saved = await saveReport(run, { target: 't', reviews: [], warnings: ['existing warning'] }, context(repo()), hRenderFail.services, () => {
       throw new Error('render crashed');
@@ -406,6 +407,7 @@ describe('mod-review HTML review card', () => {
 
     for (const [problem, lead] of [
       ['Fails for some inputs, e.g. empty arrays. More detail.', 'Fails for some inputs, e.g. empty arrays.'],
+      ['Breaks on short keys [e.g. foo] in the map. More detail.', 'Breaks on short keys [e.g. foo] in the map.'],
       ['Wait. The lock is never released. More detail.', 'Wait. The lock is never released.'],
     ]) {
       expect(renderCard({ target: 'u', reviews: [seat('alpha', 'ok')], consensus: makeConsensus([finding({ problem, blocks: true, tier: 'verified' })]) })).toContain(`<b>${lead}</b>`);

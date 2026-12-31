@@ -13,7 +13,7 @@ const MAX_UNFINISHED_SEATS = 12;
 const MAX_VISIBLE_WARNINGS = 3;
 const MAX_DETAILS_WARNINGS = 50;
 const MIN_SENTENCE_CHARS = 15;
-const ABBREVIATION_END = /(?:^|[\s(])(?:e\.g|i\.e|etc|vs|cf)\.$/i;
+const ABBREVIATION_END = /(?<![\p{L}\p{N}])(?:e\.g|i\.e|etc|vs|cf)\.$/iu;
 
 const TIER_RANK: Readonly<Record<string, number>> = {
   verified: 0,
@@ -454,6 +454,12 @@ export async function saveReport<T extends Record<string, unknown>>(
     failure = `review card failed: ${error instanceof Error ? error.message : String(error)}`;
   }
   await services.runs.writeArtifact(run, 'report.json', `${JSON.stringify(saved, null, 2)}\n`, context);
-  if (failure) await services.logger?.warn(failure);
+  if (failure) {
+    try {
+      await services.logger?.warn(failure);
+    } catch {
+      return saved;
+    }
+  }
   return saved;
 }

@@ -187,6 +187,7 @@ describe('mod-review HTML review card', () => {
       ['clean run with 1 finding to check', { target: 'u', reviews: [seat('a', 'ok')], consensus: makeConsensus([check], 1, 1) }, 'Nothing blocks. 1 finding to check'],
       ['one tree failed, 0 blockers', { target: 'trees', trees: [{ tree: '/t/a', status: 'ok' }, { tree: '/t/b', status: 'failed' }], incomplete: 1, reviews: [seat('a', 'ok', { tree: '/t/a' })], consensus: makeConsensus([], 1, 1) }, 'No verdict: part of the change was not reviewed', '1 of 2 trees not reviewed'],
       ['one tree all partial', { target: 'trees', trees: [{ tree: '/t/a', status: 'ok' }, { tree: '/t/b', status: 'ok' }], reviews: [seat('a', 'ok', { tree: '/t/a' }), seat('a', 'timeout', { partial: true, tree: '/t/b' })], consensus: makeConsensus([], 2, 2) }, 'No verdict: part of the change was not reviewed'],
+      ['one of two engines failed after the other finished', { target: 'u', reviews: [seat('a', 'ok'), seat('b', 'timeout')], consensus: makeConsensus([], 2, 1) }, 'No blocking findings', 'Only 1 of 2 engines finished'],
       ['lone unconfirmed blocking vote', { target: 'u', reviews: [seat('a', 'ok')], consensus: makeConsensus([finding({ severity: 'blocking', tier: 'speculative', maxConfidence: 0.5 })], 1, 1) }, 'Nothing blocks. 1 unconfirmed finding'],
       ['tree with a skipped batch and a blocker', { target: 'trees', trees: [{ tree: '/t/a', status: 'ok' }, { tree: '/t/b', status: 'failed', split: { batches: 2, incomplete: 1 } }], incomplete: 1, reviews: [seat('a', 'ok', { tree: '/t/a' }), seat('a', 'ok', { tree: '/t/b', batch: 1 })], consensus: makeConsensus([{ ...blocker, tree: '/t/a' }], 2, 2) }, 'Fix 1 thing before shipping', '1 of 2 trees not reviewed'],
       ['clean pass with no findings', { target: 'u', reviews: [seat('a', 'ok')], consensus: makeConsensus([], 1, 1) }, 'No blocking findings'],
@@ -328,7 +329,8 @@ describe('mod-review HTML review card', () => {
     expect(fiveHtml).toContain('Blocker #1');
     expect(fiveHtml).toContain('Blocker #3');
     expect(fiveHtml).toContain('2 more blockers in the table below');
-    expect(fiveHtml).toContain('disputed');
+    expect(fiveHtml.match(/>disputed</g) ?? []).toHaveLength(2);
+    expect(fiveHtml).toContain('<p class="prob">First sentence of problem. Second sentence with more detail.</p>');
     expect(fiveHtml.match(/quoted code not found in the file/g) ?? []).toHaveLength(2);
   });
 

@@ -1,5 +1,6 @@
 import type { CommandResult, InvocationContext, Json, ModServices } from '@kernlang/agon-mod-api';
 import { gitHeaderPath, inferReviewRisk, redactSecretsDeep, redactSecretsPreservingLines, type ReviewRiskRequest, type ReviewTarget } from '@kernlang/agon-support-verification';
+import { saveReport } from './card.js';
 import type { ConsensusReport } from './consensus.js';
 import { extraContextReport, type ExtraContext } from './context-paths.js';
 import { formatReport, formatSummaryLine, SPLIT_CAVEAT, type ReviewFormat, type ReviewReport } from './report.js';
@@ -41,6 +42,15 @@ function oversizedFilesMessage(label: string, oversized: readonly FileDiff[], li
 }
 
 type BatchReport = Record<string, unknown> & Partial<ReviewReport> & { findings?: unknown[]; engines?: string[]; roles?: Record<string, string> };
+
+function tagBatchConsensus(consensus: ConsensusReport, batch: number): ConsensusReport {
+  const tag = <T extends object>(items: readonly T[]) => items.map(item => ({ ...item, batch }));
+  return {
+    ...consensus,
+    findings: tag(consensus.findings), verified: tag(consensus.verified), needsCheck: tag(consensus.needsCheck),
+    speculative: tag(consensus.speculative), nits: tag(consensus.nits), blockers: tag(consensus.blockers),
+  };
+}
 
 export function mergeConsensus(reports: readonly ConsensusReport[], unitLabel: (index: number) => string = index => `batch ${index + 1}`): ConsensusReport | undefined {
   if (!reports.length) return undefined;
@@ -176,7 +186,7 @@ export async function runSplitReview(
     roles: Object.assign({}, ...reports.map(report => report.roles ?? {})) as Record<string, string>,
     reviews: reports.flatMap(report => (report.reviews ?? []).map(review => ({ ...review, batch: report.batch as number }))),
     findings: reports.flatMap(report => report.findings ?? []),
-    consensus: mergeConsensus(reports.flatMap(report => report.consensus ? [report.consensus] : [])),
+    consensus: mergeConsensus(reports.flatMap(report => report.consensus ? [tagBatchConsensus(report.consensus, report.batch as number)] : [])),
     panelHealth: {
       requested: reports.reduce((sum, report) => sum + (report.panelHealth?.requested ?? 0), 0),
       responded: reports.reduce((sum, report) => sum + (report.panelHealth?.responded ?? 0), 0),
@@ -186,10 +196,10 @@ export async function runSplitReview(
     warnings: [`${summaryLine}; ${SPLIT_CAVEAT}`, ...(incompleteNote ? [`${incompleteNote}; the verdict does not cover the whole diff`] : []), ...warnings],
     ...(run ? { runDir: run.path } : {}),
   };
-  const report = redactSecretsDeep(merged);
+  let report: Record<string, unknown> = redactSecretsDeep(merged);
   if (run) {
     await services.runs!.writeArtifact(run, 'diff.patch', redactSecretsPreservingLines(target.diff), context);
-    await services.runs!.writeArtifact(run, 'report.json', `${JSON.stringify(report, null, 2)}\n`, context);
+    report = await saveReport(run, report, context, services);
     await services.runs!.finish(run, {
       mode: 'review', startedAt: run.startedAt, endedAt: new Date().toISOString(),
       engines: merged.reviews.map(review => ({ id: review.engineId, status: review.status, detail: review.error || null })),

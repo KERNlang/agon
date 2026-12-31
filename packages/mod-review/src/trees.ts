@@ -4,6 +4,7 @@ import { existsSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { CommandResult, InvocationContext, Json, ModServices } from '@kernlang/agon-mod-api';
 import { redactSecretsDeep, repositoryEngineLimits, resolveAutoReviewBase, resolveReviewTarget, REVIEW_TREE_FLAGS, reviewMaxDiffChars } from '@kernlang/agon-support-verification';
+import { saveReport } from './card.js';
 import type { ConsensusReport } from './consensus.js';
 import { extraContextReport, loadExtraContext, positiveOption, repeatedPaths, stderrNotify, type ExtraContext, type ReviewNotify } from './context-paths.js';
 import { formatReport, formatSummaryLine, type ReviewFormat, type ReviewReport } from './report.js';
@@ -358,9 +359,9 @@ export async function runMultiTreeReview(
     warnings,
     ...(run ? { runDir: run.path } : {}),
   };
-  const report = redactSecretsDeep(merged);
+  let report: Record<string, unknown> = redactSecretsDeep(merged);
   if (run) {
-    await services.runs!.writeArtifact(run, 'report.json', `${JSON.stringify(report, null, 2)}\n`, context);
+    report = await saveReport(run, report, context, services);
     await services.runs!.finish(run, {
       mode: 'review', startedAt: run.startedAt, endedAt: new Date().toISOString(),
       engines: merged.reviews.map(review => {

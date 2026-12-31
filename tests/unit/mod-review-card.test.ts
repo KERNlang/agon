@@ -128,7 +128,7 @@ describe('mod-review HTML review card', () => {
     const parsedJson = JSON.parse(jsonOut.stdout!);
     expect(isAbsolute(parsedJson.cardPath)).toBe(true);
     expect(parsedJson.cardPath).toBe('/runs/review-1/card.html');
-    expect(parsedJson.cardHint, 'agents get JSON by default, so the show-the-card instruction must be in it').toContain('html_render');
+    expect(parsedJson.cardHint, 'agents get JSON by default, so the show-the-card instruction must be in it').toMatch(/html_render.*show the card.*ask the user for the decision/);
     expect(JSON.parse(hJson.artifacts.find((a) => a.name === 'report.json')!.content).cardPath).toBe('/runs/review-1/card.html');
     expect(hJson.artifacts.find((a) => a.name === 'card.html')?.content).toContain('<!DOCTYPE html>');
 
@@ -138,7 +138,7 @@ describe('mod-review HTML review card', () => {
       const lines = textOut.stdout!.trim().split('\n');
       expect(lines.filter((line) => line.startsWith('AGON_CARD:')), `verbose=${verbose}`).toEqual(['AGON_CARD: /runs/review-1/card.html']);
       expect(lines[lines.findIndex((line) => line.startsWith('AGON_RUN:')) + 1], `verbose=${verbose}`).toBe('AGON_CARD: /runs/review-1/card.html');
-      expect(lines.at(-2), `verbose=${verbose}`).toMatch(/^AGON_NEXT: .*html_render/);
+      expect(lines.at(-2), `verbose=${verbose}`).toBe(`AGON_NEXT: ${parsedJson.cardHint}`);
       expect(lines.at(-1), `verbose=${verbose}`).toMatch(/^AGON_SUMMARY: /);
     }
 

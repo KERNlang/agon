@@ -12,6 +12,8 @@ const MAX_PAIR_FILES = 5;
 const MAX_UNFINISHED_SEATS = 12;
 const MAX_VISIBLE_WARNINGS = 3;
 const MAX_DETAILS_WARNINGS = 50;
+const MIN_SENTENCE_CHARS = 15;
+const ABBREVIATION_END = /(?:^|[\s(])(?:e\.g|i\.e|etc|vs|cf)\.$/i;
 
 const TIER_RANK: Readonly<Record<string, number>> = {
   verified: 0,
@@ -48,8 +50,11 @@ function safe(raw: unknown, max?: number): string {
 function firstSentence(value: string): string {
   const collapsed = value.replace(/\s+/g, ' ').trim();
   if (!collapsed) return '';
-  const match = /^.+?[.!?](?=\s|$)/.exec(collapsed);
-  return match ? match[0] : collapsed;
+  for (const end of collapsed.matchAll(/[.!?](?=\s|$)/g)) {
+    const sentence = collapsed.slice(0, end.index + 1);
+    if (sentence.length >= MIN_SENTENCE_CHARS && !ABBREVIATION_END.test(sentence)) return sentence;
+  }
+  return collapsed;
 }
 
 function findingTitleRaw(finding: TreeFinding): string {
@@ -143,7 +148,16 @@ function verdictHeadline(report: ReviewReport, finishedSeats: number, totalSeats
   if (conflicts > 0) return conflicts === 1 ? 'Nothing blocks, but 1 worktree pair conflicts' : `Nothing blocks, but ${conflicts} worktree pairs conflict`;
   const checks = report.consensus.needsCheck.length;
   if (checks >= 1) return checks === 1 ? 'Nothing blocks. 1 finding to check' : `Nothing blocks. ${checks} findings to check`;
+  const unconfirmed = report.consensus.speculative.length;
+  if (unconfirmed >= 1) return `Nothing blocks. ${unconfirmed} unconfirmed ${unconfirmed === 1 ? 'finding' : 'findings'}`;
   return 'No blocking findings';
+}
+
+function findingBadges(finding: TreeFinding): string {
+  return [
+    finding.consensusLevel === 'disputed' ? '<span class="badge warn">disputed</span>' : '',
+    finding.existingCodeMatch === false ? '<span class="badge warn">quoted code not found in the file</span>' : '',
+  ].join('');
 }
 
 function renderBlocker(finding: TreeFinding, labels: Map<string, string>): string {
@@ -153,9 +167,7 @@ function renderBlocker(finding: TreeFinding, labels: Map<string, string>): strin
     ? `${safe(finding.file, 200)}${finding.lines ? `:${safe(finding.lines, 40)}` : ''}`
     : '(no file)';
   const treeTag = finding.tree ? ` <span class="mut">[${safe(finding.tree, 200)}]</span>` : '';
-  const badges: string[] = [];
-  if (finding.consensusLevel === 'disputed') badges.push('<span class="badge warn">disputed</span>');
-  if (finding.existingCodeMatch === false) badges.push('<span class="badge warn">quoted code not found in the file</span>');
+  const badges = findingBadges(finding);
   const fix = finding.minimalFix ? cleanText(finding.minimalFix, 400).trim() : '';
   const votes = finding.perEngineSeverity?.length
     ? finding.perEngineSeverity.map((s) => `${safe(labels.get(s.engine) ?? shortEngineId(s.engine), 60)}: ${safe(s.stance, 40)}`)
@@ -164,18 +176,18 @@ function renderBlocker(finding: TreeFinding, labels: Map<string, string>): strin
   if (explicit) {
     const title = clip(explicit, 90);
     leadHtml = [
-      `<p><b>${esc(title)}</b>${badges.join('')}</p>`,
+      `<p><b>${esc(title)}</b>${badges}</p>`,
       problem && problem !== title ? `<p class="prob">${esc(problem)}</p>` : '',
     ].filter(Boolean).join('\n');
   } else {
     const sentence = firstSentence(problem);
     if (sentence && sentence.length <= 200 && problem.startsWith(sentence)) {
       const rest = problem.slice(sentence.length).trim();
-      leadHtml = `<p><b>${esc(sentence)}</b>${badges.join('')}${rest ? ` ${esc(rest)}` : ''}</p>`;
+      leadHtml = `<p><b>${esc(sentence)}</b>${badges}${rest ? ` ${esc(rest)}` : ''}</p>`;
     } else {
       const title = clip(sentence || '(untitled finding)', 90);
       leadHtml = [
-        `<p><b>${esc(title)}</b>${badges.join('')}</p>`,
+        `<p><b>${esc(title)}</b>${badges}</p>`,
         problem && problem !== title ? `<p class="prob">${esc(problem)}</p>` : '',
       ].filter(Boolean).join('\n');
     }
@@ -299,9 +311,7 @@ function renderVoteTable(report: ReviewReport, sortedFindings: readonly TreeFind
         : finding.tier === 'speculative'
           ? '<span class="mut">Speculative:</span>'
           : '<span class="mut">Nit:</span>';
-    const badges: string[] = [];
-    if (finding.consensusLevel === 'disputed') badges.push('<span class="badge warn">disputed</span>');
-    if (finding.existingCodeMatch === false) badges.push('<span class="badge warn">quoted code not found in the file</span>');
+    const badges = findingBadges(finding);
     const locParts = [
       finding.file ? `${safe(finding.file, 200)}${finding.lines ? `:${safe(finding.lines, 40)}` : ''}` : '',
       finding.tree ? safe(finding.tree, 200) : '',
@@ -316,7 +326,7 @@ function renderVoteTable(report: ReviewReport, sortedFindings: readonly TreeFind
       }
       return seatStateCell(report.reviews, engineId, finding);
     });
-    return `<tr><td>${prefix} ${esc(findingTitleRaw(finding))}${badges.join('')}${locLine}</td>${cells.join('')}</tr>`;
+    return `<tr><td>${prefix} ${esc(findingTitleRaw(finding))}${badges}${locLine}</td>${cells.join('')}</tr>`;
   });
   const extra = sortedFindings.length > MAX_TABLE_ROWS
     ? `<p class="mut more">${sortedFindings.length - MAX_TABLE_ROWS} more in report.json</p>`
@@ -361,7 +371,7 @@ tr:last-child td{border-bottom:0}
 .off{color:var(--muted-foreground,#5f6672);opacity:.6}`;
 
 export function renderCard(report: ReviewReport): string {
-  const reviews = report.reviews ?? [];
+  const reviews = report.reviews;
   const totalSeats = reviews.length;
   const finishedSeats = reviews.filter(isFinishedSeat).length;
   const isMultiUnit = Boolean(report.split || report.trees || reviews.some((s) => s.batch !== undefined || s.tree !== undefined));
@@ -435,13 +445,15 @@ export async function saveReport<T extends Record<string, unknown>>(
 ): Promise<T & { readonly cardPath?: string }> {
   if (!run || !services.runs) return report;
   let saved: T & { readonly cardPath?: string } = report;
+  let failure: string | undefined;
   try {
     const html = render(report as unknown as ReviewReport);
     await services.runs.writeArtifact(run, 'card.html', html, context);
     saved = { ...report, cardPath: resolve(run.path, 'card.html') };
   } catch (error) {
-    await services.logger?.warn(`review card failed: ${error instanceof Error ? error.message : String(error)}`);
+    failure = `review card failed: ${error instanceof Error ? error.message : String(error)}`;
   }
   await services.runs.writeArtifact(run, 'report.json', `${JSON.stringify(saved, null, 2)}\n`, context);
+  if (failure) await services.logger?.warn(failure);
   return saved;
 }

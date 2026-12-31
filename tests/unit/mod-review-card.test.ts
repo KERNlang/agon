@@ -185,6 +185,8 @@ describe('mod-review HTML review card', () => {
       ['incomplete run with blocker', { target: 'u', reviews: [seat('a', 'ok'), seat('b', 'timeout'), seat('c', 'timeout')], consensus: makeConsensus([blocker], 3, 1) }, 'Fix 1 thing before shipping', 'Only 1 of 3 engines finished'],
       ['all trees empty (no consensus)', { target: 'trees', trees: [{ tree: '/t/a', status: 'empty' }, { tree: '/t/b', status: 'empty' }], reviews: [] }, 'No verdict: no engine finished the review'],
       ['clean run with 1 finding to check', { target: 'u', reviews: [seat('a', 'ok')], consensus: makeConsensus([check], 1, 1) }, 'Nothing blocks. 1 finding to check'],
+      ['lone unconfirmed blocking vote', { target: 'u', reviews: [seat('a', 'ok')], consensus: makeConsensus([finding({ severity: 'blocking', tier: 'speculative', maxConfidence: 0.5 })], 1, 1) }, 'Nothing blocks. 1 unconfirmed finding'],
+      ['tree with a skipped batch and a blocker', { target: 'trees', trees: [{ tree: '/t/a', status: 'ok' }, { tree: '/t/b', status: 'failed', split: { batches: 2, incomplete: 1 } }], incomplete: 1, reviews: [seat('a', 'ok', { tree: '/t/a' }), seat('a', 'ok', { tree: '/t/b', batch: 1 })], consensus: makeConsensus([{ ...blocker, tree: '/t/a' }], 2, 2) }, 'Fix 1 thing before shipping', '1 of 2 trees not reviewed'],
       ['clean pass with no findings', { target: 'u', reviews: [seat('a', 'ok')], consensus: makeConsensus([], 1, 1) }, 'No blocking findings'],
     ];
 
@@ -401,6 +403,13 @@ describe('mod-review HTML review card', () => {
     });
     expect(clippedHtml).toContain(`${'A'.repeat(89)}…`);
     expect(clippedHtml).not.toContain('A'.repeat(91));
+
+    for (const [problem, lead] of [
+      ['Fails for some inputs, e.g. empty arrays. More detail.', 'Fails for some inputs, e.g. empty arrays.'],
+      ['Wait. The lock is never released. More detail.', 'Wait. The lock is never released.'],
+    ]) {
+      expect(renderCard({ target: 'u', reviews: [seat('alpha', 'ok')], consensus: makeConsensus([finding({ problem, blocks: true, tier: 'verified' })]) })).toContain(`<b>${lead}</b>`);
+    }
 
     const huge = 'X<'.repeat(1000);
     const worstHtml = renderCard({

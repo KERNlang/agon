@@ -7,6 +7,7 @@ export interface RawFinding {
   confidence?: number;
   file?: string;
   lines?: string;
+  title?: string;
   problem?: string;
   minimalFix?: string;
   existingCode?: string;
@@ -41,6 +42,7 @@ export interface ConsensusFinding {
   conflictDetails: EngineStance[];
   tier: string;
   blocks: boolean;
+  title?: string;
   problem: string;
   minimalFix?: string;
   file?: string;
@@ -164,6 +166,7 @@ export function buildConsensus(outcomes: EngineOutcome[], minVerified?: number, 
     // and dispute detection (a material spread across these stances).
     engineSeverity: Map<string, string>;
     engineDetail: Map<string, string>;
+    title?: string;
     problem: string;
     minimalFix?: string;
     file?: string;
@@ -172,6 +175,7 @@ export function buildConsensus(outcomes: EngineOutcome[], minVerified?: number, 
     existingCodeMatch?: boolean;
   };
   const sevRank = (s: string): number => (s === 'blocking' ? 2 : s === 'important' ? 1 : 0);
+  const trimTitle = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
   const clusters = new Map<string, Work>();
   const clusterer = createClusterer();
 
@@ -182,6 +186,7 @@ export function buildConsensus(outcomes: EngineOutcome[], minVerified?: number, 
       const sev = normSeverity(f);
       let c = clusters.get(key);
       if (!c) {
+        const problem = f.problem || '';
         c = {
           key,
           engines: new Set<string>(),
@@ -191,7 +196,8 @@ export function buildConsensus(outcomes: EngineOutcome[], minVerified?: number, 
           severity: 'nit',
           engineSeverity: new Map<string, string>(),
           engineDetail: new Map<string, string>(),
-          problem: f.problem || '',
+          title: problem ? trimTitle(f.title) : undefined,
+          problem,
           minimalFix: f.minimalFix,
           file: f.file,
           lines: f.lines,
@@ -212,7 +218,10 @@ export function buildConsensus(outcomes: EngineOutcome[], minVerified?: number, 
         c.sigConf.set(o.engine, Math.max(c.sigConf.get(o.engine) ?? 0, conf));
       }
       // Keep the first informative copy of each human-facing field.
-      if (!c.problem && f.problem) c.problem = f.problem;
+      if (!c.problem && f.problem) {
+        c.problem = f.problem;
+        c.title = trimTitle(f.title);
+      }
       if (!c.minimalFix && f.minimalFix) c.minimalFix = f.minimalFix;
       if (!c.file && f.file) c.file = f.file;
       if (!c.lines && f.lines) c.lines = f.lines;
@@ -284,6 +293,7 @@ export function buildConsensus(outcomes: EngineOutcome[], minVerified?: number, 
       conflictDetails,
       tier,
       blocks,
+      ...(c.title ? { title: c.title } : {}),
       problem: c.problem,
       minimalFix: c.minimalFix,
       file: c.file,

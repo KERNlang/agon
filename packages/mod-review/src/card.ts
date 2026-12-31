@@ -68,59 +68,17 @@ function isFinishedSeat(seat: ReportSeat): boolean {
   return seat.status === 'ok' && !seat.partial;
 }
 
-interface SplitDetail {
-  readonly batch?: number;
-  readonly status?: string;
-}
-
-function incompleteSplitCount(report: ReviewReport): number {
-  if (!report.split) return 0;
-  if (typeof report.split.incomplete === 'number') return report.split.incomplete;
-  return (report.split.details as readonly SplitDetail[]).filter(
-    (d) => d && (d.status === 'failed' || d.status === 'skipped'),
-  ).length;
-}
-
-function incompleteTreeCount(report: ReviewReport): number {
-  if (!report.trees) return 0;
-  if (typeof report.incomplete === 'number') return report.incomplete;
-  return report.trees.filter((t) => t.status === 'failed' || t.status === 'skipped').length;
-}
+const incompleteSplitCount = (report: ReviewReport): number => report.split?.incomplete ?? 0;
+const incompleteTreeCount = (report: ReviewReport): number => (report.trees ? report.incomplete ?? 0 : 0);
 
 function hasIncompleteUnit(report: ReviewReport): boolean {
-  if (incompleteSplitCount(report) > 0 || incompleteTreeCount(report) > 0) return true;
-  if (report.trees?.some((t) => (t.split?.incomplete ?? 0) > 0)) return true;
-
-  const grouped = new Map<string, ReportSeat[]>();
-  const hasUnits = report.reviews.some((s) => s.tree !== undefined || s.batch !== undefined);
-  if (hasUnits) {
-    for (const seat of report.reviews) {
-      const key = `${seat.tree ?? ''}\0${seat.batch ?? ''}`;
-      const list = grouped.get(key);
-      if (list) list.push(seat);
-      else grouped.set(key, [seat]);
-    }
-    for (const seats of grouped.values()) {
-      if (!seats.some(isFinishedSeat)) return true;
-    }
+  if (incompleteSplitCount(report) + incompleteTreeCount(report) > 0) return true;
+  const finishedByUnit = new Map<string, boolean>();
+  for (const seat of report.reviews) {
+    const unit = `${seat.tree ?? ''}\0${seat.batch ?? ''}`;
+    finishedByUnit.set(unit, finishedByUnit.get(unit) === true || isFinishedSeat(seat));
   }
-  if (report.split) {
-    for (const detail of report.split.details as readonly SplitDetail[]) {
-      if (detail?.status === 'ok' && typeof detail.batch === 'number') {
-        const seats = report.reviews.filter((s) => s.batch === detail.batch);
-        if (!seats.some(isFinishedSeat)) return true;
-      }
-    }
-  }
-  if (report.trees) {
-    for (const tree of report.trees) {
-      if (tree.status === 'ok') {
-        const seats = report.reviews.filter((s) => s.tree === tree.tree);
-        if (!seats.some(isFinishedSeat)) return true;
-      }
-    }
-  }
-  return false;
+  return [...finishedByUnit.values()].includes(false);
 }
 
 function buildEngineLabels(engineIds: readonly string[]): Map<string, string> {

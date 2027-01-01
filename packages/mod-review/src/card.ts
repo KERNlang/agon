@@ -394,20 +394,22 @@ export function renderCard(report: ReviewReport): string {
   return `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agon review</title><style>${STYLES}</style></head><body>\n${body}\n</body></html>\n`;
 }
 
+const CARD_HINT = 'If this chat can show HTML (html_render in T3 Code), show the card file there instead of retelling the review, then ask the user for the decision.';
+
 export async function saveReport<T extends Record<string, unknown>>(
   run: RunRecordHandle | undefined,
   report: T,
   context: InvocationContext,
   services: ModServices,
   render: (report: ReviewReport) => string = renderCard,
-): Promise<T & { readonly cardPath?: string }> {
+): Promise<T & { readonly cardPath?: string; readonly cardHint?: string }> {
   if (!run || !services.runs) return report;
-  let saved: T & { readonly cardPath?: string } = report;
+  let saved: T & { readonly cardPath?: string; readonly cardHint?: string } = report;
   let failure: string | undefined;
   try {
     const html = render(report as unknown as ReviewReport);
     await services.runs.writeArtifact(run, 'card.html', html, context);
-    saved = { ...report, cardPath: resolve(run.path, 'card.html') };
+    saved = { ...report, cardPath: resolve(run.path, 'card.html'), cardHint: CARD_HINT };
   } catch (error) {
     failure = `review card failed: ${error instanceof Error ? error.message : String(error)}`;
   }

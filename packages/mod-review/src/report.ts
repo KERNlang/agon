@@ -56,6 +56,7 @@ export interface ReviewReport {
   readonly warnings?: readonly string[];
   readonly runDir?: string;
   readonly cardPath?: string;
+  readonly cardHint?: string;
   readonly panelHealth?: { readonly requested: number; readonly responded: number; readonly degraded: boolean };
   readonly split?: { readonly batches: number; readonly files: number; readonly incomplete?: number; readonly note: string; readonly details: readonly unknown[] };
   readonly trees?: readonly TreeSummary[];
@@ -197,6 +198,7 @@ export function formatText(report: ReviewReport, options: ReviewTextOptions = {}
   }
   if (report.runDir) lines.push(`AGON_RUN: ${report.runDir}`);
   if (report.cardPath) lines.push(`AGON_CARD: ${report.cardPath}`);
+  if (report.cardHint) lines.push(`AGON_NEXT: ${report.cardHint}`);
   lines.push(formatSummaryLine(report));
   return `${lines.join('\n')}\n`;
 }

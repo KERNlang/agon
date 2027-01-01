@@ -128,6 +128,7 @@ describe('mod-review HTML review card', () => {
     const parsedJson = JSON.parse(jsonOut.stdout!);
     expect(isAbsolute(parsedJson.cardPath)).toBe(true);
     expect(parsedJson.cardPath).toBe('/runs/review-1/card.html');
+    expect(parsedJson.cardHint, 'agents get JSON by default, so the show-the-card instruction must be in it').toMatch(/html_render.*show the card.*ask the user for the decision/);
     expect(JSON.parse(hJson.artifacts.find((a) => a.name === 'report.json')!.content).cardPath).toBe('/runs/review-1/card.html');
     expect(hJson.artifacts.find((a) => a.name === 'card.html')?.content).toContain('<!DOCTYPE html>');
 
@@ -137,6 +138,8 @@ describe('mod-review HTML review card', () => {
       const lines = textOut.stdout!.trim().split('\n');
       expect(lines.filter((line) => line.startsWith('AGON_CARD:')), `verbose=${verbose}`).toEqual(['AGON_CARD: /runs/review-1/card.html']);
       expect(lines[lines.findIndex((line) => line.startsWith('AGON_RUN:')) + 1], `verbose=${verbose}`).toBe('AGON_CARD: /runs/review-1/card.html');
+      expect(lines.at(-2), `verbose=${verbose}`).toBe(`AGON_NEXT: ${parsedJson.cardHint}`);
+      expect(lines.at(-1), `verbose=${verbose}`).toMatch(/^AGON_SUMMARY: /);
     }
 
     const splitCwd = repo({
@@ -169,6 +172,7 @@ describe('mod-review HTML review card', () => {
     const noRunsOut = (await runReview({ engine: 'alpha', format: 'text' }, context(cwd), hNoRuns.services)) as CommandResult;
     expect((noRunsOut.result as Record<string, unknown>).cardPath).toBeUndefined();
     expect(noRunsOut.stdout).not.toContain('AGON_CARD:');
+    expect(noRunsOut.stdout).not.toContain('AGON_NEXT:');
   });
 
   it('misreporting a partial, conflicted, or incomplete review as passing in the verdict headline', () => {
@@ -259,6 +263,7 @@ describe('mod-review HTML review card', () => {
     expect(out.exitCode).toBe(2);
     const parsed = JSON.parse(out.stdout!);
     expect(parsed.cardPath).toBeUndefined();
+    expect(parsed.cardHint).toBeUndefined();
     expect((parsed.warnings ?? []).join('\n')).not.toContain('disk full');
     expect(hWriteFail.warn.mock.calls.filter(([msg]) => String(msg).includes('disk full'))).toHaveLength(1);
     expect(JSON.parse(hWriteFail.artifacts.find((a) => a.name === 'report.json')!.content).cardPath).toBeUndefined();
